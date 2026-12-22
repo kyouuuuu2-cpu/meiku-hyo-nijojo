@@ -78,6 +78,7 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .ftot small{font-size:18px;font-weight:700;margin:0 16px 0 4px}
 .ftot small:last-child{margin-right:0}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ftot .pre{flex:1 0 100%;font-size:15px;font-weight:700;color:var(--sub)} .ftot:has(.pre){flex-wrap:wrap}
 .lgd{list-style:none;margin:0;padding:0 0 4px;display:flex;gap:8px 22px;flex-wrap:wrap}
 .lgd li{display:flex;align-items:center;gap:7px;font-size:15px}
 .lgd b{display:inline-block;font-size:18px;font-variant-numeric:tabular-nums}
@@ -221,48 +222,54 @@ nav.tabs #btnTms.busy svg{animation:spin 1s linear infinite}
 .pnl h2{margin:0;font-size:24px;letter-spacing:.05em}
 .pnl .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .pnl .row label{display:flex;align-items:center;gap:6px}
-.prrange{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
-.prrange .dr{display:flex;align-items:center;gap:6px;min-width:0}
-.prrange .dr input{min-width:0}
-@media (max-width:600px){.prrange .lb{flex-basis:100%;font-weight:700}.prrange .dr{flex:1 1 100%}.prrange .dr input{flex:1 1 0}.prrange .act{flex:1 1 100%}}
-.outttl{font-size:15px;color:var(--sub);font-weight:600}
+.prrange .dr{display:flex;align-items:center;gap:6px;margin:4px 0 14px}
+.prrange .dr input{flex:1 1 0;min-width:0;min-height:44px}
+.outttl{font-size:14px;color:var(--sub);font-weight:500;margin-left:10px}
 .pnl input[type=date]{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
 .pnl .act{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
-.pnl .act.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;min-width:120px}
-.pnl .row .act.primary{order:2;margin-left:auto} .pnl .row:has(.act.primary) .helpb{order:3;margin-left:0}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px;align-items:start}
-#p-linen .two{grid-template-columns:320px minmax(0,1fr)}
-#p-linen .lnbox{grid-column:2;grid-row:1/span 2} #p-linen .two{grid-template-rows:auto 1fr}
+.pnl .row label{color:var(--sub)}
+/* リネン発注：左に数える表、右に履歴 */
+#p-linen .two{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
+@media (max-width:900px){#p-linen .two{grid-template-columns:minmax(0,1fr)} #p-linen .hbox:has(.hnone){display:none}}
+@media (max-width:900px){.pnl .sumv .lnd,.pnl .sumv .oday{order:3;flex:1 1 100%}}
+/* 2日分の清掃する部屋数 */
+.lnd{list-style:none;margin:0;padding:0 0 4px;display:flex;gap:6px 32px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.lnd li{font-size:15px;color:var(--sub)} .lnd b{font-size:22px;color:var(--ink);margin:0 2px 0 8px} .lnd .u{color:var(--ink);font-weight:700;margin-right:10px} .lnd i{font-style:normal}
 #lnHist select{font:inherit;font-size:15px;width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
 #lnHist .hmeta{margin:10px 0 4px;font-size:14px}
 #lnHist .hnone{color:var(--sub);font-size:14px;margin:6px 0}
 #lnHist table.hist{font-size:14px}
 #lnHist table.hist td.ord{font-size:16px;font-weight:800}
 #lnHist .act{margin-top:12px;width:100%;border:1px solid var(--accent);color:var(--accent);background:var(--paper);font-weight:700}
-#lnTable th,#lnTable td{padding:6px 10px}
-@media (max-width:900px){.two,#p-linen .two{grid-template-columns:minmax(0,1fr)} #p-linen .lnbox{grid-column:1;grid-row:auto}}
 table.lt{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
 table.lt th,table.lt td{padding:5px 6px;border-bottom:1px solid #eceeed;text-align:right;white-space:nowrap}
 table.lt th:first-child,table.lt td:first-child{text-align:left}
 table.lt thead th{color:var(--sub);font-weight:600;font-size:12.5px}
 table.lt tr.sum td{font-weight:800;border-top:2px solid var(--line)}
-table.lt input{font:inherit;font-size:16px;width:4.6em;text-align:right;padding:4px 6px;border:1px solid #d9c98f;border-radius:6px;background:#fffbe6;color:var(--ink)}
+table.lt input{font:inherit;font-size:16px;width:4.4em;min-height:38px;text-align:right;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);transition:background-color var(--t-fb),border-color var(--t-fb)}
+table.lt input{appearance:textfield;-moz-appearance:textfield} table.lt input::-webkit-inner-spin-button,table.lt input::-webkit-outer-spin-button{appearance:none;margin:0}
 table.lt input.auto{color:var(--sub)}
 table.lt input.ov{border-color:var(--danger);background:#fdecea}
 table.lt td.ord{font-size:19px;font-weight:800}
+/* 発注数がいちばん大事な数字。黄色は、まだ数えていない在庫だけ */
+#lnTable th,#lnTable td{padding:7px 12px} #lnTable th:last-child,#lnTable td:last-child{padding-right:4px}
+#lnTable .ord input{font-size:24px;font-weight:800;width:4em;min-height:44px}
+#lnTable input[data-g="cnt"]:placeholder-shown{background:#fff3c4;border-color:#c9a94a}
+#lnTable td:first-child{font-size:16px;font-weight:700} #lnTable small.sub{font-size:12px}
+#lnTable .gh th{padding:16px 0 6px;border:0;font-size:16px;font-weight:700;color:var(--ink)} #lnTable tbody+tbody .gh th{padding-top:26px}
+#lnTable .zero td{color:var(--sub)} #lnTable .zero input[data-g="cnt"]:placeholder-shown{background:var(--paper);border-color:var(--line)} /* 必要数0：数えなくてよい */
+#lnTable thead th{font-size:14px}
 table.lt small.sub{display:block;font-size:11px;color:var(--sub);font-weight:400}
 table.lt thead th{line-height:1.25}
 table.lt .rs{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:2px 6px;margin-left:4px;cursor:pointer;color:var(--sub)}
 table.lt td.z{color:#c3c8c5}
-/* 在庫の ▲▼（1単位ずつ） */
-.stp{display:inline-flex;align-items:stretch;gap:0}
-.stp input{border-top-right-radius:0;border-bottom-right-radius:0}
-.stpb{display:flex;flex-direction:column}
-.stb{font:inherit;font-size:11px;line-height:1;width:30px;flex:1;min-height:0;padding:0;border:1px solid #d9c98f;border-left:0;background:var(--paper);color:var(--accent);cursor:pointer;-webkit-user-select:none;user-select:none}
-.stb:first-child{border-top-right-radius:6px;border-bottom:0}
-.stb:last-child{border-bottom-right-radius:6px}
+/* 在庫の − ＋（1単位ずつ） */
+.stp{display:inline-flex;align-items:stretch}
+.stp input{border-radius:0!important;margin:0 -1px;position:relative}
+.stp input:focus{z-index:1}
+.stb{font:inherit;font-size:20px;line-height:1;width:44px;padding:0;border:1px solid var(--line);background:var(--gray);color:var(--ink);cursor:pointer;-webkit-user-select:none;user-select:none}
+.stb:first-child{border-radius:8px 0 0 8px} .stb:last-child{border-radius:0 8px 8px 0}
 .stb:active{background:var(--accent-bg)}
-#lnTypes td.tv{font-size:17px;font-weight:700;padding-right:10px}
 .note{font-size:13px;color:var(--sub);line-height:1.6;margin:0}
 .note:empty{display:none}
 .bad{color:var(--danger);font-weight:700}
@@ -270,14 +277,24 @@ table.lt td.z{color:#c3c8c5}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal .dw{font-size:12px;color:var(--sub);text-align:center;font-weight:700}
 .cal .dw.su{color:var(--danger)} .cal .dw.sa{color:#2f6fb0}
-.cal .dy{position:relative;appearance:none;font:inherit;text-align:left;min-height:76px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:6px 8px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
-.cal .dy.past{opacity:.45}
-.cal .dy.today{border-color:var(--ink);border-width:2px}
-.cal .dy.sel{outline:3px solid var(--accent);outline-offset:1px}
-.cal .dy b{font-size:15px}
-.cal .dy .fc{font-size:12.5px;font-weight:700;color:var(--sc-ink);background:var(--sc);border-radius:4px;padding:1px 5px;align-self:stretch;line-height:1.45;word-spacing:2px;font-variant-numeric:tabular-nums}
-.cal .dy .oc{position:absolute;top:4px;right:5px;font-size:12px;font-weight:700;color:var(--ink);background:var(--gray);border-radius:4px;padding:0 4px;line-height:1.5}
-.cal .dy .oc small{font-size:9px;font-weight:600;color:var(--sub);margin-right:2px}
+.cal .dy{appearance:none;font:inherit;text-align:left;min-height:84px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:6px 8px;cursor:pointer;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;gap:4px;min-width:0;font-variant-numeric:tabular-nums}
+.cal .dy b{font-size:17px;line-height:26px;justify-self:start}
+.cal .dy .oc{font-size:13px;line-height:26px;color:var(--sub);text-align:right;white-space:nowrap}
+.cal .dy .oc small{font-size:10px;margin-right:3px}
+/* 連泊清掃がある日は、連泊表と同じ水色 */
+.cal .dy.has{background:var(--sc);border-color:#7fabcf} .cal .dy.has .oc{color:var(--sc-ink)}
+.cal .dy .fc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 9px;align-content:start;font-size:16px;font-weight:800;line-height:1.25;color:var(--sc-ink)}
+.cal .dy .fc i{font-style:normal}
+.cal .dy.past{background:none;border-color:#e4e1db} .cal .dy.past b{color:var(--sub);font-weight:500} .cal .dy.past.has{background:#e6eef4;border-color:#c5d6e3}
+.cal .dy.today b,.ocal .od.today i{background:var(--ink);color:#fff;border-radius:6px;padding:0 6px;margin-left:-3px}
+.cal .dy:hover{border-color:var(--sub)}
+body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset:1px}
+/* これからの連泊清掃：日付順 */
+.calw{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
+@media (max-width:900px){.calw{grid-template-columns:minmax(0,1fr)}}
+.upl button{appearance:none;font:inherit;text-align:left;width:100%;min-height:48px;border:0;border-top:1px solid #eceae6;background:none;color:var(--ink);padding:8px 0;cursor:pointer;display:grid;grid-template-columns:6.9em minmax(0,1fr) auto;gap:8px;align-items:baseline;font-variant-numeric:tabular-nums}
+.upl button:first-child{border-top:0} .upl b{font-size:16px;white-space:nowrap} .upl .rs{display:flex;flex-wrap:wrap;gap:2px 9px;font-weight:700;color:var(--sc-ink)} .upl .c{color:var(--sub);font-size:14px}
+.upl p{margin:0;color:var(--sub);font-size:15px}
 /* 部屋表は小窓（.sht）：後ろの日历は押せない・Escで閉じる */
 .fbox{background:var(--paper);border-radius:14px;box-shadow:0 0 0 1px rgba(0,0,0,.08);padding:10px 12px}
 .fbox.pwa{padding:16px 18px}
@@ -313,43 +330,40 @@ table.lt td.z{color:#c3c8c5}
 .fgrid .room.fs .st{color:var(--sc-ink)}
 .fgrid .room.o{background:var(--gray);border-color:var(--gray)}
 .fgrid .room.o .no{color:var(--sub);font-weight:500}
-/* OUT数 */
-/* OUT数：1日1行 */
-/* 今日・月ごとのOUT */
-.outsum{display:grid;grid-template-columns:320px minmax(0,1fr);gap:12px}
-@media (max-width:760px){.outsum{grid-template-columns:minmax(0,1fr)}}
-.outsum h3{font-size:16px;color:var(--ink);margin:0 0 6px}
-.obig{font-size:46px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--ink)}
+/* OUT数：左に月のカレンダー、右に1日1行。色は連泊表と同じ（濃い色＝OUT、水色＝連泊清掃） */
+.outw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:900px){.outw{grid-template-columns:minmax(0,1fr)}}
+.obig{font-size:30px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--ink)}
 .obig span{display:inline-block}
 .obig small{font-size:16px;font-weight:700;margin-left:4px}
-.otyp{font-size:15px;margin:2px 0 10px;font-variant-numeric:tabular-nums}
+.otyp{font-size:15px;color:var(--sub);margin:2px 0 10px;font-variant-numeric:tabular-nums}
 .orooms{display:flex;flex-wrap:wrap;gap:6px}
-.orooms span{font-size:16px;font-weight:700;padding:3px 9px;border-radius:6px;background:var(--gray);font-variant-numeric:tabular-nums}
-.omhd{display:flex;align-items:center;gap:4px 20px;flex-wrap:wrap;margin-bottom:8px}
+.oday{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:6px;padding-bottom:4px} .oday .otyp{margin:0}
+.orooms span{font-size:15px;font-weight:700;padding:3px 9px;border-radius:6px;background:var(--out);color:#fff;font-variant-numeric:tabular-nums}
+.omhd{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;margin-bottom:10px}
+.omhd .obig{margin-left:auto} .omhd .otyp{flex-basis:100%}
 .omhd .otyp{margin:0}
 .calhd button{touch-action:manipulation}
-.ocal .od{min-height:52px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
-.ocal .od i{font-style:normal;font-size:12px;color:var(--sub)}
-.ocal .od b{font-size:18px;text-align:right;line-height:1.2;font-variant-numeric:tabular-nums}
-.ocal .od.no b{color:#8b8f8c;font-weight:400}
-.ocal .od.today{border:2px solid var(--ink);padding:2px 5px}
-.ocal .od.fut{background:var(--bg);border-style:dashed}
+.ocal .od{min-height:62px;border:1px solid var(--line);border-radius:8px;padding:5px 7px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.ocal .od i{font-style:normal;font-size:13px;line-height:20px;color:var(--sub);align-self:flex-start}
+.ocal .od b{font-size:20px;text-align:right;line-height:1.2;font-variant-numeric:tabular-nums}
+.ocal .od.no b{color:var(--sub);font-weight:400}
+.ocal .od.fut{background:none;border-style:dashed}
+.box h3 .outttl{font-variant-numeric:tabular-nums}
 table.om{font-size:15px}
-table.om th,table.om td{padding:5px 10px;border-bottom:0}
-table.om thead th{font-size:12px;border-bottom:2px solid var(--line);position:sticky;top:0;background:var(--paper);z-index:1}
-table.om td.d .w{display:inline-block;width:1.4em;text-align:center;color:var(--sub)}
+table.om th,table.om td{padding:4px 6px;border-bottom:0}
+table.om thead th{font-size:12.5px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+table.om th i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--out)} table.om th.f i{background:#7fabcf}
+table.om th.tl{text-align:left;padding-left:12px} table.om td.d{width:5em} table.om td.d .w{display:inline-block;width:1.4em;text-align:center;color:var(--sub)}
 table.om tr.we6 td.d,table.om tr.we6 td.d .w{color:#2f6fb0}
 table.om tr.we0 td.d,table.om tr.we0 td.d .w{color:var(--danger)}
-table.om tr.we6,table.om tr.we0{background:#FAF8F5}
-table.om tr.mon td{border-top:2px solid var(--line)}
-table.om th:nth-child(2),table.om td.tot{width:42%}
-table.om td.tot{font-weight:700;font-size:16px;text-align:left}
-table.om td.tot .n{display:inline-block;width:2em;text-align:right}
-table.om td.tot .bar{display:inline-block;width:calc((100% - 3em)*var(--w));height:10px;border-radius:3px;background:var(--accent);opacity:.75;vertical-align:middle;margin-left:8px}
-table.om .sep{border-left:1px solid var(--line)}
-table.om td.unk{color:var(--danger);font-weight:700}
-table.om td.miss{color:#c3c8c5}
-
+table.om tr.mon td{border-top:1px solid var(--line)}
+table.om td.tot{width:2em;font-weight:800;font-size:18px}
+table.om .bc{width:45%;padding-left:4px}
+table.om .bar{display:flex;gap:2px;width:calc(100%*var(--w));height:14px} table.om .bar span{flex:var(--n) 1 0;border-radius:3px;background:var(--out)} table.om .bar .f{background:#7fabcf}
+table.om td.z{color:#a9a69f} table.om td.unk{color:var(--danger);font-weight:700} table.om td.miss{color:var(--sub)}
+table.om .sh{display:none}
+.more{display:block;width:100%;margin-top:10px}
 .lnwrap{overflow-x:auto}
 @media (max-width:900px){.lnwrap{container:lnw/inline-size}} /* 1列のとき（幅が決まっているとき）だけ */
 /* ---------- スマホ（幅600px以下） ---------- */
@@ -396,18 +410,26 @@ table.om td.miss{color:#c3c8c5}
   .stf .tog{display:block;flex:none;padding:0 10px;color:var(--accent);font-weight:700}
   .stf .sum .cps{display:inline}
   .stf:not(.open) .del{display:none}
-  .outsum{gap:14px} .prrange .act{min-height:50px}
-  table.om th:nth-child(2),table.om td.tot{width:150px;min-width:150px}
+  .pnl .box{padding:14px 12px}
+  nav.tabs:not([hidden]) .tmsw{padding:0}
+  .pnl .row label .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .pnl .row label{flex:1 1 0;min-width:0} .pnl .row input[type=date]{min-width:0;max-width:100%}
+  .ftot .pre{font-size:13px} .pnl .btns{align-self:flex-end} .pnl .sumv .calhd{gap:2px;margin-left:auto} .pnl .sumv .calhd b{min-width:6.4em;font-size:16px}
+  .lnd{order:3;width:100%;flex-direction:column;gap:2px;padding:0} .lnd b{font-size:19px}
+  .oday{order:3;flex-basis:100%;padding:0} .orooms{gap:5px} .orooms span{padding:3px 7px}
+  .omhd .calhd{gap:2px} .omhd .calhd b{min-width:6.4em;font-size:16px}
+  .ocal .od{min-height:52px;padding:3px 5px} .ocal .od b{font-size:18px}
+  table.om .lg{display:none} table.om .sh{display:inline} table.om th,table.om td{padding:5px 3px} table.om td.d{width:4.6em}
   .cal .dw{font-size:12px}
   .staffhead #btnPrintSt{flex:1 1 100%;min-height:50px;font-size:16px}
   /* 連泊清掃カレンダー：OUT数は日付の下に（日付と重ならない） */
   .cal{gap:4px}
   @media (max-width:360px){.lgd li{font-size:10px;gap:3px} .lgd b{font-size:13px} .lgd i{width:11px;height:11px}}
-  .cal .dy{padding:3px 3px;min-height:58px}
-  .cal .dy b{font-size:14px}
-  .cal .dy .oc{position:static;align-self:flex-start;font-size:11px;padding:0 3px;line-height:1.4}
-  .cal .dy .oc small{font-size:8px;margin-right:1px}
-  .cal .dy .fc{font-size:11.5px;padding:1px 3px;word-spacing:0}
+  .cal .dy{padding:3px 4px;min-height:66px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0}
+  .cal .dy b{font-size:15px;line-height:21px} .cal .dy .oc{text-align:left;font-size:12px;line-height:16px} .cal .dy .oc small{font-size:8px;margin-right:2px}
+  .cal .dy .fc{font-size:14px;gap:0 6px}
+  @media (max-width:360px){.cal{gap:3px} .cal .dy{padding:3px 2px} .cal .dy .oc{font-size:11px;letter-spacing:-.03em} .cal .dy .oc small{font-size:7px;margin-right:1px} .lnd li{font-size:13px} .lnd .u{margin-right:6px} .lnd b{margin-left:5px}}
+  .cal .dy .fc:has(i:nth-child(4)) i:nth-child(n+3){display:none} .cal .dy .fc:has(i:nth-child(4))::after{content:"他" attr(data-r);font-size:12px} /* 4室からは2室と残りの数 */
 }
 /* 指で使う端末（iPad・スマホ）：押すところは 44px。入力欄は 16px（小さいと iPhone が画面を拡大する） */
 @media (pointer:coarse){
@@ -419,23 +441,23 @@ table.om td.miss{color:#c3c8c5}
   .mc small{font-size:10px}
   .pastbar button{min-height:44px}
 }
-/* リネン発注表：狭いときは1品目ずつ。名前／必要数／納品・在庫・発注数 の3行 */
-@container lnw (width < 520px){
+/* リネン発注表：狭いときは1品目ずつ2行。上＝品名と必要数、下＝納品と在庫、右に大きく発注数 */
+@container lnw (width < 560px){
   #lnTable,#lnTable tbody{display:block}
   #lnTable thead{display:none}
-  #lnTable tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:6px 10px;padding:10px 0;border-bottom:1px solid #eceeed;align-items:end}
-  #lnTable tr:last-child{border-bottom:0}
-  #lnTable td{display:block;padding:0;border:0;text-align:left;white-space:normal;min-width:0}
+  #lnTable tr{display:grid;grid-template-columns:clamp(46px,17cqw,66px) minmax(0,1fr) auto clamp(66px,23cqw,86px);gap:6px 10px;padding:12px 0;border-top:1px solid #eceae6;align-items:end}
+  #lnTable tr.gh{display:block;padding:0;border:0} #lnTable .gh th{padding-top:0} #lnTable tbody+tbody tr.gh{padding-top:18px}
+  #lnTable td{display:block;padding:0;border:0;text-align:left;white-space:nowrap;min-width:0}
   #lnTable td.nil{display:none}
-  #lnTable td:first-child{grid-column:1/-1;font-size:16px;font-weight:700}
-  #lnTable td:first-child small.sub{display:inline;margin-left:8px}
-  #lnTable td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;font-weight:600;color:var(--sub);margin-bottom:2px}
-  #lnTable td[data-need]{grid-column:1/-1;display:flex;align-items:baseline;gap:8px;font-size:16px}
-  #lnTable td[data-need]::before{display:inline;margin:0;font-size:12.5px}
-  #lnTable td.ord{grid-column:3}
-  #lnTable input{width:4.2em;max-width:100%;min-width:0;height:48px} /* 指で押しやすく、▲▼（各24px）と同じ高さに */
-  #lnTable .stp input{flex:0 1 4.2em}
-  #lnTable .stb{width:44px;min-height:24px}
+  #lnTable td:first-child{grid-area:1/1/2/3;font-size:17px} #lnTable small.sub{display:inline;margin-left:6px;font-size:11px}
+  #lnTable td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;font-weight:600;line-height:1.5;color:var(--sub)}
+  #lnTable td[data-need]{grid-area:1/3/2/4;font-size:16px;font-weight:700} #lnTable td[data-need]::before{display:inline;margin-right:5px}
+  #lnTable td[data-need]:empty{display:none}
+  #lnTable td.ord{grid-area:1/4/3/5;position:relative} #lnTable .fx td.ord{grid-row:1} #lnTable .fx td.ord::before{display:none} #lnTable .fx{align-items:center}
+  #lnTable .cm{grid-area:2/1/3/2} #lnTable .ct{grid-area:2/2/3/4}
+  #lnTable input{width:100%;height:44px;min-width:0} #lnTable .ord input{width:100%;height:52px;font-size:26px} #lnTable .fx .ord input{height:44px;font-size:22px}
+  @container lnw (width < 300px){#lnTable small.sub{display:none} #lnTable .cm::before{content:attr(data-s)!important}}
+  #lnTable .stp{display:flex} #lnTable .stp input{flex:1 1 0;text-align:center} #lnTable .rs{position:absolute;right:0;top:0;margin:0}
 }
 /* ---------- 印刷用（白黒プリンター前提） ---------- */
 .print{display:none}
@@ -661,19 +683,16 @@ table.om td.miss{color:#c3c8c5}
 <!-- ① リネン発注 -->
 <div class="panel" id="p-linen" hidden><div class="pnl">
   <div class="row"><h2>リネン発注</h2>
-    <label>発注日 <input type="date" id="lnDate"></label>
-    <button class="act primary" type="button" id="btnPrintOrder">発注書を印刷</button>
+    <label><span class="lb">発注日</span><input type="date" id="lnDate"></label>
     <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">！</button></div>
   <p class="note" id="lnInfo"></p>
+  <div class="sumv">
+    <div class="ftot"><span class="pre">在庫 未入力</span><b id="lnLeft">0</b><small>品目</small></div>
+    <ul class="lnd" id="lnTypes"></ul>
+    <div class="btns"><button class="primary" type="button" id="btnPrintOrder">発注書を印刷</button></div>
+  </div>
   <div class="two">
-    <div class="box">
-      <h3><span id="lnTgt"></span></h3>
-      <table class="lt" id="lnTypes"></table>
-    </div>
-    <div class="box lnbox">
-      <h3>発注数</h3>
-      <div class="lnwrap"><table class="lt" id="lnTable"></table></div>
-    </div>
+    <div class="box lnbox"><div class="lnwrap"><table class="lt" id="lnTable"></table></div></div>
     <div class="box hbox">
       <h3>発注履歴</h3>
       <div id="lnHist"></div>
@@ -684,27 +703,39 @@ table.om td.miss{color:#c3c8c5}
 <!-- ② 連泊清掃 -->
 <div class="panel" id="p-full" hidden><div class="pnl">
   <div class="row"><h2>連泊清掃カレンダー</h2>
-    <div class="calhd"><button type="button" id="calPrev" aria-label="前の月">‹</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="次の月">›</button></div>
     <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">！</button></div>
-  <div class="box"><div class="cal" id="cal"></div></div>
+  <div class="sumv">
+    <div class="ftot"><b id="calN">0</b><small>室</small></div>
+    <div class="calhd"><button type="button" id="calPrev" aria-label="前の月">‹</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="次の月">›</button></div>
+  </div>
+  <div class="calw">
+    <div class="box"><div class="cal" id="cal"></div></div>
+    <div class="box"><h3>これからの連泊清掃</h3><div class="upl" id="calUp"></div></div>
+  </div>
   <dialog class="sht" id="fov" aria-label="連泊清掃の部屋表"><div class="fbox" id="fday"></div></dialog>
 </div></div>
 
 <!-- ③ 1か月のOUT数 -->
 <div class="panel" id="p-out" hidden><div class="pnl">
   <div class="row"><h2>OUT数</h2>
-    <b id="outTitle" class="outttl"></b>
     <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">！</button></div>
-  <div class="outsum">
-    <div class="box"><h3 id="otDay"></h3><div class="obig" id="otN"></div><div class="otyp" id="otT"></div><div class="orooms" id="otR"></div></div>
+  <div class="sumv">
+    <div class="ftot"><span class="pre" id="otDay"></span><b id="otN">0</b><small>室</small></div>
+    <div class="oday"><span class="otyp" id="otT"></span><div class="orooms" id="otR"></div></div>
+    <div class="btns"><button class="primary" type="button" id="btnOutPr" aria-haspopup="dialog">印刷</button></div>
+  </div>
+  <div class="outw">
     <div class="box"><div class="omhd"><div class="calhd"><button type="button" id="omPrev" aria-label="前の月">‹</button><b id="omTitle"></b><button type="button" id="omNext" aria-label="次の月">›</button></div>
       <div class="obig" id="omN"></div><div class="otyp" id="omT"></div></div>
       <div class="cal ocal" id="omCal"></div></div>
+    <div class="box"><h3>1日ごと<span id="outTitle" class="outttl"></span></h3><table class="lt om" id="outTable"></table>
+      <button type="button" class="act more" id="outMore">60日を全部見る</button></div>
   </div>
-  <div class="prrange"><span class="lb">印刷する期間</span>
+  <dialog class="sht" id="outPr" aria-labelledby="outPrH"><div class="fbox pwa prrange">
+    <div class="fhd"><h3 id="outPrH">印刷する期間</h3><button type="button" class="x" id="outPrClose">閉じる</button></div>
     <div class="dr"><input type="date" id="outPrFrom" aria-label="印刷の開始日"><span>〜</span><input type="date" id="outPrTo" aria-label="印刷の終了日"></div>
-    <button class="act primary" type="button" id="btnPrintOut">印刷</button></div>
-  <div class="box" style="overflow-x:auto"><table class="lt om" id="outTable"></table></div>
+    <button class="act primary" type="button" id="btnPrintOut">印刷</button>
+  </div></dialog>
 </div></div>
 
 
@@ -1334,7 +1365,6 @@ function buildLinen(){
   if(!lnDateVal)lnDateVal=lnDefaultDate();
   const X=lnDateVal,c=lnCalc(X);
   document.getElementById("lnDate").value=addD(X,1); // 発注日＝作った夜の次の日（ドライバーに渡す日・納品日の前の日）
-  document.getElementById("lnTgt").textContent="OUT＋連泊清掃の室数";
   const X1=addD(X,1),t1s=mdS(c.T1),t2s=mdS(c.T2),x1s=mdS(X1);
   const info=[];
   const nd=[c.d1,c.d2].filter(d=>!d.ok).map(d=>mdS(d.T));if(nd.length)info.push(`<span class="bad">${nd.join("・")}　OUTのデータなし</span>`);
@@ -1343,18 +1373,18 @@ function buildLinen(){
   if(pr){const d=new Date(pr);info.push(`${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")} 印刷済み`);}
   document.getElementById("lnInfo").innerHTML=info.join("<br>");
   // タイプ別
-  let h=`<thead><tr><th>タイプ</th><th>${t1s}</th><th>${t2s}</th></tr></thead><tbody>`; // OUT＋連泊清掃（2日分）
-  for(const t of LN_ORDER)h+=`<tr><td>${TNAME[t]}</td><td class="tv" data-typ="${t}" data-d="1"></td><td class="tv" data-typ="${t}" data-d="2"></td></tr>`;
-  h+=`<tr class="sum"><td>合計</td><td id="lnTypSum1"></td><td id="lnTypSum2"></td></tr></tbody>`;
-  document.getElementById("lnTypes").innerHTML=h;
-  // 発注数
-  h=`<thead><tr><th>種類</th><th>必要数</th><th>${md2(X1)}<br>納品</th><th>在庫</th><th>発注数</th></tr></thead><tbody>`;
-  for(const r of c.rows){const k=r.it.k;
-    h+=`<tr><td>${r.it.nm}<small class="sub">${r.it.u}枚単位</small></td><td data-need="${k}" data-l="必要数"></td>`;
-    if(r.it.fix!=null)h+=`<td class="nil"></td><td class="nil"></td>`; // 固定（拭き上げは40。20にするときは発注数を直す）
-    else h+=`<td data-l="${mdS(X1)}納品"><input type="number" inputmode="numeric" min="0" data-g="come" data-k="${k}"></td><td data-l="在庫"><span class="stp"><input type="number" inputmode="numeric" min="0" data-g="cnt" data-k="${k}"><span class="stpb"><button type="button" class="stb" data-stp="1" data-k="${k}" data-u="${r.it.u}" aria-label="${r.it.nm}の在庫を${r.it.u}枚ふやす">▲</button><button type="button" class="stb" data-stp="-1" data-k="${k}" data-u="${r.it.u}" aria-label="${r.it.nm}の在庫を${r.it.u}枚へらす">▼</button></span></span></td>`;
-    h+=`<td class="ord" data-l="発注数"><input type="number" inputmode="numeric" min="0" step="${r.it.u}" data-g="ov" data-k="${k}"><button class="rs" type="button" data-g="ov" data-k="${k}" hidden>↺</button></td></tr>`;}
-  h+="</tbody>";
+  document.getElementById("lnTypes").innerHTML=[t1s,t2s].map((d,i)=>`<li>${d}の清掃<b id="lnTypSum${i+1}"></b><span class="u">室</span>${LN_ORDER.map(t=>`${TNAME[t]} <i data-typ="${t}" data-d="${i+1}"></i>`).join("　")}</li>`).join(""); // OUT＋連泊清掃（2日分）
+  // 発注数：在庫を数えるものと、いつも同じ数のものに分ける（発注書の並びは LN_ITEMS のまま）
+  let h=`<thead><tr><th></th><th>必要数</th><th>${md2(X1)}納品</th><th>在庫</th><th>発注数</th></tr></thead>`;
+  for(const fx of [false,true]){
+  h+=`<tbody><tr class="gh"><th colspan="5" scope="rowgroup">${fx?"いつも同じ数":"在庫を数える"}</th></tr>`;
+  for(const r of c.rows){const k=r.it.k,nm=r.it.nm;if((r.it.fix!=null)!==fx)continue;
+    const step=d=>`<button type="button" class="stb" data-stp="${d}" data-k="${k}" data-u="${r.it.u}" aria-label="${nm}の在庫を${r.it.u}枚${d>0?"ふやす":"へらす"}">${d>0?"＋":"−"}</button>`;
+    h+=`<tr${fx?' class="fx"':""}><td>${nm}<small class="sub">${r.it.u}枚単位</small></td><td data-need="${k}" data-l="必要"></td>`;
+    if(fx)h+=`<td class="nil"></td><td class="nil"></td>`; // 固定（拭き上げは40。20にするときは発注数を直す）
+    else h+=`<td class="cm" data-l="${mdS(X1)}納品" data-s="納品"><input type="number" inputmode="numeric" min="0" data-g="come" data-k="${k}" aria-label="${nm}の納品"></td><td class="ct" data-l="在庫"><span class="stp">${step(-1)}<input type="number" inputmode="numeric" min="0" placeholder=" " data-g="cnt" data-k="${k}" aria-label="${nm}の在庫">${step(1)}</span></td>`;
+    h+=`<td class="ord" data-l="発注数"><input type="number" inputmode="numeric" min="0" step="${r.it.u}" data-g="ov" data-k="${k}" aria-label="${nm}の発注数"><button class="rs" type="button" data-g="ov" data-k="${k}" aria-label="${nm}の発注数を計算に戻す" hidden>↺</button></td></tr>`;}
+  h+="</tbody>";}
   document.getElementById("lnTable").innerHTML=h;
   updLinen(true);
   renderLnHist();
@@ -1395,12 +1425,13 @@ function updLinen(all,persist){ // 入力中の欄はさわらずに数字だけ
     document.getElementById("lnTypSum"+(i+1)).textContent=d.ok?sum(d.clean):"–";});
   for(const r of c.rows){const k=r.it.k;
     const nd=document.querySelector(`#p-linen [data-need="${k}"]`);
-    if(nd)nd.textContent=r.need==null?"":r.need;
+    if(nd){nd.textContent=r.need==null?"":r.need;nd.parentElement.classList.toggle("zero",r.need===0&&r.it.fix==null);}
     if(r.it.fix==null){
       setIn("come",k,r.come,r.comeAuto?"auto":"");
       setIn("cnt",k,r.cnt,"");
     }
     setIn("ov",k,r.ord,r.ov?"ov":"");}
+  rollTo(document.getElementById("lnLeft"),c.rows.filter(r=>r.it.fix==null&&r.need!==0&&r.cnt==null).length); // まだ在庫を入れていない品目
   if(persist)lnPersist(X);
   renderOrderPrint();
 }
@@ -1412,7 +1443,7 @@ function updLinen(all,persist){ // 入力中の欄はさわらずに数字だけ
   p.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.g)updLinen(true);});
   p.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
     if(b.classList.contains("rs")){const L=linRec(lnDateVal);if(L[b.dataset.g])delete L[b.dataset.g][b.dataset.k];updLinen(true,true);}
-    if(b.dataset.stp){ // 在庫の ▲▼：1単位（その品の「n枚単位」）ずつふやす・へらす
+    if(b.dataset.stp){ // 在庫の − ＋：1単位（その品の「n枚単位」）ずつふやす・へらす
       const el=p.querySelector(`input[data-g="cnt"][data-k="${b.dataset.k}"]`);if(!el)return;
       const u=+b.dataset.u||1,v=Math.max(0,Math.round(+el.value)||0);
       el.value=Math.max(0,v+u*(+b.dataset.stp));el.dispatchEvent(new Event("input",{bubbles:true}));}});
@@ -1450,13 +1481,16 @@ function renderFull(){
   const [y,m]=calYM.split("-").map(Number);
   document.getElementById("calTitle").textContent=`${y}年${m}月`;
   let h=[..."日月火水木金土"].map((w,i)=>`<div class="dw${i===0?" su":i===6?" sa":""}">${w}</div>`).join("");
-  const first=new Date(y,m-1,1),nd=new Date(y,m,0).getDate();
+  const first=new Date(y,m-1,1),nd=new Date(y,m,0).getDate();let nm=0;
   for(let i=0;i<first.getDay();i++)h+='<div class="ept"></div>';
   for(let d=1;d<=nd;d++){const s=ymd(new Date(y,m-1,d));
     const n=(X2.fullc[s]||[]).length,v=dayView(s);
-    h+=`<button type="button" class="dy${s<td?" past":""}${s===td?" today":""}${s===selDay?" sel":""}" data-d="${s}"><b>${d}</b>`+
-      (v?`<span class="oc"><small>OUT</small>${v.n}</span>`:"")+(n?`<span class="fc">${X2.fullc[s].join(" ")}</span>`:"")+`</button>`;}
-  document.getElementById("cal").innerHTML=h;
+    nm+=n;
+    h+=`<button type="button" class="dy${n?" has":""}${s<td?" past":""}${s===td?" today":""}${s===selDay?" sel":""}" data-d="${s}"><b>${d}</b>`+
+      (v?`<span class="oc"><small>OUT</small>${v.n}</span>`:"")+(n?`<span class="fc" data-r="${n-2}">${X2.fullc[s].map(x=>`<i>${x}</i>`).join(" ")}</span>`:"")+`</button>`;}
+  document.getElementById("cal").innerHTML=h;rollTo(document.getElementById("calN"),nm);
+  const up=Object.keys(X2.fullc).filter(k=>k>=td).sort();
+  document.getElementById("calUp").innerHTML=up.map(k=>`<button type="button" data-d="${k}"><b>${mdS(k)}（${WD[wdOf(k)]}）</b><span class="rs">${X2.fullc[k].map(x=>`<span>${x}</span>`).join("")}</span><span class="c">${X2.fullc[k].length}室</span></button>`).join("")||"<p>まだありません</p>";
   renderFday();
 }
 const fRO=d=>d<bizToday(); // 今日（夜勤の日）より前は見るだけ
@@ -1484,6 +1518,7 @@ function renderFday(){
 const fov=document.getElementById("fov");
 function closeFov(){closeSheet(fov);}
 document.getElementById("cal").addEventListener("click",e=>{const b=e.target.closest(".dy");if(!b)return;selDay=b.dataset.d;renderFull();openSheet(fov);});
+document.getElementById("calUp").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;selDay=b.dataset.d;calYM=selDay.slice(0,7);renderFull();openSheet(fov);});
 fov.addEventListener("click",e=>{
   if(e.target.id==="fClose"){closeFov();return;}
   const b=e.target.closest(".room");if(!b||fRO(selDay))return; // 過去の日は見るだけ
@@ -1522,8 +1557,7 @@ function outBig(id,n){const el=document.getElementById(id);if(!el.firstChild)el.
   rollTo(el.firstChild,n==null?"―":n);}
 function renderOutSum(){
   const td=today(),o=outsAny(td),$=id=>document.getElementById(id);
-  $("otDay").textContent=`今日のOUT　${mdw(td)}`;outBig("otN",o?o.n:null);
-  $("otT").textContent=o?outTypes([o]):"データなし";
+  $("otDay").textContent=`今日 ${mdw(td)}`;$("otT").textContent=o?outTypes([o]):"データなし";rollTo($("otN"),o?o.n:"―");
   $("otR").innerHTML=o?[...o.rooms].sort().map(x=>`<span>${esc(x)}</span>`).join(""):"";
   if(!outYM)outYM=td.slice(0,7);
   const [y,m]=outYM.split("-").map(Number),nd=new Date(y,m,0).getDate(),l=[];let no=0,h="";
@@ -1540,9 +1574,24 @@ function renderOut(){
   renderOutSum();
   const rows=outRows(),tb=document.getElementById("outTable");
   outPrRange();
-  document.getElementById("outTitle").textContent=`${mdw(rows[0].d)}〜${mdw(rows[rows.length-1].d)}`;
-  tb.innerHTML=outGrid(rows,"",false);
+  const sh=outAll?rows:rows.slice(0,OUT_FIRST);
+  document.getElementById("outTitle").textContent=`${mdS(sh[0].d)}〜${mdS(sh[sh.length-1].d)}`;
+  document.getElementById("outMore").textContent=outAll?"2週間だけ見る":"60日を全部見る";
+  tb.innerHTML=outList(sh,Math.max(1,...rows.map(outTotal)));
 }
+// 画面の1日1行。はじめは2週間分。棒は 濃い色＝OUT、水色＝連泊清掃（OUTと重なる部屋は数えない）
+const OUT_FIRST=14;let outAll=false;
+document.getElementById("outMore").addEventListener("click",()=>{outAll=!outAll;renderOut();
+  if(!outAll)document.getElementById("outTable").closest(".box").scrollIntoView({block:"nearest"});
+  else if(!calm())[...document.getElementById("outTable").tBodies[0].rows].slice(OUT_FIRST,OUT_FIRST+25).forEach(x=>x.animate([{opacity:0},{opacity:1}],{duration:T_IN,easing:EUI}));});
+function outList(rows,max){
+  const unk=rows.some(r=>r.o&&r.o.unk.length),two=(a,b)=>`<span class="lg">${a}</span><span class="sh">${b}</span>`; // 不明は、あるときだけ列を出す
+  let h=`<thead><tr><th>日付</th><th class="tl" colspan="2">合計</th><th><i></i>OUT</th>${LN_ORDER.map(t=>`<th>${two(TNAME[t],TNAME[t][0])}</th>`).join("")}${unk?"<th>不明</th>":""}<th class="f"><i></i>${two("連泊清掃","連清")}</th></tr></thead><tbody>`;
+  rows.forEach((r,i)=>{const w=wdOf(r.d),t=outTotal(r),n=r.o?r.o.n:0,c=(v,x)=>r.o?`<td class="${v?x||"":"z"}">${v}</td>`:`<td class="miss">―</td>`;
+    h+=`<tr class="${w===6?"we6":w===0?"we0":""}${w===1&&i?" mon":""}"><td class="d">${mdS(r.d)} <span class="w">${WD[w]}</span></td><td class="tot">${r.o||t?t:"―"}</td>`+
+      `<td class="bc">${t?`<div class="bar" style="--w:${(t/max).toFixed(3)}">${n?`<span style="--n:${n}"></span>`:""}${t-n?`<span class="f" style="--n:${t-n}"></span>`:""}</div>`:""}</td>`+
+      c(n)+LN_ORDER.map(k=>c(r.o?r.o.by[k]:0)).join("")+(unk?c(r.o?r.o.unk.length:0,"unk"):"")+`<td class="${r.f?"":"z"}">${r.f}</td></tr>`;});
+  return h+"</tbody>";}
 // 1日1行の表。合計＝OUT＋連泊清掃（OUTの部屋と重なる連泊清掃は数えない）
 function outTotal(r){const os=new Set(r.o?r.o.rooms:[]);return (r.o?r.o.n:0)+(X2.fullc[r.d]||[]).filter(no=>!os.has(no)).length;}
 function outGrid(rows,hl,pr){
@@ -1597,7 +1646,9 @@ document.getElementById("btnPrintOrder").addEventListener("click",async()=>{
 document.getElementById("lnHist").addEventListener("change",e=>{if(e.target.id==="lnHistSel"){lnHistSel=e.target.value;renderLnHist();}});
 document.getElementById("lnHist").addEventListener("click",e=>{if(e.target.id!=="lnHistPrint"||!X2.lin[lnHistSel])return;
   renderOrderPrint(lnHistSel);doPrint("order");renderOrderPrint();}); // 保存した版をそのまま印刷（保存し直さない）
-document.getElementById("btnPrintOut").addEventListener("click",()=>{if(!outPrRows().some(r=>r.o)){alert("この期間のOUT数はまだありません。");return;}renderOutPrint();doPrint("out");});
+document.getElementById("btnOutPr").addEventListener("click",()=>openSheet(document.getElementById("outPr")));
+document.getElementById("outPrClose").addEventListener("click",()=>closeSheet(document.getElementById("outPr")));
+document.getElementById("btnPrintOut").addEventListener("click",()=>{if(!outPrRows().some(r=>r.o)){alert("この期間のOUT数はまだありません。");return;}document.getElementById("outPr").close();renderOutPrint();doPrint("out");});
 
 // =====================================================================
 // クラウド保存（Google スプレッドシート＋Apps Script。cloud/apps-script.gs）
@@ -1885,8 +1936,8 @@ function applyTms(t){
     room(60,20,"303","連泊","")+tx(148,72,"ツA",15,'text-anchor="end"')+tx(176,60,"ベッド2台",18,B)+room(300,20,"302","連泊","")+tx(388,72,"トB",15,'text-anchor="end" font-weight="800"')+tx(416,60,"ベッド3台",18,B));
   // 隠しているタブの使い方
   const A='fill="var(--accent)"',box=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${f||"#fff"}" stroke="#a9a69f"/>`;
-  const day=(x,y,d,chip,out,on)=>`<rect x="${x}" y="${y}" width="96" height="70" rx="8" fill="#fff" stroke="${on?"var(--accent)":"#a9a69f"}" stroke-width="${on?4:1}"/>`+tx(x+10,y+25,d,19,B)+
-    (out?`<rect x="${x+46}" y="${y+8}" width="42" height="21" rx="4" fill="var(--gray)"/>`+tx(x+67,y+24,out,15,MB):"")+(chip?`<rect x="${x+7}" y="${y+39}" width="82" height="23" rx="4" fill="var(--sc)"/>`+tx(x+48,y+56,chip,15,MB+' fill="var(--sc-ink)"'):"");
+  const day=(x,y,d,chip,out,on)=>`<rect x="${x}" y="${y}" width="96" height="70" rx="8" fill="${chip?"var(--sc)":"#fff"}" stroke="${on?"var(--accent)":chip?"#7fabcf":"#a9a69f"}" stroke-width="${on?4:1}"/>`+tx(x+10,y+25,d,19,B)+
+    (out?tx(x+38,y+24,"OUT",11)+tx(x+66,y+24,out,16,B):"")+(chip?tx(x+10,y+56,chip,19,B+' fill="var(--sc-ink)"'):"");
   const upd=n=>H(n,"ホテルのパソコンが1時間ごとに読む")+svg(208,"TMSにログインしておくと、拡張機能が1時間ごとにOUTと連泊を読む。アイコンに赤い！が出たら、押してTMSにログインし直す",
     box(14,16,150,56)+tx(89,51,"TMSにログイン",17,MB)+ar(174,44,26)+`<circle cx="236" cy="44" r="24" fill="#fff" stroke="var(--accent)" stroke-width="3"/><path d="M236 29v15l10 7" fill="none" stroke="#262626" stroke-width="3" stroke-linecap="round"/>`+tx(306,50,"1時間ごと",17,MB)+ar(362,44,26)+box(400,16,126,56)+tx(463,51,"OUT・連泊",18,MB)+
     `<path d="M14 96h512" stroke="#c9c6bf" stroke-dasharray="4 5"/>`+`<rect x="60" y="118" width="60" height="60" rx="12" fill="#5a3320"/>`+tx(90,155,"SPI",20,MB+' fill="#fff"')+`<rect x="100" y="156" width="30" height="28" rx="6" fill="var(--danger)"/>`+tx(115,177,"!",21,MB+' fill="#fff"')+hand(82,170)+ar(170,148,60)+box(256,120,220,56)+tx(366,155,"もう一度ログイン",18,MB));
@@ -1897,7 +1948,7 @@ function applyTms(t){
    H(3,"その日の連泊表に自動で入る")+svg(112,"カレンダーに入れた部屋は、その日の連泊表で連泊清掃になる",
     day(76,20,"23","301")+ar(192,55,40)+tx(250,62,"12/23",20,B)+tx(306,62,"連泊表",18,B)+room(384,22,"301","連泊清掃","sc"))+
    H(4,"数字と色の意味")+svg(152,"カレンダーの右上の数字はその日のOUTの数。連泊 2/3は3泊のうち2泊目。グレーの部屋は連泊ではない",
-    day(14,14,"23","","9")+`<circle cx="81" cy="33" r="19" fill="none" stroke="var(--accent)" stroke-width="3"/>`+tx(62,112,"OUTの数",17,MB)+
+    day(14,14,"23","","9")+`<circle cx="85" cy="32" r="17" fill="none" stroke="var(--accent)" stroke-width="3"/>`+tx(62,112,"OUTの数",17,MB)+
     room(190,14,"302","連泊 2/3","")+tx(239,112,"3泊の",17,MB)+tx(239,136,"2泊目",17,MB)+
     room(378,14,"303","OUT","g")+tx(427,112,"連泊ではない部屋",17,MB))+upd(5);
   const cal3=(x,d,t,on)=>box(x,18,146,74,on?"var(--accent-bg)":"#fff")+tx(x+73,48,d,20,MB)+tx(x+73,76,t,18,MB+" "+A);
@@ -1906,27 +1957,27 @@ function applyTms(t){
    H(1,"夜に作って、次の日に発注する")+svg(112,"12月21日の夜に作り、12月22日にドライバーへ渡し、12月23日に納品される",
     cal3(14,"12/21 夜","作成")+ar(166,55,24)+cal3(197,"12/22","発注",1)+ar(349,55,24)+cal3(380,"12/23","納品"))+
    H(2,"黄色い欄に在庫を入れる")+svg(112,"夜勤のときの在庫を黄色い欄に入れると、発注数が自動で出る。発注数は手でも直せる",
-    tx(28,60,"シーツ S",19,B)+tx(196,28,"在庫",16,MB)+`<rect x="150" y="36" width="92" height="42" rx="6" fill="#fffbe6" stroke="#d9c98f"/>`+tx(196,64,"40",20,MB)+hand(232,72)+ar(272,57,40)+
-    tx(396,28,"発注数",16,MB)+`<rect x="350" y="36" width="92" height="42" rx="6" fill="#fffbe6" stroke="#d9c98f"/>`+tx(396,64,"60",20,MB))+
+    tx(20,64,"シーツ S",19,B)+tx(196,28,"在庫",16,MB)+`<rect x="116" y="36" width="160" height="42" rx="8" fill="var(--gray)" stroke="#a9a69f"/><rect x="156" y="36" width="80" height="42" fill="#fff3c4" stroke="#c9a94a"/>`+tx(136,64,"−",22,MB)+tx(196,64,"40",20,MB)+tx(256,64,"＋",20,MB)+hand(222,74)+ar(292,57,40)+
+    tx(396,28,"発注数",16,MB)+box(346,34,100,46)+tx(396,66,"60",26,MB))+
    H(3,"発注数の計算")+svg(196,`納品日と次の日の2日分、連泊分、${Math.round(LN_SPARE*10)}割の予備を足して、在庫と納品予定を引く`,
     sum(14,120,"12/23","使う分")+op(150,58,"＋")+sum(166,120,"12/24","使う分")+op(302,58,"＋")+sum(318,90,"連泊","使う分")+op(424,58,"＋")+sum(440,86,`${Math.round(LN_SPARE*10)}割`,"予備")+
     `<g transform="translate(0 92)">`+op(30,58,"−")+sum(50,130,"12/21 夜","在庫")+op(198,58,"−")+sum(216,130,"12/22","届く分")+op(366,58,"＝")+`<rect x="388" y="20" width="138" height="58" rx="8" fill="var(--accent)"/>`+tx(457,56,"発注数",21,MB+' fill="#fff"')+"</g>")+
    H(4,"発注書を印刷する")+svg(96,"発注書を印刷を押すと、データを読み直してから印刷する",pill(100,26,150,"発注書を印刷",1)+hand(234,52)+ar(274,46,40)+box(348,8,62,80)+tx(379,30,"発注書",14,MB)+`<path d="M358 42h42M358 54h42M358 66h42M358 78h26" stroke="#a9a69f" stroke-width="2"/>`)+upd(5);
   const orow=(y,d,n,o,f)=>`<path d="M100 ${y+12}h340" stroke="#ddd"/>`+tx(120,y,d,18,B)+tx(260,y,n,20,MB)+tx(330,y,o,18,'text-anchor="middle"')+tx(405,y,f,18,'text-anchor="middle"');
-  const od=(x,d,n,o)=>`<rect x="${x}" y="24" width="84" height="66" rx="8" fill="${o==="f"?"var(--bg)":"#fff"}" stroke="${o==="t"?"#262626":"#a9a69f"}" stroke-width="${o==="t"?3:1}" ${o==="f"?'stroke-dasharray="4 3"':""}/>`+tx(x+10,46,d,16)+tx(x+74,80,n,24,'text-anchor="end" font-weight="700"');
+  const od=(x,d,n,o)=>`<rect x="${x}" y="24" width="84" height="66" rx="8" fill="${o==="f"?"none":"#fff"}" stroke="#a9a69f" ${o==="f"?'stroke-dasharray="4 3"':""}/>`+(o==="t"?`<rect x="${x+6}" y="30" width="28" height="22" rx="5" fill="#262626"/>`:"")+tx(x+10,46,d,16,o==="t"?'fill="#fff"':"")+tx(x+74,80,n,24,'text-anchor="end" font-weight="700"');
   HELP.out=
-   H(1,"月ごとのOUT")+svg(128,"白は過ぎた日の実績、太い枠は今日、点線はこれからの予約。横棒はデータがない日",
+   H(1,"月ごとのOUT")+svg(128,"白は過ぎた日の実績、黒い数字は今日、点線はこれからの予約。横棒はデータがない日",
     od(60,"20","―")+od(172,"21","14")+od(284,"22","12","t")+od(396,"23","9","f")+tx(102,114,"データなし",15,MB)+tx(214,114,"実績",15,MB)+tx(326,114,"今日",15,MB)+tx(438,114,"予約",15,MB))+
    H(2,"合計は OUT と連泊清掃")+svg(150,"合計はOUTと連泊清掃を足した部屋数。横棒はまだデータがない日",
-    `<g transform="translate(-50 0)">`+box(90,10,360,130)+tx(260,34,"合計",16,MB)+tx(330,34,"OUT",16,MB)+tx(405,34,"連泊清掃",16,MB)+orow(64,"12/23 水","11","9","2")+orow(96,"12/24 木","14","14","0")+orow(128,"12/25 金","1","―","1").replace(/<path[^>]*>/,"")+
+    `<g transform="translate(-50 0)">`+box(90,10,360,130)+tx(260,34,"合計",16,MB)+`<rect x="297" y="21" width="13" height="13" rx="3" fill="var(--out)"/><rect x="356" y="21" width="13" height="13" rx="3" fill="#7fabcf"/>`+tx(330,34,"OUT",16,MB)+tx(405,34,"連泊清掃",16,MB)+orow(64,"12/23 水","11","9","2")+orow(96,"12/24 木","14","14","0")+orow(128,"12/25 金","1","―","1").replace(/<path[^>]*>/,"")+
     `<circle cx="330" cy="122" r="13" fill="none" stroke="var(--accent)" stroke-width="3"/>`+tx(462,128,"データなし",17,B)+"</g>")+
-   H(3,"期間を選んで印刷する")+svg(96,"印刷する期間を選んで印刷を押す",box(40,24,130,44)+tx(105,53,"12/22",20,MB)+tx(190,53,"〜",20,MB)+box(210,24,130,44)+tx(275,53,"1/21",20,MB)+ar(354,46,30)+pill(400,26,100,"印刷",1)+hand(484,54))+
+   H(3,"期間を選んで印刷する")+svg(96,"印刷を押し、期間を選んで、もう一度印刷を押す",pill(14,26,90,"印刷",1)+hand(90,54)+ar(118,46,24)+box(156,24,110,44)+tx(211,53,"12/22",20,MB)+tx(283,53,"〜",20,MB)+box(300,24,110,44)+tx(355,53,"1/21",20,MB)+ar(420,46,20)+pill(450,26,80,"印刷",1)+hand(516,54))+
    H(4,"読み取りの記録を見る")+svg(110,"右上の最終取込を押すと、何時に読んだか、成功か失敗かが出る",tx(110,56,"最終取込 12/22 10:50",18,MB)+`<path d="M22 64h176" stroke="#a9a69f"/>`+hand(176,58)+ar(222,50,34)+box(276,8,230,94)+tx(292,42,"10:50",18,B)+tx(364,42,"成功",18,B+" fill=\"var(--ok)\"")+tx(292,82,"9:50",18,B)+tx(364,82,"失敗",18,B+" fill=\"var(--danger)\""))+upd(5);
   const d=document.getElementById("helpDlg"),hb=document.getElementById("helpBody");
   document.querySelectorAll(".helpb").forEach(b=>b.addEventListener("click",()=>{hb.innerHTML=HELP[LITE?"make":X2.tab]||HELP.make;openSheet(d);d.scrollTop=0;}));
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.7.4";
+const APP_VER="1.8";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
