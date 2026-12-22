@@ -50,6 +50,7 @@
 - 見本データ（`DEMO`）：sessionStorage の印が "3"／"4" のとき。localStorage のキーに `-demo` を付けて本物と分け、拡張機能・同期・`storeTake` は止める。
 - 画面の決まり（v1.7）：OUT清掃＝濃い色、空室＝点線だけ、部屋にはタイプ（トA など、`TLAB`）を必ず出す。角は8px、塗りつぶしのボタンは「印刷」だけ。ボタンを画面の下に固定しない（iPhone のアドレスバーとぶつかる。陳さんの希望で v1.7.4 でやめた）。画面用のCSSはPDFにも入るので、印刷用のクラス名とぶつけない。
 - 画面を直すときは smooth-table-motion・modern-web-guidance・frontend-design の3つの skill を使う（ユーザーの希望）。色の決まりは上のとおり。
+- タブの行は低く、1行に収める（v1.21、陳さんの希望）。押せる広さは `::before` で外へ広げてある。タブを足す・名前を長くするときは幅320pxで1行に入るか確かめる。
 - 動き：script の先頭にまとめてある（`rollTo`・`reveal`・`openSheet`/`closeSheet`・`flipStaffs`）。小窓は `.sht` で、`close()` を直接呼ばず `closeSheet()`。
 - 印刷用の中身は `printSoon()` で少しあとに作る。印刷の処理の前には必ず `printNow()`。
 - 1ファイル・ライブラリなしを保つ。印刷は A4 縦・白黒。

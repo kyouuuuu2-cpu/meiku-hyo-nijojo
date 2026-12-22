@@ -43,8 +43,9 @@ button{touch-action:manipulation;transition:transform var(--t-fb),background-col
 header.top{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header.top h1{font-size:24px;margin:0;letter-spacing:.05em}
 /* 左上のSPIアイコン。5回続けて押すと、隠しているタブが出る・もう一度5回で隠れる */
-.logo{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:10px;overflow:hidden;background:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.logo img{display:block;width:100%;height:100%;pointer-events:none}
+.logo{position:relative;flex:none;width:30px;height:30px;padding:0;border:0;background:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.logo img{display:block;width:100%;height:100%;border-radius:7px;pointer-events:none}
+.logo::before,nav.tabs .tb::before,nav.tabs .tmsw button::before{content:"";position:absolute;inset:-7px -4px} /* 見た目は低く、押せる広さは残す */
 .date{display:flex;align-items:center;gap:6px;font-size:16px}
 .date input{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
 /* 使い方：「？」ボタン → 絵の説明（helpDlg） */
@@ -197,15 +198,13 @@ body.ro #btnReset,body.ro #addStaff,body.ro #autoAs,body.ro #clrAs{opacity:.4}
 
 /* ---------- タブ ---------- */
 /* タブ：いまのタブ＝黒の太字＋焦糖色の短い線（renga と同じ） */
-nav.tabs{max-width:1280px;margin:0 auto 12px;display:flex;align-items:center;gap:2px 18px;flex-wrap:wrap;border-bottom:1px solid rgba(0,0,0,.07)}
-nav.tabs .tb{position:relative;font:inherit;font-size:15px;font-weight:600;padding:10px 2px 11px;border:0;background:none;color:var(--sub);cursor:pointer}
+nav.tabs{max-width:1280px;margin:0 auto 10px;display:flex;align-items:center;gap:2px 18px;flex-wrap:wrap}
+nav.tabs .tb{position:relative;font:inherit;font-size:15px;line-height:1.3;font-weight:600;white-space:nowrap;padding:5px 0 8px;border:0;background:none;color:var(--sub);cursor:pointer}
 nav.tabs .tb[aria-selected="true"]{color:var(--ink);font-weight:800}
-nav.tabs .tb[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:3px;width:24px;height:3px;margin-left:-12px;border-radius:2px;background:var(--accent);transform:translateX(var(--ux,0px))}
-nav.tabs .logo{margin-bottom:6px}
-@media (min-width:601px){nav.tabs .tb br{display:none}} /* 長い名前はスマホだけ2行 */
+nav.tabs .tb[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:1px;width:20px;height:3px;margin-left:-10px;border-radius:2px;background:var(--accent);transform:translateX(var(--ux,0px))}
 nav.tabs .tmsw:not(:has(>:not([hidden],:empty))){display:none} /* 出すものがないときは場所を取らない */
 nav.tabs .tmsw{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-nav.tabs .tmsat,nav.tabs #btnDemo{font:inherit;font-size:14px;min-height:44px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--sub);font-variant-numeric:tabular-nums}
+nav.tabs .tmsat,nav.tabs #btnDemo{font:inherit;position:relative;font-size:14px;min-height:30px;padding:0 4px;border:0;border-radius:8px;background:none;color:var(--sub);font-variant-numeric:tabular-nums}
 nav.tabs button.tmsat:not(:disabled),nav.tabs #btnDemo{cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 /* 見本データ */
 .demobar{display:flex;align-items:center;gap:12px;background:var(--accent);color:#fff;border-radius:8px;padding:4px 6px 4px 14px;font-weight:700;margin-bottom:12px}
@@ -239,13 +238,13 @@ nav.tabs button.tmsat:not(:disabled),nav.tabs #btnDemo{cursor:pointer;text-decor
 .logs li.dh{display:block;border:0;padding-top:14px;min-height:0;font-weight:800}
 .logs .ok{color:var(--ok);font-weight:700} .logs .ng{color:var(--danger);font-weight:700} .logs .k{color:var(--sub);font-size:14px}
 .logn{font-size:16px;margin:0 0 4px} .logn b{font-size:34px;font-weight:800;margin-right:3px;font-variant-numeric:tabular-nums} .logn span{margin-left:16px}
-nav.tabs .cst{font:inherit;font-size:12px;padding:5px 10px;border-radius:14px;border:1px solid var(--line);background:var(--paper);color:var(--sub);cursor:pointer;white-space:nowrap}
+nav.tabs .cst{position:relative;font:inherit;font-size:12px;padding:5px 10px;border-radius:14px;border:1px solid var(--line);background:var(--paper);color:var(--sub);cursor:pointer;white-space:nowrap}
 nav.tabs .cst.ok{color:var(--ok);border-color:#c5d3c9}
 nav.tabs .cst.bad{color:#fff;background:var(--danger);border-color:var(--danger);font-weight:700}
 nav.tabs .cst.wait{color:#8a6d1f;border-color:#e3cf8f;background:#fff8e6}
 nav.tabs #btnTms{font:inherit;font-size:15px;font-weight:700;border-radius:8px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
 nav.tabs #btnTms:disabled{opacity:.6;cursor:default}
-nav.tabs #btnTms{display:inline-flex;align-items:center;gap:6px;padding:0 14px;min-width:46px;min-height:44px;justify-content:center}
+nav.tabs #btnTms{display:inline-flex;align-items:center;gap:6px;padding:0 14px;position:relative;min-width:46px;min-height:32px;justify-content:center}
 nav.tabs #btnTms svg{width:22px;height:22px;display:block}
 nav.tabs #btnTms .n{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 nav.tabs #btnTms svg{width:18px;height:18px}
@@ -415,11 +414,15 @@ table.om .sh{display:none}
 @media (max-width:600px){
   body{--pl:max(12px,env(safe-area-inset-left,0px));--pr:max(12px,env(safe-area-inset-right,0px))}
   /* タブ：1行に並べる。Log だけ短い（長い名前は2行に） */
-  nav.tabs{display:grid;grid-template-columns:44px repeat(5,auto);justify-content:space-between;gap:0 4px;align-items:end}
-  nav.tabs .tb{font-size:clamp(11.5px,3.5vw,13.5px);line-height:1.3;padding:8px 0 12px;min-width:30px;word-break:keep-all;min-height:44px}
-  html.lite nav.tabs{display:flex;justify-content:flex-start;gap:0 clamp(14px,6vw,26px)}
-  html.lite nav.tabs .tb{font-size:clamp(13px,4vw,15px);white-space:nowrap} html.lite nav.tabs .tb br{display:none}
-  nav.tabs .tmsw{grid-column:1/-1;margin-left:0;justify-content:flex-end;padding:6px 0 8px;border-top:1px solid rgba(0,0,0,.05)}
+  body{padding-top:8px}
+  nav.tabs{justify-content:space-between;gap:0 6px;margin-bottom:8px}
+  nav.tabs .logo{width:28px;height:28px}
+  nav.tabs .tb{font-size:clamp(11px,3.4vw,13.5px)}
+  html.lite nav.tabs{justify-content:flex-start;gap:0 clamp(14px,5vw,22px)}
+  html.lite nav.tabs .tb{font-size:clamp(13px,3.8vw,15px)}
+  nav.tabs .tmsw{flex:1 0 100%;margin-left:0;justify-content:flex-end;gap:4px 12px}
+  nav.tabs .cst{padding:0;border:0;background:none;border-radius:4px} nav.tabs .cst:is(.bad,.wait){padding:2px 8px}
+  nav.tabs .tmsat,nav.tabs #btnDemo{font-size:12px;min-height:24px;padding:0}
   header.top{gap:8px}
   header.top h1{font-size:20px}
   header.top .date{flex:1 1 0;min-width:112px}
@@ -659,10 +662,10 @@ table.om .sh{display:none}
 </head>
 <body>
 <nav class="tabs" role="tablist">
-  <button type="button" class="logo" aria-label="SPI"><img src="icons/icon.svg" alt="" width="44" height="44"></button>
+  <button type="button" class="logo" aria-label="SPI"><img src="icons/icon.svg" alt="" width="30" height="30"></button>
   <button class="tb" type="button" role="tab" id="t-make" aria-controls="p-make" data-tab="make">連泊表</button>
-  <button class="tb" type="button" role="tab" id="t-linen" aria-controls="p-linen" data-tab="linen" hidden>リネン<br>発注</button>
-  <button class="tb" type="button" role="tab" id="t-full" aria-controls="p-full" data-tab="full">連泊清掃<br>記録</button>
+  <button class="tb" type="button" role="tab" id="t-linen" aria-controls="p-linen" data-tab="linen" hidden>リネン発注</button>
+  <button class="tb" type="button" role="tab" id="t-full" aria-controls="p-full" data-tab="full">連泊清掃記録</button>
   <button class="tb" type="button" role="tab" id="t-out" aria-controls="p-out" data-tab="out">OUT数</button>
   <button class="tb" type="button" role="tab" id="t-log" aria-controls="p-log" data-tab="log" lang="en">Log</button>
   <div class="tmsw"><button id="cloudSt" class="cst" type="button" aria-haspopup="dialog"></button><button type="button" id="btnDemo" hidden>見本データ</button><button type="button" class="tmsat" id="tmsAt" disabled></button><button id="btnTms" type="button"></button></div>
@@ -2455,7 +2458,7 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.20";
+const APP_VER="1.21";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
