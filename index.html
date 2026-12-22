@@ -400,8 +400,8 @@ table.om td.miss{color:#c3c8c5}
   body:has(#p-make:not([hidden])){padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   html:has(#p-make:not([hidden])){scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
   .sumv::after{content:"";position:fixed;z-index:5;left:0;right:0;bottom:0;height:calc(70px + env(safe-area-inset-bottom,0px));background:var(--paper);border-top:1px solid var(--line)}
-  #btnPrint,.staffhead #btnPrintSt{position:fixed;z-index:6;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(50% - 16px);min-width:0;min-height:50px;font-size:16px}
-  #btnPrint{left:12px} .staffhead #btnPrintSt{right:12px;padding:0 6px}
+  #btnPrint,.staffhead #btnPrintSt{position:fixed;z-index:6;bottom:calc(10px + env(safe-area-inset-bottom,0px));min-width:0;min-height:50px;font-size:clamp(13px,4vw,16px);white-space:nowrap}
+  #btnPrint{left:12px;width:calc(38% - 16px)} .staffhead #btnPrintSt{right:12px;width:calc(62% - 16px);padding:0 6px}
   /* 連泊清掃カレンダー：OUT数は日付の下に（日付と重ならない） */
   .cal{gap:4px}
   @media (max-width:360px){.lgd li{font-size:10px;gap:3px} .lgd b{font-size:13px} .lgd i{width:11px;height:11px}}
@@ -634,7 +634,7 @@ table.om td.miss{color:#c3c8c5}
   </div>
   <div class="floors" id="floors"></div>
   <div class="staffwrap">
-    <div class="staffhead"><h3>メイクスタッフ用</h3><span class="un" id="unas"></span><span class="un" id="cpTot"></span><button type="button" id="addStaff">＋スタッフ追加</button><button type="button" id="autoAs">自動割当</button><button type="button" id="clrAs">割当クリア</button><button type="button" id="btnPrintSt" class="pst">メイクスタッフ用印刷</button></div>
+    <div class="staffhead"><h3>メイクスタッフ用</h3><span class="un" id="unas"></span><span class="un" id="cpTot"></span><button type="button" id="addStaff">＋スタッフ追加</button><button type="button" id="autoAs">自動割当</button><button type="button" id="clrAs">割当クリア</button><button type="button" id="btnPrintSt" class="pst">「メイクスタッフ用」印刷</button></div>
     <div class="staffs" id="staffs"></div>
   </div>
 
@@ -1875,7 +1875,7 @@ function applyTms(t){
    H(4,"印刷した紙の見かた")+svg(222,"メイク表：グレーはOUT清掃、グレーに丸は連泊清掃、バツは空室、白は連泊。メイクスタッフ用：太い枠が自分の部屋",
     `<rect x="14" y="12" width="250" height="198" fill="#fff" stroke="#a9a69f"/>`+tx(139,38,"印刷",18,MB)+
     [["301",1,"","OUT清掃"],["303",1,"o","連泊清掃"],["305",0,"x","空室"],["307",0,"","連泊"]].map((a,i)=>cell(28,50+i*39,a[0],a[1],a[2])+tx(134,75+i*39,a[3],18,B)).join("")+
-    `<rect x="278" y="12" width="248" height="198" fill="#fff" stroke="#a9a69f"/>`+tx(402,38,"メイクスタッフ用印刷",18,MB)+
+    `<rect x="278" y="12" width="248" height="198" fill="#fff" stroke="#a9a69f"/>`+tx(402,38,"「メイクスタッフ用」印刷",18,MB)+
     cell(294,66,"301",1,"",1)+tx(400,91,"自分の部屋",18,B)+
     `<g opacity=".5"><rect x="294" y="130" width="92" height="36" fill="#eee" stroke="#aaa" stroke-dasharray="2 3"/>${tx(302,155,"302",18)}</g>`+tx(400,155,"ほかの人",18,B))+
    H(5,"日付とリセット")+svg(128,"日付を変えるとその日の表になる。過去の日は見るだけ。リセットは2回押すと全部消える",
@@ -1928,7 +1928,7 @@ function applyTms(t){
   document.querySelectorAll(".helpb").forEach(b=>b.addEventListener("click",()=>{hb.innerHTML=HELP[LITE?"make":X2.tab]||HELP.make;openSheet(d);d.scrollTop=0;}));
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.7";
+const APP_VER="1.7.1";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
