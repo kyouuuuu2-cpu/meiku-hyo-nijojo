@@ -21,6 +21,18 @@
   - ログインは本人がする。拡張は ID・パスワードに触らない。
 - リネン発注：数の式は「全部シングルベッド」に直したが、発注単位・固定数・納品の流れは四条堀川のまま（未確認）。発注書の店名の○は「二条城前駅」（陳さんに確認済み）。
 
+## Windows プログラム（app/、試用版）
+店のパソコンに常駐して TMS を読む Electron のプログラム。拡張機能の代わりにするためのもの。今は読んで表示するだけで、メイク表のページとはまだつながっていない。
+- 読み方は拡張機能と同じ（`src/read-in-page.js` は `tms-ext/background.js` の `readInPage` の写し）。見えないウィンドウで読む。ログインは本人が TMS の画面でする。ID・パスワード・お客様の名前には触らない。
+- TMS の期限のない cookie は30日残す（`src/tms.js` の `setup`）。残さないと、自動更新で再起動するたびにログインが切れる。
+- データ：`%APPDATA%\MeikuHyo` の `days.json`・`status.json`・`log.json`・`boot.json`。`Store` の "days" / "log" イベントが、次の段階（Google の表・スマホとの同期・操作の記録）のつなぎ目。
+- 管理（SPIアイコンを5回）：ログイン・ログアウト・更新・前の版に戻す・終了・記録。兼職の人が押さないように、ふだんの画面には出さない（ユーザーの希望）。PIN はまだない。
+- 版：`app/package.json` の version は使わない。`.github/workflows/app.yml` が `0.1.<実行番号>` を付け、main に入ると Releases（`app-v0.1.N`）に出す。プログラムは Releases の **latest** を見るので、このリポジトリでほかの Release を latest にしない。Release を消すと、その版には戻せなくなる。
+- 前の版に戻すと、戻す前の版は `boot.json` の `skip` に入り、それより新しい版が出るまで自動では入れない。
+- `src/boot.js`：起動して1分もたずに落ちることが3回続いたら、4回目に、直った新しい版か前に動いた版を入れる。`boot.js`・`updater.js`・`core.js`・`files.js`・`config.js` が壊れると働かないので、小さく保つ。
+- テスト：`cd app && npm ci && node node_modules/electron/install.js`、`npm test`、`xvfb-run -a npm run e2e`（にせの TMS）。`npm run e2e:update` は本物のインストーラーで更新と戻しを通す（Actions の Windows だけ）。
+- **未検証**：本物の TMS での読み取り、ログインが何時間もつか、同じ ID で Chrome と同時にログインできるか。
+
 ## 作業の注意
 - 読み取りに失敗したら `retry` アラームで10分後にやり直す（続けて5回まで。6時をまたぐときは2分後）。記録は `chrome.storage.local` の `log`（7日分）。ページの「最終取込」を押すと見られる。
 - 見本データ（`DEMO`）：sessionStorage の印が "3"／"4" のとき。localStorage のキーに `-demo` を付けて本物と分け、拡張機能・クラウド・`storeTake` は止める。

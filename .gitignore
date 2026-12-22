@@ -7,3 +7,8 @@ _preview.html
 
 # アイコンは公開する（上の *.png の例外）
 !icons/*.png
+
+# Windows プログラム
+node_modules/
+app/dist/
+!app/assets/*.png
