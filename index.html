@@ -20,16 +20,18 @@
   --danger:#A65E4E;
   --font:"Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP","Meiryo",system-ui,sans-serif;
   color-scheme:light;
-  /* 動き：押した反応は .15s、出るときは .36s、消えるときは .22s。曲線は1つだけ */
-  --e-ui:cubic-bezier(.3,.75,.1,1); --t-fb:.15s; --t-in:.36s; --t-out:.22s;
+  /* 動き：押した反応は .15s、出るときは .36s、消えるときは .22s。小窓（.sht）は大きく動くので短め（.24s / .16s）。曲線は1つだけ */
+  --e-ui:cubic-bezier(.3,.75,.1,1); --t-fb:.15s; --t-in:.36s; --t-out:.22s; --t-sin:.24s; --t-sout:.16s;
 }
-@media (prefers-reduced-motion:reduce){:root{--t-in:.01s;--t-out:.01s}}
+@media (prefers-reduced-motion:reduce){:root{--t-in:.01s;--t-out:.01s;--t-sin:.01s;--t-sout:.01s}}
 html.still *,html.still *::before,html.still *::after{transition:none!important;animation:none!important} /* 最初の表が出るまでは動かさない */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
+html.zoomed body{touch-action:manipulation} /* 拡大しているときは、横にも動かして見られるように */
+html.sliding,html.sliding body{overflow-x:clip} html.sliding body{position:relative} /* 横に動いている間、となりのページで画面の幅が広がらないように。html にも付けないと body で切れない */
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;
-  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;touch-action:pan-y pinch-zoom; /* 横はタブの切り替え（swipe） */
   padding:12px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
 /* ボタンは押すと少し縮む。焦点の枠はキーボード操作のときだけ */
 button{touch-action:manipulation;transition:transform var(--t-fb),background-color var(--t-fb),border-color var(--t-fb),color var(--t-fb),opacity var(--t-fb)}
@@ -44,15 +46,15 @@ header.top h1{font-size:24px;margin:0;letter-spacing:.05em}
 .logo img{display:block;width:100%;height:100%;pointer-events:none}
 .date{display:flex;align-items:center;gap:6px;font-size:16px}
 .date input{font:inherit;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
-/* 使い方：「！」ボタン → 絵の説明（helpDlg） */
+/* 使い方：「？」ボタン → 絵の説明（helpDlg） */
 .helpb{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid transparent;background:var(--gray);color:var(--ink);font:inherit;font-size:19px;font-weight:800;line-height:1;padding:0;display:grid;place-items:center;cursor:pointer}
 /* 小窓（.sht）：スマホは下から、広い画面の使い方は右からすべって出る。閉じるときも動くように closeSheet() で閉じる */
 .sht{--from:translateY(100%);position:fixed;inset:auto 0 0 0;width:100%;max-width:none;max-height:88dvh;margin:0 auto;border:0;padding:0;border-radius:18px 18px 0 0;overflow:auto;
-  background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px rgba(0,0,0,.08);transform:var(--from);transition:transform var(--t-in) var(--e-ui)}
+  background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px rgba(0,0,0,.08);transform:var(--from);transition:transform var(--t-sin) var(--e-ui)}
 .sht[open]:not([data-closing]){transform:none}
 @starting-style{.sht[open]:not([data-closing]){transform:var(--from)}}
-.sht[data-closing]{transition-duration:var(--t-out)}
-.sht::backdrop{background:rgba(20,25,23,0);transition:background-color var(--t-in)}
+.sht::backdrop{background:rgba(20,25,23,0);transition:background-color var(--t-sin)}
+.sht[data-closing],.sht[data-closing]::backdrop{transition-duration:var(--t-sout)}
 .sht[open]:not([data-closing])::backdrop{background:rgba(20,25,23,.35)}
 @starting-style{.sht[open]:not([data-closing])::backdrop{background:rgba(20,25,23,0)}}
 /* 小窓の上でスクロールしても、後ろの表は動かさない */
@@ -196,7 +198,7 @@ body.ro #btnReset,body.ro #addStaff,body.ro #autoAs,body.ro #clrAs{opacity:.4}
 nav.tabs{max-width:1280px;margin:0 auto 12px;display:flex;align-items:center;gap:2px 18px;flex-wrap:wrap;border-bottom:1px solid rgba(0,0,0,.07)}
 nav.tabs .tb{position:relative;font:inherit;font-size:15px;font-weight:600;padding:10px 2px 11px;border:0;background:none;color:var(--sub);cursor:pointer}
 nav.tabs .tb[aria-selected="true"]{color:var(--ink);font-weight:800}
-nav.tabs .tb[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:3px;width:24px;height:3px;margin-left:-12px;border-radius:2px;background:var(--accent)}
+nav.tabs .tb[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:3px;width:24px;height:3px;margin-left:-12px;border-radius:2px;background:var(--accent);transform:translateX(var(--ux,0px))}
 nav.tabs .logo{margin-bottom:6px}
 @media (min-width:601px){nav.tabs .tb br{display:none}} /* 長い名前はスマホだけ2行 */
 nav.tabs .tmsw:not(:has(>:not([hidden],:empty))){display:none} /* 出すものがないときは場所を取らない */
@@ -398,7 +400,7 @@ table.om .bar{display:flex;gap:2px;width:calc(100%*var(--w));height:14px} table.
 table.om td.z{color:#a9a69f} table.om td.unk{color:var(--danger);font-weight:700} table.om td.miss{color:var(--sub)}
 table.om .sh{display:none}
 .more{display:block;width:100%;margin-top:10px}
-.lnwrap{overflow-x:auto}
+.lnwrap{overflow-x:auto} .lnwrap.fit{touch-action:pan-y pinch-zoom} /* 横にはみ出していなければ、ここでもスワイプでタブを切り替える */
 @media (max-width:900px){.lnwrap{container:lnw/inline-size}} /* 1列のとき（幅が決まっているとき）だけ */
 /* ---------- スマホ（幅600px以下） ---------- */
 @media (max-width:600px){
@@ -406,6 +408,8 @@ table.om .sh{display:none}
   /* タブ：1行に並べる。Log だけ短い（長い名前は2行に） */
   nav.tabs{display:grid;grid-template-columns:44px repeat(5,auto);justify-content:space-between;gap:0 4px;align-items:end}
   nav.tabs .tb{font-size:clamp(11.5px,3.5vw,13.5px);line-height:1.3;padding:8px 0 12px;min-width:30px;word-break:keep-all;min-height:44px}
+  html.lite nav.tabs{display:flex;justify-content:flex-start;gap:0 clamp(14px,6vw,26px)}
+  html.lite nav.tabs .tb{font-size:clamp(13px,4vw,15px);white-space:nowrap} html.lite nav.tabs .tb br{display:none}
   nav.tabs .tmsw{grid-column:1/-1;margin-left:0;justify-content:flex-end;padding:6px 0 8px;border-top:1px solid rgba(0,0,0,.05)}
   header.top{gap:8px}
   header.top h1{font-size:20px}
@@ -691,10 +695,9 @@ table.om .sh{display:none}
 <div class="panel" id="p-make">
 <div class="app">
   <header class="top">
-    <button type="button" class="logo" aria-label="SPI"><img src="icons/icon.svg" alt="" width="44" height="44"></button>
     <h1>連泊表</h1>
     <label class="date"><span>日付</span> <input type="date" id="date"></label>
-    <button type="button" class="helpb" id="btnHelp" aria-label="使い方" aria-haspopup="dialog">！</button>
+    <button type="button" class="helpb" id="btnHelp" aria-label="使い方" aria-haspopup="dialog">？</button>
     <div class="pastbar" id="pastBar" hidden></div>
     <div class="syncbar" id="syncBar" role="status" hidden><b></b><button type="button" id="syncRetry">つなぎ直す</button></div>
   </header>
@@ -739,7 +742,7 @@ table.om .sh{display:none}
 <div class="panel" id="p-linen" hidden><div class="pnl">
   <div class="row"><h2>リネン発注</h2>
     <label><span class="lb">発注日</span><input type="date" id="lnDate"></label>
-    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">！</button></div>
+    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
   <p class="note" id="lnInfo"></p>
   <div class="sumv">
     <div class="ftot"><span class="pre">在庫 未入力</span><b id="lnLeft">0</b><small>品目</small></div>
@@ -758,7 +761,7 @@ table.om .sh{display:none}
 <!-- ② 連泊清掃 -->
 <div class="panel" id="p-full" hidden><div class="pnl">
   <div class="row"><h2>連泊清掃カレンダー</h2>
-    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">！</button></div>
+    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
   <div class="sumv">
     <div class="ftot"><b id="calN">0</b><small>室</small></div>
     <div class="calhd"><button type="button" id="calPrev" aria-label="前の月">‹</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="次の月">›</button></div>
@@ -773,7 +776,7 @@ table.om .sh{display:none}
 <!-- ③ 1か月のOUT数 -->
 <div class="panel" id="p-out" hidden><div class="pnl">
   <div class="row"><h2>OUT数</h2>
-    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">！</button></div>
+    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
   <div class="sumv">
     <div class="ftot"><span class="pre" id="otDay"></span><b id="otN">0</b><small>室</small></div>
     <div class="oday"><span class="otyp" id="otT"></span><div class="orooms" id="otR"></div></div>
@@ -796,7 +799,7 @@ table.om .sh{display:none}
 <!-- ④ 操作ログ -->
 <div class="panel" id="p-log" hidden><div class="pnl logp">
   <div class="row"><h2 lang="en">Log</h2>
-    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">！</button></div>
+    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
   <label class="dev">この端末の名前<input id="devName" type="text" maxlength="20" autocomplete="off"></label>
   <div class="fbox pwa" id="histBody"></div>
 </div></div>
@@ -920,7 +923,8 @@ const hasExt=()=>!DEMO&&!!document.documentElement.dataset.tmsExt;
 var REVK="makehyo-nijojo-rev"+DK,myRev="",staleR=false;
 try{myRev=localStorage.getItem(REVK)||"";}catch(e){}
 function staleReload(){if(staleR)return;staleR=true;keepFull();location.reload();}
-function keepFull(){try{if(!LITE)sessionStorage.setItem(FULLKEY,DEMO?"4":"2");}catch(e){}} // ページが自分で読み込み直すときは、出したままにする
+const KEEPTAB=(()=>{try{const k=sessionStorage.getItem(FULLKEY+"-tab");sessionStorage.removeItem(FULLKEY+"-tab");return k;}catch(e){return null;}})();
+function keepFull(){try{sessionStorage.setItem(FULLKEY+"-tab",X2.tab);if(!LITE)sessionStorage.setItem(FULLKEY,DEMO?"4":"2");}catch(e){}} // ページが自分で読み込み直すときは、出したまま・見ていたタブのままにする
 function lsOk(){if(staleR)return false;try{if((localStorage.getItem(REVK)||"")!==myRev){staleReload();return false;}}catch(e){}return true;}
 function lsBump(){myRev=Date.now().toString(36)+Math.random().toString(36).slice(2,6);try{localStorage.setItem(REVK,myRev);}catch(e){}}
 window.addEventListener("storage",e=>{ // ほかのタブが保存した：見ているタブなら読み直す（入力中なら次に書くときに）
@@ -1311,7 +1315,7 @@ function dayView(d){const st=staysOn(d);
 // v3.25：リネン発注は全員に表示（v3.12.1〜v3.24 は隠していた。v3.19〜は ?linen を付けたタブだけ）。また隠すときは true にする
 const HIDE_LINEN=false;
 document.getElementById("t-linen").hidden=HIDE_LINEN;
-// v3.30：連泊表だけにする（LITE）。ほかのタブ・拡張機能（TMS）のデータ更新を止める（同期は動く）。コードは残してあるので、左上のSPIアイコンを5回続けて押すと、全部出る（もう一度5回か、ページの更新で隠れる）
+// v3.30：連泊表だけにする（LITE。v1.16 から連泊清掃カレンダーも出す）。ほかのタブ・拡張機能（TMS）のデータ更新を止める（同期は動く）。コードは残してあるので、左上のSPIアイコンを5回続けて押すと、全部出る（もう一度5回か、ページの更新で隠れる）
 const LITE=!FULLNOW;
 let logoN=0,logoT=0;
 document.querySelectorAll(".logo").forEach(b=>b.addEventListener("click",()=>{
@@ -1320,21 +1324,117 @@ document.querySelectorAll(".logo").forEach(b=>b.addEventListener("click",()=>{
   if(LITE)try{sessionStorage.setItem(FULLKEY,"1");}catch(e){return;}
   history.scrollRestoration="manual"; // 読み込み直したら一番上から。出てきたタブが見えるように
   location.reload();})); // 入力はそのつど保存しているので、読み込み直しても消えない
-document.querySelector(LITE?"nav.tabs .logo":"header.top .logo").hidden=true; // アイコンはいつも左上に1つ
-if(LITE)document.querySelector("nav.tabs").hidden=true; // タブ・同期の表示・データ更新のボタンをまとめて隠す
-const TABS=LITE?["make"]:["make",...(HIDE_LINEN?[]:["linen"]),"full","out",...(DEMO?[]:["log"])]; // 見本データのときは記録がない
+// ふだん見えるのは連泊表と連泊清掃カレンダー（v1.16）。ほかのタブ・同期の表示・データ更新のボタンは隠す
+document.documentElement.classList.toggle("lite",LITE);
+if(LITE){document.querySelector("nav.tabs .tmsw").hidden=true;for(const k of ["linen","out"])document.getElementById("t-"+k).hidden=true;}
+const TABS=LITE?["make","full"]:["make",...(HIDE_LINEN?[]:["linen"]),"full","out",...(DEMO?[]:["log"])]; // 見本データのときは記録がない
 document.getElementById("t-log").hidden=!TABS.includes("log");
-function showTab(k){if(!TABS.includes(k))k="make";X2.tab=k;saveX();if(typeof fov!=="undefined")closeFov();
+const paneOf=k=>document.getElementById("p-"+k),tabOf=k=>document.getElementById("t-"+k);
+// drag＝指で横に動かして離したとき {v:速さ}。先に中身を切り替えてから、見た目だけ動かす
+function showTab(k,drag){
+  if(!TABS.includes(k))k="make";
+  const prev=X2.tab,same=prev===k||!TABS.includes(prev),old=same?null:paneOf(prev),neu=paneOf(k);
+  const mv=old&&!calm()&&!old.hidden,xo=mv?paneX(old):0,xn=mv&&!neu.hidden?paneX(neu):null,box=mv?paneBox(old):null,y0=scrollY,ux=mv?lineX(prev):0;
+  if(!same||!paneAn.length)paneReset(k);
+  X2.tab=k;saveX();if(typeof fov!=="undefined")closeFov();
   document.querySelectorAll("nav.tabs .tb").forEach(b=>{const on=b.dataset.tab===k;b.setAttribute("aria-selected",on?"true":"false");b.tabIndex=on?0:-1;});
-  for(const t of TABS)document.getElementById("p-"+t).hidden=t!==k;
-  renderTabs();logTab(k==="log");}
+  renderTabs();logTab(k==="log");
+  if(same||!LIVE)return;
+  if(y0>paneTop(neu))scrollTo(0,paneTop(neu)); // 下まで見ていたときは、次のタブの頭から
+  if(!mv)return;
+  const dir=TABS.indexOf(k)>TABS.indexOf(prev)?1:-1,wide=!drag&&pageW()>900,D=wide?40:pageW(),from=xn==null?xo+dir*D:xn;
+  const t=drag?settleMs(from,drag.v):T_TAB;
+  paneRun(neu,from,0,t,wide&&xn==null);
+  if(!wide){paneFloat(old,box,scrollY-y0);paneRun(old,xo,-dir*D,t);}
+  const nb=tabOf(k),a=nb.getBoundingClientRect(),b=tabOf(prev).getBoundingClientRect();
+  if(Math.abs(a.top-b.top)<4)nb.animate([{transform:`translateX(${b.left+b.width/2+ux-a.left-a.width/2}px)`},{transform:"none"}],{duration:t,easing:EUI,pseudoElement:"::after"});
+  if(scrollY<paneTop(neu)&&y0>paneTop(neu))document.querySelector("nav.tabs").animate([{opacity:0},{opacity:1}],{duration:t}); // 見えていなかったタブの行が戻る
+}
+// ---- タブの切り替えの動き：ページが横に並んでいるように動く。スマホ・iPad は左右にスワイプしても切り替わる
+const T_TAB=280,pageW=()=>document.documentElement.clientWidth;
+let paneAn=[];
+const paneX=p=>{const t=getComputedStyle(p).transform;return t==="none"?0:new DOMMatrixReadOnly(t).m41;};
+const lineX=k=>{const t=getComputedStyle(tabOf(k),"::after").transform;return !t||t==="none"?0:new DOMMatrixReadOnly(t).m41;};
+const paneBox=p=>{const r=p.getBoundingClientRect();return {left:r.left+scrollX-paneX(p),top:r.top+scrollY,width:r.width};};
+const paneTop=p=>Math.max(0,p.getBoundingClientRect().top+scrollY-8);
+// 離したときの指の速さのまま、なめらかに止まる時間
+const settleMs=(d,v)=>Math.max(170,Math.min(300,2.5*Math.abs(d)/Math.max(Math.abs(v),.1)));
+function paneReset(k){ // k だけを出した、動いていない状態にする
+  for(const a of paneAn){a.onfinish=null;a.cancel();}paneAn=[];
+  for(const t of TABS){const p=paneOf(t);p.style.cssText="";p.inert=false;p.hidden=t!==k;tabOf(t).style.removeProperty("--ux");}
+  document.documentElement.classList.remove("sliding");}
+function paneFloat(p,box,dy){p.hidden=false;p.inert=true;p.style.cssText=`position:absolute;margin:0;left:${box.left}px;top:${box.top+dy}px;width:${box.width}px`;}
+function paneRun(p,from,to,t,fade){
+  document.documentElement.classList.add("sliding");
+  const a=p.animate([{transform:`translateX(${from}px)`,...(fade?{opacity:0}:{})},{transform:`translateX(${to}px)`,...(fade?{opacity:1}:{})}],{duration:t,easing:EUI,fill:"forwards"});
+  paneAn.push(a);a.onfinish=()=>{if(paneAn.every(x=>x.playState==="finished"))paneReset(X2.tab);};}
+(function(){
+  let g=null,eat=0;
+  const EDGE=20; // 画面の端は iPhone の「戻る」に使うので空けておく
+  const zoomed=()=>!!window.visualViewport&&visualViewport.scale>1.01;
+  if(window.visualViewport)visualViewport.addEventListener("resize",()=>document.documentElement.classList.toggle("zoomed",zoomed()));
+  const busy=t=>{ // 入力している欄と、中で横に動かせる表の上では切り替えない
+    if(!t.closest||t.closest("dialog")||(t===document.activeElement&&t.matches("input,textarea,select")))return true;
+    for(let e=t;e&&e!==document.body;e=e.parentElement)if(e.scrollWidth>e.clientWidth+1&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true;
+    return false;};
+  const fit=new ResizeObserver(()=>document.querySelectorAll(".lnwrap").forEach(w=>w.classList.toggle("fit",w.scrollWidth<=w.clientWidth+1)));
+  document.querySelectorAll(".lnwrap,.lnwrap>table").forEach(e=>fit.observe(e));
+  const nextOf=x=>x?TABS[TABS.indexOf(X2.tab)+(x<0?1:-1)]:null;
+  function start(e){
+    const cur=paneOf(X2.tab);g.x=paneX(cur);g.ux=lineX(X2.tab);
+    paneReset(X2.tab);g.on=true;g.tab=X2.tab;g.sx=e.clientX-g.x;g.box=paneBox(cur);g.log=[];g.drawn={};
+    document.documentElement.classList.add("sliding");}
+  function move(e){
+    const W=pageW(),cur=paneOf(X2.tab);let x=Math.max(-W,Math.min(W,e.clientX-g.sx));
+    const k=nextOf(x);if(!k)x*=.22; // 端のタブより先はない：重くして知らせる
+    g.x=x;g.k=k;g.log.push([e.timeStamp,e.clientX]);while(g.log.length>2&&e.timeStamp-g.log[0][0]>90)g.log.shift();
+    for(const t of TABS)if(t!==X2.tab&&t!==k)paneOf(t).hidden=true;
+    cur.style.transform=`translateX(${x}px)`;
+    let ux=0;
+    if(k){const p=paneOf(k);
+      if(!g.drawn[k]){g.drawn[k]=true;drawTab(k);paneFloat(p,g.box,0);
+        const pad=parseFloat(getComputedStyle(document.body).paddingBottom),max=Math.max(0,g.box.top+p.offsetHeight+pad-innerHeight); // 切り替えたあとのスクロールの位置に合わせて出す
+        p.style.top=g.box.top+scrollY-Math.min(scrollY,Math.max(0,g.box.top-8),max)+"px";}
+      p.hidden=false;p.style.transform=`translateX(${x+(x<0?W:-W)}px)`;
+      const a=tabOf(X2.tab).getBoundingClientRect(),b=tabOf(k).getBoundingClientRect();ux=(b.left+b.width/2-a.left-a.width/2)*Math.abs(x)/W;}
+    tabOf(X2.tab).style.setProperty("--ux",ux+"px");}
+  function end(e,cancel){
+    const d=g;g=null;if(!d||!d.on)return;eat=performance.now()+400;
+    const l=d.log,n=l.length,dt=n>1?e.timeStamp-l[0][0]:0,v=dt>0?(l[n-1][1]-l[0][1])/dt:0,s=Math.sign(d.x),W=pageW();
+    if(!cancel&&d.k&&(v*s>.35||(Math.abs(d.x)>W*.4&&v*s>-.15))){showTab(d.k,{v});return;}
+    if(calm()||!d.x){paneReset(X2.tab);return;}
+    const cur=paneOf(X2.tab),t=settleMs(d.x,v),nb=tabOf(X2.tab),u=lineX(X2.tab);
+    paneRun(cur,d.x,0,t);if(d.k)paneRun(paneOf(d.k),d.x-s*W,-s*W,t);
+    nb.style.removeProperty("--ux");if(u)nb.animate([{transform:`translateX(${u}px)`},{transform:"none"}],{duration:t,easing:EUI,pseudoElement:"::after"});}
+  document.addEventListener("pointerdown",e=>{
+    if(g){if(e.pointerId!==g.id)end(e,true);return;} // 2本目の指＝拡大なのでやめる
+    eat=0;
+    if(!e.isPrimary||e.pointerType==="mouse"||TABS.length<2||e.clientX<EDGE||e.clientX>pageW()-EDGE||zoomed()||document.querySelector("dialog[open]")||busy(e.target))return;
+    g={id:e.pointerId,x0:e.clientX,y0:e.clientY,on:false};});
+  document.addEventListener("pointermove",e=>{
+    if(!g||e.pointerId!==g.id)return;
+    if(!g.on){const dx=Math.abs(e.clientX-g.x0),dy=Math.abs(e.clientY-g.y0);
+      if(dx<10&&dy<10)return;
+      if(dx<dy*1.3){g=null;return;} // 縦のスクロール
+      start(e);}
+    if(g.tab!==X2.tab){g=null;return;} // 動かしている間に、ほかでタブが変わった
+    move(e);});
+  document.addEventListener("pointerup",e=>{if(g&&e.pointerId===g.id)end(e);});
+  document.addEventListener("pointercancel",e=>{if(g&&e.pointerId===g.id)end(e,true);});
+  document.addEventListener("click",e=>{if(e.isTrusted&&performance.now()<eat){eat=0;e.stopPropagation();e.preventDefault();}},true); // スワイプの指を離したとき、部屋を押したことにしない
+  let w0=pageW();addEventListener("resize",()=>{if(pageW()===w0)return;w0=pageW(); // iPhone のアドレスバーの出入り（高さだけ）では止めない
+    if(g&&g.on){g=null;paneReset(X2.tab);}else if(paneAn.length)paneReset(X2.tab);});
+  document.addEventListener("dragstart",e=>{if(g)e.preventDefault();});
+})();
+function drawTab(k){
+  if(k==="linen")buildLinen();
+  if(k==="full")renderFull();
+  if(k==="out")renderOut();}
 function renderTabs(){
   const at=document.getElementById("tmsAt");
   if(X2.tms){const d=new Date(X2.tms.at);at.textContent=`最終取込 ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;}else at.textContent="";
   tmsAtBtn();document.getElementById("btnDemo").hidden=LITE||DEMO||!!X2.tms;
-  if(X2.tab==="linen")buildLinen();
-  if(X2.tab==="full")renderFull();
-  if(X2.tab==="out")renderOut();
+  drawTab(X2.tab);
   if(LITE)return; // 隠しているタブの印刷用は作らない
   renderOrderPrint();renderOutPrint();
 }
@@ -2151,7 +2251,7 @@ dEl.value=dateVal;
 // TMSのデータからその日の表を作る（OUT＝OUT清掃、連泊＝連泊、どちらでもない＝空室）。データがなければ null
 function tmsState(v){const o=outsOn(v),st=staysOn(v);if(!o||!st)return null;
   const O=new Set(o.rooms),s={};for(const [no] of ROOMS)s[no]=O.has(no)?"out":(no in st)?"":"vac";return s;}
-// TMSのデータで表を作るか。連泊表だけの画面（LITE）では、同期しているときだけ（データが届くので）
+// TMSのデータで表を作るか。ふだんの画面（LITE）では、同期しているときだけ（データが届くので）
 const useTms=()=>!LITE||fbOn();
 // 見ている表がTMSから作ったまま（nw）なら、新しいTMSのデータで作り直す
 // 何も入っていない表で、日付ごとの記録（dr）がないもの（v1.10 までに作った空の表）も、まだ誰も触っていない表とみなす。変わったら true
@@ -2330,20 +2430,26 @@ function applyTms(t){
     `<circle cx="330" cy="122" r="13" fill="none" stroke="var(--accent)" stroke-width="3"/>`+tx(462,128,"データなし",17,B)+"</g>")+
    H(3,"期間を選んで印刷する")+svg(96,"印刷を押し、期間を選んで、もう一度印刷を押す",pill(14,26,90,"印刷",1)+hand(90,54)+ar(118,46,24)+box(156,24,110,44)+tx(211,53,"12/22",20,MB)+tx(283,53,"〜",20,MB)+box(300,24,110,44)+tx(355,53,"1/21",20,MB)+ar(420,46,20)+pill(450,26,80,"印刷",1)+hand(516,54))+
    H(4,"読み取りの記録を見る")+svg(110,"右上の最終取込を押すと、何時に読んだか、成功か失敗かが出る",tx(110,56,"最終取込 12/22 10:50",18,MB)+`<path d="M22 64h176" stroke="#a9a69f"/>`+hand(176,58)+ar(222,50,34)+box(276,8,230,94)+tx(292,42,"10:50",18,B)+tx(364,42,"成功",18,B+" fill=\"var(--ok)\"")+tx(292,82,"9:50",18,B)+tx(364,82,"失敗",18,B+" fill=\"var(--danger)\""))+upd(5);
+  // タブの切り替え（ふだん見える2つのタブの使い方に入れる）
+  const swp=n=>H(n,"左右にスワイプしてタブを切り替える")+svg(150,"画面を左右にスワイプすると、連泊表と連泊清掃カレンダーが切り替わる",
+    box(60,8,150,134)+tx(135,34,"連泊表",17,MB)+`<rect x="123" y="42" width="24" height="4" rx="2" ${A}/>`+[0,1,2,3].map(i=>`<rect x="${76+i%2*62}" y="${58+(i>>1)*38}" width="56" height="30" rx="5" fill="${i===1?"var(--sc)":i===2?"var(--out)":"#fff"}" stroke="#a9a69f"/>`).join("")+
+    `<path d="M236 60h68m-7-6l7 6-7 6M243 54l-7 6 7 6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+hand(264,88)+
+    box(330,8,150,134)+tx(405,34,"カレンダー",17,MB)+`<rect x="393" y="42" width="24" height="4" rx="2" ${A}/>`+Array.from({length:15},(_,i)=>`<rect x="${342+i%5*26}" y="${58+(i/5|0)*26}" width="22" height="22" rx="4" fill="${i===7?"var(--sc)":"#fff"}" stroke="#a9a69f"/>`).join(""));
+  HELP.make+=swp(7);HELP.full+=swp(6);
   HELP.log=
    H(1,"いつ・どの端末が・何を変えたかを見る")+svg(84,"時刻、部屋、前の状態から後の状態、端末の名前が並ぶ",box(70,6,400,72)+tx(90,38,"20:33",18,B)+tx(160,38,"301",18,B)+tx(204,38,"OUT清掃",18)+ar(290,32,24)+tx(328,38,"空室",18,B)+tx(160,64,"iPhone",15,'fill="#66635E"'))+
    H(2,"1つだけ取り消す")+svg(150,"記録を押して、これだけ取り消すを押すと、その部屋だけ前にもどる",box(8,10,250,40)+tx(22,36,"301　OUT清掃 → 空室",17,B)+hand(230,34)+pill(8,84,170,"これだけ取り消す",1)+hand(160,112)+ar(268,82,30)+room(320,18,"301","OUT清掃","out")+room(428,18,"302","連泊","")+tx(369,108,"もどる",16,MB)+tx(477,108,"そのまま",16,MB))+
    H(3,"その時点にまとめて戻す")+svg(112,"この時点に戻すを押し、その日だけか、すべての日かを選ぶ",pill(8,30,160,"この時点に戻す")+hand(150,58)+ar(196,50,30)+pill(246,30,130,"12/23 だけ",1)+pill(386,30,130,"すべての日"))+
    H(4,"PINを入れて決める")+svg(70,"PINを入れてから戻すを押す",box(110,14,150,40)+tx(185,42,"● ● ● ●",17,MB)+ar(276,34,30)+pill(326,14,100,"戻す",1)+hand(410,40));
   const d=document.getElementById("helpDlg"),hb=document.getElementById("helpBody");
-  document.querySelectorAll(".helpb").forEach(b=>b.addEventListener("click",()=>{hb.innerHTML=HELP[LITE?"make":X2.tab]||HELP.make;openSheet(d);d.scrollTop=0;}));
+  document.querySelectorAll(".helpb").forEach(b=>b.addEventListener("click",()=>{hb.innerHTML=HELP[X2.tab]||HELP.make;openSheet(d);d.scrollTop=0;}));
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.15";
+const APP_VER="1.16";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
-render();showTab(LITE||DEMO?"make":X2.tms||hasExt()?"full":"make");if(!LITE){if(DEMO)demoFill();else importTms();}fbStart();
+render();showTab(KEEPTAB||(!LITE&&!DEMO&&(X2.tms||hasExt())?"full":"make"));if(!LITE){if(DEMO)demoFill();else importTms();}fbStart();
 setTimeout(()=>{if(!LITE)autoDaily();},0); // 下の関数ができてから
 // アイコンでタブを出した直後だけ、タブがアイコンの横からすべって出る
 if(FULLNOW==="1"){addEventListener("load",()=>setTimeout(()=>{history.scrollRestoration="auto";},500));
