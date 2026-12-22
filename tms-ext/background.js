@@ -189,14 +189,15 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
 // スマホからの「データ更新」の依頼（クラウドの req）を見て、メイク表のページを最小化したウィンドウで開く。
 // ページが TMS を読んでクラウドに保存し、終わったら REMOTE_DONE を送ってくるので閉じる。
 // クラウドの URL・合言葉はメイク表 index.html の CLOUD_URL・CLOUD_PASS と同じ
-const CLOUD_URL = "https://script.google.com/macros/s/AKfycbwWLdz7sfsu1pWZrP-CFFUjjcjVfaLAG9k6g1aZko-OIZW3tJP-EAI0GCBGqXl4lm-KHg/exec";
+const CLOUD_URL = "";
 const CLOUD_PASS = "9";
-const PAGE = "https://spi-shijohorikawa.github.io/meiku-hyo/";
+const PAGE = "https://kyouuuuu2-cpu.github.io/meiku-hyo-nijojo/";
 async function cloud(b) {
   const r = await fetch(CLOUD_URL, { method: "POST", body: JSON.stringify(Object.assign({ pass: CLOUD_PASS }, b)) });
   return r.json();
 }
 function ensureAlarm() {
+  if (!CLOUD_URL) return; // 保存先がなければ依頼を見に行かない
   chrome.alarms.get("poll", (a) => { if (!a) chrome.alarms.create("poll", { periodInMinutes: 0.5 }); });
 }
 chrome.runtime.onInstalled.addListener(ensureAlarm);

@@ -1,4 +1,4 @@
-// メイク表（四条堀川）のデータ保存用 Google Apps Script
+// メイク表（二条城）のデータ保存用 Google Apps Script
 // Googleスプレッドシートの「拡張機能 → Apps Script」に、このファイルの中身を全部貼り付けて使う。
 //
 // しくみ：

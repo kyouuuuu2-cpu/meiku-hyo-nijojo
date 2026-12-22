@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>メイク表 四条堀川</title>
+<title>メイク表 二条城</title>
 <!-- アイコン（ホーム画面に追加したとき・ブラウザのタブ）。スマートプレイスイン公式サイトのロゴの図形部分（icons/icon.svg）から作った -->
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<meta name="apple-mobile-web-app-title" content="メイク表">
+<meta name="apple-mobile-web-app-title" content="メイク表 二条城">
 <style>
-/* 画面: 左に4フロア並び（各2列）、右に集計。印刷: A4縦 上=日本語 下=英語 */
+/* 画面: 左に3フロア並び、右に集計。印刷: A4縦 上=日本語 下=英語 */
 :root{
   /* 色は renga と同じ：浅い底色・白いカード・主色は深い焦糖色（「いまここ」と主なボタンだけ） */
   --bg:#F2F2EF; --paper:#ffffff; --ink:#262626; --sub:#77746F; --line:#D6D3CC; --accent:#7E4520;
@@ -296,7 +296,7 @@ table.om td.miss{color:#c3c8c5}
   nav.tabs .tmsw{grid-column:1/-1;justify-content:flex-end;padding:6px 0 8px;border-top:1px solid rgba(0,0,0,.05)}
   header.top h1{font-size:20px}
   .legend{margin-left:0}
-  /* 部屋表：6列を画面の幅に入れる。タイプは短く（TA/Dbl…） */
+  /* 部屋表：6列を画面の幅に入れる。タイプは短く（Twn/Tri） */
   .floors{padding:6px}
   .floor{grid-template-columns:34px minmax(0,1fr);gap:4px}
   .floor h2{font-size:14px}
@@ -524,7 +524,7 @@ table.om td.miss{color:#c3c8c5}
     <div class="box big" hidden>
       <span>OUT清掃</span><b id="nOut">0</b>
       <span>連泊清掃</span><b id="nSc">0</b>
-      <span>連泊</span><b id="nStay">42</b>
+      <span>連泊</span><b id="nStay">33</b>
       <span>空室</span><b id="nVac">0</b>
     </div>
     <div class="box" hidden>
@@ -590,25 +590,20 @@ table.om td.miss{color:#c3c8c5}
 <div class="print" id="printOut"></div>
 
 <script>
+// 部屋タイプは2つだけ。A・B の違いは清掃に関係ないので分けない（印刷のマスの文字だけ原本どおり「ツA・ツB・トA・トB」）
 const TYPES={
-  TA:{en:"Triple A",s:"TA",ja:"トリプルA",c:"var(--tA)"},
-  TB:{en:"Triple B",s:"TB",ja:"トリプルB",c:"var(--tB)"},
-  D:{en:"Double",s:"Dbl",ja:"ダブル",c:"var(--dbl)"},
-  W:{en:"Twin",s:"Twn",ja:"ツイン",c:"var(--twn)"},
-  Q:{en:"4 Beds",s:"4B",ja:"4ベッド",c:"var(--q4)"}
+  W:{en:"Twin",s:"Twn",ja:"ツイン",c:"var(--twn)"},      // ツ＝シングルベッド2台
+  T:{en:"Triple",s:"Tri",ja:"トリプル",c:"var(--tA)"}    // ト＝シングルベッド3台
 };
-const TYPE_ORDER=["D","W","TA","TB","Q"];
-// 1部屋あたりのリネン（OUT清掃・連泊清掃とも同じ）
+const TYPE_ORDER=["W","T"];
+// 1部屋あたりのリネン（OUT清掃・連泊清掃とも同じ）。ダブルベッドはない
 const LINEN={
-  D: {SW:1,DW:1,BT:2,FT:2,BM:1},
-  W: {SS:2,DS:2,BT:2,FT:2,BM:1},
-  TA:{SS:3,DS:3,BT:3,FT:3,BM:1},
-  TB:{SW:2,DW:2,SS:1,DS:1,BT:3,FT:3,BM:1},
-  Q: {SS:4,DS:4,BT:4,FT:4,BM:1}
+  W:{SS:2,DS:2,BT:2,FT:2,BM:1},
+  T:{SS:3,DS:3,BT:3,FT:3,BM:1}
 };
 const ITEMS=[["SS","シーツS","Sheet S"],["SW","シーツW","Sheet W"],["DS","デュベS","Duvet S"],["DW","デュベW","Duvet W"],
              ["BT","バス","Bath Towel"],["FT","フェイス","Face Towel"],["BM","マット","Bath Mat"]];
-const FLOOR_ORDER=["1F","2F","3F","4F"];
+const FLOOR_ORDER=["1F","2F","3F"];
 function linen(){ // {1F:{SS:..}, ..., sum:{..}}
   const r={sum:{}};for(const f of FLOOR_ORDER)r[f]={};
   for(const [k] of ITEMS){r.sum[k]=0;for(const f of FLOOR_ORDER)r[f][k]=0;}
@@ -616,32 +611,28 @@ function linen(){ // {1F:{SS:..}, ..., sum:{..}}
     const f=no[0]+"F";for(const k in LINEN[t]){r[f][k]+=LINEN[t][k];r.sum[k]+=LINEN[t][k];}}
   return r;
 }
-// 各フロア：[左, 右] を上から。null=何もない、"EV"=エレベーター
-function stdFloor(f){ // 4F・3F 共通
-  return [[f+"10:TA",null],[null,f+"11:TA"],[f+"08:TB",f+"09:D"],[f+"06:Q",f+"07:D"],
-          [null,f+"05:D"],[f+"04:TB",f+"03:D"],[null,f+"01:TA"],[f+"02:TA","EV"]];
-}
-const FLOORS=[
-  {f:"1F",rows:[["EV",null],[null,"102:TA"],["101:TA",null],["103:D","104:W"],["105:D","106:W"],["107:D","108:W"]]},
-  {f:"2F",rows:[["212:TA",null],[null,"211:TA"],["210:W","209:D"],["208:W","207:D"],
-                ["206:W","205:D"],["204:W","203:D"],[null,"201:TA"],["202:TA","EV"]]},
-  {f:"3F",rows:stdFloor("3")},
-  {f:"4F",rows:stdFloor("4")}
-];
-const ROOMS=[];
-for(const fl of FLOORS)for(const r of fl.rows)for(const c of r)if(c&&c!=="EV"){const [no,t]=c.split(":");ROOMS.push([no,t]);}
-const TOTAL=ROOMS.length; // 42
+// 部屋の並び（店の「連泊表」と同じ）：各階 上段6マス→下段6マス。null＝マスなし。[部屋番号, 印刷のマスの文字]
+const OR={
+ "3F":[["301","ツB"],["303","ツA"],["305","ツA"],["307","ツA"],["309","ツA"],["311","ツA"],
+       ["302","トB"],["304","ツA"],["306","ツA"],["308","ツA"],["310","ツA"],["312","トB"]],
+ "2F":[["201","ツB"],["203","ツA"],["205","ツA"],["207","ツA"],["209","ツA"],["211","ツA"],
+       ["202","トB"],["204","ツA"],["206","ツA"],["208","ツA"],["210","ツA"],["212","トB"]],
+ "1F":[["101","ツB"],["103","ツA"],["105","ツA"],["107","ツA"],["109","ツA"],null,
+       ["102","トB"],["104","ツA"],["106","ツA"],["108","トA"],null,null]
+};
+const ROOMS=[]; // [部屋番号, タイプ] 番号順、33室
+for(const f of FLOOR_ORDER)for(const e of OR[f].filter(Boolean).sort((a,b)=>a[0]-b[0]))ROOMS.push([e[0],e[1][0]==="ト"?"T":"W"]);
 
 // 状態："" = 連泊（初期値）, out = OUT清掃, sc = 連泊清掃, vac = 空室
 const NEXT={"":"out",out:"sc",sc:"vac",vac:""};
 const LABEL={"":"連泊",out:"OUT清掃",sc:"連泊清掃",vac:"空室"};
-const KEY="makehyo-shijohorikawa-v3";
+const KEY="makehyo-nijojo-v3";
 // データ更新（TMSを読む）は拡張機能のあるパソコンだけ。案内の文もそれに合わせる
 const hasExt=()=>!!document.documentElement.dataset.tmsExt;
 const UPD=()=>hasExt()?"右上の「データ更新」":"ホテルのパソコンの「データ更新」（パソコンでメイク表を開くと自動で更新）";
 // 同じ端末で2つ以上このページを開いているとき（古いタブ・別のウィンドウ）、古い方が自分の古いデータで上書きしないようにする。
 // 書くたびに REVK に印を残す。ほかのタブが書いた印に変わっていたら、書かずにページを読み直す
-var REVK="makehyo-shijohorikawa-rev",myRev="",staleR=false;
+var REVK="makehyo-nijojo-rev",myRev="",staleR=false;
 try{myRev=localStorage.getItem(REVK)||"";}catch(e){}
 function staleReload(){if(staleR)return;staleR=true;location.reload();}
 function lsOk(){if(staleR)return false;try{if((localStorage.getItem(REVK)||"")!==myRev){staleReload();return false;}}catch(e){}return true;}
@@ -651,7 +642,7 @@ window.addEventListener("storage",e=>{ // ほかのタブが保存した：見�
   const a=document.activeElement;if(!(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")))staleReload();});
 let state={}, dateVal="", assign={}, sheets=[], auto={}; // auto:{部屋:true} 自動割当で入った部屋 // assign:{部屋:スタッフ番号(1〜)} sheets:[{name}]
 const SHEETC=["#2f6fb0","#c4416e","#23845f","#b8741a","#7a4bb0","#0e8a9a"];
-const BEDS={D:1,W:2,TA:3,TB:3,Q:4};
+const BEDS={W:2,T:3};
 
 function tomorrow(){const d=new Date();d.setDate(d.getDate()+1);
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
@@ -664,7 +655,7 @@ function save(){if(!lsOk())return;try{localStorage.setItem(KEY,JSON.stringify(li
   if(!pastView&&dateVal){try{X2.dr=X2.dr||{};X2.dr[dateVal]=JSON.parse(JSON.stringify({state,assign,sheets,auto,at:Date.now()}));saveX();return;}catch(e){}}
   cloudKick();}
 
-const FLOOR_SCREEN=["4F","3F","2F","1F"];
+const FLOOR_SCREEN=["3F","2F","1F"];
 const isClean=no=>{const x=state[no]||"";return x==="out"||x==="sc";};
 function onRoom(no){if(pastView)return;const old=state[no]||"",nx=NEXT[old];state[no]=nx;
   if(nx==="sc")fcSet(dateVal,no,true);else if(old==="sc")fcSet(dateVal,no,false); // 連泊清掃タブのカレンダーとつなぐ
@@ -741,7 +732,7 @@ function autoAssign(){
   const n=sheets.length; if(!n)return;
   for(const no in auto){if(assign[no])delete assign[no];} auto={}; // 前回の自動割当はやり直す（手動の分は動かさない）
   for(const no in assign){if(!isClean(no)||!sheets[assign[no]-1])delete assign[no];}
-  const ORDER=[];for(const f of FLOOR_SCREEN)for(const e of OR[f])if(e)ORDER.push(e[0]); // 4F→1F、表の並び順
+  const ORDER=[];for(const f of FLOOR_SCREEN)for(const e of OR[f])if(e)ORDER.push(e[0]); // 3F→1F、表の並び順
   const free=ORDER.filter(no=>isClean(no)&&!assign[no]);
   if(!free.length)return;
   const fixed=[];for(let k=1;k<=n;k++)fixed.push(ROOMS.filter(([no])=>isClean(no)&&assign[no]===k).map(([no])=>no));
@@ -822,7 +813,6 @@ const L={
       bdh:["Type","Check-out","Stay-over"]}
 };
 
-const SHORT={ja:{D:"ダ",W:"ツ",TA:"トA",TB:"トB",Q:"4B"},en:{D:"Dbl",W:"Twn",TA:"TrA",TB:"TrB",Q:"4B"}};
 function floorTypeCounts(){ // {1F:{D:n,...,all:n}, ..., sum:{...}}
   const r={sum:{all:0}};for(const f of FLOOR_ORDER)r[f]={all:0};
   for(const t of TYPE_ORDER){r.sum[t]=0;for(const f of FLOOR_ORDER)r[f][t]=0;}
@@ -830,8 +820,6 @@ function floorTypeCounts(){ // {1F:{D:n,...,all:n}, ..., sum:{...}}
     const f=no[0]+"F";r[f][t]++;r[f].all++;r.sum[t]++;r.sum.all++;}
   return r;
 }
-function floorTypes(fl){const set=new Set();for(const r of fl.rows)for(const c of r)if(c&&c!=="EV")set.add(c.split(":")[1]);
-  return TYPE_ORDER.filter(t=>set.has(t));}
 function ftcTable(){ // 画面用
   const r=floorTypeCounts();
   const cell=v=>`<td${v===0?' class="z"':""}>${v}</td>`;
@@ -855,25 +843,14 @@ function linenTable(lang,cls){
   h+=`<tr class="sum"><td>${lang==="ja"?"計":"Total"}</td>${ITEMS.map(i=>`<td>${r.sum[i[0]]}</td>`).join("")}</tr></tbody>`;
   return h+(cls?"</table>":"");
 }
-// 元のExcelの印刷を再現（セルの文字列・列幅・行高さ・罫線は原本のまま）
+// 印刷の表：四条堀川版（元のExcel）と同じ列幅・行高さ・罫線で、部屋の並びだけ二条城
 const TYPE_OF=Object.fromEntries(ROOMS);
-const S3="　";
-const OR={
- "4F":[["401","401 "+S3+"トA"],["403","403 "+S3+"ダ"],["405","405"+S3+S3+"ダ"],["407","407"+S3+S3+"ダ"],["409","409"+S3+S3+"ダ"],["411","411"+S3+"トA"],
-       ["402","402 "+S3+"トA"],["404","404"+S3+"トB"],["406","406      4B"],["408","408"+S3+"トB"],["410","410    トA"],null],
- "3F":[["301","301"+S3+S3+"トA"],["303","303"+S3+"ダ"],["305","305"+S3+S3+"ダ"],["307","307"+S3+S3+"ダ"],["309","309"+S3+S3+"ダ"],["311","311"+S3+"トA"],
-       ["302","302"+S3+S3+"トA"],["304","304"+S3+"トB"],["306","306"+S3+"４B"],["308","308"+S3+"トB"],["310","310    トA"],null],
- "2F":[["201","201"+S3+"トA"],["203","203"+S3+S3+"ダ"],["205","205"+S3+S3+"ダ"],["207","207"+S3+S3+"ダ"],["209","209"+S3+S3+"ダ"],["211","211"+S3+"トA"],
-       ["202","202"+S3+"トA"],["204","204"+S3+S3+"ツ"],["206","206"+S3+S3+"ツ"],["208","208"+S3+S3+"ツ"],["210","210"+S3+S3+"ツ"],["212","212   トA"]],
- "1F":[["101","101"+S3+S3+"トA"],["103","103"+S3+S3+"ダ"],["105","105"+S3+S3+"ダ"],["107","107"+S3+S3+"ダ"],null,null,
-       ["102","102"+S3+S3+"トA"],["104","104 "+S3+"ツ"],["106","106"+S3+S3+"ツ"],["108","108"+S3+S3+"ツ"],null,null]
-};
-function origTable(c,o){ // o:{show:fn(no), who:string, main:bool}
-  const cl={D:0,W:0,T:0,Q:0}, beds={};
+function origTable(c,o){ // o:{show:fn(no), who:string}
+  const cl={W:0,T:0}, beds={};
   for(const f of FLOOR_ORDER)beds[f]=0;
   let nClean=0;
   for(const [no,t] of ROOMS){ if(!isClean(no)||!o.show(no))continue;
-    cl[t==="TA"||t==="TB"?"T":t]++; beds[no[0]+"F"]+=BEDS[t]; nClean++; }
+    cl[t]++; beds[no[0]+"F"]+=BEDS[t]; nClean++; }
   const date=dateVal?dateVal.split("-").map(Number).join("/"):"";
   const td=(t,cls)=>`<td class="${cls||""}">${t==null?"":t}</td>`;
   const room=(f,i)=>{
@@ -881,7 +858,7 @@ function origTable(c,o){ // o:{show:fn(no), who:string, main:bool}
     const st=state[e[0]]||"";
     const k=(st==="out"||st==="sc")?"g":""; // グレー=清掃（OUT・連泊清掃）、連泊=そのまま
     const mk=st==="sc"?O_SVG:st==="vac"?X_SVG:""; // 連泊清掃=○、空室=×（マスの真ん中の空白に）
-    return {t:`<div class="rc"><span>${e[0]}</span><span class="mk">${mk}</span><span>${e[1].slice(3).trim()}</span></div>`,c:"b "+k};
+    return {t:`<div class="rc"><span>${e[0]}</span><span class="mk">${mk}</span><span>${e[1]}</span></div>`,c:"b "+k};
   };
   const rows=[];
   const R=cells=>rows.push(`<tr>${cells.map(x=>x===null?td("",""):td(x.t,x.c)).join("")}</tr>`);
@@ -889,31 +866,24 @@ function origTable(c,o){ // o:{show:fn(no), who:string, main:bool}
   rows.push(`<tr class="h2">${td(date,"r")}${td("")}<td class="tt">メイク表</td>${td("")}${td("")}${td(o.who||"","who")}${td("")}${td("")}</tr>`);
   const lab=(t,c)=>({t,c:c||""}), box=t=>({t,c:"b"+(typeof t==="number"?" r":"")});
   const fl=(f,t)=>({t:t+(beds[f]?`<small>${beds[f]}ベッド</small>`:""),c:"fl"});
-  const M=o.main;
-  R([E,E,E,E,E,E,E,box("清掃")]);
-  R([fl("4F","４F"),E,E,E,E,E,E,box(nClean)]);
-  const pair=(f,s1,s2)=>{
-    R([0,1,2,3,4,5].map(i=>room(f,i)).concat([E,s1]));
-    R([6,7,8,9,10,11].map(i=>room(f,i)).concat([E,s2]));
+  const pair=(f,r1,r2)=>{
+    R([0,1,2,3,4,5].map(i=>room(f,i)).concat(r1));
+    R([6,7,8,9,10,11].map(i=>room(f,i)).concat(r2));
   };
-  pair("4F",M?box("連泊"):E,M?box(c[""]):E);
-  R([E,E,E,E,E,E,E,M?box("空室"):E]);
-  R([fl("3F","3F"),E,E,E,E,E,E,M?box(c.vac):E]);
-  pair("3F",E,E);
-  R([E,E,E,E,E,E,lab("　   ダ"),box(cl.D)]);
-  R([fl("2F","2F"),E,E,E,E,E,lab("　   ツ"),box(cl.W)]);
-  R([0,1,2,3,4,5].map(i=>room("2F",i)).concat([lab("　　T"),box(cl.T)]));
-  R([6,7,8,9,10,11].map(i=>room("2F",i)).concat([lab("     4B"),box(cl.Q)]));
+  // 右の集計：清掃／連泊／空室／ツ／ト。行数（17行）は四条堀川版と同じにして、上下2枚の位置を変えない
+  R([E,E,E,E,E,E,E,box("清掃")]);
+  R([fl("3F","3F"),E,E,E,E,E,E,box(nClean)]);
+  pair("3F",[E,box("連泊")],[E,box(c[""])]);
+  R([E,E,E,E,E,E,E,box("空室")]);
+  R([fl("2F","2F"),E,E,E,E,E,E,box(c.vac)]);
+  pair("2F",[E,E],[lab("　   ツ"),box(cl.W)]);
+  R([E,E,E,E,E,E,lab("　   ト"),box(cl.T)]);
+  R([fl("1F","1F"),E,E,E,E,E,E,E]);
+  pair("1F",[E,E],[E,E]);
   R([E,E,E,E,E,E,E,E]);
-  if(M){
-    R([fl("1F","1F"),E,E,E,E,lab("グレー○","v"),lab("連泊清掃","v"),E]);
-    R([0,1,2,3].map(i=>room("1F",i)).concat([E,lab("グレー","v"),lab("OUT清掃","v"),E]));
-    R([6,7,8,9].map(i=>room("1F",i)).concat([E,lab("×","v"),lab("空室","v"),E]));
-  }else{
-    R([fl("1F","1F"),E,E,E,E,E,E,E]);
-    R([0,1,2,3].map(i=>room("1F",i)).concat([E,lab("グレー","v"),lab("OUT清掃","v"),E]));
-    R([6,7,8,9].map(i=>room("1F",i)).concat([E,lab("グレー○","v"),lab("連泊清掃","v"),E]));
-  }
+  R([E,E,E,E,E,lab("グレー","v"),lab("OUT清掃","v"),E]);
+  R([E,E,E,E,E,lab("グレー○","v"),lab("連泊清掃","v"),E]);
+  R([E,E,E,E,E,lab("×","v"),lab("空室","v"),E]);
   return rows.join("");
 }
 const CG="<colgroup><col style='width:61.7pt'><col style='width:52.5pt'><col style='width:57.6pt'><col style='width:55.5pt'><col style='width:51.4pt'><col style='width:53.5pt'><col style='width:33pt'><col style='width:43pt'></colgroup>";
@@ -937,7 +907,7 @@ function staffCard(sh,k){
     <div class="sgr">${g}</div></div>`;
 }
 function page1(c){ // 1ページ目：原本どおり上下2枚
-  const x=origTable(c,{show:()=>true,main:true});
+  const x=origTable(c,{show:()=>true});
   const blank=`<tr class="h39">${"<td></td>".repeat(8)}</tr>`;
   return `<div class="pg1"><table class="ox">${CG}${x}${blank}${x.replace('<tr class="h2">','<tr class="h39">')}</table></div>`;
 }
@@ -985,7 +955,7 @@ function render(){
 //   fullc: {日付:[部屋,...]}  連泊清掃の記録
 //   lin  : {発注日:{typ, come, cnt, ov, wipe, deliv, ord}}
 // =====================================================================
-const KEY2="makehyo-shijohorikawa-ext-v1";
+const KEY2="makehyo-nijojo-ext-v1";
 //   hist : {日付:{st:{部屋:"n/N"}, o:[OUTの部屋], n:OUT数}}  TMSのデータから外れた日の連泊・OUT（過去の連泊清掃の表用）
 //   mk   : {日付:{state, assign, sheets, at}}  その日の連泊表を最後に印刷したときの版（過去の日付で見る・印刷する用）
 //   dr   : {日付:{state, assign, sheets, auto, at}}  今日以降の連泊表（日付ごと。作業中の表）
@@ -1014,13 +984,11 @@ function syncSc(){if(pastView)return;const fs=new Set(X2.fullc[dateVal]||[]); //
   for(const [no] of ROOMS){const s=state[no]||"";if(fs.has(no)){if(s==="")state[no]="sc";}else if(s==="sc")state[no]="";}}
 
 // ---- TMSの1か月分
-const TNAME={D:"ダブル",W:"ツイン",TA:"トリプルA",TB:"トリプルB",Q:"4ベッド"};
-const LN_ORDER=["D","W","TA","TB","Q"];
+const TNAME={W:"ツイン",T:"トリプル"};
+const LN_ORDER=["W","T"];
 function hank(s){return (s||"").replace(/[Ａ-Ｚａ-ｚ０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));}
 function guessType(t){const s=hank(t);
-  if(/ダブル/.test(s))return "D"; if(/ツイン/.test(s))return "W";
-  if(/トリプル/.test(s)){if(/B/i.test(s))return "TB";if(/A/i.test(s))return "TA";return "";}
-  if(/4|フォー|クア|クワ/.test(s))return "Q"; return "";}
+  if(/ツイン/.test(s))return "W";if(/トリプル/.test(s))return "T";return "";}
 function saveTmsDays(t){
   // 読んだ日だけ入れ替える（ほかの日は前に読んだまま残す）。読めなかった日は前のデータを残す
   const bt=bizToday(),prevDays=(X2.tms&&X2.tms.days)||{};
@@ -1114,12 +1082,12 @@ function lnDay(T){
   return {T,ok:!!o,clean,stay,unk:o?o.unk:[]};}
 // 1日分の必要数（OUT＋連泊清掃の部屋に用意する分）。c＝タイプ別の室数
 function lnNeed(c){
-  const {D,W,TA,TB,Q}=c;
-  const SS=W*2+TA*3+TB+Q*4, SW=D+TB*2, PC=D*2+W*2+TA*3+TB*3+Q*4;
+  const {W,T}=c;
+  const SS=W*2+T*3, SW=0, PC=SS; // ベッドは全部シングル
   const BT=Math.ceil(PC*1.3-1e-9); // タオル＝ベッド数×1.3
-  return {SS,SW,DS:SS,DW:SW,PC,BT,FT:BT,BM:D+W+TA+TB+Q};}
+  return {SS,SW,DS:SS,DW:SW,PC,BT,FT:BT,BM:W+T};}
 // 連泊分（2日分）：連泊（清掃なし）の部屋の半分がタオルを交換しに来る。s1・s2＝タイプ別の室数
-function lnStay(s1,s2){const beds=s=>s.D*2+s.W*2+s.TA*3+s.TB*3+s.Q*4;
+function lnStay(s1,s2){const beds=s=>s.W*2+s.T*3;
   const BT=Math.ceil((beds(s1)+beds(s2))*1.3*LN_SWAP-1e-9);return {BT,FT:BT};}
 function lnCalc(X){
   const L=X2.lin[X]||{typ:{},come:{},cnt:{},ov:{},wipe:40};
@@ -1245,8 +1213,8 @@ function renderOrderPrint(hx){ // 発注書.docx と同じ見た目。hx＝発�
   document.getElementById("printOrder").innerHTML=`<div class="po">
     <p class="r">発注日：${ymdJa(addD(c.X,1))}　</p>
     <p class="c tt">発注書</p>
-    <p class="c s12">スマートプレイスイン</p>
-    <p class="c s12">　<span class="mk">四条堀川</span>　・　二条城堀川　・　四条大宮イースト　</p>
+    <p class="c s12">スマートプレイスイン</p><!-- 店名の○（class="mk"）は、リネン発注を使うときに自分の店に付ける -->
+    <p class="c s12">　四条堀川　・　二条城堀川　・　四条大宮イースト　</p>
     <p class="c s12">四条大宮駅　・　二条城前駅</p>
     <p class="c s12"></p>
     <table>${t}</table>
@@ -1405,8 +1373,8 @@ document.getElementById("btnPrintOut").addEventListener("click",()=>{if(!outPrRo
 // ・2台で同時に変えたとき：連泊清掃・リネン発注は日付ごとに両方を残す。メイク表は後から保存した方
 // ・合言葉は CLOUD_PASS を使う（入力不要）。URLには入れない
 // =====================================================================
-var CLOUD_URL="https://script.google.com/macros/s/AKfycbwWLdz7sfsu1pWZrP-CFFUjjcjVfaLAG9k6g1aZko-OIZW3tJP-EAI0GCBGqXl4lm-KHg/exec";
-var KEY3="makehyo-cloud-v1";
+var CLOUD_URL=""; // 二条城のスプレッドシートはまだない。四条堀川の URL は入れない（データが混ざる）
+var KEY3="makehyo-nijojo-cloud-v1";
 var CLOUD_PASS="9"; // 合言葉（Apps Script の PASS と同じにする）。入力しなくても最初からこれを使う
 var CM={pass:CLOUD_PASS,at:{},snap:{}}, cloudReady=false, cloudApplying=false, cloudBusy=false, cloudAgain=false, cloudT=null, cloudErr="", cloudLast=0;
 function cloudLoadMeta(){try{const s=JSON.parse(localStorage.getItem(KEY3)||"null");if(s)CM=Object.assign(CM,s);}catch(e){}CM.at=CM.at||{};CM.snap=CM.snap||{};CM.pass=CLOUD_PASS;}
@@ -1490,7 +1458,7 @@ async function cloudPush(k){
 const verGt=(a,b)=>{const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);
   for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
 function newerReload(v){ // 新しい版のページを読み直す（同じ版で何度も読み直さない）
-  try{if(sessionStorage.getItem("makehyo-reload-v")===String(v))return false;sessionStorage.setItem("makehyo-reload-v",String(v));}catch(e){return false;}
+  try{if(sessionStorage.getItem("makehyo-nijojo-reload-v")===String(v))return false;sessionStorage.setItem("makehyo-nijojo-reload-v",String(v));}catch(e){return false;}
   staleR=true;location.reload();return true;}
 async function cloudSync(){
   if(!CM.pass){cloudShow();return;}
@@ -1525,6 +1493,7 @@ function cloudShow(busy){
   else{tx="☁ クラウド";cl="";}
   b.textContent=tx;b.className="cst "+cl;}
 function cloudStart(){
+  if(!CLOUD_URL)return; // 保存先がなければ同期しない
   cloudLoadMeta();cloudReady=true;cloudShow();
   document.getElementById("cloudSt").addEventListener("click",()=>cloudSync()); // 押すとすぐ保存・読み込み
   window.addEventListener("online",cloudSync);
@@ -1633,9 +1602,9 @@ function applyTms(t){
   t.v=v;save();render();renderTabs();showTms(t,true);
 }
 // バージョン（変えたら CHANGELOG.md にも書く）。拡張のバージョンは content.js が入れる
-const APP_VER="3.30";
+const APP_VER="1.0";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
-  document.getElementById("ver").textContent=`メイク表 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
+  document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
 render();showTab(LITE?"make":/^#remote=/.test(location.hash)?X2.tab:"full");if(!LITE){importTms();cloudStart();}
 setTimeout(()=>{const m=location.hash.match(/^#remote=(\w+)$/);if(LITE){if(m)window.postMessage({type:"MAKEHYO_REMOTE_DONE"},"*");return;}if(m)remoteRun(m[1]);else autoDaily();},0); // LITE：拡張機能が開いたウィンドウはすぐ閉じてもらう // 下の関数ができてから
