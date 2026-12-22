@@ -1,5 +1,6 @@
 // TMSの予約検索ページを開き、画面に出ているRESV・C/INの一覧を読む（客の名前は読まない）
 // 今日から n 日分、日付を1日ずつ変えて読む（メイク表・リネン発注・フル清掃・1か月のOUT数で使う）
+importScripts("account.js");
 const TMS = "https://v4.tms.ninehours.co.jp";
 const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const addDays = (s, n) => { const d = new Date(s + "T00:00:00"); d.setDate(d.getDate() + n); return ymd(d); };
@@ -104,10 +105,95 @@ async function blockExtras(tabIds) {
 }
 const unblockExtras = () => chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: [BLOCK_ID] }).catch(() => {});
 
+// =====================================================================
+// 自動ログイン：本人が設定画面（options.html）で入れたアカウントで、ログイン画面が出たときだけ入り直す。
+// 間違ったまま何度も送るとアカウントが止められるかもしれないので、続けて MAX_LOGIN 回だめなら、入れ直すまで送らない
+//   "acct" = {fails:続けて失敗した回数, okAt:最後に自動でログインした時刻, err:"reject"|"form", now:ログイン中で試していない}
+const MAX_LOGIN = 2;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const isLogin = (url) => !!url && url.startsWith(TMS + "/lgn");
+const within = (p, ms) => Promise.race([p, sleep(ms).then(() => null)]); // ページの alert などで返ってこないとき
+
+// ログイン画面の中で動く関数。形がはっきりしないとき（欄が多い・見つからない）は何も送らない
+async function fillLogin(id, pw, tms) {
+  const vis = (e) => e.getClientRects().length > 0 && !e.disabled;
+  const pws = () => [...document.querySelectorAll("input[type=password]")].filter(vis);
+  if (!pws().length) await new Promise((r) => {
+    const mo = new MutationObserver(() => { if (pws().length) fin(); }), t = setTimeout(() => fin(), 10000);
+    const fin = () => { mo.disconnect(); clearTimeout(t); r(); };
+    mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
+  });
+  if (location.origin !== tms || pws().length !== 1) return "form";
+  const p = pws()[0], box = p.form || document;
+  if (p.form && new URL(p.form.getAttribute("action") || "", location.href).origin !== tms) return "form"; // ほかの住所には送らない
+  const texts = [...box.querySelectorAll("input")].filter((e) => vis(e) && !e.readOnly && ["text", "email", "tel", "number"].includes(e.type));
+  const named = texts.filter((e) => /user|usr|login|lgn|account|mail|(^|[_-])id$/i.test(e.name + " " + e.id));
+  const u = texts.length === 1 ? texts[0] : named.length === 1 ? named[0] : null;
+  if (!u || texts.some((e) => e !== u && !e.value)) return "form"; // 店コードなど、ほかにも入れる欄がある
+  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+  for (const [e, v] of [[u, id], [p, pw]]) {
+    set.call(e, v);
+    e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  const say = (e) => (e.value || e.textContent || e.alt || "").replace(/\s+/g, "").toUpperCase();
+  const btn = [...box.querySelectorAll("button,input[type=submit],input[type=image]")].find((e) => vis(e) && e.type !== "button" && e.type !== "reset") ||
+    [...box.querySelectorAll("button,input[type=button],a,[role=button],[onclick]")].find((e) => vis(e) && /^(LOGIN|SIGNIN|ログイン|ログインする)$/.test(say(e)));
+  if (!btn && !p.form) return "form";
+  window.alert = () => {}; window.confirm = () => false; // 裏のタブで止まらないように
+  setTimeout(() => (btn ? btn.click() : p.form.requestSubmit()), 0); // 先にこの関数を返してから押す
+  return "sent";
+}
+
+// 開いているタブがログイン画面のとき、保存したアカウントで入る。
+// "ok" / "none"（保存していない・止めている） / "form"（画面の形が分からず送っていない） / "reject"（入れなかった）
+async function autoLogin(tabId) {
+  const m = (await chrome.storage.local.get("acct")).acct;
+  if (!m || m.fails >= MAX_LOGIN) return "none";
+  const a = await Account.load().catch(() => null);
+  if (!a) return "none";
+  const note = async (x) => { // 途中で設定画面から消されていたら、書き戻さない
+    if ((await chrome.storage.local.get("acct")).acct) await chrome.storage.local.set({ acct: x });
+  };
+  await note({ ...m, fails: m.fails + 1, err: "reject", now: 0 }); // 送る前に数える（途中で止まっても、数え忘れて何度も送らない）
+  const res = await within(chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", func: fillLogin, args: [a.id, a.pw, TMS] }).catch(() => null), 15000);
+  if (res && res[0] && res[0].result === "form") { await note({ ...m, err: "form", now: 0 }); return "form"; }
+  let loaded = false, same = 0; // ログイン画面が読み込み直されて、そのまま3秒たったら断られたとみなす
+  for (let i = 0; i < 60; i++) {
+    await sleep(500);
+    const t = await chrome.tabs.get(tabId).catch(() => null);
+    if (!t) break;
+    if (t.status === "loading") { loaded = true; same = 0; continue; }
+    if (t.url && t.url.startsWith(TMS + "/") && !isLogin(t.url)) { await note({ fails: 0, okAt: Date.now() }); return "ok"; }
+    if (++same >= (loaded ? 6 : 30)) break;
+  }
+  return "reject";
+}
+
+// 入ったばかりだと、予約検索の住所を開いてもトップページに戻される（2026-12-22 四条堀川の写真から）。
+// 人と同じように「BOOKING SEARCH」を押して予約検索に入ってから、もう一度その日を開く
+async function openList(tabId, d) {
+  await go(tabId, listUrl(d));
+  const u = ((await chrome.tabs.get(tabId)).url || "");
+  if (!u.startsWith(TMS + "/") || isLogin(u) || u.startsWith(TMS + "/rsv/sch")) return;
+  const w = waitComplete(tabId);
+  const res = await within(chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", func: () => {
+    const say = (e) => (e.value || e.textContent || "").replace(/\s+/g, " ").trim().toUpperCase();
+    const b = [...document.querySelectorAll("a,button,input[type=button],input[type=submit],div,span,li,p")].filter((e) => say(e) === "BOOKING SEARCH").pop(); // いちばん内側
+    if (!b) return false;
+    window.open = (url) => { if (url) location.href = url; return window; }; // 新しいタブを出さない
+    const link = b.closest("a[target],form[target]"); if (link) link.removeAttribute("target");
+    setTimeout(() => b.click(), 0);
+    return true;
+  } }).catch(() => null), 5000);
+  if (!res || !res[0] || !res[0].result) { w.stop(); return; }
+  await within(w, 15000); w.stop();
+  await go(tabId, listUrl(d));
+}
+
 async function readOne(tabId, d) {
   let r = { ok: false };
   for (let k = 0; k < 2 && !r.ok; k++) { // 失敗したら1回だけやり直す
-    try { await go(tabId, listUrl(d)); r = await readDay(tabId, d); } catch (e) { r = { ok: false, error: String(e && e.message || e) }; }
+    try { await openList(tabId, d); r = await readDay(tabId, d); } catch (e) { r = { ok: false, error: String(e && e.message || e) }; }
     if (r.ok && r.d && r.d !== d) r = { ok: false, error: "date" }; // 日付が変わっていない
   }
   return { d, ok: !!r.ok, rows: r.ok ? r.rows : [] };
@@ -147,6 +233,8 @@ function oneAtATime(fn, urgent) {
 }
 const own = new Set(); // この拡張が読むために開いたタブ
 
+const loginStopped = async () => { const m = (await chrome.storage.local.get("acct")).acct; return !!m && (m.fails >= MAX_LOGIN || m.err === "form"); };
+
 // base の一覧から n 日分を読む。{ok, days:[{d,ok,rows}]} か {ok:false, error}
 //   手で押したとき：最小化したウィンドウ・5タブ。ログインが必要ならその画面を見せる
 //   自動（auto）　：今あるウィンドウの裏のタブ・少ないタブで静かに読む（ウィンドウを作ると一瞬前に出て、入力のじゃまになるため）
@@ -183,11 +271,18 @@ async function readTms(base, n, { prog = () => {}, auto = false } = {}) {
     }
     await note();
     await blockExtras(tabs);
-    let first;
-    for (let k = 0; k < 2; k++) { // 失敗したら1回だけやり直す（ログイン画面のときはやり直さない）
-      await go(tab.id, listUrl(base));
+    let first, tried = false;
+    for (let k = 0; k < 2; k++) { // 失敗したら1回だけやり直す
+      await openList(tab.id, base);
       first = await readDay(tab.id, base).catch((e) => ({ ok: false, error: String(e && e.message || e) }));
-      if (first.ok || first.error === "login") break;
+      if (first.ok) break;
+      if (first.error !== "login") continue;
+      if (tried) break; // 入れたのに、またログイン画面
+      tried = true;
+      const li = await autoLogin(tab.id);
+      if (li === "ok") { k = -1; continue; } // 入り直せたので、最初から読む
+      if (li === "reject" && auto && !await loginStopped()) first = { ok: false, error: "relogin" }; // 10分後にもう一度だけ試す
+      break;
     }
     if (!first.ok) {
       if (first.error === "login" && !auto) { // ログイン画面を見せる（画像も出るように止めるのをやめる）
@@ -241,9 +336,10 @@ async function setState(state, full) {
   const bad = state === "login" || (state === "fail" && now - (st.okAt || 0) > 3 * 3600e3); // 一時的な失敗では知らせない
   await chrome.action.setBadgeBackgroundColor({ color: "#C0392B" });
   await chrome.action.setBadgeText({ text: bad ? "!" : "" });
-  await chrome.action.setTitle({ title: state === "login" ? "TMSにログインしてください（押すとTMSを開きます）" : bad ? "TMSを読めていません（押すとTMSを開きます）" : "メイク表を開く" });
+  const stop = state === "login" && await loginStopped(); // 保存したアカウントで入れない
+  await chrome.action.setTitle({ title: stop ? "TMSに自動でログインできません（押すと設定を開きます）" : state === "login" ? "TMSにログインしてください（押すとTMSを開きます）" : bad ? "TMSを読めていません（押すとTMSを開きます）" : "メイク表を開く" });
   if (state === "login" && was !== "login") // ログインが切れたときに1回だけ知らせる
-    chrome.notifications.create("login", { type: "basic", iconUrl: "icon.png", title: "TMSにログインしてください", message: "ログインすると、OUT数の自動更新が続きます。", requireInteraction: true }, () => void chrome.runtime.lastError);
+    chrome.notifications.create("login", { type: "basic", iconUrl: "icon.png", title: stop ? "TMSに自動でログインできません" : "TMSにログインしてください", message: stop ? "設定で、IDとパスワードを入れ直してください。" : "ログインすると、OUT数の自動更新が続きます。", requireInteraction: true }, () => void chrome.runtime.lastError);
   if (state === "ok") chrome.notifications.clear("login", () => void chrome.runtime.lastError);
 }
 async function saveDays(days, n) {
@@ -308,7 +404,7 @@ chrome.runtime.onStartup.addListener(autoSoon);
 ensureAuto();
 chrome.alarms.onAlarm.addListener((a) => { if (a.name === "auto" || a.name === "autoNow") autoRead(); if (a.name === "retry") autoRead(true); });
 chrome.runtime.onMessage.addListener((msg) => { if (msg && msg.type === "AUTO_NOW") autoRead(); });
-// 自分でログインし直したら、すぐ読む（ID・パスワードには触らない。開いているページのURLを見るだけ）
+// 自分でログインし直したら、すぐ読む（開いているページのURLを見るだけ）
 chrome.tabs.onUpdated.addListener(async (id, info, tab) => {
   if (info.status !== "complete" || own.has(id) || !tab.url || !tab.url.startsWith(TMS + "/") || tab.url.startsWith(TMS + "/lgn")) return;
   const st = (await chrome.storage.local.get("st")).st;
@@ -316,9 +412,33 @@ chrome.tabs.onUpdated.addListener(async (id, info, tab) => {
 });
 const openTmsOrPage = async () => {
   const st = (await chrome.storage.local.get("st")).st || {};
+  if (st.state === "login" && await loginStopped()) return chrome.runtime.openOptionsPage();
   chrome.tabs.create({ url: st.state === "login" || st.state === "fail" ? TMS + "/" : PAGE });
 };
 chrome.action.onClicked.addListener(openTmsOrPage);
+// 設定画面で保存したとき：すぐログインを試し、入れたらそのまま読む。もうログイン中なら試せないので、次に切れたときに使う
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (!msg || msg.type !== "LOGIN_TEST" || !(sender.url || "").startsWith(chrome.runtime.getURL(""))) return; // 設定画面からだけ
+  oneAtATime(async () => {
+    const t = await chrome.tabs.create({ url: "about:blank", active: false });
+    own.add(t.id);
+    try {
+      await go(t.id, listUrl(bizToday()));
+      const u = (await chrome.tabs.get(t.id)).url || "";
+      if (isLogin(u)) return await autoLogin(t.id);
+      if (!u.startsWith(TMS + "/")) return "net"; // つながらない
+      const m = (await chrome.storage.local.get("acct")).acct;
+      if (m) await chrome.storage.local.set({ acct: { ...m, now: 1 } });
+      return "now";
+    } finally { await chrome.tabs.remove(t.id).catch(() => {}); own.delete(t.id); }
+  }, true).then((r) => { reply(r); if (r === "ok" || r === "now") autoRead(); }).catch(() => reply("net"));
+  return true;
+});
+// 入れたとき・新しい版にしたとき、アカウントがまだなければ設定画面を出す
+chrome.runtime.onInstalled.addListener(async (e) => {
+  if (e.reason !== "install" && e.previousVersion === chrome.runtime.getManifest().version) return;
+  if ((e.reason === "install" || e.reason === "update") && !(await chrome.storage.local.get("acct")).acct) chrome.runtime.openOptionsPage();
+});
 chrome.notifications.onClicked.addListener((id) => { if (id === "login") { chrome.notifications.clear(id); openTmsOrPage(); } });
 
 

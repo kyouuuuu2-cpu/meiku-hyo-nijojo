@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TMSアカウント</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+<main>
+  <header><img src="icon.png" alt="" width="44" height="44"><h1>TMSアカウント</h1></header>
+  <p id="state" role="status" hidden></p>
+  <form id="form" autocomplete="off" hidden>
+    <label for="id">ID</label>
+    <input id="id" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+    <label for="pw">パスワード</label>
+    <div class="pw"><input id="pw" type="password" autocomplete="off" required><button type="button" id="eye" aria-pressed="false" aria-controls="pw">表示</button></div>
+    <button class="main" id="save">保存してログイン</button>
+    <button type="button" id="cancel" hidden>やめる</button>
+  </form>
+  <section id="saved" hidden>
+    <dl><dt>ID</dt><dd id="who"></dd><dt>パスワード</dt><dd>●●●●●●</dd></dl>
+    <div class="row"><button type="button" id="edit">入れ直す</button><button type="button" id="del">削除</button></div>
+  </section>
+</main>
+<script src="account.js"></script>
+<script src="options.js"></script>
+</body>
+</html>
