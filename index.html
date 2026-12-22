@@ -192,8 +192,8 @@ nav.tabs .tb[aria-selected="true"]::after{content:"";position:absolute;left:50%;
 nav.tabs .logo{margin-bottom:6px}
 nav.tabs .tmsw:not(:has(>:not([hidden],:empty))){display:none} /* 出すものがないときは場所を取らない */
 nav.tabs .tmsw{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-nav.tabs .tmsat,nav.tabs #btnDemo,nav.tabs #btnAdmin{font:inherit;font-size:14px;min-height:44px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--sub);font-variant-numeric:tabular-nums}
-nav.tabs button.tmsat:not(:disabled),nav.tabs #btnDemo,nav.tabs #btnAdmin{cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+nav.tabs .tmsat,nav.tabs #btnDemo{font:inherit;font-size:14px;min-height:44px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--sub);font-variant-numeric:tabular-nums}
+nav.tabs button.tmsat:not(:disabled),nav.tabs #btnDemo{cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 /* 見本データ */
 .demobar{display:flex;align-items:center;gap:12px;background:var(--accent);color:#fff;border-radius:8px;padding:4px 6px 4px 14px;font-weight:700;margin-bottom:12px}
 .demobar button{margin-left:auto;font:inherit;font-weight:700;min-height:40px;padding:0 16px;border:0;border-radius:6px;background:#fff;color:var(--accent);cursor:pointer}
@@ -609,7 +609,7 @@ table.om .sh{display:none}
   <button class="tb" type="button" role="tab" id="t-linen" aria-controls="p-linen" data-tab="linen" hidden>リネン発注</button>
   <button class="tb" type="button" role="tab" id="t-full" aria-controls="p-full" data-tab="full">連泊清掃<wbr>カレンダー</button>
   <button class="tb" type="button" role="tab" id="t-out" aria-controls="p-out" data-tab="out">OUT数<wbr>（60日）</button>
-  <div class="tmsw"><button id="cloudSt" class="cst" type="button" title="クラウドと同期"></button><button type="button" id="btnDemo" hidden>見本データ</button><button type="button" class="tmsat" id="tmsAt" disabled></button><button id="btnTms" type="button"></button><button type="button" id="btnAdmin" hidden>管理</button></div>
+  <div class="tmsw"><button id="cloudSt" class="cst" type="button" title="クラウドと同期"></button><button type="button" id="btnDemo" hidden>見本データ</button><button type="button" class="tmsat" id="tmsAt" disabled></button><button id="btnTms" type="button"></button></div>
 </nav>
 <dialog class="sht" id="pdfDlg" aria-labelledby="pdfH"><div class="fbox pwa">
   <h3 id="pdfH">PDFができました</h3>
@@ -850,8 +850,6 @@ const FULLNOW=(()=>{try{localStorage.removeItem(FULLKEY);const v=sessionStorage.
 const DEMO=FULLNOW==="3"||FULLNOW==="4",DK=DEMO?"-demo":"";
 const KEY="makehyo-nijojo-v3"+DK;
 if(FULLNOW==="3")try{for(const k of ["v3","rev","ext-v1"])localStorage.removeItem("makehyo-nijojo-"+k+"-demo");}catch(e){}
-// Windows プログラム（app/）の中で動いているとき。プログラムは拡張機能と同じ MAKEHYO_* のやり取りをし、印刷と「管理」だけ appApi を使う
-const APP=window.appApi||null;
 // データ更新（TMSを読む）は拡張機能のあるパソコンだけ。案内の文もそれに合わせる
 const hasExt=()=>!DEMO&&!!document.documentElement.dataset.tmsExt;
 // 同じ端末で2つ以上このページを開いているとき（古いタブ・別のウィンドウ）、古い方が自分の古いデータで上書きしないようにする。
@@ -1979,10 +1977,9 @@ function applyTms(t){
   document.querySelectorAll(".helpb").forEach(b=>b.addEventListener("click",()=>{hb.innerHTML=HELP[LITE?"make":X2.tab]||HELP.make;openSheet(d);d.scrollTop=0;}));
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.9.1";
+const APP_VER="1.9.2";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
-  document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　${APP?"プログラム "+APP.version:"TMS拡張 "+(ev?"v"+ev:"なし")}`;})();
-if(APP&&!LITE){const b=document.getElementById("btnAdmin");b.hidden=false;b.addEventListener("click",()=>APP.admin());} // TMSのログイン・更新・前の版に戻す
+  document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
 render();showTab(LITE||DEMO?"make":/^#remote=/.test(location.hash)?X2.tab:X2.tms||hasExt()?"full":"make");if(!LITE){if(DEMO)demoFill();else importTms();cloudStart();}
 setTimeout(()=>{const m=location.hash.match(/^#remote=(\w+)$/);if(LITE){if(m)window.postMessage({type:"MAKEHYO_REMOTE_DONE"},"*");return;}if(m)remoteRun(m[1]);else autoDaily();},0); // LITE：拡張機能が開いたウィンドウはすぐ閉じてもらう // 下の関数ができてから
@@ -2014,7 +2011,7 @@ const bt=document.getElementById("btnTms");
 bt.hidden=LITE||!hasExt(); // スマホなど（拡張機能なし）はデータ更新できないので出さない
 const isRemotePage0=/^#remote=/.test(location.hash); // パソコンが遠隔で開いたページ（画面は見えない）
 let tmsBusy=false,tmsTimer=null;
-const TMS_FAIL="TMSから読み込めませんでした。\n"+(APP?"「管理」":"Chrome")+"でTMSにログインしてから、もう一度右上の「データ更新」を押してください。";
+const TMS_FAIL="TMSから読み込めませんでした。\nChromeでTMSにログインしてから、もう一度右上の「データ更新」を押してください。";
 // 読む日数：いつもは今日（夜勤の日）の一覧から5日。その日の最初の1回だけ60日（OUT数の60日分）。
 // 今見ている日（連泊表の日付・リネンは納品日の次の日の分まで）がその先なら、そこまで読む
 let tmsMode="make";
@@ -2174,9 +2171,8 @@ function pdfMode(){if(PDF_FORCE)return true;
   try{return IOS&&!!navigator.canShare&&navigator.canShare({files:[new File(["x"],"t.pdf",{type:"application/pdf"})]});}catch(e){return false;}}
 function doPrint(pm){
   render();printNow();if(pm==="main"||pm==="staff")snapMake();document.body.dataset.pm=pm;
-  const id=pm==="order"?"printOrder":pm==="out"?"printOut":"print";
-  if(APP){APP.print(`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>${document.title}</title>${[...document.head.querySelectorAll("style")].map(e=>e.outerHTML).join("")}</head><body data-pm="${pm}">${document.getElementById(id).outerHTML}</body></html>`);return;} // 今の印刷用の中身を写して渡す。印刷の画面はプログラムが出す
   if(!pdfMode()){window.print();return;}
+  const id=pm==="order"?"printOrder":pm==="out"?"printOut":"print";
   pdfPrint(pm,document.getElementById(id).outerHTML); // 今の印刷用の中身をここで写す（このあと画面が変わってもよい）。前もって作った PDF があれば、押した操作の中でそのまま共有メニューが出る
 }
 // このページのCSSを、印刷のときと同じ形にする（@media print の中身をふつうのルールとして最後に足す。@page は使わない）
