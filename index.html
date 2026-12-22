@@ -1159,7 +1159,7 @@ function render(){
 
 // =====================================================================
 // タブ：リネン発注・連泊清掃・OUT数（1か月）。データは TMS取込 でまとめて読む
-// 保存：localStorage KEY2（メイク表のリセットでは消えない）
+// 保存：localStorage KEY2（メイク表のリセットで消えるのは、その日の dr と fullc だけ）
 //   tms  : {at, base, days:{日付:{ok, rows:[{r:部屋,n:"何泊目/何泊",t:プランの[ ]}]}}, map:{[ ]の文字:タイプ}}
 //   fullc: {日付:[部屋,...]}  連泊清掃の記録
 //   lin  : {発注日:{typ, come, cnt, ov, wipe, deliv, ord}}
@@ -1928,7 +1928,7 @@ function applyTms(t){
   document.querySelectorAll(".helpb").forEach(b=>b.addEventListener("click",()=>{hb.innerHTML=HELP[LITE?"make":X2.tab]||HELP.make;openSheet(d);d.scrollTop=0;}));
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.7.2";
+const APP_VER="1.7.3";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
@@ -2261,13 +2261,15 @@ document.getElementById("btnPrintSt").addEventListener("click",()=>{ // メイ�
 motionReady();
 pdfWarmOn=pdfMode();pdfWarm(); // iPad・iPhone：開いたときの表の PDF も作っておく
 
-// リセット：1回目で赤くなる → 2回目で全消去。5秒何もしなければ元に戻る
+// リセット：1回目で赤くなる → 2回目で、今見ている日の表と連泊清掃を全部消す（日付は変えない）。5秒何もしなければ元に戻る
 const rb=document.getElementById("btnReset");let armT=null;
 function disarm(){rb.classList.remove("armed");rb.textContent="リセット";clearTimeout(armT);armT=null;}
 rb.addEventListener("click",()=>{
   if(!rb.classList.contains("armed")){rb.classList.add("armed");rb.textContent="もう一度で全部消す";armT=setTimeout(disarm,5000);return;}
-  disarm();state={};assign={};auto={};sheets=[];flipStaffs(buildStaffs);dateVal=tomorrow();dEl.value=dateVal;save();render();renderTabs();
-}); // 連泊清掃の記録・リネン発注・TMSの1か月分は消さない
+  disarm();state={};assign={};auto={};sheets=[];flipStaffs(buildStaffs);if(!dateVal)dateVal=autoDay();dEl.value=dateVal;
+  delete X2.fullc[dateVal]; // 残すと syncSc() が連泊清掃を表に書き戻す
+  save();render();renderTabs();
+}); // ほかの日の表・連泊清掃、リネン発注、TMSの1か月分は消さない
 </script>
 <!-- html2canvas 1.4.1（MIT License, https://html2canvas.hertzen.com）。iPad/iPhone で印刷用のPDFを作るときだけ、PDF用の見えない枠に入れて使う（このページでは動かさない） -->
 <script type="text/x-html2canvas" id="h2cSrc">/*!
