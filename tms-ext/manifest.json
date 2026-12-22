@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "メイク表 TMS取込（二条城）",
-  "version": "3.4",
+  "version": "3.5",
+  "minimum_chrome_version": "116",
   "description": "TMSの予約検索（RESV・C/IN）を1時間ごとに裏で読み、OUT数をメイク表とほかの端末に渡します。読むのは部屋番号・何泊目/何泊・部屋タイプ・チェックイン済みかどうかだけです。",
   "permissions": [
     "scripting",
@@ -10,7 +11,8 @@
     "alarms",
     "storage",
     "notifications",
-    "background"
+    "background",
+    "offscreen"
   ],
   "host_permissions": [
     "https://v4.tms.ninehours.co.jp/*",
@@ -33,6 +35,17 @@
         "content.js"
       ],
       "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://v4.tms.ninehours.co.jp/*"
+      ],
+      "js": [
+        "page.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
     }
   ],
   "icons": {

@@ -41,5 +41,13 @@ $("del").onclick = async () => { // 2回押すと消える
   if (!$("del").classList.contains("sure")) { $("del").classList.add("sure"); $("del").textContent = "本当に削除"; return; }
   await Account.remove(); await show(); $("id").focus();
 };
+// 最後に読めた方法（新しい読み方が本物の TMS で動いているか、ここで確かめられる）
+async function showHid() {
+  const h = (await chrome.storage.local.get("hid")).hid;
+  $("hidSec").hidden = !(h && h.how);
+  if (h && h.how) $("hidState").textContent = when(h.howAt) + (h.how === "hidden" ? " ウィンドウなしで読みました" : " 今までの方法で読みました");
+}
+chrome.storage.onChanged.addListener((c, area) => { if (area === "local" && c.hid) showHid(); });
+showHid();
 chrome.storage.onChanged.addListener((c, area) => { if (area === "local" && c.acct && !busy && $("form").hidden) show(); });
 show();
