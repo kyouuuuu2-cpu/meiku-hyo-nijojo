@@ -20,7 +20,7 @@ window.addEventListener("message", (e) => {
 async function sendStore(since) {
   const all = await chrome.storage.local.get(null), days = {};
   for (const k in all) if (k.startsWith("d:") && all[k].at > since) days[k.slice(2)] = { at: all[k].at, rows: all[k].rows };
-  window.postMessage({ type: "MAKEHYO_TMS_STORE", days, st: all.st || null }, "*");
+  window.postMessage({ type: "MAKEHYO_TMS_STORE", days, st: all.st || null, log: all.log || [] }, "*");
 }
 window.addEventListener("message", (e) => {
   if (e.source !== window || !e.data) return;

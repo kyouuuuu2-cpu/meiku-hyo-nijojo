@@ -122,7 +122,8 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   // start＝最初に読む一覧の日（ページが指定。なければ今の夜勤の日）。今日より前は読まない
   const base = (typeof msg.start === "string" && /^\d{4}-\d{2}-\d{2}$/.test(msg.start) && msg.start > bizToday()) ? msg.start : bizToday();
   oneAtATime(() => readTms(base, n, { prog }), true).then(async (res) => {
-    if (!res.ok) { await setState(res.error === "login" ? "login" : "fail"); reply(res); return; }
+    if (!res.ok) { const s = res.error === "login" ? "login" : "fail"; await addLog({ s, n, a: 0 }); await setState(s); reply(res); return; }
+    await addLog({ s: "ok", n, a: 0 });
     const days = await saveDays(res.days, n);
     // 互換用（旧メイク表）：初日の o / s / u
     const o = [], st = [], u = [];
@@ -226,6 +227,12 @@ async function readTms(base, n, { prog = () => {}, auto = false } = {}) {
 //   "st" = {state:"ok"|"login"|"fail", at:最後に試した時刻, okAt:最後に読めた時刻, fullAt:60日を最後に読んだ時刻}
 // 過ぎた日の一覧は TMS では読み直せない（チェックアウトすると一覧から消える）ので、最後に読んだものを残して月の集計に使う
 const FULL_MS = 6 * 3600e3, KEEP_DAYS = 400;
+// 読み取りの記録（最近7日）。ページの「最終取込」を押すと見られる
+async function addLog(e) {
+  const log = ((await chrome.storage.local.get("log")).log || []).filter((x) => x.t > Date.now() - 7 * 864e5);
+  log.push(Object.assign({ t: Date.now() }, e));
+  await chrome.storage.local.set({ log });
+}
 async function setState(state, full) {
   const st = (await chrome.storage.local.get("st")).st || {}, was = st.state, now = Date.now();
   st.state = state; st.at = now;
@@ -259,15 +266,26 @@ async function saveDays(days, n) {
   await setState("ok", n >= 60 && days.filter((x) => x.ok).length >= 55);
   return out;
 }
-async function autoRead() {
+// 失敗したときは10分後にやり直す（続けて5回まで。そのあとは次の1時間ごとの回）。
+// 6時をすぎると前の夜の一覧は読めなくなるので、10分後では間に合わないときは2分後
+const RETRY_MAX = 5;
+const retryMin = (t) => (bizDay(t + 11 * 60e3) !== bizDay(t) ? 2 : 10);
+const bizDay = (t) => ymd(new Date(t - BIZ_CUTOFF_H * 3600e3));
+async function autoRead(re) {
   if (autoRead.on) return; // もう動いている・順番を待っている
   autoRead.on = true;
   try {
     await oneAtATime(async () => {
-      const st = (await chrome.storage.local.get("st")).st || {};
+      const got = await chrome.storage.local.get(["st", "tries"]), st = got.st || {}, tries = re ? got.tries || 0 : 0;
       const n = Date.now() - (st.fullAt || 0) > FULL_MS ? 60 : 5; // ふだんは5日分。6時間に1回は60日分
       const res = await readTms(bizToday(), n, { auto: true });
-      if (res.ok) await saveDays(res.days, n); else await setState(res.error === "login" ? "login" : "fail");
+      const miss = res.ok && res.days.some((x) => !x.ok); // 読めなかった日がある
+      const s = res.ok ? (miss ? "fail" : "ok") : res.error === "login" ? "login" : "fail";
+      await addLog(Object.assign({ s, n: res.ok ? res.days.length : n, a: 1 }, re ? { re: 1 } : {}));
+      if (res.ok) await saveDays(res.days, n); else await setState(s);
+      const again = s === "fail" && tries < RETRY_MAX; // ログイン切れは、本人がログインしたら読む
+      await chrome.storage.local.set({ tries: again ? tries + 1 : 0 });
+      if (again) chrome.alarms.create("retry", { delayInMinutes: retryMin(Date.now()) }); else await chrome.alarms.clear("retry");
     });
     // 古い日を消す
     const lim = "d:" + addDays(bizToday(), -KEEP_DAYS), all = Object.keys(await chrome.storage.local.get(null));
@@ -288,7 +306,7 @@ async function autoSoon() { // Chromeを開いたとき・拡張を入れたと�
 chrome.runtime.onInstalled.addListener(autoSoon);
 chrome.runtime.onStartup.addListener(autoSoon);
 ensureAuto();
-chrome.alarms.onAlarm.addListener((a) => { if (a.name === "auto" || a.name === "autoNow") autoRead(); });
+chrome.alarms.onAlarm.addListener((a) => { if (a.name === "auto" || a.name === "autoNow") autoRead(); if (a.name === "retry") autoRead(true); });
 chrome.runtime.onMessage.addListener((msg) => { if (msg && msg.type === "AUTO_NOW") autoRead(); });
 // 自分でログインし直したら、すぐ読む（ID・パスワードには触らない。開いているページのURLを見るだけ）
 chrome.tabs.onUpdated.addListener(async (id, info, tab) => {
