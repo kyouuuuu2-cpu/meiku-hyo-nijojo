@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "メイク表 TMS取込（二条城）",
-  "version": "3.2",
+  "version": "3.3",
   "description": "TMSの予約検索（RESV・C/IN）を1時間ごとに裏で読み、OUT数をメイク表に渡します。読むのは部屋番号・何泊目/何泊・部屋タイプ・チェックイン済みかどうかだけです。",
   "permissions": [
     "scripting",
@@ -19,6 +19,10 @@
   ],
   "background": {
     "service_worker": "background.js"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
   },
   "content_scripts": [
     {
