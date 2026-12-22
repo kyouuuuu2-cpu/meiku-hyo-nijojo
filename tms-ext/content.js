@@ -16,3 +16,15 @@ chrome.runtime.onMessage.addListener((m) => {
 window.addEventListener("message", (e) => {
   if (e.source === window && e.data && e.data.type === "MAKEHYO_REMOTE_DONE") chrome.runtime.sendMessage({ type: "REMOTE_DONE" });
 });
+// 自動で読んでためてある一覧をページに渡す（since より新しい日だけ）
+async function sendStore(since) {
+  const all = await chrome.storage.local.get(null), days = {};
+  for (const k in all) if (k.startsWith("d:") && all[k].at > since) days[k.slice(2)] = { at: all[k].at, rows: all[k].rows };
+  window.postMessage({ type: "MAKEHYO_TMS_STORE", days, st: all.st || null }, "*");
+}
+window.addEventListener("message", (e) => {
+  if (e.source !== window || !e.data) return;
+  if (e.data.type === "MAKEHYO_TMS_PULL") sendStore(e.data.since || 0).catch(() => {});
+  if (e.data.type === "MAKEHYO_TMS_AUTO") chrome.runtime.sendMessage({ type: "AUTO_NOW" }).catch(() => {});
+});
+chrome.storage.onChanged.addListener((c, area) => { if (area === "local" && c.st) window.postMessage({ type: "MAKEHYO_TMS_NEW" }, "*"); });
