@@ -15,14 +15,17 @@
 
 ## 隠している機能（使う前に必要なこと）
 - クラウド：`CLOUD_URL` は空（index.html と tms-ext/background.js）。二条城用のスプレッドシートを `cloud/设置步骤.md` のとおりに作って URL を入れる。四条堀川の URL を入れるとデータが混ざる。
-- TMS拡張 v3.1（`background` 権限で、窓を全部閉じてもトレイで動く）：`autoRead()` が chrome.alarms（毎時50分）で裏のタブから一覧を読み、`chrome.storage.local` の `d:日付`・`st` にためる。ページは `MAKEHYO_TMS_PULL` / `STORE` / `NEW` で受け取り（`storeTake`）、過ぎた日は `X2.hist` に移る。手で押す「データ更新」は今までどおり（自動の途中なら自動を止めて先に読む）。
+- TMS拡張 v3.2（`background` 権限で、窓を全部閉じてもトレイで動く）：`autoRead()` が chrome.alarms（毎時50分）で裏のタブから一覧を読み、`chrome.storage.local` の `d:日付`・`st` にためる。ページは `MAKEHYO_TMS_PULL` / `STORE` / `NEW` で受け取り（`storeTake`）、過ぎた日は `X2.hist` に移る。手で押す「データ更新」は今までどおり（自動の途中なら自動を止めて先に読む）。
   - 過ぎた日の一覧は、チェックアウトした予約が一覧（RESV・C/IN）から消えるので読み直せない、という前提でためている。
   - 偽の TMS ページで確認しただけ。二条城の本物の TMS の画面・ログインの切れ方は**未検証**。
   - ログインは本人がする。拡張は ID・パスワードに触らない。
 - リネン発注：数の式は「全部シングルベッド」に直したが、発注単位・固定数・納品の流れは四条堀川のまま（未確認）。発注書の店名の○は「二条城前駅」（陳さんに確認済み）。
 
 ## 作業の注意
-- 画面を直すときは smooth-table-motion・modern-web-guidance・frontend-design の3つの skill を使う（ユーザーの希望）。配色は今のまま。
+- 読み取りに失敗したら `retry` アラームで10分後にやり直す（続けて5回まで。6時をまたぐときは2分後）。記録は `chrome.storage.local` の `log`（7日分）。ページの「最終取込」を押すと見られる。
+- 見本データ（`DEMO`）：sessionStorage の印が "3"／"4" のとき。localStorage のキーに `-demo` を付けて本物と分け、拡張機能・クラウド・`storeTake` は止める。
+- 画面の決まり（v1.7）：OUT清掃＝濃い色、空室＝点線だけ、部屋にはタイプ（トA など、`TLAB`）を必ず出す。角は8px、塗りつぶしのボタンは「印刷」だけ。スマホの印刷ボタンは画面の下に固定（`scroll-padding-bottom` も合わせる）。画面用のCSSはPDFにも入るので、印刷用のクラス名とぶつけない。
+- 画面を直すときは smooth-table-motion・modern-web-guidance・frontend-design の3つの skill を使う（ユーザーの希望）。色の決まりは上のとおり。
 - 動き：script の先頭にまとめてある（`rollTo`・`reveal`・`openSheet`/`closeSheet`・`flipStaffs`）。小窓は `.sht` で、`close()` を直接呼ばず `closeSheet()`。
 - 印刷用の中身は `printSoon()` で少しあとに作る。印刷の処理の前には必ず `printNow()`。
 - 1ファイル・ライブラリなしを保つ。印刷は A4 縦・白黒。
