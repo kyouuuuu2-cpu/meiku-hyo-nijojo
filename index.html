@@ -21,10 +21,10 @@
   --font:"Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP","Meiryo",system-ui,sans-serif;
   color-scheme:light;
   /* 動き：押した反応は .15s、出るときは .36s、消えるときは .22s。曲線は --e-ui。画面ごと大きく動くもの（小窓 .sht・タブ）はばね（--e-sp）：いきなり飛ばず、動き出しと止まりがなめらか */
-  --e-ui:cubic-bezier(.3,.75,.1,1); --t-fb:.15s; --t-in:.36s; --t-out:.22s; --t-sin:.24s; --t-sout:.16s; --e-sp:var(--e-ui);
+  --e-ui:cubic-bezier(.3,.75,.1,1); --t-fb:.15s; --t-in:.36s; --t-out:.22s; --t-sin:.24s; --t-sout:.16s; --e-sp:var(--e-ui); --e-sx:cubic-bezier(.3,.15,.7,.65); /* 小窓が閉じるとき：余韻なしで画面の外へ。閉じ終わるまで後ろを押せないので短く */
 }
 /* ばね：1-(1+9x)e^(-9x)（スクリプトの springs() と同じ形）。9割まで .15 秒 */
-@supports (transition-timing-function:linear(0,1)){:root{--t-sin:.35s;--t-sout:.28s;
+@supports (transition-timing-function:linear(0,1)){:root{--t-sin:.35s;--t-sout:.18s;
   --e-sp:linear(0,.075 5%,.228 10%,.391 15%,.537 20%,.657 25%,.751 30%,.822 35%,.874 40%,.912 45%,.939 50%,.971 60%,.987 70%,.994 80%,.998 90%,1)}}
 @media (prefers-reduced-motion:reduce){:root{--t-in:.01s;--t-out:.01s;--t-sin:.01s;--t-sout:.01s}}
 html.still *,html.still *::before,html.still *::after{transition:none!important;animation:none!important} /* 最初の表が出るまでは動かさない */
@@ -58,14 +58,14 @@ header.top h1{font-size:24px;margin:0;letter-spacing:.05em}
 .sht[open]:not([data-closing]){transform:none}
 @starting-style{.sht[open]:not([data-closing]){transform:var(--from)}}
 .sht::backdrop{background:rgba(20,25,23,.35);opacity:0;transition:opacity var(--t-sin)} /* 色ではなく opacity：毎コマ塗り直さない */
-.sht[data-closing],.sht[data-closing]::backdrop{transition-duration:var(--t-sout)}
+.sht[data-closing],.sht[data-closing]::backdrop{transition-duration:var(--t-sout);transition-timing-function:var(--e-sx)}
 .sht[open]:not([data-closing])::backdrop{opacity:1}
 @starting-style{.sht[open]:not([data-closing])::backdrop{opacity:0}}
 .sht.prep{display:block;visibility:hidden;pointer-events:none;transition:none}
 /* 小窓の上でスクロールしても、後ろの表は動かさない */
 dialog:modal{overscroll-behavior:contain}
 dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
-.sht .fbox{box-shadow:none;border-radius:0;background:none;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+.sht .fbox{contain:layout style;box-shadow:none;border-radius:0;background:none;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 @media (min-width:600px){.sht{width:480px}}
 @media (min-width:760px){.sht.help{--from:translateX(100%);inset:0 0 0 auto;width:min(560px,92vw);height:100dvh;max-height:none;margin:0;border-radius:18px 0 0 18px}}
 .help .fbox{padding-left:16px;padding-right:16px;padding-top:0}
@@ -1645,7 +1645,20 @@ function renderOrderPrint(hx){ // 発注書.docx と同じ見た目。hx＝発�
 
 // ---- ② 連泊清掃
 let calYM="",selDay="";
-const setHtml=(el,h)=>{if(el._h!==h)el.innerHTML=el._h=h;}; // 同じなら作り直さない
+// 同じなら何もしない。違えば、違うところだけ直す（ボタンを作り直さないので、押した感じ・色の変わり方・焦点が残る）
+const setHtml=(el,h)=>{if(el._h===h)return;el._h=h;if(!el.firstChild){el.innerHTML=h;return;}
+  const t=document.createElement("template");t.innerHTML=h;morphKids(el,t.content);};
+function morphKids(a,b){
+  const x=[...a.childNodes],y=[...b.childNodes];
+  y.forEach((n,i)=>{const o=x[i];
+    if(!o)a.appendChild(n);
+    else if(o.isEqualNode(n))return;
+    else if(o.nodeType===3&&n.nodeType===3)o.data=n.data;
+    else if(o.nodeType!==1||n.nodeType!==1||o.tagName!==n.tagName)o.replaceWith(n);
+    else{for(const k of [...o.attributes])if(!n.hasAttribute(k.name))o.removeAttribute(k.name);
+      for(const k of n.attributes)if(o.getAttribute(k.name)!==k.value)o.setAttribute(k.name,k.value);
+      morphKids(o,n);}});
+  x.slice(y.length).forEach(o=>o.remove());}
 function renderFull(){
   const td=today();
   if(!selDay)selDay=dateVal||addD(td,1);
@@ -2481,7 +2494,7 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.17";
+const APP_VER="1.18";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
