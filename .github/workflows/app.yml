@@ -1,0 +1,58 @@
+# Windows プログラム（app/）：PR ではテストとインストーラー作り、main に入ったら Releases に出す。
+# 店のプログラムは Releases の latest を見て自動で更新する。版は 0.1.<実行番号> で自動で上がる
+name: Windowsプログラム
+on:
+  pull_request:
+    paths: ["app/**", ".github/workflows/app.yml"]
+  push:
+    branches: [main]
+    paths: ["app/**", ".github/workflows/app.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: npm test
+      - run: npm run e2e
+      - run: npm run e2e:update
+      - run: npm run dist -- --config.extraMetadata.version=0.1.${{ github.run_number }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installer
+          path: |
+            app/dist/*.exe
+            app/dist/latest.yml
+          if-no-files-found: error
+          retention-days: 14
+  release:
+    if: github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: installer
+          path: files
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          V: 0.1.${{ github.run_number }}
+        run: gh release create "app-v$V" files/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Windowsプログラム $V" --notes "店のパソコンのプログラムは自動でこの版になります。" --latest
