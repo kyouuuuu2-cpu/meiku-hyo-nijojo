@@ -1753,6 +1753,7 @@ function fbStep(force){
   if(ch){try{localStorage.setItem(KEY2,x2Json());localStorage.setItem(KEY,JSON.stringify(liveData()));}catch(e){}}
   if(ch||bs)fbSave(); // 変わらないのに書くと、同じ端末のほかの窓が読み直してしまう
   if(ch){fbRoll();fbPaint();L=fbFlat();}
+  else if(freshNew()){render();renderTabs();} // 届いた中身は前と同じでも、見ている表がまだ空のとき
   if(first)fbHello();
   const df=fbDiff(L);
   if(!nv||verGt(APP_VER,nv))df["meta/v"]=APP_VER;
@@ -1894,9 +1895,13 @@ function tmsState(v){const o=outsOn(v),st=staysOn(v);if(!o||!st)return null;
 // TMSのデータで表を作るか。連泊表だけの画面（LITE）では、同期しているときだけ（データが届くので）
 const useTms=()=>!LITE||fbOn();
 // 見ている表がTMSから作ったまま（nw）なら、新しいTMSのデータで作り直す
-function freshNew(){const x=X2.dr[dateVal];if(pastView||!x||!x.nw||!useTms())return;
-  const ts=tmsState(dateVal);if(!ts)return;
-  state=ts;syncSc();save(true);}
+// 何も入っていない表で、日付ごとの記録（dr）がないもの（v1.10 までに作った空の表）も、まだ誰も触っていない表とみなす。変わったら true
+function freshNew(){if(pastView||!dateVal||!useTms())return false;
+  if(!X2.dr[dateVal]&&dateVal>=today()&&!Object.values(state).some(Boolean)&&!Object.values(assign).some(Boolean))save(true);
+  const x=X2.dr[dateVal];if(!x||!x.nw)return false;
+  const ts=tmsState(dateVal);if(!ts)return false;
+  const was=JSON.stringify(x.state);state=ts;syncSc();save(true);
+  return JSON.stringify(X2.dr[dateVal].state)!==was;}
 // 今日以降の日付に切り替える：今の表を残して、その日の表（なければTMSから作る）を出す
 function gotoDate(v){
   if(pastView)leavePast();
@@ -2069,7 +2074,7 @@ function applyTms(t){
   document.querySelectorAll(".helpb").forEach(b=>b.addEventListener("click",()=>{hb.innerHTML=HELP[LITE?"make":X2.tab]||HELP.make;openSheet(d);d.scrollTop=0;}));
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.11";
+const APP_VER="1.11.1";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
