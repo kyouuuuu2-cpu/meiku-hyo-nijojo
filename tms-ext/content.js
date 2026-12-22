@@ -12,10 +12,6 @@ window.addEventListener("message", (e) => {
 chrome.runtime.onMessage.addListener((m) => {
   if (m && m.type === "TMS_PROGRESS") window.postMessage({ type: "MAKEHYO_TMS_PROG", i: m.i, n: m.n }, "*");
 });
-// スマホからの依頼で開いたページが読み終わった → 拡張機能がこのウィンドウを閉じる
-window.addEventListener("message", (e) => {
-  if (e.source === window && e.data && e.data.type === "MAKEHYO_REMOTE_DONE") chrome.runtime.sendMessage({ type: "REMOTE_DONE" });
-});
 // 自動で読んでためてある一覧をページに渡す（since より新しい日だけ）
 async function sendStore(since) {
   const all = await chrome.storage.local.get(null), days = {};
@@ -28,3 +24,14 @@ window.addEventListener("message", (e) => {
   if (e.data.type === "MAKEHYO_TMS_AUTO") chrome.runtime.sendMessage({ type: "AUTO_NOW" }).catch(() => {});
 });
 chrome.storage.onChanged.addListener((c, area) => { if (area === "local" && c.st) window.postMessage({ type: "MAKEHYO_TMS_NEW" }, "*"); });
+// 端末の同期のつなぎ先をページに渡す（設定画面でつないだ・切ったら、開いているページにもすぐ伝える）
+async function sendSync() {
+  const { fb } = await chrome.storage.local.get("fb");
+  window.postMessage({ type: "MAKEHYO_SYNC", fb: fb ? { db: fb.db, code: fb.code } : null }, location.origin);
+}
+window.addEventListener("message", (e) => { if (e.source === window && e.data && e.data.type === "MAKEHYO_SYNC_ASK") sendSync().catch(() => {}); });
+chrome.storage.onChanged.addListener((c, area) => {
+  if (area !== "local" || !c.fb) return;
+  const k = (x) => (x ? x.db + "/" + x.code : "");
+  if (k(c.fb.oldValue) !== k(c.fb.newValue)) sendSync().catch(() => {});
+});

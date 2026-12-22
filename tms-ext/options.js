@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 const when = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`; };
 let busy = false;
 
-function say(text, cls) { $("state").textContent = text; $("state").className = cls || ""; $("state").hidden = !text; }
+function say(text, cls) { $("state").textContent = text; $("state").className = "state " + (cls || ""); $("state").hidden = !text; }
 function result(m) { // 最後の結果（acct）を言葉にする
   if (m.err === "form") return say("ログイン画面の形が違うため、自動で入れません", "ng");
   if (m.err === "reject") return say(m.fails >= 2 ? "ログインできません。IDとパスワードを入れ直してください" : "ログインできませんでした。もう一度だけ試します", "ng");

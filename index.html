@@ -175,6 +175,14 @@ table.ln td.z{color:#c3c8c5}
 .hint{font-size:12px;color:var(--sub);line-height:1.6;margin:0}
 /* 過去の日付の連泊表（見るだけ） */
 .pastbar{flex-basis:100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accent-bg);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.5}
+.syncbar{flex-basis:100%;display:flex;align-items:center;gap:10px;background:#fff8e6;border:1px solid #e3cf8f;border-radius:10px;padding:6px 6px 6px 12px;font-size:15px}
+.syncbar button{margin-left:auto;font:inherit;font-weight:700;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.fbox .syncnow{font-size:20px;font-weight:700;margin:6px 0 16px;font-variant-numeric:tabular-nums}
+.syncnow.ok{color:var(--ok)} .syncnow.bad,.fbox.pwa .err{color:var(--danger)}
+#syncForm label{display:block;font-weight:700;margin-bottom:6px}
+#syncForm input{width:100%;box-sizing:border-box;min-height:48px;font:inherit;font-size:16px;padding:8px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+#syncForm input[aria-invalid=true]{border-color:var(--danger)}
+.fbox.pwa .act.armed{background:var(--danger);border-color:var(--danger);color:#fff;font-weight:700}
 .pastbar b{font-weight:800}
 .pastbar button{margin-left:auto;font:inherit;font-size:14px;font-weight:700;padding:6px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
 body.ro #floors,body.ro .staffwrap{opacity:.92}
@@ -614,7 +622,7 @@ table.om .sh{display:none}
   <button class="tb" type="button" role="tab" id="t-linen" aria-controls="p-linen" data-tab="linen" hidden>リネン発注</button>
   <button class="tb" type="button" role="tab" id="t-full" aria-controls="p-full" data-tab="full">連泊清掃<wbr>カレンダー</button>
   <button class="tb" type="button" role="tab" id="t-out" aria-controls="p-out" data-tab="out">OUT数<wbr>（60日）</button>
-  <div class="tmsw"><button id="cloudSt" class="cst" type="button" title="クラウドと同期"></button><button type="button" id="btnDemo" hidden>見本データ</button><button type="button" class="tmsat" id="tmsAt" disabled></button><button id="btnTms" type="button"></button></div>
+  <div class="tmsw"><button id="cloudSt" class="cst" type="button" aria-haspopup="dialog"></button><button type="button" id="btnDemo" hidden>見本データ</button><button type="button" class="tmsat" id="tmsAt" disabled></button><button id="btnTms" type="button"></button></div>
 </nav>
 <dialog class="sht" id="pdfDlg" aria-labelledby="pdfH"><div class="fbox pwa">
   <h3 id="pdfH">PDFができました</h3>
@@ -633,6 +641,17 @@ table.om .sh{display:none}
   <div id="helpBody"></div>
   <p class="ver" id="ver"></p>
 </div></dialog>
+<dialog class="sht" id="syncDlg" aria-labelledby="syncH"><div class="fbox pwa">
+  <div class="fhd"><h3 id="syncH">端末の同期</h3><button type="button" class="x" id="syncClose">閉じる</button></div>
+  <p class="syncnow" id="syncNow" role="status"></p>
+  <form id="syncForm" novalidate>
+    <label for="syncIn">連携リンク</label>
+    <input id="syncIn" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="syncErr">
+    <p class="err" id="syncErr" role="alert" hidden>連携リンクが正しくありません</p>
+    <button class="act">つなぐ</button>
+  </form>
+  <div id="syncOn"><button type="button" class="act" id="syncCopy">連携リンクをコピー</button><button type="button" class="act sub" id="syncOff">この端末の連携を切る</button></div>
+</div></dialog>
 <dialog class="sht" id="logDlg" aria-labelledby="logH"><div class="fbox pwa">
   <div class="fhd"><h3 id="logH">TMSの読み取り記録</h3><button type="button" class="x" id="logClose">閉じる</button></div>
   <div id="logBody"></div>
@@ -647,6 +666,7 @@ table.om .sh{display:none}
     <label class="date"><span>日付</span> <input type="date" id="date"></label>
     <button type="button" class="helpb" id="btnHelp" aria-label="使い方" aria-haspopup="dialog">！</button>
     <div class="pastbar" id="pastBar" hidden></div>
+    <div class="syncbar" id="syncBar" role="status" hidden><b></b><button type="button" id="syncRetry">つなぎ直す</button></div>
   </header>
 
   <div class="sumv">
@@ -851,7 +871,7 @@ const LABEL={"":"連泊",out:"OUT清掃",sc:"連泊清掃",vac:"空室"},LSHORT=
 const FULLKEY="makehyo-nijojo-full";
 // 出した状態は残さない：ページを開き直す・更新すると、また隠れる。印は次の1回の読み込みだけに使う（"1"＝アイコンで出した、"2"＝ページが自分で読み込み直した、"3"＝見本データを始める、"4"＝見本データのまま読み込み直した）
 const FULLNOW=(()=>{try{localStorage.removeItem(FULLKEY);const v=sessionStorage.getItem(FULLKEY);sessionStorage.removeItem(FULLKEY);return v;}catch(e){return null;}})();
-// 見本データ：作り物のデータで画面を見る。保存先のキーを分けて、本物の表・拡張機能・クラウドには触らない。ページを更新すると終わる
+// 見本データ：作り物のデータで画面を見る。保存先のキーを分けて、本物の表・拡張機能・同期には触らない。ページを更新すると終わる
 const DEMO=FULLNOW==="3"||FULLNOW==="4",DK=DEMO?"-demo":"";
 const KEY="makehyo-nijojo-v3"+DK;
 if(FULLNOW==="3")try{for(const k of ["v3","rev","ext-v1"])localStorage.removeItem("makehyo-nijojo-"+k+"-demo");}catch(e){}
@@ -875,13 +895,20 @@ const BEDS={W:2,T:3};
 function tomorrow(){const d=new Date();d.setDate(d.getDate()+1);
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){state=s.state||{};dateVal=s.date||"";assign=s.assign||{};sheets=s.sheets||[];auto=s.auto||{};}}catch(e){}}
-// 過去の日付を見ているあいだ（pastView）は、画面の表＝保存した版。今の表は pastView.live に置いておき、保存・クラウドはそちらを使う
+// 過去の日付を見ているあいだ（pastView）は、画面の表＝保存した版。今の表は pastView.live に置いておき、保存・同期はそちらを使う
 let pastView=null;
 function liveData(){return pastView?pastView.live:{state,date:dateVal,assign,sheets,auto};}
-function save(){if(!lsOk())return;try{localStorage.setItem(KEY,JSON.stringify(liveData()));lsBump();}catch(e){}
+// soft＝人が手を入れたのではない保存。TMSから作っただけの表（nw）は nw のまま（同期で送らず、TMSが新しくなれば作り直す）
+function save(soft){if(!lsOk())return;try{const j=JSON.stringify(liveData());if(j!==localStorage.getItem(KEY)){localStorage.setItem(KEY,j);lsBump();}}catch(e){}
   // 今日以降の連泊表は日付ごとにも残す（X2.dr）。日付を切り替えたらその日の表を出す
-  if(!pastView&&dateVal){try{X2.dr=X2.dr||{};X2.dr[dateVal]=JSON.parse(JSON.stringify({state,assign,sheets,auto,at:Date.now()}));saveX();return;}catch(e){}}
-  cloudKick();}
+  if(!pastView&&dateVal){try{X2.dr=X2.dr||{};const was=X2.dr[dateVal],c={state,assign,sheets,auto};
+    if(was&&(soft===true||!was.nw)&&JSON.stringify(c)===JSON.stringify({state:was.state,assign:was.assign,sheets:was.sheets,auto:was.auto})){saveX();return;}
+    const x=X2.dr[dateVal]=JSON.parse(JSON.stringify({...c,at:Date.now()}));
+    if(soft===true&&(!was||was.nw))x.nw=1;
+    else if(was&&was.nw)x.b0={state:was.state,assign:was.assign,sheets:was.sheets,auto:was.auto}; // 手を入れる前の形（同期で、手を入れたマスだけを見分ける）
+    else if(was&&was.b0)x.b0=was.b0;
+    saveX();return;}catch(e){}}
+  fbKick();}
 
 const FLOOR_SCREEN=["3F","2F","1F"];
 const isClean=no=>{const x=state[no]||"";return x==="out"||x==="sc";};
@@ -1096,7 +1123,7 @@ function staffCard(sh,k){
     }
   });
   let allR=0,allB=0;for(const [no,t] of ROOMS)if(isClean(no)){allR++;allB+=BEDS[t];}
-  return `<div class="stc"><div class="sh"><b>${sh.name||("スタッフ"+k)}</b><span>${dateVal?L.ja.date(dateVal):""}</span><span class="cnt">${st.rooms}室・${st.beds} Bed<small>（全体 ${allR}室・${allB} Bed）</small></span></div>
+  return `<div class="stc"><div class="sh"><b>${esc(sh.name||("スタッフ"+k))}</b><span>${dateVal?L.ja.date(dateVal):""}</span><span class="cnt">${st.rooms}室・${st.beds} Bed<small>（全体 ${allR}室・${allB} Bed）</small></span></div>
     <div class="sgr">${g}</div></div>`;
 }
 function page1(c){ // メイク表：同じ表を上下2つ。グレー＋太字＝清掃（OUT・連泊清掃）、○＝連泊清掃、×＝空室
@@ -1187,7 +1214,8 @@ const mdS=s=>{const a=s.split("-");return `${+a[1]}/${+a[2]}`;};
 const md2=s=>{const a=s.split("-");return `${+a[1]}月${+a[2]}日`;};
 const mdw=s=>md2(s)+`（${WD[wdOf(s)]}）`;
 function loadX(){let had=false;try{const s=JSON.parse(localStorage.getItem(KEY2)||"null");if(s){X2=Object.assign(X2,s);had=true;}}catch(e){}return had;}
-function saveX(){if(!lsOk())return;try{localStorage.setItem(KEY2,JSON.stringify(X2));lsBump();}catch(e){}cloudKick();}
+const x2Json=()=>JSON.stringify({...X2,tab:undefined}); // 開いているタブは窓ごと
+function saveX(){if(!lsOk())return;try{const j=x2Json();if(j!==localStorage.getItem(KEY2)){localStorage.setItem(KEY2,j);lsBump();}}catch(e){}fbKick();} // 変わらないのに書くと、並べて開いた窓がおたがいに読み直し続ける
 function fcSet(d,no,on){const a=new Set(X2.fullc[d]||[]);if(on)a.add(no);else a.delete(no);
   if(a.size)X2.fullc[d]=ROOMS.map(r=>r[0]).filter(n=>a.has(n));else delete X2.fullc[d];saveX();}
 // メイク表の「連泊清掃」＝その日の連泊清掃の記録（連泊の部屋だけ。OUT・空室はそのまま）
@@ -1200,6 +1228,11 @@ const LN_ORDER=["W","T"];
 function hank(s){return (s||"").replace(/[Ａ-Ｚａ-ｚ０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));}
 function guessType(t){const s=hank(t);
   if(/ツイン/.test(s))return "W";if(/トリプル/.test(s))return "T";return "";}
+// 部屋が決まっている予約から「プランの[ ]の文字 → 部屋タイプ」を覚える（部屋未割当の予約に使う）
+function tmsMap(days){const cnt={};
+  for(const d in days)for(const r of days[d].rows)if(r.r&&TYPE_OF[r.r]&&r.t){(cnt[r.t]=cnt[r.t]||{})[TYPE_OF[r.r]]=(cnt[r.t][TYPE_OF[r.r]]||0)+1;}
+  const map={};for(const k in cnt)map[k]=Object.keys(cnt[k]).sort((a,b)=>cnt[k][b]-cnt[k][a])[0];
+  return map;}
 function saveTmsDays(t){
   // 読んだ日だけ入れ替える（ほかの日は前に読んだまま残す）。読めなかった日は前のデータを残す
   const bt=bizToday(),prevDays=(X2.tms&&X2.tms.days)||{};
@@ -1211,10 +1244,7 @@ function saveTmsDays(t){
   for(const k in prevDays)if(k>=bt)days[k]=prevDays[k];
   for(const x of t.days){if(!x.ok&&days[x.d]&&days[x.d].ok)continue;
     days[x.d]={ok:!!x.ok,at:Date.now(),rows:(x.rows||[]).map(r=>({r:r.r||"",n:r.n||"",t:r.t||""}))};}
-  // 部屋が決まっている予約から「プランの[ ]の文字 → 部屋タイプ」を覚える（部屋未割当の予約に使う）
-  const cnt={};
-  for(const d in days)for(const r of days[d].rows)if(r.r&&TYPE_OF[r.r]&&r.t){(cnt[r.t]=cnt[r.t]||{})[TYPE_OF[r.r]]=(cnt[r.t][TYPE_OF[r.r]]||0)+1;}
-  const map={};for(const k in cnt)map[k]=Object.keys(cnt[k]).sort((a,b)=>cnt[k][b]-cnt[k][a])[0];
+  const map=tmsMap(days);
   X2.tms={at:t.at||Date.now(),base:bt,days,map,a60:t.a60||(X2.tms&&X2.tms.a60)||0};
   if(t.days.length>=60&&t.days.filter(x=>x.ok).length>=55)X2.tms.a60=Date.now(); // 60日読んだ時刻（ほかの端末にも同期。1時間ごとに60日読む）
   if(t.mode!=="out"&&t.mode!=="linen")lnDateVal=""; // リネン発注のタブで読んだときは、見ている発注日をそのまま（読むのは今日からなので t.d に変えない）
@@ -1244,7 +1274,7 @@ function dayView(d){const st=staysOn(d);
 // v3.25：リネン発注は全員に表示（v3.12.1〜v3.24 は隠していた。v3.19〜は ?linen を付けたタブだけ）。また隠すときは true にする
 const HIDE_LINEN=false;
 document.getElementById("t-linen").hidden=HIDE_LINEN;
-// v3.30：連泊表だけにする（LITE）。ほかのタブ・クラウド同期・拡張機能（TMS）のデータ更新を止める。コードは残してあるので、左上のSPIアイコンを5回続けて押すと、全部出る（もう一度5回か、ページの更新で隠れる）
+// v3.30：連泊表だけにする（LITE）。ほかのタブ・拡張機能（TMS）のデータ更新を止める（同期は動く）。コードは残してあるので、左上のSPIアイコンを5回続けて押すと、全部出る（もう一度5回か、ページの更新で隠れる）
 const LITE=!FULLNOW;
 let logoN=0,logoT=0;
 document.querySelectorAll(".logo").forEach(b=>b.addEventListener("click",()=>{
@@ -1495,7 +1525,7 @@ fov.addEventListener("click",e=>{
   const b=e.target.closest(".room");if(!b||fRO(selDay))return; // 過去の日は見るだけ
   const no=b.dataset.no,on=!(X2.fullc[selDay]||[]).includes(no);
   fcSet(selDay,no,on);
-  if(selDay===dateVal){save();render();}
+  if(selDay===dateVal){save(true);render();}
   renderFull();const nb=fov.querySelector(`.room[data-no="${no}"]`);if(nb)nb.focus({preventScroll:true});}); // 何室も続けて入れられるように、自動では閉じない（「閉じる」・外側・Escで閉じる）
 document.getElementById("calPrev").addEventListener("click",()=>{const [y,m]=calYM.split("-").map(Number);calYM=ymd(new Date(y,m-2,1)).slice(0,7);renderFull();});
 document.getElementById("calNext").addEventListener("click",()=>{const [y,m]=calYM.split("-").map(Number);calYM=ymd(new Date(y,m,1)).slice(0,7);renderFull();});
@@ -1603,10 +1633,11 @@ document.querySelector("nav.tabs").addEventListener("keydown",e=>{ // ←→・H
 document.getElementById("btnPrintOrder").addEventListener("click",async()=>{
   // 古いデータで発注しないように、印刷の前に必ずデータ更新。読めなかったら印刷しない
   if(tmsBusy)return;
-  if(!CLOUD_URL&&!hasExt()){alert("発注書は、TMS拡張を入れたホテルのパソコンで印刷してください。");return;} // 端末の間の同期がないので、ここには新しいデータが来ない
+  if(!fbOn()&&!hasExt()){alert("発注書は、TMS拡張を入れたホテルのパソコンで印刷してください。");return;} // 端末の間の同期がないので、ここには新しいデータが来ない
   const X=lnDateVal||lnDefaultDate(); // 押したときの発注日。更新のあともこの日の発注書を印刷する
   if(!hasExt()){ // スマホなど：自分では読めない。パソコンが1時間以内に読んだデータなら印刷する
-    tmsBusy=true;tmsBtn(true,"同期中");await cloudSettle();tmsBusy=false;tmsBtn(false);lnDateVal=X;buildLinen();
+    tmsBusy=true;tmsBtn(true,"同期中");const got=await fbSettle();tmsBusy=false;tmsBtn(false);lnDateVal=X;buildLinen();
+    if(!got){alert("ほかの端末とつながらないので、印刷しません。\nインターネットを確かめて、もう一度「発注書を印刷」を押してください。");return;}
     const at=X2.tms&&X2.tms.at;
     if(!at||Date.now()-at>70*60e3){const d=at?new Date(at):null;
       alert(`データが古いので印刷しません（最終取込 ${d?`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`:"なし"}）。\nホテルのパソコンでメイク表を開くと自動でデータ更新されます。そのあと、もう一度「発注書を印刷」を押してください。`);return;}
@@ -1622,145 +1653,230 @@ document.getElementById("outPrClose").addEventListener("click",()=>closeSheet(do
 document.getElementById("btnPrintOut").addEventListener("click",()=>{if(!outPrRows().some(r=>r.o)){alert("この期間のOUT数はまだありません。");return;}document.getElementById("outPr").close();renderOutPrint();doPrint("out");});
 
 // =====================================================================
-// クラウド保存（Google スプレッドシート＋Apps Script。cloud/apps-script.gs）
-//   make = メイク表（state, date, assign, sheets, auto）
-//   ext  = TMS1か月分・連泊清掃・リネン発注（tms, fullc, lin）
-// ・変えたら1.5秒後に保存。開いたとき・画面に戻ったとき・1分ごとに、ほかの端末の変更を読む
-// ・ネットが切れていたらこの端末に残しておき、つながったら保存
-// ・2台で同時に変えたとき：連泊清掃・リネン発注は日付ごとに両方を残す。メイク表は後から保存した方
-// ・合言葉は CLOUD_PASS を使う（入力不要）。URLには入れない
+// 端末の間の同期（Firebase Realtime Database。SDK は使わず REST と EventSource だけ）
+//   場所：https://<db>/s/<連携コード>/d/…（コードを知っている端末だけ読み書きできる。安全ルールは拡張機能の設定画面が作る）
+//   つなぎ先（db・コード）はこのファイルに書かない。拡張機能から受け取るか、連携リンク（#join=db/コード）で入れて、端末に残す
+//   d/dr/日付/{r/部屋, a/部屋, u/部屋, s, t}  連泊表：状態・割当・自動割当・スタッフ（JSON）・表がある印
+//   d/fullc/日付/部屋   連泊清掃　　d/lin/日付/欄/品目   リネン発注（JSON）　　d/hist/日付・d/mk/日付   （JSON）
+//   d/tms/d/日付（JSON）・d/tms/at・d/tms/a60   TMSの一覧（拡張機能も書く）　　d/meta/v   いちばん新しいページの版
+//   log/…   操作ログ用に空けてある（まだ使わない）
+// ・マス1つ・欄1つを別々に送るので、2台で同時に別の部屋を変えても両方残る。同じマスなら後の方
+// ・base＝前回そろえたときのサーバーの中身。base と違うものだけが「この端末で変えたもの」
+// ・見ている日付・開いているタブは端末ごと（送らない）。お客様の名前・TMSのアカウントは初めから持っていない
 // =====================================================================
-var CLOUD_URL=""; // 二条城のスプレッドシートはまだない。四条堀川の URL は入れない（データが混ざる）
-var KEY3="makehyo-nijojo-cloud-v1";
-var CLOUD_PASS="9"; // 合言葉（Apps Script の PASS と同じにする）。入力しなくても最初からこれを使う
-var CM={pass:CLOUD_PASS,at:{},snap:{}}, cloudReady=false, cloudApplying=false, cloudBusy=false, cloudAgain=false, cloudT=null, cloudErr="", cloudLast=0;
-function cloudLoadMeta(){try{const s=JSON.parse(localStorage.getItem(KEY3)||"null");if(s)CM=Object.assign(CM,s);}catch(e){}CM.at=CM.at||{};CM.snap=CM.snap||{};CM.pass=CLOUD_PASS;}
-function cloudSaveMeta(){if(!lsOk())return;try{localStorage.setItem(KEY3,JSON.stringify(CM));lsBump();}catch(e){}}
-function makeData(){return liveData();}
-const EXT_SECS=["fullc","lin","hist","mk","dr"]; // 日付ごとに重ねる部分
-function extData(){return {v:APP_VER,tms:X2.tms,fullc:X2.fullc,lin:X2.lin,hist:X2.hist,mk:X2.mk,dr:X2.dr};}
-function cloudData(k){return k==="make"?makeData():extData();}
-function snapOf(k,d){
-  if(k==="make")return JSON.stringify(d||null);
-  d=d||{};const s={tms:d.tms?d.tms.at:0};
-  for(const sec of EXT_SECS){s[sec]={};for(const x in (d[sec]||{}))s[sec][x]=JSON.stringify(d[sec][x]);}
-  return s;}
-function cloudDirty(k){
-  const now=snapOf(k,cloudData(k)),old=CM.snap[k];
-  if(k==="make")return now!==old;
-  if(!old)return true;
-  if(now.tms!==old.tms)return true;
-  for(const sec of EXT_SECS){const ks=new Set(Object.keys(now[sec]).concat(Object.keys(old[sec]||{})));
-    for(const x of ks)if(now[sec][x]!==(old[sec]||{})[x])return true;}
-  return false;}
-// リネン発注の1日分を重ねる。c=クラウド、l=この端末、s=前回そろえたとき（なし＝初めて）。
-// この端末で変えた欄だけ上書きする。日ごと消すことはしない。印刷した発注書（snap）は新しい方
-function mergeLin(c,l,s){
-  if(!l)return c;if(!c)return JSON.parse(JSON.stringify(l));
-  const r=JSON.parse(JSON.stringify(c)),js=v=>JSON.stringify(v);
-  const fs=new Set(Object.keys(l).concat(s?Object.keys(s):[]));
-  for(const f of fs){
-    if(f==="snap"||f==="printed")continue;
-    const lv=l[f],sv=s?s[f]:undefined;
-    if(lv&&typeof lv==="object"){r[f]=(r[f]&&typeof r[f]==="object")?r[f]:{};
-      for(const k of new Set(Object.keys(lv).concat(sv&&typeof sv==="object"?Object.keys(sv):[]))){
-        const a=lv[k],b=sv&&typeof sv==="object"?sv[k]:undefined;
-        if(s?js(a)!==js(b):r[f][k]===undefined){if(a===undefined)delete r[f][k];else r[f][k]=a;}}}
-    else if(s?js(lv)!==js(sv):r[f]===undefined){if(lv===undefined)delete r[f];else r[f]=lv;}}
-  if(l.snap&&(!r.snap||l.snap.at>r.snap.at)){r.snap=l.snap;r.printed=l.printed;}
-  return r;}
-// cloud にこの端末の変更を重ねる。snap=前回そろえたときの形（なし＝初めて：cloudにない日だけ足す）
-function mergeExt(cloud,local,snap){
-  const m=JSON.parse(JSON.stringify(cloud||{}));for(const sec of EXT_SECS)m[sec]=m[sec]||{};m.tms=m.tms||null;
-  if(local.tms&&(!m.tms||local.tms.at>m.tms.at))m.tms=local.tms;
-  for(const sec of EXT_SECS){const L=local[sec]||{},S=snap?(snap[sec]||{}):null;
-    const ks=new Set(Object.keys(L).concat(S?Object.keys(S):[]));
-    for(const x of ks){const lj=L[x]===undefined?undefined:JSON.stringify(L[x]);
-      if(sec==="lin"){ // リネン発注は日ごと・欄ごとに重ねる（ほかの端末の在庫・印刷した発注書を消さない）
-        if(S&&lj===S[x])continue;
-        m.lin[x]=mergeLin(m.lin[x],L[x],S&&S[x]?JSON.parse(S[x]):null);continue;}
-      if(S){if(lj!==S[x]){if(lj===undefined)delete m[sec][x];else m[sec][x]=JSON.parse(lj);}}
-      else if(m[sec][x]===undefined&&lj!==undefined)m[sec][x]=JSON.parse(lj);}}
+const KEY3="makehyo-nijojo-sync-v1";
+// {db, code, src:"ext"|"link", base:{道:値}|null（まだ一度もそろえていない）}
+let FB=null;try{const c=DEMO?null:JSON.parse(localStorage.getItem(KEY3)||"null");if(c&&/^[a-z0-9.-]+$/.test(c.db)&&/^[a-z0-9]{20,64}$/.test(c.code))FB=c;}catch(e){}
+let fbSrv=new Map(),fbReady=false,fbEs=null,fbSeen=0,fbErr="",fbLast=0,fbBusy=false,fbFly=null,fbT=0,fbRe=0,fbTry=0,fbBarT=0,typedAt=0;
+const fbOn=()=>!!FB;
+const fbUrl=p=>`https://${FB.db}/s/${FB.code}/${p}.json`;
+const fbHostOk=h=>/^[a-z0-9-]+\.(firebaseio\.com|[a-z0-9-]+\.firebasedatabase\.app)$/.test(h);
+function fbParse(s){ // 連携リンク・コード（db/コード）→ {db,code}
+  const m=String(s||"").trim().replace(/^.*#join=/,"").replace(/^https:\/\//,"").match(/^([a-z0-9.-]+)\/([a-z0-9]{20,64})$/);
+  return m&&fbHostOk(m[1])?{db:m[1],code:m[2]}:null;}
+const fbLink=()=>location.origin+location.pathname+`#join=${FB.db}/${FB.code}`;
+function fbSave(){if(!lsOk())return;try{if(FB)localStorage.setItem(KEY3,JSON.stringify(FB));else localStorage.removeItem(KEY3);lsBump();}catch(e){}}
+
+// ---- X2 ⇄ 平らな形（道 → 値）
+function drFlat(m,d,x){const p="dr/"+d+"/";
+  for(const no in x.state)if(x.state[no]&&TYPE_OF[no])m.set(p+"r/"+no,x.state[no]);
+  for(const no in x.assign)if(x.assign[no]&&TYPE_OF[no])m.set(p+"a/"+no,x.assign[no]);
+  for(const no in x.auto)if(x.auto[no]&&TYPE_OF[no])m.set(p+"u/"+no,1);
+  m.set(p+"s",JSON.stringify(x.sheets||[]));m.set(p+"t",1);}
+function fbFlat(){const m=new Map();
+  for(const d in X2.dr)if(!X2.dr[d].nw)drFlat(m,d,X2.dr[d]);
+  for(const d in X2.fullc)for(const no of X2.fullc[d])m.set(`fullc/${d}/${no}`,1);
+  for(const d in X2.lin)for(const f in X2.lin[d]){const v=X2.lin[d][f];if(v==null)continue;
+    if(typeof v==="object"&&f!=="snap"){for(const k in v)if(v[k]!=null)m.set(`lin/${d}/${f}/${k}`,JSON.stringify(v[k]));}
+    else m.set(`lin/${d}/${f}`,JSON.stringify(v));}
+  for(const sec of ["hist","mk"])for(const d in X2[sec])m.set(`${sec}/${d}`,JSON.stringify(X2[sec][d]));
+  if(X2.tms){for(const d in X2.tms.days){const x=X2.tms.days[d];if(x.ok)m.set("tms/d/"+d,JSON.stringify({at:x.at||0,rows:x.rows}));} // 拡張機能の fbUpload と同じ形
+    if(X2.tms.at)m.set("tms/at",X2.tms.at);if(X2.tms.a60)m.set("tms/a60",X2.tms.a60);}
   return m;}
-function cloudAdopt(k,d){
-  cloudApplying=true;
-  try{
-    if(k==="make"){d=d||{};
-      if(pastView){const L=pastView.live;pastView.live={state:d.state||{},date:d.date||L.date,assign:d.assign||{},sheets:d.sheets||[],auto:d.auto||{}};save();} // 過去の表を見ている間は裏の「今の表」だけ入れかえる
-      else{state=d.state||{};if(d.date)dateVal=d.date;assign=d.assign||{};sheets=d.sheets||[];auto=d.auto||{};
-        dEl.value=dateVal;save();buildStaffs();}}
-    else{d=d||{};X2.tms=d.tms||null;X2.fullc=d.fullc||{};X2.lin=d.lin||{};X2.hist=d.hist||{};X2.mk=d.mk||{};X2.dr=d.dr||{};saveX();if(pastView)showPastBar();}
-    render();renderTabs();
-  }finally{cloudApplying=false;}}
-async function cloudApi(b){
-  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),30000);
-  try{const r=await fetch(CLOUD_URL,{method:"POST",body:JSON.stringify(Object.assign({pass:CM.pass},b)),signal:ac.signal});
-    return await r.json();}finally{clearTimeout(t);}}
-// ほかの端末で変わったデータを受け取る
-function cloudRemote(k,at,data){
-  if(!CM.at[k]){ // この端末で初めてつなぐ：クラウドを優先（クラウドにない日の連泊清掃・リネンは足す）
-    if(k==="make"){if(data)cloudAdopt(k,data);}
-    else cloudAdopt(k,mergeExt(data,extData(),null));
-  }else if(!cloudDirty(k))cloudAdopt(k,data);
-  else if(k==="ext")cloudAdopt(k,mergeExt(data,extData(),CM.snap.ext)); // 両方で変えた：日付ごとに重ねる
-  // make を両方で変えた：この端末の方で上書き（このあと保存）
-  CM.at[k]=at;CM.snap[k]=snapOf(k,data);cloudSaveMeta();}
-async function cloudPush(k){
-  for(let i=0;i<3&&cloudDirty(k);i++){
-    const d=cloudData(k),sn=snapOf(k,d);
-    const r=await cloudApi({action:"put",key:k,data:d,base:CM.at[k]||0});
-    if(r.ok){CM.at[k]=r.at;CM.snap[k]=sn;cloudSaveMeta();continue;}
-    if(r.error==="conflict"){cloudRemote(k,r.at,r.data);continue;}
-    throw new Error(r.error||"put");}}
+function fbUnflat(m){ // 自分だけの表（nw）は残す
+  const n={dr:{},fullc:{},lin:{},hist:{},mk:{}},t={days:{},at:0,a60:0};
+  const js=v=>{try{return JSON.parse(v);}catch(e){return null;}};
+  for(const [p,v] of m){const [s,d,f,k]=p.split("/");
+    if(s==="dr"){const x=n.dr[d]=n.dr[d]||{state:{},assign:{},sheets:[],auto:{}};
+      if(f==="r"){if(TYPE_OF[k]&&LABEL[v])x.state[k]=v;}else if(f==="a"){if(+v)x.assign[k]=+v;}else if(f==="u")x.auto[k]=true;
+      else if(f==="s"){const a=js(v);x.sheets=Array.isArray(a)?a.slice(0,MAX_STAFF).map(y=>{const o={name:String(y&&y.name||"").slice(0,12)};if(y&&Number.isInteger(y.cp))o.cp=y.cp;return o;}):[];}}
+    else if(s==="fullc")(n.fullc[d]=n.fullc[d]||[]).push(f);
+    else if(s==="lin"){const x=n.lin[d]=n.lin[d]||{typ:{},come:{},cnt:{},ov:{}},y=js(v);if(y===null)continue;
+      if(k===undefined)x[f]=y;else(x[f]=x[f]||{})[k]=y;}
+    else if(s==="hist"||s==="mk"){const y=js(v);if(y)n[s][d]=y;}
+    else if(s==="tms"){if(d==="d"){const y=js(v);if(y&&Array.isArray(y.rows))t.days[f]={ok:true,at:y.at,rows:y.rows};}else t[d]=+v||0;}}
+  for(const d in n.fullc){const a=new Set(n.fullc[d]);n.fullc[d]=ROOMS.map(r=>r[0]).filter(no=>a.has(no));}
+  for(const d in X2.dr){const x=X2.dr[d];if(!n.dr[d]&&x.nw)n.dr[d]=x;else if(n.dr[d]&&x.b0&&!m.srvHas(d))n.dr[d].b0=x.b0;}
+  Object.assign(X2,n);
+  if(Object.keys(t.days).length)X2.tms={at:t.at,base:bizToday(),days:t.days,map:tmsMap(t.days),a60:t.a60};}
+const fbUnit=p=>{const a=p.split("/");return a[0]==="tms"?p:a[0]+"/"+a[1];};
+const atOf=v=>+(/^\{"at":(\d+)/.exec(v||"")||[])[1]||0;
+// サーバーの中身にこの端末で変えたものを重ねる
+function fbMerge(L){
+  const S=new Map([...fbSrv].filter(([p])=>FB_SECS.test(p))),out=new Map();
+  if(!FB.base){ // 初めてつなぐ：サーバーにある日はサーバーの方。ない日だけ足す（何も入れていない表は足さない）
+    const has=new Set();for(const [p,v] of S){out.set(p,v);has.add(fbUnit(p));}
+    const filled=new Set();for(const p of L.keys())if(/^dr\/[^/]+\/[ra]\//.test(p))filled.add(fbUnit(p));
+    for(const [p,v] of L){const u=fbUnit(p);if(has.has(u)||(u.startsWith("dr/")&&!filled.has(u))||(u.startsWith("fullc/")&&has.has("dr/"+u.slice(6))))continue;out.set(p,v);}
+  }else{
+    const B=new Map(Object.entries(FB.base));
+    for(const d in X2.dr){const x=X2.dr[d];if(x.b0&&!B.has(`dr/${d}/t`)&&S.has(`dr/${d}/t`))drFlat(B,d,x.b0);} // TMSから作った表に手を入れた：ほかの端末が先に送っていたら、手を入れたマスだけを自分の変更とみなす（まだ誰も送っていなければ表ごと送る）
+    for(const p of new Set([...L.keys(),...B.keys(),...S.keys()])){
+      const l=L.get(p),v=l!==B.get(p)?l:S.get(p);if(v!==undefined)out.set(p,v);}}
+  for(const [p,v] of L)if(p.startsWith("tms/")){const s=S.get(p);if(s!==undefined&&out.has(p))out.set(p,p.startsWith("tms/d/")?(atOf(s)>=atOf(v)?s:v):Math.max(s,v));} // TMSは新しく読んだ方
+  out.srvHas=d=>S.has(`dr/${d}/t`);
+  return out;}
+const FB_SECS=/^(dr|fullc|lin|hist|mk|tms)\//;
+function fbDiff(L){const o={};
+  for(const [p,v] of L)if(fbSrv.get(p)!==v)o[p]=v;
+  for(const p of fbSrv.keys())if(FB_SECS.test(p)&&!L.has(p))o[p]=null;
+  return o;}
+const mapSame=(a,b)=>{if(a.size!==b.size)return false;for(const [k,v] of a)if(b.get(k)!==v)return false;return true;};
+// 入力している間は画面を入れかえない（最後に打ってから15秒まで）。部屋表を開いている間も待つ
+function fbHold(){const a=document.activeElement;
+  return (a&&a.matches("input:not([type=date]),textarea,select")&&document.hasFocus()&&Date.now()-typedAt<15000)||fov.open;}
+document.addEventListener("input",()=>{typedAt=Date.now();},true);
+function fbKick(ms){if(!FB)return;clearTimeout(fbT);fbT=setTimeout(fbStep,ms==null?400:ms);}
+function fbStep(force){
+  clearTimeout(fbT);
+  if(!FB||!fbReady||!lsOk())return;
+  const nv=fbSrv.get("meta/v");
+  if(nv&&verGt(nv,APP_VER)&&newerReload(nv))return; // ほかの端末が新しい版：古いページのまま書かない
+  let L=fbFlat();const m=fbMerge(L);
+  if(force!==true&&fbHold()){ // 画面はそのままにして、この端末で変えた分だけ先に送る
+    const o=FB.base?fbDiff(m):{};if(Object.keys(o).length)fbPush(o);
+    fbKick(1500);return;}
+  const first=!FB.base,ch=!mapSame(L,m);
+  if(ch)fbAdopt(m);
+  const nb=new Map([...fbSrv].filter(([p])=>FB_SECS.test(p))),bs=first||!mapSame(nb,new Map(Object.entries(FB.base)));
+  FB.base=Object.fromEntries(nb);
+  if(ch){try{localStorage.setItem(KEY2,x2Json());localStorage.setItem(KEY,JSON.stringify(liveData()));}catch(e){}}
+  if(ch||bs)fbSave(); // 変わらないのに書くと、同じ端末のほかの窓が読み直してしまう
+  if(ch){fbRoll();fbPaint();L=fbFlat();}
+  if(first)fbHello();
+  const df=fbDiff(L);
+  if(!nv||verGt(APP_VER,nv))df["meta/v"]=APP_VER;
+  if(Object.keys(df).length)fbPush(df,force===true);else{fbLast=Date.now();fbShow();}}
+let fbStaffs=false;
+function fbAdopt(m){
+  const cur=pastView?pastView.live:{state,date:dateVal,assign,sheets,auto},was=JSON.stringify(cur.sheets);
+  fbUnflat(m);
+  const x=X2.dr[cur.date];if(!x)return;
+  const c=JSON.parse(JSON.stringify({state:x.state||{},assign:x.assign||{},sheets:x.sheets||[],auto:x.auto||{}}));
+  if(pastView){Object.assign(pastView.live,c);return;}
+  ({state,assign,auto}=c);
+  if(JSON.stringify(c.sheets)!==was){sheets=c.sheets.map((s,i)=>{const o=sheets[i];if(!o)return s;for(const k in o)delete o[k];return Object.assign(o,s);});fbStaffs=true;}} // 同じ物を使い回すと、開いているスタッフの表が閉じない
+function fbRoll(){const t=X2.tms; // 過ぎた日の一覧は記録（hist）に移す
+  if(t&&Object.keys(t.days).some(d=>d<bizToday()))saveTmsDays({days:[],mode:"out",at:t.at,a60:t.a60});
+  freshNew();}
+function fbPaint(){
+  if(fbStaffs&&!pastView){fbStaffs=false;flipStaffs(()=>{buildStaffs();render();});}else render();
+  if(pastView)showPastBar();renderTabs();}
+async function fbPush(df,bye){
+  if(fbBusy)return; // 終わったらもう一度くらべる
+  fbBusy=true;fbFly=new Map(Object.entries(df));fbShow();
+  const me=FB,body=JSON.stringify(df);let ok=false;
+  try{const r=await fetch(fbUrl("d")+"?print=silent",{method:"PATCH",body,keepalive:!!bye&&body.length<60000,signal:AbortSignal.timeout?AbortSignal.timeout(30000):undefined});
+    ok=r.ok;if(!ok)fbErr=r.status===401||r.status===403?"bad":"net";
+  }catch(e){fbErr="net";}
+  fbBusy=false;
+  if(FB!==me)return;
+  if(ok){fbErr="";fbTry=0;fbLast=Date.now();
+    for(const [p,v] of fbFly){if(v===null)fbSrv.delete(p);else fbSrv.set(p,v);if(FB_SECS.test(p)){if(v===null)delete FB.base[p];else FB.base[p]=v;}}
+    fbFly=null;fbSave();fbKick(0);}
+  else{fbFly=null;fbKick(Math.min(60000,3000*2**fbTry++));}
+  fbShow();}
+// ---- 受け取る（サーバーから変わったところだけ流れてくる）
+function fbPut(path,data){ // 道の下を入れかえる
+  const pre=path.split("/").filter(Boolean).join("/");
+  if(!pre)fbSrv.clear();else for(const p of [...fbSrv.keys()])if(p===pre||p.startsWith(pre+"/"))fbSrv.delete(p);
+  if(fbFly)for(const p of [...fbFly.keys()])if(!pre||p===pre||p.startsWith(pre+"/"))fbFly.delete(p); // 自分が送った分より後の知らせが正しい
+  (function walk(p,v){if(v==null)return;if(typeof v==="object")for(const k in v)walk(p?p+"/"+k:k,v[k]);else fbSrv.set(p,v);})(pre,data);}
+function fbOpen(){
+  fbClose();if(!FB)return;
+  const es=fbEs=new EventSource(fbUrl("d")),live=()=>{fbSeen=Date.now();};
+  live();
+  es.addEventListener("put",e=>{live();const x=JSON.parse(e.data);if(x.path==="/")fbReady=true;fbPut(x.path,x.data);fbErr="";fbTry=0;fbKick(60);});
+  es.addEventListener("patch",e=>{live();const x=JSON.parse(e.data);for(const k in x.data)fbPut(x.path+"/"+k,x.data[k]);fbKick(60);});
+  es.addEventListener("keep-alive",live);
+  es.addEventListener("cancel",()=>{fbFail("bad");}); // 安全ルールが変わって読めなくなった
+  es.onerror=async()=>{if(fbEs!==es)return;
+    fbReady=false;if(es.readyState!==2){fbErr=fbErr||"net";fbShow();return;} // 自分でつなぎ直している
+    let k="net";try{const r=await fetch(fbUrl("d/meta"));if(r.status===401||r.status===403)k="bad";}catch(e){}
+    if(fbEs===es)fbFail(k);};
+  fbShow();}
+function fbFail(k){fbClose();fbErr=k;fbShow();clearTimeout(fbRe);fbRe=setTimeout(fbOpen,k==="bad"?300000:Math.min(60000,3000*2**fbTry++));}
+function fbClose(){clearTimeout(fbRe);if(fbEs)fbEs.close();fbEs=null;fbReady=false;}
+// 見えなくなったら：残りを送って切る。戻ったら：ほかのタブが書いていれば読み直し、なければつなぎ直す
+document.addEventListener("visibilitychange",()=>{if(!FB)return;
+  if(document.hidden){fbStep(true);fbClose();}
+  else if(lsOk()){fbTry=0;fbOpen();}});
+addEventListener("online",()=>{if(FB&&!document.hidden){fbTry=0;fbOpen();}});
+setInterval(()=>{if(FB&&fbEs&&!document.hidden&&Date.now()-fbSeen>75000)fbOpen();},15000); // 30秒ごとの合図が来ない＝切れている
+// ---- つなぐ・切る
+function fbJoin(c,src){
+  if(FB&&FB.db===c.db&&FB.code===c.code){if(src==="ext"&&FB.src!=="ext"){FB.src="ext";fbSave();}return;}
+  FB={db:c.db,code:c.code,src,base:null};fbErr="";fbLast=0;fbTry=0;fbSrv.clear();fbSave();fbOpen();}
+function fbLeave(){fbClose();clearTimeout(fbT);FB=null;fbErr="";fbSrv.clear();fbSave();fbShow();}
+let fbGreet=false;
+function fbHello(){if(!fbGreet)return;fbGreet=false;const el=document.getElementById("tmsr");
+  el.innerHTML='<button class="x" type="button">閉じる</button><b>ほかの端末とつながりました</b>';el.hidden=false;
+  const t=setTimeout(()=>{el.hidden=true;},5000);el.querySelector(".x").addEventListener("click",()=>{clearTimeout(t);el.hidden=true;});}
+function fbHash(){const m=location.hash.match(/^#join=(.+)$/);if(!m)return;
+  history.replaceState(null,"",location.pathname+location.search); // コードをアドレスバー・履歴に残さない
+  const c=fbParse(decodeURIComponent(m[1]));if(!c){alert("連携リンクが正しくありません。もう一度読み取ってください。");return;}
+  if(DEMO)return;
+  if(FB&&(FB.db!==c.db||FB.code!==c.code)&&!confirm("いまの連携先を切って、新しい連携先につなぎますか？"))return;
+  fbGreet=true;if(FB&&FB.db===c.db&&FB.code===c.code)fbHello();else fbJoin(c,"link");}
+addEventListener("hashchange",fbHash);
+addEventListener("message",e=>{if(DEMO||e.source!==window||!e.data||e.data.type!=="MAKEHYO_SYNC")return; // 拡張機能の設定に合わせる
+  const c=e.data.fb&&fbParse(e.data.fb.db+"/"+e.data.fb.code);
+  if(c)fbJoin(c,"ext");else if(FB&&FB.src==="ext")fbLeave();});
+// ---- 表示
+const fbHm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");};
+function fbText(){
+  if(!FB)return ["同期なし",""];
+  if(fbErr==="bad")return ["連携コードが違います","bad"];
+  if(fbErr)return ["つながりません","wait"];
+  if(fbBusy||!fbReady)return ["同期中",""];
+  return [fbLast?"同期済み "+fbHm(fbLast):"同期中","ok"];}
+function fbShow(){
+  const [tx,cl]=fbText(),b=document.getElementById("cloudSt");b.textContent=tx;b.className="cst "+cl;
+  const bar=document.getElementById("syncBar"),ng=FB&&fbErr&&!document.hidden;
+  if(!ng){clearTimeout(fbBarT);fbBarT=0;if(!bar.hidden)reveal(bar,false);}
+  else if(!fbBarT)fbBarT=setTimeout(()=>{bar.querySelector("b").textContent=fbErr==="bad"?"連携が切れています":"同期できていません";if(bar.hidden)reveal(bar,true);},10000); // 一瞬切れただけでは出さない
+  const d=document.getElementById("syncDlg");if(d.open)fbDlg();}
+function fbDlg(){
+  const [tx,cl]=fbText();const s=document.getElementById("syncNow");s.textContent=tx;s.className="syncnow "+cl;
+  document.getElementById("syncForm").hidden=!!FB;document.getElementById("syncOn").hidden=!FB;
+  document.getElementById("syncOff").hidden=!!FB&&FB.src==="ext";} // 拡張機能のあるパソコンは、拡張機能の設定で切る
+(function(){const $=i=>document.getElementById(i),d=$("syncDlg"),off=$("syncOff");let t=null;
+  const calmOff=()=>{clearTimeout(t);off.classList.remove("armed");off.textContent="この端末の連携を切る";};
+  $("cloudSt").addEventListener("click",()=>{calmOff();$("syncErr").hidden=true;$("syncIn").value="";fbDlg();openSheet(d);});
+  $("syncClose").addEventListener("click",()=>closeSheet(d));
+  $("syncForm").addEventListener("submit",e=>{e.preventDefault();const c=fbParse($("syncIn").value);
+    $("syncErr").hidden=!!c;$("syncIn").setAttribute("aria-invalid",String(!c));if(c)fbJoin(c,"link");});
+  $("syncCopy").addEventListener("click",async()=>{const b=$("syncCopy");
+    try{await navigator.clipboard.writeText(fbLink());b.textContent="コピーしました";}catch(e){prompt("連携リンク",fbLink());}
+    setTimeout(()=>{b.textContent="連携リンクをコピー";},2500);});
+  off.addEventListener("click",()=>{if(!off.classList.contains("armed")){off.classList.add("armed");off.textContent="もう一度押すと切ります";t=setTimeout(calmOff,4000);return;}
+    calmOff();fbLeave();fbDlg();});
+  $("syncRetry").addEventListener("click",()=>{fbTry=0;fbOpen();});})();
 const verGt=(a,b)=>{const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);
   for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
 function newerReload(v){ // 新しい版のページを読み直す（同じ版で何度も読み直さない）
   try{if(sessionStorage.getItem("makehyo-nijojo-reload-v")===String(v))return false;sessionStorage.setItem("makehyo-nijojo-reload-v",String(v));}catch(e){return false;}
   staleR=true;keepFull();location.reload();return true;}
-async function cloudSync(){
-  if(!CM.pass){cloudShow();return;}
-  if(!lsOk())return;
-  if(cloudBusy){cloudAgain=true;return;}
-  cloudBusy=true;cloudErr="";cloudShow("busy");
-  try{
-    const h=await cloudApi({action:"head"});
-    if(!h.ok)throw new Error(h.error||"head");
-    const need=["make","ext"].filter(k=>h.at[k]&&h.at[k]!==CM.at[k]);
-    if(need.length){const g=await cloudApi({action:"get",keys:need});if(!g.ok)throw new Error(g.error||"get");
-      const ev=g.res.ext&&g.res.ext.data&&g.res.ext.data.v;
-      if(ev&&verGt(ev,APP_VER)&&newerReload(ev)){cloudBusy=false;return;} // ほかの端末が新しい版：古いページのまま書かない
-      for(const k of need)cloudRemote(k,g.res[k].at,g.res[k].data);}
-    for(const k of ["make","ext"])await cloudPush(k);
-    cloudLast=Date.now();
-  }catch(e){cloudErr=String(e&&e.message||e);}
-  cloudBusy=false;cloudShow();
-  if(cloudAgain){cloudAgain=false;cloudKick();}}
-function cloudKick(){ // save() / saveX() のたびに呼ばれる
-  if(!cloudReady||cloudApplying)return;
-  clearTimeout(cloudT);cloudT=setTimeout(cloudSync,1500);cloudShow();}
-function cloudShow(busy){
-  const b=document.getElementById("cloudSt");if(!b)return;
-  const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");};
-  let tx,cl;
-  if(cloudErr==="pass"){tx="☁ 設定エラー（合言葉）";cl="bad";} // Apps Script の PASS が "9" になっていない
-  else if(busy==="busy"){tx="☁ 同期中…";cl="";}
-  else if(cloudErr){tx="☁ 未同期（つながりません）";cl="wait";}
-  else if(cloudReady&&(cloudDirty("make")||cloudDirty("ext"))){tx="☁ 同期待ち";cl="";}
-  else if(cloudLast){tx="☁ 同期済み "+hm(cloudLast);cl="ok";}
-  else{tx="☁ クラウド";cl="";}
-  b.textContent=tx;b.className="cst "+cl;}
-function cloudStart(){
-  document.getElementById("cloudSt").hidden=!CLOUD_URL;
-  if(!CLOUD_URL||DEMO)return; // 保存先がなければ同期しない
-  cloudLoadMeta();cloudReady=true;cloudShow();
-  document.getElementById("cloudSt").addEventListener("click",()=>cloudSync()); // 押すとすぐ保存・読み込み
-  window.addEventListener("online",cloudSync);
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")cloudSync();});
-  setInterval(()=>{ // 1分ごと：入力中でなければほかの端末の変更を読む／保存できていない分を保存
-    if(document.visibilityState!=="visible")return;
-    const a=document.activeElement;if(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"))return;
-    cloudSync();},60000);
-  if(CM.pass)cloudSync();}
+function fbStart(){
+  document.getElementById("cloudSt").hidden=DEMO;
+  if(DEMO)return;
+  fbHash();if(FB&&!fbEs&&!document.hidden)fbOpen();fbShow();
+  window.postMessage({type:"MAKEHYO_SYNC_ASK"},"*");}
+// 送り終わるまで待つ（最大20秒）。true＝そろった
+async function fbSettle(){
+  if(!FB)return false;
+  for(let i=0;i<66;i++){if(fbReady&&!fbBusy){fbStep(true);if(!fbBusy&&!fbErr)return true;}await sleep(300);}
+  return false;}
 
 const hadX=loadX();
 load();
@@ -1775,16 +1891,22 @@ dEl.value=dateVal;
 // TMSのデータからその日の表を作る（OUT＝OUT清掃、連泊＝連泊、どちらでもない＝空室）。データがなければ null
 function tmsState(v){const o=outsOn(v),st=staysOn(v);if(!o||!st)return null;
   const O=new Set(o.rooms),s={};for(const [no] of ROOMS)s[no]=O.has(no)?"out":(no in st)?"":"vac";return s;}
+// TMSのデータで表を作るか。連泊表だけの画面（LITE）では、同期しているときだけ（データが届くので）
+const useTms=()=>!LITE||fbOn();
+// 見ている表がTMSから作ったまま（nw）なら、新しいTMSのデータで作り直す
+function freshNew(){const x=X2.dr[dateVal];if(pastView||!x||!x.nw||!useTms())return;
+  const ts=tmsState(dateVal);if(!ts)return;
+  state=ts;syncSc();save(true);}
 // 今日以降の日付に切り替える：今の表を残して、その日の表（なければTMSから作る）を出す
 function gotoDate(v){
   if(pastView)leavePast();
   if(v===dateVal&&X2.dr[v]){render();return;}
-  if(dateVal)save();
+  if(dateVal)save(true);
   const dr=X2.dr[v];let note="";
-  if(dr){const c=JSON.parse(JSON.stringify(dr));state=c.state||{};assign=c.assign||{};sheets=c.sheets||[];auto=c.auto||{};}
-  else{const ts=LITE?null:tmsState(v);sheets=sheets.map(s=>({name:s.name}));assign={};auto={};
+  if(dr&&!dr.nw){const c=JSON.parse(JSON.stringify(dr));state=c.state||{};assign=c.assign||{};sheets=c.sheets||[];auto=c.auto||{};}
+  else{const ts=useTms()?tmsState(v):null;sheets=sheets.map(s=>({name:s.name}));assign={};auto={};
     if(ts)state=ts;else{state={};if(!LITE&&hasExt())note=`${mdw(v)}　TMSのデータなし`;}}
-  dateVal=v;dEl.value=v;syncSc();save();buildStaffs();render();renderTabs();
+  dateVal=v;dEl.value=v;syncSc();save(true);buildStaffs();render();renderTabs();
   const el=document.getElementById("tmsr");
   if(note){el.innerHTML=`<button class="x" type="button">閉じる</button><b>${note}</b>`;el.hidden=false;el.querySelector(".x").addEventListener("click",()=>{el.hidden=true;});}
   else el.hidden=true;}
@@ -1811,7 +1933,7 @@ function showPastBar(){if(!pastView)return;const d=dateVal,rec=(X2.mk||{})[d],el
   else h=`<span><b>${mdw(d)}</b>の連泊表は保存されていません（印刷したときに保存されます）</span>`;
   el.innerHTML=h+`<button type="button" id="pastBack">今の表に戻る</button>`;if(el.hidden||el._rv)reveal(el,true);
   document.getElementById("btnPrint").disabled=document.getElementById("btnPrintSt").disabled=!rec;
-  document.getElementById("pastBack").addEventListener("click",()=>{leavePast();save();render();renderTabs();});}
+  document.getElementById("pastBack").addEventListener("click",()=>{leavePast();save(true);render();renderTabs();});}
 // 印刷したとき：その日の連泊表を保存（同じ日はあとで印刷した版で上書き）
 function snapMake(){if(pastView)return;const st={};for(const k in state)if(state[k])st[k]=state[k];
   X2.mk=X2.mk||{};X2.mk[dateVal]=JSON.parse(JSON.stringify({state:st,assign,sheets,at:Date.now()}));saveX();}
@@ -1824,8 +1946,7 @@ function showTms(t,applied){
   let h=`<button class="x" type="button">閉じる</button><b>読み込みました</b>`;
   if(applied){if(t.cf&&t.cf.length)h+=`<br><span style="color:var(--danger)">連泊清掃の記録があるのにOUT・空室になった部屋：${esc(t.cf.join("、"))}（連泊清掃カレンダーで確認してください）</span>`;}
   else if(applied===false)h+="<br>連泊表は変えていません。";
-  if(t.remote){}
-  else if(t.days){const miss=t.days.filter(x=>!x.ok).map(x=>md(x.d));
+  if(t.days){const miss=t.days.filter(x=>!x.ok).map(x=>md(x.d));
     if(miss.length)h+=`<br><span style="color:var(--danger)">読めなかった日：${miss.join("、")}（もう一度読み込んでください）</span>`;}
   else h+=`<br><span style="color:var(--danger)">拡張機能が古いので、1か月分（リネン発注・OUT数）は読めませんでした。拡張機能を新しくして、chrome://extensions で「再読み込み」してください。</span>`;
   el.innerHTML=h;el.hidden=false;el.querySelector(".x").addEventListener("click",()=>{el.hidden=true;});
@@ -1847,8 +1968,8 @@ function applyTms(t){
   if(pd){t.o=[];t.s=[];for(const x of pd.rows){const q=(x.n||"").split("/").map(Number);if(!x.r||!q[0]||!q[1])continue;(q[0]===q[1]?t.o:t.s).push(x.r);}}
   if(!confirm(`${mdw(nd)}の連泊表をTMSのデータで上書きしますか？\n（OUT清掃・連泊・空室を入れ直します。連泊清掃は連泊清掃タブのカレンダーから入ります）`)){renderTabs();showTms(t,false);return;}
   if(nd!==dateVal){ // 別の日の表：今の表を残して、その日の表（スタッフ・割当）に切り替えてから入れ直す
-    if(dateVal)save();const dr=X2.dr[nd];
-    if(dr){const c=JSON.parse(JSON.stringify(dr));assign=c.assign||{};sheets=c.sheets||[];auto=c.auto||{};}
+    if(dateVal)save(true);const dr=X2.dr[nd];
+    if(dr&&!dr.nw){const c=JSON.parse(JSON.stringify(dr));assign=c.assign||{};sheets=c.sheets||[];auto=c.auto||{};}
     else{sheets=sheets.map(s=>({name:s.name}));assign={};auto={};}
     buildStaffs();}
   const O=new Set(t.o),S=new Set(t.s);let v=0;state={};
@@ -1948,12 +2069,12 @@ function applyTms(t){
   document.querySelectorAll(".helpb").forEach(b=>b.addEventListener("click",()=>{hb.innerHTML=HELP[LITE?"make":X2.tab]||HELP.make;openSheet(d);d.scrollTop=0;}));
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.10";
+const APP_VER="1.11";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
-render();showTab(LITE||DEMO?"make":/^#remote=/.test(location.hash)?X2.tab:X2.tms||hasExt()?"full":"make");if(!LITE){if(DEMO)demoFill();else importTms();cloudStart();}
-setTimeout(()=>{const m=location.hash.match(/^#remote=(\w+)$/);if(LITE){if(m)window.postMessage({type:"MAKEHYO_REMOTE_DONE"},"*");return;}if(m)remoteRun(m[1]);else autoDaily();},0); // LITE：拡張機能が開いたウィンドウはすぐ閉じてもらう // 下の関数ができてから
+render();showTab(LITE||DEMO?"make":X2.tms||hasExt()?"full":"make");if(!LITE){if(DEMO)demoFill();else importTms();}fbStart();
+setTimeout(()=>{if(!LITE)autoDaily();},0); // 下の関数ができてから
 // アイコンでタブを出した直後だけ、タブがアイコンの横からすべって出る
 if(FULLNOW==="1"){addEventListener("load",()=>setTimeout(()=>{history.scrollRestoration="auto";},500));
   if(!LITE&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.querySelectorAll("nav.tabs .tb").forEach(b=>b.animate([{opacity:0,transform:"translateX(-16px)"},{opacity:1,transform:"none"}],{duration:T_IN,easing:EUI}));}
@@ -1980,7 +2101,6 @@ setInterval(autoTick,60000);document.addEventListener("visibilitychange",()=>{if
 // 拡張機能（tms-ext）があれば、ボタン1つでTMSから読む
 const bt=document.getElementById("btnTms");
 bt.hidden=LITE||!hasExt(); // スマホなど（拡張機能なし）はデータ更新できないので出さない
-const isRemotePage0=/^#remote=/.test(location.hash); // パソコンが遠隔で開いたページ（画面は見えない）
 let tmsBusy=false,tmsTimer=null;
 const TMS_FAIL="TMSから読み込めませんでした。\nChromeでTMSにログインしてから、もう一度右上の「データ更新」を押してください。";
 // 読む日数：いつもは今日（夜勤の日）の一覧から5日。その日の最初の1回だけ60日（OUT数の60日分）。
@@ -2004,17 +2124,16 @@ busyDlg.addEventListener("cancel",e=>e.preventDefault());
 function busyShow(on,txt){
   if(on){document.getElementById("busyMsg").textContent=txt||"";if(!busyDlg.open)busyDlg.showModal();}
   else if(busyDlg.open)busyDlg.close();}
-function tmsBtn(busy,txt){if(!isRemotePage0)busyShow(!!busy,txt?(/^\d+\/\d+$/.test(txt)?`${txt.split("/")[0]} / ${txt.split("/")[1]} 日`:txt):"TMSにつないでいます…");bt.classList.toggle("busy",!!busy);bt.innerHTML=TMS_ICON+`<span class="n">${txt||(busy?"読込中":"データ更新")}</span>`;}
+function tmsBtn(busy,txt){busyShow(!!busy,txt?(/^\d+\/\d+$/.test(txt)?`${txt.split("/")[0]} / ${txt.split("/")[1]} 日`:txt):"TMSにつないでいます…");bt.classList.toggle("busy",!!busy);bt.innerHTML=TMS_ICON+`<span class="n">${txt||(busy?"読込中":"データ更新")}</span>`;}
 function tmsDone(){tmsBusy=false;clearTimeout(tmsTimer);bt.disabled=false;tmsBtn(false);}
 tmsBtn(false);
-function tmsArm(){clearTimeout(tmsTimer);tmsTimer=setTimeout(()=>{if(!tmsBusy)return;tmsDone();if(remoteWait){const w=remoteWait;remoteWait=null;w({ok:false,error:"timeout"});}else{if(!tmsQuiet)alert(TMS_FAIL);tmsFinish(false);}},90000);} // 90秒なにも来なければ失敗
+function tmsArm(){clearTimeout(tmsTimer);tmsTimer=setTimeout(()=>{if(!tmsBusy)return;tmsDone();if(!tmsQuiet)alert(TMS_FAIL);tmsFinish(false);},90000);} // 90秒なにも来なければ失敗
 window.addEventListener("message",e=>{
   if(e.source!==window||!e.data)return;
   if(e.data.type==="MAKEHYO_TMS_PROG"){if(tmsBusy){tmsBtn(true,`${e.data.i}/${e.data.n}`);tmsArm();}return;}
   if(e.data.type!=="MAKEHYO_TMS_RES")return;
   tmsDone();
   const r=e.data.res||{};
-  if(remoteWait){const w=remoteWait;remoteWait=null;if(r.ok){r.data.mode="remote";applyTms(r.data);}w(r);return;} // スマホからの依頼で読んだ
   if(r.ok){const am=tmsMode;r.data.mode=am;applyTms(r.data);if(am==="auto"||am==="auto2")autoDone(am==="auto");}
   else if(tmsMode==="auto"||tmsMode==="auto2")tmsNote(TMS_FAIL);
   else if(!tmsQuiet)alert(TMS_FAIL);
@@ -2034,43 +2153,27 @@ const tmsFinish=ok=>{const c=tmsCb;tmsCb=null;if(c)c(ok);};
 bt.addEventListener("click",()=>{tmsStart();});
 if(!LITE)window.addEventListener("hashchange",importTms);
 
-// =====================================================================
-// スマホから「データ更新」：クラウドの req に依頼を書く → パソコンの拡張機能が見つけて、このページを裏で開いて読む
-//   req = {ask:{id,at,plan:{days,start}}, res:{id,st:"busy"|"done"|"login"|"fail",at,msg}}
-let remoteWait=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function reqGet(){const g=await cloudApi({action:"get",keys:["req"]});if(!g.ok)throw new Error(g.error||"get");return (g.res&&g.res.req)||{at:0,data:null};}
-async function reqPut(fn){
-  for(let i=0;i<4;i++){const cur=await reqGet();
-    const r=await cloudApi({action:"put",key:"req",data:fn(cur.data||{}),base:cur.at||0});
-    if(r.ok)return;if(r.error!=="conflict")throw new Error(r.error||"put");}
-  throw new Error("conflict");}
-async function cloudSettle(){if(!CLOUD_URL||DEMO)return true; // クラウドとの同期を終わらせる（保存できていない分も送る）
-  clearTimeout(cloudT);
-  for(let k=0;k<3;k++){for(let i=0;i<100&&cloudBusy;i++)await sleep(300);await cloudSync();if(!cloudErr&&!cloudDirty("make")&&!cloudDirty("ext"))return true;}
-  return false;}
 // 上の黄色い欄に1行だけ出す（自動の更新でうまくいかなかったとき。alert で止めない）
 function tmsNote(m){const el=document.getElementById("tmsr");
   el.innerHTML=`<button class="x" type="button">閉じる</button><span style="color:var(--danger)">${esc(m).replace(/\n/g,"<br>")}</span>`;
   el.hidden=false;el.querySelector(".x").addEventListener("click",()=>{el.hidden=true;});}
 // パソコン（拡張機能あり）で開いたとき：毎回データ更新（ふだん5日、60日を読んでから1時間たっていれば60日）。
 // 開いたままのときは1時間ごとに60日を読む（入力中・部屋表などを開いている間は待つ）。スマホなどでは読まない
-const isRemotePage=/^#remote=/.test(location.hash);
 function autoRun(jump){
   if(autoExt())return; // v3.0からの拡張機能は自分で1時間ごとに読む
-  if(isRemotePage||tmsBusy||!hasExt())return;
+  if(tmsBusy||!hasExt())return;
   const p=tmsPlan(),ev=document.documentElement.dataset.tmsExtVer||"0";
   if(p.days>40&&verGt("2.6",ev))return;
   tmsMode=jump?"auto":"auto2";tmsQuiet=true;tmsCb=null;tmsBusy=true;bt2().disabled=true;tmsBtn(true);
   window.postMessage({type:"MAKEHYO_TMS_REQ",days:p.days,start:p.start},"*");
   tmsArm();}
 async function autoDaily(){
-  if(isRemotePage||!hasExt())return;
-  for(let i=0;CLOUD_URL&&i<60&&(!cloudReady||cloudBusy||(!cloudLast&&!cloudErr));i++)await sleep(300); // まずクラウドからほかの端末の分を受け取る
+  if(!hasExt())return;
   if(autoExt()){autoAsk=true;storePull();return;}
   autoRun(true);}
 setInterval(()=>{if(LITE)return;
-  if(isRemotePage||tmsBusy||document.visibilityState!=="visible"||!tmsNeed60())return;
+  if(tmsBusy||document.visibilityState!=="visible"||!tmsNeed60())return;
   const a=document.activeElement;if(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"))return;
   if(document.querySelector("dialog[open]"))return;
   autoRun(false);},60000);
@@ -2096,13 +2199,13 @@ function storeTake(m){
     for(const k of ks){const x=m.days[k],c=X2.tms.days[k];if(!c||!c.ok||(c.at||0)<x.at)X2.tms.days[k]={ok:true,at:x.at,rows:x.rows.map(r=>({r:r.r||"",n:r.n||"",t:r.t||""}))};
       X2.tmsSince=Math.max(X2.tmsSince||0,x.at);}
     saveTmsDays({days:[],mode:"out",at:st.okAt,a60:st.fullAt}); // 過ぎた日は hist に移る
-    renderTabs();}
+    freshNew();render();renderTabs();}
   const el=document.getElementById("tmsr");
   if(st.state==="login"){el.innerHTML='<b>TMSにログインしてください</b>　<a href="https://v4.tms.ninehours.co.jp/" target="_blank" rel="noopener">TMSを開く</a>';el.hidden=false;el.dataset.login="1";}
   else if(el.dataset.login){delete el.dataset.login;el.hidden=true;}
   if(autoAsk){autoAsk=false;if(st.state!=="login"&&Date.now()-(st.okAt||0)>70*60e3)window.postMessage({type:"MAKEHYO_TMS_AUTO"},"*");} // 古ければ裏で読んでもらう
 }
-window.addEventListener("message",e=>{if(LITE||DEMO||isRemotePage||e.source!==window||!e.data)return;
+window.addEventListener("message",e=>{if(LITE||DEMO||e.source!==window||!e.data)return;
   if(e.data.type==="MAKEHYO_TMS_NEW")storePull();
   if(e.data.type==="MAKEHYO_TMS_STORE")storeTake(e.data);});
 const bt2=()=>document.getElementById("btnTms");
@@ -2110,20 +2213,6 @@ function autoDone(jump){renderTabs();if(jump)showTab("full");
   const el=document.getElementById("tmsr");
   el.innerHTML=`<button class="x" type="button">閉じる</button><b>読み込みました</b><br>新しく入った連泊清掃があれば、カレンダーに入れてください。`;
   el.hidden=false;el.querySelector(".x").addEventListener("click",()=>{el.hidden=true;});}
-// パソコン側：拡張機能が「#remote=依頼のid」でこのページを開いたとき
-async function remoteRun(id){
-  history.replaceState(null,"",location.pathname+location.search);
-  const done=()=>window.postMessage({type:"MAKEHYO_REMOTE_DONE"},"*"); // 拡張機能がこのウィンドウを閉じる
-  const fin=async(st,msg)=>{try{await reqPut(d=>({ask:d.ask||null,res:{id,st,at:Date.now(),msg:msg||""}}));}catch(e){}done();};
-  for(let i=0;CLOUD_URL&&i<100&&(!cloudReady||cloudBusy);i++)await sleep(300); // 最初の同期が終わるまで待つ
-  let d;try{d=(await reqGet()).data||{};}catch(e){done();return;}
-  if(!d.ask||d.ask.id!==id||(d.res&&d.res.id===id)){done();return;} // もう古い依頼
-  if(!hasExt()){await fin("fail","拡張機能がありません");return;}
-  try{await reqPut(x=>({ask:x.ask,res:{id,st:"busy",at:Date.now()}}));}catch(e){}
-  const pl=d.ask.plan||{},r=await new Promise(ok=>{remoteWait=ok;tmsMode="remote";tmsBusy=true;bt.disabled=true;tmsBtn(true);
-    window.postMessage({type:"MAKEHYO_TMS_REQ",days:Math.min(62,pl.days||5),start:pl.start},"*");tmsArm();});
-  if(!r.ok){await fin(r.error==="login"?"login":"fail",String(r.error||""));return;}
-  if(await cloudSettle())await fin("done");else await fin("fail","クラウドに保存できませんでした");}
 document.getElementById("autoAs").addEventListener("click",()=>{
   if(!sheets.length){alert("先に「＋スタッフ追加」で表を作ってください。");return;}
   autoAssign();save();render();});
@@ -2141,7 +2230,8 @@ const PDF_FORCE=/[?&]pdf\b/.test(location.search);
 function pdfMode(){if(PDF_FORCE)return true;
   try{return IOS&&!!navigator.canShare&&navigator.canShare({files:[new File(["x"],"t.pdf",{type:"application/pdf"})]});}catch(e){return false;}}
 function doPrint(pm){
-  render();printNow();if(pm==="main"||pm==="staff")snapMake();document.body.dataset.pm=pm;
+  render();printNow();if(pm==="main"||pm==="staff"){if(!pastView&&X2.dr[dateVal]&&X2.dr[dateVal].nw)save();snapMake();} // 印刷した表は、あとからTMSで作り直さない
+  document.body.dataset.pm=pm;
   if(!pdfMode()){window.print();return;}
   const id=pm==="order"?"printOrder":pm==="out"?"printOut":"print";
   pdfPrint(pm,document.getElementById(id).outerHTML); // 今の印刷用の中身をここで写す（このあと画面が変わってもよい）。前もって作った PDF があれば、押した操作の中でそのまま共有メニューが出る
