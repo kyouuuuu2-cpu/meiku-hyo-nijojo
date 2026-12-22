@@ -18,5 +18,8 @@
 - リネン発注：数の式は「全部シングルベッド」に直したが、発注単位・固定数・納品の流れは四条堀川のまま（未確認）。発注書の店名の○はまだ付けていない（「二条城堀川」か「二条城前駅」か未確認）。
 
 ## 作業の注意
+- 画面を直すときは smooth-table-motion・modern-web-guidance・frontend-design の3つの skill を使う（ユーザーの希望）。配色は今のまま。
+- 動き：script の先頭にまとめてある（`rollTo`・`reveal`・`openSheet`/`closeSheet`・`flipStaffs`）。小窓は `.sht` で、`close()` を直接呼ばず `closeSheet()`。
+- 印刷用の中身は `printSoon()` で少しあとに作る。印刷の処理の前には必ず `printNow()`。
 - 1ファイル・ライブラリなしを保つ。印刷は A4 縦・白黒。
 - 変えたら `APP_VER` と CHANGELOG.md を直す。
