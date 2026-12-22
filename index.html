@@ -347,11 +347,13 @@ body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset
 .fbox .floors{padding:0;gap:14px;box-shadow:none;border-radius:0}
 .fbox .floor{grid-template-columns:36px minmax(0,1fr)}
 .fbox .floor h2{font-size:16px}
-.fbox .grid{gap:4px;grid-auto-rows:46px}
+.fbox .grid{gap:4px;grid-auto-rows:58px}
 .fbox .fhd .x{font-size:16px;min-height:44px;padding:4px 18px}
-.fbox .room{padding:3px 5px;grid-template-areas:"no tp" "st st"}
+/* 番号・タイプ・状態を1行ずつ。iPhone の数字は幅が広く、番号とタイプを横に並べると重なる */
+.fbox .room{padding:4px 6px;grid-template-columns:minmax(0,1fr);grid-template-areas:"no" "tp" "st";align-content:start;gap:1px}
 .fbox .room .no{font-size:16px}
 .fbox .room .st,.fbox .room .tp{font-size:11px;letter-spacing:-.02em}
+.fbox .room .st.lg .f{display:none} .fbox .room .st.lg .l{display:inline} /* 10泊以上は「連泊 13/16」が入らないので「13/16泊」 */
 .cal .ept{min-height:0}
 .fbox .fhd .rob{font-size:12px;font-weight:700;background:var(--gray);color:var(--sub);border-radius:6px;padding:2px 8px}
 .fgrid.ro .room{cursor:default}
@@ -1547,7 +1549,8 @@ function renderFday(){
       else if(oset.has(no)){lab="OUT";cls=" o";}
       else if(st)cls=" o";
       if(on&&st&&st[no])lab="清掃 "+st[no];
-      h+=`<button type="button" class="room${on?" fs":cls}" data-no="${no}"${ro?' aria-disabled="true"':""} ><span class="no">${no}</span>${tpHtml(no)}<span class="st">${lab}</span></button>`;}
+      const long=st&&st[no]&&st[no].length>3;
+      h+=`<button type="button" class="room${on?" fs":cls}" data-no="${no}"${ro?' aria-disabled="true"':""} ><span class="no">${no}</span>${tpHtml(no)}<span class="st${long?" lg":""}"><span class="f">${lab}</span>${long?`<span class="l">${st[no]}泊</span>`:""}</span></button>`;}
     h+="</div></section>";}
   h+="</div>";
   document.getElementById("fday").innerHTML=h;
@@ -2336,7 +2339,7 @@ function applyTms(t){
   document.querySelectorAll(".helpb").forEach(b=>b.addEventListener("click",()=>{hb.innerHTML=HELP[LITE?"make":X2.tab]||HELP.make;openSheet(d);d.scrollTop=0;}));
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.14";
+const APP_VER="1.15";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
