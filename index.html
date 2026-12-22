@@ -198,15 +198,17 @@ nav.tabs .tb{position:relative;font:inherit;font-size:15px;font-weight:600;paddi
 nav.tabs .tb[aria-selected="true"]{color:var(--ink);font-weight:800}
 nav.tabs .tb[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:3px;width:24px;height:3px;margin-left:-12px;border-radius:2px;background:var(--accent)}
 nav.tabs .logo{margin-bottom:6px}
+@media (min-width:601px){nav.tabs .tb br{display:none}} /* 長い名前はスマホだけ2行 */
 nav.tabs .tmsw:not(:has(>:not([hidden],:empty))){display:none} /* 出すものがないときは場所を取らない */
 nav.tabs .tmsw{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-nav.tabs .tmsat,nav.tabs #btnDemo,nav.tabs #btnHist{font:inherit;font-size:14px;min-height:44px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--sub);font-variant-numeric:tabular-nums}
-nav.tabs button.tmsat:not(:disabled),nav.tabs #btnDemo,nav.tabs #btnHist{cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+nav.tabs .tmsat,nav.tabs #btnDemo{font:inherit;font-size:14px;min-height:44px;padding:0 8px;border:0;border-radius:8px;background:none;color:var(--sub);font-variant-numeric:tabular-nums}
+nav.tabs button.tmsat:not(:disabled),nav.tabs #btnDemo{cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 /* 見本データ */
 .demobar{display:flex;align-items:center;gap:12px;background:var(--accent);color:#fff;border-radius:8px;padding:4px 6px 4px 14px;font-weight:700;margin-bottom:12px}
 .demobar button{margin-left:auto;font:inherit;font-weight:700;min-height:40px;padding:0 16px;border:0;border-radius:6px;background:#fff;color:var(--accent);cursor:pointer}
 /* 操作ログ */
-#histDlg h4{font-size:17px;margin:20px 0 4px}
+.logp{max-width:760px}
+#histBody h4{font-size:17px;margin:20px 0 4px} #histBody>:first-child{margin-top:0} #histBody>:last-child{margin-bottom:0}
 .dev{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--sub)}
 .dev input,.pin{flex:1;min-width:0;box-sizing:border-box;min-height:44px;font:inherit;font-size:16px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
 .hist,.chg{list-style:none;margin:0;padding:0;font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}
@@ -399,11 +401,10 @@ table.om .sh{display:none}
 /* ---------- スマホ（幅600px以下） ---------- */
 @media (max-width:600px){
   body{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
-  /* タブ：4つを1行に等分（長い名前は2行に） */
-  nav.tabs{display:grid;grid-template-columns:44px repeat(4,minmax(0,1fr));gap:0 4px;align-items:end}
-  nav.tabs .tb{font-size:clamp(11.5px,3.5vw,13.5px);line-height:1.3;padding:8px 0 12px;word-break:keep-all;min-height:44px}
-  nav.tabs:has(#t-linen[hidden]){grid-template-columns:44px repeat(3,minmax(0,1fr))}
-  nav.tabs .tmsw{grid-column:1/-1;justify-content:flex-end;padding:6px 0 8px;border-top:1px solid rgba(0,0,0,.05)}
+  /* タブ：1行に並べる。Log だけ短い（長い名前は2行に） */
+  nav.tabs{display:grid;grid-template-columns:44px repeat(5,auto);justify-content:space-between;gap:0 4px;align-items:end}
+  nav.tabs .tb{font-size:clamp(11.5px,3.5vw,13.5px);line-height:1.3;padding:8px 0 12px;min-width:30px;word-break:keep-all;min-height:44px}
+  nav.tabs .tmsw{grid-column:1/-1;margin-left:0;justify-content:flex-end;padding:6px 0 8px;border-top:1px solid rgba(0,0,0,.05)}
   header.top{gap:8px}
   header.top h1{font-size:20px}
   header.top .date{flex:1 1 0;min-width:112px}
@@ -641,10 +642,11 @@ table.om .sh{display:none}
 <nav class="tabs" role="tablist">
   <button type="button" class="logo" aria-label="SPI"><img src="icons/icon.svg" alt="" width="44" height="44"></button>
   <button class="tb" type="button" role="tab" id="t-make" aria-controls="p-make" data-tab="make">連泊表</button>
-  <button class="tb" type="button" role="tab" id="t-linen" aria-controls="p-linen" data-tab="linen" hidden>リネン発注</button>
-  <button class="tb" type="button" role="tab" id="t-full" aria-controls="p-full" data-tab="full">連泊清掃<wbr>カレンダー</button>
-  <button class="tb" type="button" role="tab" id="t-out" aria-controls="p-out" data-tab="out">OUT数<wbr>（60日）</button>
-  <div class="tmsw"><button id="cloudSt" class="cst" type="button" aria-haspopup="dialog"></button><button type="button" id="btnHist" hidden>操作ログ</button><button type="button" id="btnDemo" hidden>見本データ</button><button type="button" class="tmsat" id="tmsAt" disabled></button><button id="btnTms" type="button"></button></div>
+  <button class="tb" type="button" role="tab" id="t-linen" aria-controls="p-linen" data-tab="linen" hidden>リネン<br>発注</button>
+  <button class="tb" type="button" role="tab" id="t-full" aria-controls="p-full" data-tab="full">連泊清掃<br>カレンダー</button>
+  <button class="tb" type="button" role="tab" id="t-out" aria-controls="p-out" data-tab="out">OUT数<br>（60日）</button>
+  <button class="tb" type="button" role="tab" id="t-log" aria-controls="p-log" data-tab="log" lang="en">Log</button>
+  <div class="tmsw"><button id="cloudSt" class="cst" type="button" aria-haspopup="dialog"></button><button type="button" id="btnDemo" hidden>見本データ</button><button type="button" class="tmsat" id="tmsAt" disabled></button><button id="btnTms" type="button"></button></div>
 </nav>
 <dialog class="sht" id="pdfDlg" aria-labelledby="pdfH"><div class="fbox pwa">
   <h3 id="pdfH">PDFができました</h3>
@@ -662,11 +664,6 @@ table.om .sh{display:none}
   <div class="fhd"><h3 id="helpH">使い方</h3><button type="button" class="x" id="helpClose">閉じる</button></div>
   <div id="helpBody"></div>
   <p class="ver" id="ver"></p>
-</div></dialog>
-<dialog class="sht help" id="histDlg" aria-labelledby="histH"><div class="fbox pwa">
-  <div class="fhd"><h3 id="histH">操作ログ</h3><button type="button" class="x" id="histClose">閉じる</button></div>
-  <label class="dev">この端末の名前<input id="devName" type="text" maxlength="20" autocomplete="off"></label>
-  <div id="histBody"></div>
 </div></dialog>
 <dialog class="sht" id="syncDlg" aria-labelledby="syncH"><div class="fbox pwa">
   <div class="fhd"><h3 id="syncH">端末の同期</h3><button type="button" class="x" id="syncClose">閉じる</button></div>
@@ -790,6 +787,13 @@ table.om .sh{display:none}
   </div></dialog>
 </div></div>
 
+<!-- ④ 操作ログ -->
+<div class="panel" id="p-log" hidden><div class="pnl logp">
+  <div class="row"><h2 lang="en">Log</h2>
+    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">！</button></div>
+  <label class="dev">この端末の名前<input id="devName" type="text" maxlength="20" autocomplete="off"></label>
+  <div class="fbox pwa" id="histBody"></div>
+</div></div>
 
 <div class="print" id="print"></div>
 <div class="print" id="printOrder"></div>
@@ -1313,11 +1317,12 @@ document.querySelectorAll(".logo").forEach(b=>b.addEventListener("click",()=>{
   location.reload();})); // 入力はそのつど保存しているので、読み込み直しても消えない
 document.querySelector(LITE?"nav.tabs .logo":"header.top .logo").hidden=true; // アイコンはいつも左上に1つ
 if(LITE)document.querySelector("nav.tabs").hidden=true; // タブ・同期の表示・データ更新のボタンをまとめて隠す
-const TABS=LITE?["make"]:HIDE_LINEN?["make","full","out"]:["make","linen","full","out"];
+const TABS=LITE?["make"]:["make",...(HIDE_LINEN?[]:["linen"]),"full","out",...(DEMO?[]:["log"])]; // 見本データのときは記録がない
+document.getElementById("t-log").hidden=!TABS.includes("log");
 function showTab(k){if(!TABS.includes(k))k="make";X2.tab=k;saveX();if(typeof fov!=="undefined")closeFov();
   document.querySelectorAll("nav.tabs .tb").forEach(b=>{const on=b.dataset.tab===k;b.setAttribute("aria-selected",on?"true":"false");b.tabIndex=on?0:-1;});
   for(const t of TABS)document.getElementById("p-"+t).hidden=t!==k;
-  renderTabs();}
+  renderTabs();logTab(k==="log");}
 function renderTabs(){
   const at=document.getElementById("tmsAt");
   if(X2.tms){const d=new Date(X2.tms.at);at.textContent=`最終取込 ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;}else at.textContent="";
@@ -1687,7 +1692,7 @@ document.getElementById("btnPrintOut").addEventListener("click",()=>{if(!outPrRo
 //   d/dr/日付/{r/部屋, a/部屋, u/部屋, s, t}  連泊表：状態・割当・自動割当・スタッフ（JSON）・表がある印
 //   d/fullc/日付/部屋   連泊清掃　　d/lin/日付/欄/品目   リネン発注（JSON）　　d/hist/日付・d/mk/日付   （JSON）
 //   d/tms/d/日付（JSON）・d/tms/at・d/tms/a60   TMSの一覧（拡張機能も書く）　　d/meta/v   いちばん新しいページの版
-//   log/…   操作ログ用に空けてある（まだ使わない）
+//   log/…   操作ログ（足すだけ）
 // ・マス1つ・欄1つを別々に送るので、2台で同時に別の部屋を変えても両方残る。同じマスなら後の方
 // ・base＝前回そろえたときのサーバーの中身。base と違うものだけが「この端末で変えたもの」
 // ・見ている日付・開いているタブは端末ごと（送らない）。お客様の名前・TMSのアカウントは初めから持っていない
@@ -1910,7 +1915,7 @@ async function fbSettle(){
   return false;}
 
 // =====================================================================
-// 操作ログと復元（同期しているときだけ。隠している機能の「操作ログ」から見る）
+// 操作ログと復元（同期しているときだけ。隠しているタブ「Log」で見る）
 //   s/<コード>/log/<id> = {t:サーバー時刻, a:操作した時刻, w:端末の名前, k:種類, d:日付, c:JSON{道:[前,後]}, n:補足}
 //   足すだけで書きかえられない（安全ルール）。90日より前は logPrune が消す
 // ・logBase＝記録ずみの中身。いまの中身とのちがいが「まだ記録していない操作」。ほかの端末から届いた分は fbStep が logBase にも入れる
@@ -2012,8 +2017,8 @@ function logText(e){const ls=e.c?logLines(e.c):[];
 const canUndo=e=>!!e.c&&Object.keys(e.c).some(p=>LOG_SECS.test(p))&&(e.d>=today()||(/^lin\//.test(Object.keys(e.c)[0])&&e.d>=addD(today(),-1)));
 
 // ---- 画面
-const logDlg2=document.getElementById("histDlg");
-let logAll=[],logOpen="",logMore=false,logPlan=null,pinOk=0,pinNg=0,pinWait=0,logLiveT=0;
+const logSeen=()=>X2.tab==="log"&&!LITE; // Log のタブを見ている
+let logAll=[],logOpen="",logMore=false,logPlan=null,pinOk=0,pinNg=0,pinWait=0,logLiveT=0,logY=0;
 const logBody2=document.getElementById("histBody");
 const hmS=t=>{const d=new Date(t);return `${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;};
 async function logLoad(more){
@@ -2028,14 +2033,16 @@ function logList(){
     h+=`<li data-id="${esc(e.id)}">${u?`<button type="button" class="hr" aria-expanded="${logOpen===e.id}">${row}</button><div class="hb"${logOpen===e.id?"":" hidden"}><button type="button" class="act" data-go="undo">これだけ取り消す</button><button type="button" class="act sub" data-go="back">この時点に戻す</button></div>`:`<div class="hr">${row}</div>`}</li>`;}
   logBody2.innerHTML=(h?h+"</ul>":`<p>まだ記録はありません</p>`)+(logMore?`<button type="button" class="act sub" data-go="more">もっと見る</button>`:"");}
 function logMsg(t){logPlan=null;logBody2.innerHTML=`<p role="status">${esc(t)}</p>`;}
-async function logShowAll(){
-  document.getElementById("devName").value=devName();logOpen="";
-  if(!FB){logMsg("端末の同期をつなぐと、操作が記録されます。");openSheet(logDlg2);return;}
-  logMsg("読み込んでいます");openSheet(logDlg2);logCap("","now");
-  try{await logLoad();logList();}catch(e){logMsg("つながらないので、記録を読めません。");}}
+async function logTab(on){ // タブを開いたとき読む。離れたら戻す画面はやめる
+  clearTimeout(logLiveT);logPlan=null;logOpen="";logY=0;if(!on)return;
+  document.getElementById("devName").value=devName();
+  if(!FB){logMsg("端末の同期をつなぐと、操作が記録されます。");return;}
+  if(!logAll.length)logMsg("読み込んでいます");
+  logCap("","now");
+  try{await logLoad();if(logSeen()&&!logPlan)logList();}catch(e){if(logSeen()&&!logPlan)logMsg("つながらないので、記録を読めません。");}}
 function logLive(){ // 一覧を見ている間に新しい記録が入ったら読み直す（戻す画面・開いている行はそのまま）
-  if(!logDlg2.open||logPlan)return;clearTimeout(logLiveT);
-  logLiveT=setTimeout(async()=>{if(!logDlg2.open||logPlan)return;const y=logDlg2.scrollTop;try{const keep=logAll.length>220;if(keep)return;await logLoad();if(!logPlan){logList();logDlg2.scrollTop=y;}}catch(e){}},1200);}
+  if(!logSeen()||logPlan)return;clearTimeout(logLiveT);
+  logLiveT=setTimeout(async()=>{if(!logSeen()||logPlan)return;try{const keep=logAll.length>220;if(keep)return;await logLoad();if(logSeen()&&!logPlan){const y=scrollY;logList();scrollTo(0,y);}}catch(e){}},1200);}
 // 戻す先を決める。undo＝その記録の前の値。back＝その記録より後の変更を、いちばん早い「前の値」に戻す
 async function logMake(mode,e,all){
   const tg=new Map();
@@ -2064,7 +2071,7 @@ function logAsk(pl){
     if(Date.now()>pinOk){const nw=!fbSrv.get("meta/pin");
       h+=`<form id="pinF" novalidate><label for="pin1">${nw?"新しいPIN（数字4〜8けた）":"PIN"}</label><input id="pin1" class="pin" type="text" inputmode="numeric" autocomplete="off" maxlength="8">${nw?`<label for="pin2">もう一度</label><input id="pin2" class="pin" type="text" inputmode="numeric" autocomplete="off" maxlength="8">`:""}<p class="err" id="pinE" role="alert" hidden></p><button class="act">${pl.mode==="undo"?"取り消す":"戻す"}</button></form>`;}
     else h+=`<form id="pinF"><p class="err" id="pinE" role="alert" hidden></p><button class="act">${pl.mode==="undo"?"取り消す":"戻す"}</button></form>`;}
-  logBody2.innerHTML=h+`<button type="button" class="act sub" data-go="list">一覧へもどる</button>`;logDlg2.scrollTop=0;}
+  logBody2.innerHTML=h+`<button type="button" class="act sub" data-go="list">一覧へもどる</button>`;scrollTo(0,0);}
 const pinNorm=v=>String(v||"").replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).trim();
 const hexOf=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 async function pinHash(pin,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
@@ -2093,7 +2100,7 @@ async function logDo(){
   if(logPlan!==pl)return;
   if(JSON.stringify(now.c)!==JSON.stringify(pl.c)){logAsk(now);const x=document.getElementById("pinE");if(x){x.textContent="内容が変わりました。もう一度確かめてください";x.hidden=false;}return;}
   logApply(pl);logMsg(pl.mode==="undo"?"取り消しました":"戻しました");
-  setTimeout(async()=>{try{await logLoad();if(logDlg2.open)logList();}catch(e){}},1500);}
+  setTimeout(async()=>{try{await logLoad();if(logSeen()&&!logPlan)logList();}catch(e){}},1500);}
 function logApply(pl){
   if(pastView)leavePast();
   const m=fbFlat(),days=new Set(Object.keys(pl.c).filter(p=>p.startsWith("dr/")||p.startsWith("fullc/")).map(p=>p.split("/")[1]));
@@ -2111,21 +2118,18 @@ logBody2.addEventListener("click",async ev=>{
   const hr=ev.target.closest("button.hr"),b=ev.target.closest("[data-go],[data-all]");
   if(hr){logToggle(hr.closest("li"));return;}
   if(!b||b.disabled)return;
-  if(b.dataset.go==="list"){logList();return;}
+  if(b.dataset.go==="list"){logList();scrollTo(0,logY);return;} // 見ていた行へ
   b.disabled=true;
   try{
-    if(b.dataset.go==="more"){await logLoad(true);const y=logDlg2.scrollTop;logList();logDlg2.scrollTop=y;return;}
+    if(b.dataset.go==="more"){await logLoad(true);const y=scrollY;if(logSeen()){logList();scrollTo(0,y);}return;}
     if(b.dataset.all){const pl=logPlan,n=await logMake("back",pl.e,b.dataset.all==="1");if(logPlan===pl)logAsk(n);return;}
-    const e=logAll.find(x=>x.id===b.closest("li").dataset.id);logCap("","now");logAsk(await logMake(b.dataset.go,e,false));
+    const e=logAll.find(x=>x.id===b.closest("li").dataset.id);logY=scrollY;logCap("","now");const pl=await logMake(b.dataset.go,e,false);if(logSeen())logAsk(pl);
   }catch(x){logMsg("つながらないので、記録を読めません。");}});
 logBody2.addEventListener("contextmenu",ev=>{const li=ev.target.closest(".hist li");if(!li||!li.querySelector("button.hr"))return;ev.preventDefault();if(logOpen!==li.dataset.id)logToggle(li);}); // 右クリックでも出る
 logBody2.addEventListener("submit",ev=>{ev.preventDefault();logDo();});
 function logToggle(li){const set=(l,on)=>{l.querySelector(".hr").setAttribute("aria-expanded",on);reveal(l.querySelector(".hb"),on);};
   const was=logOpen,cur=was&&logBody2.querySelector(`li[data-id="${was}"]`);if(cur)set(cur,false);
   logOpen=was===li.dataset.id?"":li.dataset.id;if(logOpen)set(li,true);}
-document.getElementById("btnHist").hidden=LITE||DEMO;
-document.getElementById("btnHist").addEventListener("click",logShowAll);
-document.getElementById("histClose").addEventListener("click",()=>{logPlan=null;closeSheet(logDlg2);});
 document.getElementById("devName").addEventListener("change",e=>{const v=e.target.value.trim().slice(0,20);try{if(v)localStorage.setItem(DEVK,v);else localStorage.removeItem(DEVK);}catch(x){}e.target.value=devName();});
 
 const hadX=loadX();
@@ -2320,11 +2324,16 @@ function applyTms(t){
     `<circle cx="330" cy="122" r="13" fill="none" stroke="var(--accent)" stroke-width="3"/>`+tx(462,128,"データなし",17,B)+"</g>")+
    H(3,"期間を選んで印刷する")+svg(96,"印刷を押し、期間を選んで、もう一度印刷を押す",pill(14,26,90,"印刷",1)+hand(90,54)+ar(118,46,24)+box(156,24,110,44)+tx(211,53,"12/22",20,MB)+tx(283,53,"〜",20,MB)+box(300,24,110,44)+tx(355,53,"1/21",20,MB)+ar(420,46,20)+pill(450,26,80,"印刷",1)+hand(516,54))+
    H(4,"読み取りの記録を見る")+svg(110,"右上の最終取込を押すと、何時に読んだか、成功か失敗かが出る",tx(110,56,"最終取込 12/22 10:50",18,MB)+`<path d="M22 64h176" stroke="#a9a69f"/>`+hand(176,58)+ar(222,50,34)+box(276,8,230,94)+tx(292,42,"10:50",18,B)+tx(364,42,"成功",18,B+" fill=\"var(--ok)\"")+tx(292,82,"9:50",18,B)+tx(364,82,"失敗",18,B+" fill=\"var(--danger)\""))+upd(5);
+  HELP.log=
+   H(1,"いつ・どの端末が・何を変えたかを見る")+svg(84,"時刻、部屋、前の状態から後の状態、端末の名前が並ぶ",box(70,6,400,72)+tx(90,38,"20:33",18,B)+tx(160,38,"301",18,B)+tx(204,38,"OUT清掃",18)+ar(290,32,24)+tx(328,38,"空室",18,B)+tx(160,64,"iPhone",15,'fill="#66635E"'))+
+   H(2,"1つだけ取り消す")+svg(150,"記録を押して、これだけ取り消すを押すと、その部屋だけ前にもどる",box(8,10,250,40)+tx(22,36,"301　OUT清掃 → 空室",17,B)+hand(230,34)+pill(8,84,170,"これだけ取り消す",1)+hand(160,112)+ar(268,82,30)+room(320,18,"301","OUT清掃","out")+room(428,18,"302","連泊","")+tx(369,108,"もどる",16,MB)+tx(477,108,"そのまま",16,MB))+
+   H(3,"その時点にまとめて戻す")+svg(112,"この時点に戻すを押し、その日だけか、すべての日かを選ぶ",pill(8,30,160,"この時点に戻す")+hand(150,58)+ar(196,50,30)+pill(246,30,130,"12/23 だけ",1)+pill(386,30,130,"すべての日"))+
+   H(4,"PINを入れて決める")+svg(70,"PINを入れてから戻すを押す",box(110,14,150,40)+tx(185,42,"● ● ● ●",17,MB)+ar(276,34,30)+pill(326,14,100,"戻す",1)+hand(410,40));
   const d=document.getElementById("helpDlg"),hb=document.getElementById("helpBody");
   document.querySelectorAll(".helpb").forEach(b=>b.addEventListener("click",()=>{hb.innerHTML=HELP[LITE?"make":X2.tab]||HELP.make;openSheet(d);d.scrollTop=0;}));
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.12";
+const APP_VER="1.13";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
