@@ -10,12 +10,12 @@
 - 保存のキー：`makehyo-nijojo-*`。
 - 画面に小さい字の説明を置かない（ユーザーの希望）。説明は右上の「！」→ `helpDlg` の絵（SVG、コード内で描く）に入れる。
 - iPad・iPhone の印刷：`pdfWarm` が表の変更から1秒後に裏で PDF を作り（`pdfCache`、印刷用の html が同じときだけ使う）、押したらすぐ `navigator.share`。開けなかったときだけ `pdfDlg`。
-- ふだんは連泊表だけ（`LITE`）。左上のSPIアイコンを5回続けて押すと、その端末だけ全部のタブが出る（localStorage `makehyo-nijojo-full`）。もう一度5回で隠れる。使い方の絵には書いていない（同僚には見せない機能）。
+- ふだんは連泊表だけ（`LITE`）。左上のSPIアイコンを5回続けて押すと、全部のタブが出る。もう一度5回か、ページの更新・開き直しで隠れる（sessionStorage `makehyo-nijojo-full` は次の1回の読み込みだけの印。ページが自分で読み込み直すときは `keepFull()` で出したまま）。使い方の絵には書いていない（同僚には見せない機能）。
 - 使い方（！）はタブごと：`HELP.make / linen / full / out`。画面に小さい字の説明は置かない。
 
 ## 隠している機能（使う前に必要なこと）
 - クラウド：`CLOUD_URL` は空（index.html と tms-ext/background.js）。二条城用のスプレッドシートを `cloud/设置步骤.md` のとおりに作って URL を入れる。四条堀川の URL を入れるとデータが混ざる。
-- TMS拡張 v3.0：`autoRead()` が chrome.alarms（毎時50分）で裏のタブから一覧を読み、`chrome.storage.local` の `d:日付`・`st` にためる。ページは `MAKEHYO_TMS_PULL` / `STORE` / `NEW` で受け取り（`storeTake`）、過ぎた日は `X2.hist` に移る。手で押す「データ更新」は今までどおり（自動の途中なら自動を止めて先に読む）。
+- TMS拡張 v3.1（`background` 権限で、窓を全部閉じてもトレイで動く）：`autoRead()` が chrome.alarms（毎時50分）で裏のタブから一覧を読み、`chrome.storage.local` の `d:日付`・`st` にためる。ページは `MAKEHYO_TMS_PULL` / `STORE` / `NEW` で受け取り（`storeTake`）、過ぎた日は `X2.hist` に移る。手で押す「データ更新」は今までどおり（自動の途中なら自動を止めて先に読む）。
   - 過ぎた日の一覧は、チェックアウトした予約が一覧（RESV・C/IN）から消えるので読み直せない、という前提でためている。
   - 偽の TMS ページで確認しただけ。二条城の本物の TMS の画面・ログインの切れ方は**未検証**。
   - ログインは本人がする。拡張は ID・パスワードに触らない。

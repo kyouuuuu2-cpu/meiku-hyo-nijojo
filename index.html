@@ -770,7 +770,8 @@ const hasExt=()=>!!document.documentElement.dataset.tmsExt;
 // 書くたびに REVK に印を残す。ほかのタブが書いた印に変わっていたら、書かずにページを読み直す
 var REVK="makehyo-nijojo-rev",myRev="",staleR=false;
 try{myRev=localStorage.getItem(REVK)||"";}catch(e){}
-function staleReload(){if(staleR)return;staleR=true;location.reload();}
+function staleReload(){if(staleR)return;staleR=true;keepFull();location.reload();}
+function keepFull(){try{if(!LITE)sessionStorage.setItem(FULLKEY,"2");}catch(e){}} // ページが自分で読み込み直すときは、出したままにする
 function lsOk(){if(staleR)return false;try{if((localStorage.getItem(REVK)||"")!==myRev){staleReload();return false;}}catch(e){}return true;}
 function lsBump(){myRev=Date.now().toString(36)+Math.random().toString(36).slice(2,6);try{localStorage.setItem(REVK,myRev);}catch(e){}}
 window.addEventListener("storage",e=>{ // ほかのタブが保存した：見ているタブなら読み直す（入力中なら次に書くときに）
@@ -1176,14 +1177,16 @@ function dayView(d){const st=staysOn(d);
 // v3.25：リネン発注は全員に表示（v3.12.1〜v3.24 は隠していた。v3.19〜は ?linen を付けたタブだけ）。また隠すときは true にする
 const HIDE_LINEN=false;
 document.getElementById("t-linen").hidden=HIDE_LINEN;
-// v3.30：連泊表だけにする（LITE）。ほかのタブ・クラウド同期・拡張機能（TMS）のデータ更新を止める。コードは残してあるので、左上のSPIアイコンを5回続けて押すと、この端末だけ全部出る（もう一度5回で隠れる）
+// v3.30：連泊表だけにする（LITE）。ほかのタブ・クラウド同期・拡張機能（TMS）のデータ更新を止める。コードは残してあるので、左上のSPIアイコンを5回続けて押すと、全部出る（もう一度5回か、ページの更新で隠れる）
 const FULLKEY="makehyo-nijojo-full";
-const LITE=(()=>{try{return localStorage.getItem(FULLKEY)!=="1";}catch(e){return true;}})();
+// 出した状態は残さない：ページを開き直す・更新すると、また隠れる。印は次の1回の読み込みだけに使う（"1"＝アイコンで出した、"2"＝ページが自分で読み込み直した）
+const FULLNOW=(()=>{try{localStorage.removeItem(FULLKEY);const v=sessionStorage.getItem(FULLKEY);sessionStorage.removeItem(FULLKEY);return v;}catch(e){return null;}})();
+const LITE=!FULLNOW;
 let logoN=0,logoT=0;
 document.querySelectorAll(".logo").forEach(b=>b.addEventListener("click",()=>{
   const t=Date.now();logoN=t-logoT<1500?logoN+1:1;logoT=t; // 1.5秒あいたら数え直し
   if(logoN<5)return;logoN=0;
-  try{if(LITE)localStorage.setItem(FULLKEY,"1");else localStorage.removeItem(FULLKEY);sessionStorage.setItem(FULLKEY,"1");}catch(e){return;}
+  if(LITE)try{sessionStorage.setItem(FULLKEY,"1");}catch(e){return;}
   history.scrollRestoration="manual"; // 読み込み直したら一番上から。出てきたタブが見えるように
   location.reload();})); // 入力はそのつど保存しているので、読み込み直しても消えない
 document.querySelector(LITE?"nav.tabs .logo":"header.top .logo").hidden=true; // アイコンはいつも左上に1つ
@@ -1434,7 +1437,7 @@ const OUT_DAYS=60;
 // その日のOUT。今のTMSデータ → なければ残しておいた記録（hist。今日の分など）
 function outsAny(d){const o=outsOn(d);if(o)return o;const h=X2.hist&&X2.hist[d];if(!h)return null;
   const r={by:{},n:h.n||0,rooms:h.o||[],unk:[]};for(const t of LN_ORDER)r.by[t]=0;
-  for(const no of r.rooms){const t=TYPE_OF[no];if(t)r.by[t]++;}
+  for(const no of r.rooms){const t=TYPE_OF[no];if(t)r.by[t]++;else r.unk.push(no);} // この店の部屋表にない番号は「不明」に数える
   for(let i=r.rooms.length;i<r.n;i++)r.unk.push("（部屋なし）");
   return r;}
 function outRows(n){const bt=bizToday(),out=[];
@@ -1628,7 +1631,7 @@ const verGt=(a,b)=>{const x=String(a).split(".").map(Number),y=String(b).split("
   for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
 function newerReload(v){ // 新しい版のページを読み直す（同じ版で何度も読み直さない）
   try{if(sessionStorage.getItem("makehyo-nijojo-reload-v")===String(v))return false;sessionStorage.setItem("makehyo-nijojo-reload-v",String(v));}catch(e){return false;}
-  staleR=true;location.reload();return true;}
+  staleR=true;keepFull();location.reload();return true;}
 async function cloudSync(){
   if(!CM.pass){cloudShow();return;}
   if(!lsOk())return;
@@ -1855,15 +1858,15 @@ function applyTms(t){
   document.querySelectorAll(".helpb").forEach(b=>b.addEventListener("click",()=>{hb.innerHTML=HELP[LITE?"make":X2.tab]||HELP.make;openSheet(d);d.scrollTop=0;}));
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.6";
+const APP_VER="1.6.1";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
 render();showTab(LITE?"make":/^#remote=/.test(location.hash)?X2.tab:X2.tms||hasExt()?"full":"make");if(!LITE){importTms();cloudStart();}
 setTimeout(()=>{const m=location.hash.match(/^#remote=(\w+)$/);if(LITE){if(m)window.postMessage({type:"MAKEHYO_REMOTE_DONE"},"*");return;}if(m)remoteRun(m[1]);else autoDaily();},0); // LITE：拡張機能が開いたウィンドウはすぐ閉じてもらう // 下の関数ができてから
 // アイコンでタブを出した直後だけ、タブがアイコンの横からすべって出る
-try{if(sessionStorage.getItem(FULLKEY)){sessionStorage.removeItem(FULLKEY);addEventListener("load",()=>setTimeout(()=>{history.scrollRestoration="auto";},500));
-  if(!LITE&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.querySelectorAll("nav.tabs .tb").forEach(b=>b.animate([{opacity:0,transform:"translateX(-16px)"},{opacity:1,transform:"none"}],{duration:T_IN,easing:EUI}));}}catch(e){}
+if(FULLNOW==="1"){addEventListener("load",()=>setTimeout(()=>{history.scrollRestoration="auto";},500));
+  if(!LITE&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.querySelectorAll("nav.tabs .tb").forEach(b=>b.animate([{opacity:0,transform:"translateX(-16px)"},{opacity:1,transform:"none"}],{duration:T_IN,easing:EUI}));}
 // 開いたまま正午をまたいだら、連泊表・リネン発注の日付を進める（1分ごとに確認）
 let lastAuto=autoDay();
 function autoTick(){const a=autoDay();if(a===lastAuto)return;lastAuto=a;
