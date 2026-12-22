@@ -24,7 +24,7 @@
 ## 作業の注意
 - 読み取りに失敗したら `retry` アラームで10分後にやり直す（続けて5回まで。6時をまたぐときは2分後）。記録は `chrome.storage.local` の `log`（7日分）。ページの「最終取込」を押すと見られる。
 - 見本データ（`DEMO`）：sessionStorage の印が "3"／"4" のとき。localStorage のキーに `-demo` を付けて本物と分け、拡張機能・クラウド・`storeTake` は止める。
-- 画面の決まり（v1.7）：OUT清掃＝濃い色、空室＝点線だけ、部屋にはタイプ（トA など、`TLAB`）を必ず出す。角は8px、塗りつぶしのボタンは「印刷」だけ。スマホの印刷ボタンは画面の下に固定（`scroll-padding-bottom` も合わせる）。画面用のCSSはPDFにも入るので、印刷用のクラス名とぶつけない。
+- 画面の決まり（v1.7）：OUT清掃＝濃い色、空室＝点線だけ、部屋にはタイプ（トA など、`TLAB`）を必ず出す。角は8px、塗りつぶしのボタンは「印刷」だけ。ボタンを画面の下に固定しない（iPhone のアドレスバーとぶつかる。陳さんの希望で v1.7.4 でやめた）。画面用のCSSはPDFにも入るので、印刷用のクラス名とぶつけない。
 - 画面を直すときは smooth-table-motion・modern-web-guidance・frontend-design の3つの skill を使う（ユーザーの希望）。色の決まりは上のとおり。
 - 動き：script の先頭にまとめてある（`rollTo`・`reveal`・`openSheet`/`closeSheet`・`flipStaffs`）。小窓は `.sht` で、`close()` を直接呼ばず `closeSheet()`。
 - 印刷用の中身は `printSoon()` で少しあとに作る。印刷の処理の前には必ず `printNow()`。
