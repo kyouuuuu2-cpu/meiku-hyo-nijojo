@@ -20,16 +20,20 @@
   --danger:#A65E4E;
   --font:"Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP","Meiryo",system-ui,sans-serif;
   color-scheme:light;
-  /* 動き：押した反応は .15s、出るときは .36s、消えるときは .22s。小窓（.sht）は大きく動くので短め（.24s / .16s）。曲線は1つだけ */
-  --e-ui:cubic-bezier(.3,.75,.1,1); --t-fb:.15s; --t-in:.36s; --t-out:.22s; --t-sin:.24s; --t-sout:.16s;
+  /* 動き：押した反応は .15s、出るときは .36s、消えるときは .22s。曲線は --e-ui。画面ごと大きく動くもの（小窓 .sht・タブ）はばね（--e-sp）：いきなり飛ばず、動き出しと止まりがなめらか */
+  --e-ui:cubic-bezier(.3,.75,.1,1); --t-fb:.15s; --t-in:.36s; --t-out:.22s; --t-sin:.24s; --t-sout:.16s; --e-sp:var(--e-ui);
 }
+/* ばね：1-(1+9x)e^(-9x)（スクリプトの springs() と同じ形）。9割まで .15 秒 */
+@supports (transition-timing-function:linear(0,1)){:root{--t-sin:.35s;--t-sout:.28s;
+  --e-sp:linear(0,.075 5%,.228 10%,.391 15%,.537 20%,.657 25%,.751 30%,.822 35%,.874 40%,.912 45%,.939 50%,.971 60%,.987 70%,.994 80%,.998 90%,1)}}
 @media (prefers-reduced-motion:reduce){:root{--t-in:.01s;--t-out:.01s;--t-sin:.01s;--t-sout:.01s}}
 html.still *,html.still *::before,html.still *::after{transition:none!important;animation:none!important} /* 最初の表が出るまでは動かさない */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
-html.zoomed body{touch-action:manipulation} /* 拡大しているときは、横にも動かして見られるように */
-html.sliding,html.sliding body{overflow-x:clip} html.sliding body{position:relative} /* 横に動いている間、となりのページで画面の幅が広がらないように。html にも付けないと body で切れない */
+html{touch-action:pan-y pinch-zoom} /* 中身が短いページの下の空いた所でもスワイプできるように、body だけでなく html にも */
+html.zoomed,html.zoomed body{touch-action:manipulation} /* 拡大しているときは、横にも動かして見られるように */
+html.sliding,html.sliding body{overflow-x:clip} html.sliding body{position:relative} html.sliding .panel{will-change:transform} /* 横に動いている間、となりのページで画面の幅が広がらないように。html にも付けないと body で切れない */
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;
   -webkit-tap-highlight-color:transparent;touch-action:pan-y pinch-zoom; /* 横はタブの切り替え（swipe） */
   padding:12px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
@@ -50,13 +54,14 @@ header.top h1{font-size:24px;margin:0;letter-spacing:.05em}
 .helpb{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid transparent;background:var(--gray);color:var(--ink);font:inherit;font-size:19px;font-weight:800;line-height:1;padding:0;display:grid;place-items:center;cursor:pointer}
 /* 小窓（.sht）：スマホは下から、広い画面の使い方は右からすべって出る。閉じるときも動くように closeSheet() で閉じる */
 .sht{--from:translateY(100%);position:fixed;inset:auto 0 0 0;width:100%;max-width:none;max-height:88dvh;margin:0 auto;border:0;padding:0;border-radius:18px 18px 0 0;overflow:auto;
-  background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px rgba(0,0,0,.08);transform:var(--from);transition:transform var(--t-sin) var(--e-ui)}
+  background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px rgba(0,0,0,.08);transform:var(--from);transition:transform var(--t-sin) var(--e-sp)}
 .sht[open]:not([data-closing]){transform:none}
 @starting-style{.sht[open]:not([data-closing]){transform:var(--from)}}
-.sht::backdrop{background:rgba(20,25,23,0);transition:background-color var(--t-sin)}
+.sht::backdrop{background:rgba(20,25,23,.35);opacity:0;transition:opacity var(--t-sin)} /* 色ではなく opacity：毎コマ塗り直さない */
 .sht[data-closing],.sht[data-closing]::backdrop{transition-duration:var(--t-sout)}
-.sht[open]:not([data-closing])::backdrop{background:rgba(20,25,23,.35)}
-@starting-style{.sht[open]:not([data-closing])::backdrop{background:rgba(20,25,23,0)}}
+.sht[open]:not([data-closing])::backdrop{opacity:1}
+@starting-style{.sht[open]:not([data-closing])::backdrop{opacity:0}}
+.sht.prep{display:block;visibility:hidden;pointer-events:none;transition:none}
 /* 小窓の上でスクロールしても、後ろの表は動かさない */
 dialog:modal{overscroll-behavior:contain}
 dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
@@ -251,7 +256,8 @@ nav.tabs #btnTms.busy svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){nav.tabs #btnTms.busy svg{animation:none}}
 .tmsbar{max-width:1280px;margin:0 auto 12px}
-.panel{max-width:1280px;margin:0 auto}
+.panel{max-width:1280px;margin:0 auto;contain:layout style}
+.panel.warm{position:absolute;top:0;left:0;margin:0;height:0;overflow:hidden;visibility:hidden} /* となりのタブ：見えないまま並べておく（paneWarm） */
 .pnl{display:flex;flex-direction:column;gap:14px}
 .pnl h2{margin:0;font-size:24px;letter-spacing:.05em}
 .pnl .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -1256,7 +1262,7 @@ const md2=s=>{const a=s.split("-");return `${+a[1]}月${+a[2]}日`;};
 const mdw=s=>md2(s)+`（${WD[wdOf(s)]}）`;
 function loadX(){let had=false;try{const s=JSON.parse(localStorage.getItem(KEY2)||"null");if(s){X2=Object.assign(X2,s);had=true;}}catch(e){}return had;}
 const x2Json=()=>JSON.stringify({...X2,tab:undefined}); // 開いているタブは窓ごと
-function saveX(){if(!lsOk())return;try{const j=x2Json();if(j!==localStorage.getItem(KEY2)){localStorage.setItem(KEY2,j);lsBump();}}catch(e){}fbKick();} // 変わらないのに書くと、並べて開いた窓がおたがいに読み直し続ける
+function saveX(){if(!lsOk())return;try{const j=x2Json();if(j!==localStorage.getItem(KEY2)){localStorage.setItem(KEY2,j);lsBump();}}catch(e){}fbKick();if(LIVE)warmSoon();} // 変わらないのに書くと、並べて開いた窓がおたがいに読み直し続ける
 function fcSet(d,no,on){const a=new Set(X2.fullc[d]||[]);if(on)a.add(no);else a.delete(no);
   if(a.size)X2.fullc[d]=ROOMS.map(r=>r[0]).filter(n=>a.has(n));else delete X2.fullc[d];saveX();}
 // メイク表の「連泊清掃」＝その日の連泊清掃の記録（連泊の部屋だけ。OUT・空室はそのまま）
@@ -1334,8 +1340,10 @@ const paneOf=k=>document.getElementById("p-"+k),tabOf=k=>document.getElementById
 function showTab(k,drag){
   if(!TABS.includes(k))k="make";
   const prev=X2.tab,same=prev===k||!TABS.includes(prev),old=same?null:paneOf(prev),neu=paneOf(k);
-  const mv=old&&!calm()&&!old.hidden,xo=mv?paneX(old):0,xn=mv&&!neu.hidden?paneX(neu):null,box=mv?paneBox(old):null,y0=scrollY,ux=mv?lineX(prev):0;
-  if(!same||!paneAn.length)paneReset(k);
+  const mv=old&&!calm()&&!old.hidden,xo=mv?paneX(old):0,xn=mv&&!neu.hidden&&!neu.classList.contains("warm")?paneX(neu):null,box=mv?paneBox(old):null,y0=scrollY,ux=mv?lineX(prev):0;
+  if(!same||!paneAn.length)paneReset(k,mv?old:null);
+  if(mv&&!(!drag&&pageW()>900))paneFloat(old,box,0); // 出ていくページは消さずに浮かせる（消して出し直すと並べ直しで止まる）
+  else if(mv)old.hidden=true;
   X2.tab=k;saveX();if(typeof fov!=="undefined")closeFov();
   document.querySelectorAll("nav.tabs .tb").forEach(b=>{const on=b.dataset.tab===k;b.setAttribute("aria-selected",on?"true":"false");b.tabIndex=on?0:-1;});
   renderTabs();logTab(k==="log");
@@ -1343,11 +1351,11 @@ function showTab(k,drag){
   if(y0>paneTop(neu))scrollTo(0,paneTop(neu)); // 下まで見ていたときは、次のタブの頭から
   if(!mv)return;
   const dir=TABS.indexOf(k)>TABS.indexOf(prev)?1:-1,wide=!drag&&pageW()>900,D=wide?40:pageW(),from=xn==null?xo+dir*D:xn;
-  const t=drag?settleMs(from,drag.v):T_TAB;
-  paneRun(neu,from,0,t,wide&&xn==null);
-  if(!wide){paneFloat(old,box,scrollY-y0);paneRun(old,xo,-dir*D,t);}
-  const nb=tabOf(k),a=nb.getBoundingClientRect(),b=tabOf(prev).getBoundingClientRect();
-  if(Math.abs(a.top-b.top)<4)nb.animate([{transform:`translateX(${b.left+b.width/2+ux-a.left-a.width/2}px)`},{transform:"none"}],{duration:t,easing:EUI,pseudoElement:"::after"});
+  const sp=wide?null:springs(from,drag?drag.v:0),t=wide?T_TAB:sp.t;
+  if(wide)paneRun(neu,[{transform:`translateX(${from}px)`,opacity:xn==null?0:1},{transform:"none",opacity:1}],t,EUI);
+  else{paneRun(neu,slide(sp,0),t);if(scrollY!==y0)old.style.top=box.top+scrollY-y0+"px";paneRun(old,slide(sp,-dir*D),t);}
+  const nb=tabOf(k),a=nb.getBoundingClientRect(),b=tabOf(prev).getBoundingClientRect(),u=b.left+b.width/2+ux-a.left-a.width/2;
+  if(Math.abs(a.top-b.top)<4)lineRun(nb,u,sp,t);
   if(scrollY<paneTop(neu)&&y0>paneTop(neu))document.querySelector("nav.tabs").animate([{opacity:0},{opacity:1}],{duration:t}); // 見えていなかったタブの行が戻る
 }
 // ---- タブの切り替えの動き：ページが横に並んでいるように動く。スマホ・iPad は左右にスワイプしても切り替わる
@@ -1357,16 +1365,39 @@ const paneX=p=>{const t=getComputedStyle(p).transform;return t==="none"?0:new DO
 const lineX=k=>{const t=getComputedStyle(tabOf(k),"::after").transform;return !t||t==="none"?0:new DOMMatrixReadOnly(t).m41;};
 const paneBox=p=>{const r=p.getBoundingClientRect();return {left:r.left+scrollX-paneX(p),top:r.top+scrollY,width:r.width};};
 const paneTop=p=>Math.max(0,p.getBoundingClientRect().top+scrollY-8);
-// 離したときの指の速さのまま、なめらかに止まる時間
-const settleMs=(d,v)=>Math.max(170,Math.min(300,2.5*Math.abs(d)/Math.max(Math.abs(v),.1)));
-function paneReset(k){ // k だけを出した、動いていない状態にする
+// ばね（行きすぎない）：残り d px を、指を離した速さ v（px/ms）のまま動き出してなめらかに止まる。k＝1コマごとの残り
+const SPRING=.024;
+function springs(d,v){
+  let B=v+SPRING*d;if(B*d<0)B=0;
+  const k=[];let t=0;for(;t<600;t+=1000/60){const x=(d+B*t)*Math.exp(-SPRING*t);k.push(x);if(t&&Math.abs(x)<.5)break;}
+  k[k.length-1]=0;return {k,t,d};}
+const slide=(sp,to)=>sp.k.map(x=>({transform:`translateX(${to+x}px)`}));
+function lineRun(b,u,sp,t){ // タブの下の短い線も同じ動き
+  b.animate(sp&&sp.d?sp.k.map(x=>({transform:`translateX(${u*x/sp.d}px)`})):[{transform:`translateX(${u}px)`},{transform:"none"}],{duration:t,easing:sp?"linear":EUI,pseudoElement:"::after"});}
+function paneReset(k,keep){ // k だけを出した、動いていない状態にする
   for(const a of paneAn){a.onfinish=null;a.cancel();}paneAn=[];
-  for(const t of TABS){const p=paneOf(t);p.style.cssText="";p.inert=false;p.hidden=t!==k;tabOf(t).style.removeProperty("--ux");}
-  document.documentElement.classList.remove("sliding");}
-function paneFloat(p,box,dy){p.hidden=false;p.inert=true;p.style.cssText=`position:absolute;margin:0;left:${box.left}px;top:${box.top+dy}px;width:${box.width}px`;}
-function paneRun(p,from,to,t,fade){
+  for(const t of TABS){const p=paneOf(t);tabOf(t).style.removeProperty("--ux");
+    if(p===keep)continue;
+    if(t===k){p.classList.remove("warm");p.style.cssText="";p.inert=false;p.hidden=false;}
+    else if(!p.hidden&&p.style.position==="absolute"&&nextTo(t,k)){p.style.cssText=`width:${p.style.width}`;p.classList.add("warm");} // 浮かせていたページは、そのまま見えなくするだけ
+    else if(!p.classList.contains("warm")){p.style.cssText="";p.inert=false;p.hidden=true;}}
+  document.documentElement.classList.remove("sliding");warmSoon();}
+// となりのタブは、手があいたときに中身を作って見えないまま並べておく。指を動かした瞬間に作ると、そこで引っかかる
+let warmT=0;
+const nextTo=(t,k)=>t!=="log"&&Math.abs(TABS.indexOf(t)-TABS.indexOf(k))===1;
+function warmSoon(){clearTimeout(warmT);warmT=setTimeout(paneWarm,250);}
+function paneWarm(){
+  if(!LIVE)return;
+  if(document.documentElement.classList.contains("sliding")||document.querySelector("dialog[open]")){warmSoon();return;}
+  const w=paneOf(X2.tab).offsetWidth;
+  TABS.forEach(t=>{const p=paneOf(t);if(t===X2.tab)return;
+    if(!nextTo(t,X2.tab)){p.classList.remove("warm");p.hidden=true;return;}
+    if(t==="full"||!p.classList.contains("warm"))drawTab(t);
+    p.style.cssText=`width:${w}px`;p.inert=true;p.hidden=false;p.classList.add("warm");});}
+function paneFloat(p,box,dy){p.classList.remove("warm");p.hidden=false;p.inert=true;p.style.cssText=`position:absolute;margin:0;left:${box.left}px;top:${box.top+dy}px;width:${box.width}px`;}
+function paneRun(p,kf,t,easing){
   document.documentElement.classList.add("sliding");
-  const a=p.animate([{transform:`translateX(${from}px)`,...(fade?{opacity:0}:{})},{transform:`translateX(${to}px)`,...(fade?{opacity:1}:{})}],{duration:t,easing:EUI,fill:"forwards"});
+  const a=p.animate(kf,{duration:t,easing:easing||"linear",fill:"forwards"});
   paneAn.push(a);a.onfinish=()=>{if(paneAn.every(x=>x.playState==="finished"))paneReset(X2.tab);};}
 (function(){
   let g=null,eat=0;
@@ -1382,13 +1413,14 @@ function paneRun(p,from,to,t,fade){
   const nextOf=x=>x?TABS[TABS.indexOf(X2.tab)+(x<0?1:-1)]:null;
   function start(e){
     const cur=paneOf(X2.tab);g.x=paneX(cur);g.ux=lineX(X2.tab);
-    paneReset(X2.tab);g.on=true;g.tab=X2.tab;g.sx=e.clientX-g.x;g.box=paneBox(cur);g.log=[];g.drawn={};
+    paneReset(X2.tab);g.on=true;g.tab=X2.tab;g.sx=e.clientX-g.x;g.box=paneBox(cur);g.log=[];g.drawn={};g.W=pageW();
+    g.c={};for(const t of TABS){const r=tabOf(t).getBoundingClientRect();g.c[t]=r.left+r.width/2;} // 動かしている間は測らない（測ると毎コマ並べ直しになる）
     document.documentElement.classList.add("sliding");}
   function move(e){
-    const W=pageW(),cur=paneOf(X2.tab);let x=Math.max(-W,Math.min(W,e.clientX-g.sx));
+    const W=g.W,cur=paneOf(X2.tab);let x=Math.max(-W,Math.min(W,e.clientX-g.sx));
     const k=nextOf(x);if(!k)x*=.22; // 端のタブより先はない：重くして知らせる
     g.x=x;g.k=k;g.log.push([e.timeStamp,e.clientX]);while(g.log.length>2&&e.timeStamp-g.log[0][0]>90)g.log.shift();
-    for(const t of TABS)if(t!==X2.tab&&t!==k)paneOf(t).hidden=true;
+    for(const t in g.drawn)if(t!==k)paneOf(t).hidden=true; // 反対側へ動かしたとき
     cur.style.transform=`translateX(${x}px)`;
     let ux=0;
     if(k){const p=paneOf(k);
@@ -1396,16 +1428,16 @@ function paneRun(p,from,to,t,fade){
         const pad=parseFloat(getComputedStyle(document.body).paddingBottom),max=Math.max(0,g.box.top+p.offsetHeight+pad-innerHeight); // 切り替えたあとのスクロールの位置に合わせて出す
         p.style.top=g.box.top+scrollY-Math.min(scrollY,Math.max(0,g.box.top-8),max)+"px";}
       p.hidden=false;p.style.transform=`translateX(${x+(x<0?W:-W)}px)`;
-      const a=tabOf(X2.tab).getBoundingClientRect(),b=tabOf(k).getBoundingClientRect();ux=(b.left+b.width/2-a.left-a.width/2)*Math.abs(x)/W;}
+      ux=(g.c[k]-g.c[X2.tab])*Math.abs(x)/W;}
     tabOf(X2.tab).style.setProperty("--ux",ux+"px");}
   function end(e,cancel){
     const d=g;g=null;if(!d||!d.on)return;eat=performance.now()+400;
     const l=d.log,n=l.length,dt=n>1?e.timeStamp-l[0][0]:0,v=dt>0?(l[n-1][1]-l[0][1])/dt:0,s=Math.sign(d.x),W=pageW();
     if(!cancel&&d.k&&(v*s>.35||(Math.abs(d.x)>W*.4&&v*s>-.15))){showTab(d.k,{v});return;}
     if(calm()||!d.x){paneReset(X2.tab);return;}
-    const cur=paneOf(X2.tab),t=settleMs(d.x,v),nb=tabOf(X2.tab),u=lineX(X2.tab);
-    paneRun(cur,d.x,0,t);if(d.k)paneRun(paneOf(d.k),d.x-s*W,-s*W,t);
-    nb.style.removeProperty("--ux");if(u)nb.animate([{transform:`translateX(${u}px)`},{transform:"none"}],{duration:t,easing:EUI,pseudoElement:"::after"});}
+    const cur=paneOf(X2.tab),sp=springs(d.x,v),t=sp.t,nb=tabOf(X2.tab),u=lineX(X2.tab);
+    paneRun(cur,slide(sp,0),t);if(d.k)paneRun(paneOf(d.k),slide(sp,-s*W),t);
+    nb.style.removeProperty("--ux");if(u)lineRun(nb,u,sp,t);}
   document.addEventListener("pointerdown",e=>{
     if(g){if(e.pointerId!==g.id)end(e,true);return;} // 2本目の指＝拡大なのでやめる
     eat=0;
@@ -1423,7 +1455,7 @@ function paneRun(p,from,to,t,fade){
   document.addEventListener("pointercancel",e=>{if(g&&e.pointerId===g.id)end(e,true);});
   document.addEventListener("click",e=>{if(e.isTrusted&&performance.now()<eat){eat=0;e.stopPropagation();e.preventDefault();}},true); // スワイプの指を離したとき、部屋を押したことにしない
   let w0=pageW();addEventListener("resize",()=>{if(pageW()===w0)return;w0=pageW(); // iPhone のアドレスバーの出入り（高さだけ）では止めない
-    if(g&&g.on){g=null;paneReset(X2.tab);}else if(paneAn.length)paneReset(X2.tab);});
+    if(g&&g.on){g=null;paneReset(X2.tab);}else if(paneAn.length)paneReset(X2.tab);else warmSoon();});
   document.addEventListener("dragstart",e=>{if(g)e.preventDefault();});
 })();
 function drawTab(k){
@@ -1613,6 +1645,7 @@ function renderOrderPrint(hx){ // 発注書.docx と同じ見た目。hx＝発�
 
 // ---- ② 連泊清掃
 let calYM="",selDay="";
+const setHtml=(el,h)=>{if(el._h!==h)el.innerHTML=el._h=h;}; // 同じなら作り直さない
 function renderFull(){
   const td=today();
   if(!selDay)selDay=dateVal||addD(td,1);
@@ -1625,11 +1658,12 @@ function renderFull(){
   for(let d=1;d<=nd;d++){const s=ymd(new Date(y,m-1,d));
     const n=(X2.fullc[s]||[]).length,v=dayView(s);
     nm+=n;
-    h+=`<button type="button" class="dy${n?" has":""}${s<td?" past":""}${s===td?" today":""}${s===selDay?" sel":""}" data-d="${s}"><b>${d}</b>`+
+    h+=`<button type="button" class="dy${n?" has":""}${s<td?" past":""}${s===td?" today":""}" data-d="${s}"><b>${d}</b>`+
       (v?`<span class="oc"><small>OUT</small>${v.n}</span>`:"")+(n?`<span class="fc" data-r="${n-2}">${X2.fullc[s].map(x=>`<i>${x}</i>`).join(" ")}</span>`:"")+`</button>`;}
-  document.getElementById("cal").innerHTML=h;rollTo(document.getElementById("calN"),nm);
+  const cal=document.getElementById("cal");setHtml(cal,h);
+  cal.querySelectorAll(".dy").forEach(b=>b.classList.toggle("sel",b.dataset.d===selDay));rollTo(document.getElementById("calN"),nm);
   const up=Object.keys(X2.fullc).filter(k=>k>=td).sort();
-  document.getElementById("calUp").innerHTML=up.map(k=>`<button type="button" data-d="${k}"><b>${mdS(k)}（${WD[wdOf(k)]}）</b><span class="rs">${X2.fullc[k].map(x=>`<span>${x}</span>`).join("")}</span><span class="c">${X2.fullc[k].length}室</span></button>`).join("")||"<p>まだありません</p>";
+  setHtml(document.getElementById("calUp"),up.map(k=>`<button type="button" data-d="${k}"><b>${mdS(k)}（${WD[wdOf(k)]}）</b><span class="rs">${X2.fullc[k].map(x=>`<span>${x}</span>`).join("")}</span><span class="c">${X2.fullc[k].length}室</span></button>`).join("")||"<p>まだありません</p>");
   renderFday();
 }
 const fRO=d=>d<bizToday(); // 今日（夜勤の日）より前は見るだけ
@@ -1653,7 +1687,7 @@ function renderFday(){
       h+=`<button type="button" class="room${on?" fs":cls}" data-no="${no}"${ro?' aria-disabled="true"':""} ><span class="no">${no}</span>${tpHtml(no)}<span class="st${long?" lg":""}"><span class="f">${lab}</span>${long?`<span class="l">${st[no]}泊</span>`:""}</span></button>`;}
     h+="</div></section>";}
   h+="</div>";
-  document.getElementById("fday").innerHTML=h;
+  setHtml(document.getElementById("fday"),h);
 }
 const fov=document.getElementById("fov");
 function closeFov(){closeSheet(fov);}
@@ -2442,10 +2476,12 @@ function applyTms(t){
    H(3,"その時点にまとめて戻す")+svg(112,"この時点に戻すを押し、その日だけか、すべての日かを選ぶ",pill(8,30,160,"この時点に戻す")+hand(150,58)+ar(196,50,30)+pill(246,30,130,"12/23 だけ",1)+pill(386,30,130,"すべての日"))+
    H(4,"PINを入れて決める")+svg(70,"PINを入れてから戻すを押す",box(110,14,150,40)+tx(185,42,"● ● ● ●",17,MB)+ar(276,34,30)+pill(326,14,100,"戻す",1)+hand(410,40));
   const d=document.getElementById("helpDlg"),hb=document.getElementById("helpBody");
-  document.querySelectorAll(".helpb").forEach(b=>b.addEventListener("click",()=>{hb.innerHTML=HELP[X2.tab]||HELP.make;openSheet(d);d.scrollTop=0;}));
+  document.querySelectorAll(".helpb").forEach(b=>b.addEventListener("click",()=>{setHtml(hb,HELP[X2.tab]||HELP.make);openSheet(d);d.scrollTop=0;}));
+  // 初めて開くときに図の文字の準備で引っかからないよう、手があいたときに一度だけ見えないまま並べておく
+  setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.16";
+const APP_VER="1.17";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
