@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TMSアカウント</title>
+<title>メイク表の設定</title>
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="options.css">
 </head>
 <body>
 <main>
-  <header><img src="icon.png" alt="" width="44" height="44"><h1>TMSアカウント</h1></header>
-  <p id="state" role="status" hidden></p>
+  <header><img src="icon.png" alt="" width="44" height="44"><h1>メイク表の設定</h1></header>
+  <h2>TMSアカウント</h2>
+  <p class="state" id="state" role="status" hidden></p>
   <form id="form" autocomplete="off" hidden>
     <label for="id">ID</label>
     <input id="id" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required>
@@ -23,8 +24,35 @@
     <dl><dt>ID</dt><dd id="who"></dd><dt>パスワード</dt><dd>●●●●●●</dd></dl>
     <div class="row"><button type="button" id="edit">入れ直す</button><button type="button" id="del">削除</button></div>
   </section>
+
+  <h2>端末の同期</h2>
+  <p class="state" id="syState" role="status" hidden></p>
+  <form id="syForm" autocomplete="off" novalidate hidden>
+    <label for="syIn">データベースのURL、または連携リンク</label>
+    <input id="syIn" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+    <button class="main">次へ</button>
+  </form>
+  <section id="syRules" hidden>
+    <ol>
+      <li><button type="button" id="ruCopy">ルールをコピー</button></li>
+      <li><a id="ruOpen" target="_blank" rel="noopener" href="https://console.firebase.google.com/project/_/database">Firebaseの「ルール」を開く</a></li>
+      <li>全部消して貼り付け、「公開」</li>
+    </ol>
+    <pre id="ruText" tabindex="0" aria-label="ルール"></pre>
+    <button type="button" class="main" id="ruDone">公開したのでつなぐ</button>
+    <button type="button" class="wide" id="ruBack">やめる</button>
+  </section>
+  <section id="syOn" hidden>
+    <div class="qr" id="qr" role="img" aria-label="スマホ・iPadのカメラで読み取る連携コード"></div>
+    <div class="row"><button type="button" id="syCopy">リンクをコピー</button><button type="button" id="syOff">連携を切る</button></div>
+    <button type="button" class="wide" id="syShow">ルールを見る</button>
+  </section>
 </main>
+<script src="config.js"></script>
+<script src="qrcode.js"></script>
+<script src="sync.js"></script>
 <script src="account.js"></script>
 <script src="options.js"></script>
+<script src="options-sync.js"></script>
 </body>
 </html>

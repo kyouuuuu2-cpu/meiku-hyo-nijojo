@@ -1,6 +1,6 @@
 // TMSの予約検索ページを開き、画面に出ているRESV・C/INの一覧を読む（客の名前は読まない）
 // 今日から n 日分、日付を1日ずつ変えて読む（メイク表・リネン発注・フル清掃・1か月のOUT数で使う）
-importScripts("account.js");
+importScripts("config.js", "account.js", "sync.js");
 const TMS = "https://v4.tms.ninehours.co.jp";
 const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const addDays = (s, n) => { const d = new Date(s + "T00:00:00"); d.setDate(d.getDate() + n); return ymd(d); };
@@ -360,6 +360,7 @@ async function saveDays(days, n) {
   }
   await chrome.storage.local.set(put);
   await setState("ok", n >= 60 && days.filter((x) => x.ok).length >= 55);
+  await upload();
   return out;
 }
 // 失敗したときは10分後にやり直す（続けて5回まで。そのあとは次の1時間ごとの回）。
@@ -381,6 +382,7 @@ async function autoRead(re) {
       if (res.ok) await saveDays(res.days, n); else await setState(s);
       const again = s === "fail" && tries < RETRY_MAX; // ログイン切れは、本人がログインしたら読む
       await chrome.storage.local.set({ tries: again ? tries + 1 : 0 });
+      if (!res.ok) await upload(); // 前に送れなかった分
       if (again) chrome.alarms.create("retry", { delayInMinutes: retryMin(Date.now()) }); else await chrome.alarms.clear("retry");
     });
     // 古い日を消す
@@ -434,73 +436,19 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   }, true).then((r) => { reply(r); if (r === "ok" || r === "now") autoRead(); }).catch(() => reply("net"));
   return true;
 });
-// 入れたとき・新しい版にしたとき、アカウントがまだなければ設定画面を出す
+// 入れたとき・新しい版にしたとき、アカウントか同期がまだなら設定画面を出す
 chrome.runtime.onInstalled.addListener(async (e) => {
   if (e.reason !== "install" && e.previousVersion === chrome.runtime.getManifest().version) return;
-  if ((e.reason === "install" || e.reason === "update") && !(await chrome.storage.local.get("acct")).acct) chrome.runtime.openOptionsPage();
+  if ((e.reason === "install" || e.reason === "update") && !(({ acct, fb }) => acct && fb)(await chrome.storage.local.get(["acct", "fb"]))) chrome.runtime.openOptionsPage();
 });
 chrome.notifications.onClicked.addListener((id) => { if (id === "login") { chrome.notifications.clear(id); openTmsOrPage(); } });
 
-
 // =====================================================================
-// スマホからの「データ更新」の依頼（クラウドの req）を見て、メイク表のページを最小化したウィンドウで開く。
-// ページが TMS を読んでクラウドに保存し、終わったら REMOTE_DONE を送ってくるので閉じる。
-// クラウドの URL・合言葉はメイク表 index.html の CLOUD_URL・CLOUD_PASS と同じ
-const CLOUD_URL = "";
-const CLOUD_PASS = "9";
-const PAGE = "https://kyouuuuu2-cpu.github.io/meiku-hyo-nijojo/";
-async function cloud(b) {
-  const r = await fetch(CLOUD_URL, { method: "POST", body: JSON.stringify(Object.assign({ pass: CLOUD_PASS }, b)) });
-  return r.json();
-}
-function ensureAlarm() {
-  if (!CLOUD_URL) return; // 保存先がなければ依頼を見に行かない
-  chrome.alarms.get("poll", (a) => { if (!a) chrome.alarms.create("poll", { periodInMinutes: 0.5 }); });
-}
-chrome.runtime.onInstalled.addListener(ensureAlarm);
-chrome.runtime.onStartup.addListener(ensureAlarm);
-ensureAlarm();
-chrome.alarms.onAlarm.addListener((a) => { if (a.name === "poll") poll(); });
-let polling = false;
-async function poll() {
-  if (polling) return;
-  polling = true;
-  try {
-    const st = await chrome.storage.local.get(["reqAt", "doneId", "rmWin", "rmAt"]);
-    if (st.rmWin != null) { // 読んでいる最中。10分たっても終わらなければ閉じる
-      if (Date.now() - (st.rmAt || 0) < 10 * 60e3) return;
-      chrome.windows.remove(st.rmWin).catch(() => {});
-      await chrome.storage.local.remove(["rmWin", "rmAt"]);
-    }
-    const h = await cloud({ action: "head" });
-    if (!h.ok || !h.at || !h.at.req || h.at.req === st.reqAt) return; // 依頼は変わっていない
-    await chrome.storage.local.set({ reqAt: h.at.req });
-    const g = await cloud({ action: "get", keys: ["req"] });
-    const d = g.ok && g.res && g.res.req && g.res.req.data;
-    if (!d || !d.ask) return;
-    const a = d.ask;
-    if (a.id === st.doneId || Date.now() - a.at > 5 * 60e3) return; // もう見た・古い依頼
-    if (d.res && d.res.id === a.id) return; // ほかのパソコンが受けた
-    await chrome.storage.local.set({ doneId: a.id });
-    const url = PAGE + "#remote=" + a.id;
-    let winId = null;
-    try { winId = (await chrome.windows.create({ url, state: "minimized", focused: false })).id; keepMin(winId).catch(() => {}); }
-    catch (e) { const t = await chrome.tabs.create({ url, active: false }); winId = t.windowId; await chrome.storage.local.set({ rmTab: t.id }); }
-    await chrome.storage.local.set({ rmWin: winId, rmAt: Date.now() });
-  } catch (e) {
-  } finally { polling = false; }
-}
-chrome.runtime.onMessage.addListener((msg, sender) => {
-  if (!msg || msg.type !== "REMOTE_DONE") return;
-  (async () => {
-    const st = await chrome.storage.local.get(["rmWin", "rmTab"]);
-    const tab = sender.tab;
-    if (tab && st.rmTab != null && tab.id === st.rmTab) chrome.tabs.remove(tab.id).catch(() => {}); // ウィンドウを作れなかったとき（裏のタブ）
-    else if (tab && st.rmWin != null && tab.windowId === st.rmWin) chrome.windows.remove(st.rmWin).catch(() => {});
-    await chrome.storage.local.remove(["rmWin", "rmAt", "rmTab"]);
-  })();
-});
-chrome.windows.onRemoved.addListener(async (id) => {
-  const st = await chrome.storage.local.get(["rmWin"]);
-  if (st.rmWin === id) await chrome.storage.local.remove(["rmWin", "rmAt", "rmTab"]);
+// 端末の同期：読めた一覧をスマホ・iPad へ送る（ページを開いていなくても届く）。送れなかった分は sent より新しいまま残り、次の回に送る
+let uploading = Promise.resolve();
+const upload = () => (uploading = uploading.then(() => Sync.upload(bizToday())).catch(() => {}));
+chrome.runtime.onMessage.addListener((msg, sender, reply) => {
+  if (!msg || msg.type !== "SYNC_NOW") return;
+  upload().then(() => reply(true));
+  return true;
 });
