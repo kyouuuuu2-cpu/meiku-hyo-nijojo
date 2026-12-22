@@ -498,30 +498,34 @@ table.om .sh{display:none}
   .ft{display:flex;gap:4mm;align-items:flex-start;margin-top:3mm}
   .tot{display:grid;grid-template-columns:auto auto;column-gap:3mm;row-gap:.4mm;font-size:9pt;border:.3mm solid #000;padding:1.2mm 2mm}
   .tot b{text-align:right;font-size:10.5pt}
-  table.ox{border-collapse:collapse;table-layout:fixed;width:408pt;font-family:"Yu Gothic","游ゴシック","YuGothic","Hiragino Sans","Noto Sans CJK JP",sans-serif;font-size:11pt;color:#000;
-    -webkit-print-color-adjust:exact;print-color-adjust:exact}
-  table.ox td{padding:0;text-align:left;vertical-align:middle;white-space:pre;overflow:hidden;line-height:1;height:18pt;border:0}
-  table.ox td.b{border:.5pt solid #000}
-  table.ox td.g{background:#d6d6d6}
-  table.ox td.x{font-weight:700}
-  table.ox td.r{text-align:right}
-  table.ox td.v,table.ox td.fl,table.ox td.who,table.ox td.dt{overflow:visible} /* dt：iPad は数字の幅が広く、日付の最後が切れるため */
-  table.ox td.fl small{font-size:8.5pt;margin-left:4pt}
-  table.ox td.who{font-size:15pt;font-weight:700}
-  table.ox .ci{display:inline-block;border:.8pt solid #000;border-radius:50%;padding:1pt 2.5pt;line-height:1.05;margin:-2pt 0 -2pt -2pt}
-  table.ox td.tt{overflow:visible;font-size:24pt}
-  table.ox .rc{display:flex;justify-content:space-between;align-items:center;padding:0 2pt;white-space:nowrap}
-  /* ×・○ はマスいっぱいに描く（文字の後ろ） */
-  table.ox .rc{position:relative;height:17.5pt}
-  table.ox .rc span{position:relative}
-  table.ox .rc.o{padding:0 5.5pt} /* ○の線が数字にかからないように内側へ */
-  table.ox .rc svg{position:absolute;left:0;top:0;width:100%;height:100%}
-  .sc{position:relative} .sc b{position:relative;font-weight:inherit}
-  .sc svg{position:absolute;left:0;top:0;width:100%;height:100%}
+  .sc .sm{display:inline-flex;margin-left:.6mm} .sc .sm svg{width:2.8mm;height:2.8mm}
   .sc{white-space:nowrap;overflow:hidden;letter-spacing:-.2pt}
-  table.ox tr.h2{height:38.4pt} table.ox tr.h2 td{height:38.4pt}
-  table.ox tr.h39{height:39pt} table.ox tr.h39 td{height:39pt}
-  .pg1{padding:9mm 0 0 7.8mm}
+  /* メイク表：A4 1枚に同じ表を上下2つ。真ん中の短い点線で切れる。高さが 277mm に近いと Chrome が白い2ページ目を出すので、小さめ＋overflow:hidden */
+  .pg1{width:190mm;height:272.5mm;overflow:hidden;position:relative;color:#000;line-height:1;white-space:nowrap;
+    font-family:"Yu Gothic","游ゴシック","YuGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pm-half{height:148.5mm;padding-top:.5mm}
+  .pm-half+.pm-half{height:124mm}
+  .pm-cut{position:absolute;top:138.5mm;left:0;width:7mm;border-top:.25mm dashed #777}
+  .pm-cut.r{left:auto;right:0}
+  .pm-hd{height:14mm;padding-bottom:4mm;display:flex;align-items:flex-end}
+  .pm-t{font-size:20pt;font-weight:700}
+  .pm-d{font-size:12pt;margin-left:6mm;padding-bottom:.4mm}
+  .pm-sum{margin-left:auto;display:flex;align-items:flex-end;font-size:10pt;padding-bottom:.3mm}
+  .pm-sum b{font-size:20pt;font-weight:700;margin:0 .8mm 0 2mm;position:relative;top:.7mm}
+  .pm-ty{margin-left:3.5mm} .pm-ty.f{margin-left:10.5mm}
+  .pm-sum .pm-ty b{font-size:12pt;margin:0 0 0 1mm;top:.2mm}
+  .pm-fl{display:grid;grid-template-columns:63px repeat(6,109px);grid-auto-rows:50px;margin-bottom:21px}
+  .pm-fn{grid-row:span 2;display:flex;flex-direction:column;justify-content:center;gap:1.6mm}
+  .pm-fn b{font-size:16pt;font-weight:700} .pm-fn span{font-size:8pt}
+  .pm-c{position:relative;border:1px solid #000;margin:0 -1px -1px 0;display:flex;align-items:center;justify-content:space-between;padding:0 1.8mm;font-size:12.5pt}
+  .pm-c.g{background:#d6d6d6;font-weight:700}
+  .pm-c i{font-style:normal;font-size:10pt;font-weight:400}
+  .pm-mk{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding-left:7px}
+  .pm-mk svg{width:19px;height:19px;flex:none}
+  .pm-lg{display:grid;grid-template-columns:repeat(4,1fr);margin:8px 0 0 63px}
+  .pm-lg>div{display:flex;align-items:center;font-size:10pt}
+  .pm-lg .pm-c{width:57px;height:26px;margin:0 2mm 0 0;padding:0} .pm-lg .pm-mk{padding:0}
+  .pm-lg b{font-size:13pt;font-weight:700;margin-left:2mm}
   body:not([data-pm="staff"]) .p3{display:none}
   body[data-pm="staff"] .pg1,body[data-pm="staff"] .p2{display:none}
   .stg{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,86mm);padding-right:2mm}
@@ -541,8 +545,7 @@ table.om .sh{display:none}
     -webkit-print-color-adjust:exact;print-color-adjust:exact}
   .sc.g{background:#c8c8c8;border:.6mm solid #000;position:relative;z-index:1;font-weight:800;font-size:9.5pt}
   .sc.ot{font-weight:400;color:#888;font-size:8.5pt;background:#efefef}
-  .sc.ot svg{opacity:.5}
-  .sc .ci{border:.8pt solid #000;border-radius:50%;padding:0 2pt;line-height:1.15}
+  .sc.ot .sm svg{opacity:.5}
   .sl{font-size:8pt;line-height:1.3;min-height:1.3em}
   .slg{font-size:7pt;color:#333}
   .p2{break-before:page;page-break-before:always;display:flex;flex-direction:column;gap:4mm;padding-right:2mm}
@@ -567,6 +570,8 @@ table.om .sh{display:none}
   /* 印刷するもの：main/staff=メイク表、order=発注書、out=1か月のOUT数 */
   nav.tabs,.tmsbar,.panel,.ver{display:none!important}
   .print[data-demo]::before{content:"見本";display:block;font-size:13pt;font-weight:700;border:1pt solid #000;width:max-content;padding:0 3mm;margin-bottom:2mm}
+  body:not([data-pm="staff"]) #print[data-demo]{position:relative}
+  body:not([data-pm="staff"]) #print[data-demo]::before{position:absolute;top:134mm;left:85mm;margin:0} /* 上下の表のあいだに出して、1ページに収める */
   body[data-pm="order"] #print,body[data-pm="out"] #print{display:none}
   body:not([data-pm="order"]) #printOrder{display:none}
   body:not([data-pm="out"]) #printOut{display:none}
@@ -1026,9 +1031,9 @@ function counts(){
   return c;
 }
 
-// 印刷用の記号：マスいっぱいの ×（空室）と ○（連泊清掃）。マスの形に合わせて伸ばす
-const X_SVG='<svg viewBox="0 0 57 18" preserveAspectRatio="none"><path d="M0 0L57 18M57 0L0 18" stroke="#000" stroke-width="1" fill="none"/></svg>';
-const O_SVG='<svg viewBox="0 0 57 18" preserveAspectRatio="none"><ellipse cx="28.5" cy="9" rx="27.6" ry="8.2" stroke="#000" stroke-width="1.2" fill="none"/></svg>';
+// 印刷用の記号：小さい ×（空室）と ○（連泊清掃）。四条堀川版と同じ
+const X_SVG='<svg viewBox="0 0 20 20"><path d="M3 3L17 17M17 3L3 17" stroke="#000" stroke-width="1.8" fill="none"/></svg>';
+const O_SVG='<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" stroke="#000" stroke-width="1.8" fill="none"/></svg>';
 
 const L={
   ja:{title:"メイク表",
@@ -1074,51 +1079,7 @@ function linenTable(lang,cls){
   h+=`<tr class="sum"><td>${lang==="ja"?"計":"Total"}</td>${ITEMS.map(i=>`<td>${r.sum[i[0]]}</td>`).join("")}</tr></tbody>`;
   return h+(cls?"</table>":"");
 }
-// 印刷の表：四条堀川版（元のExcel）と同じ列幅・行高さ・罫線で、部屋の並びだけ二条城
 const TYPE_OF=Object.fromEntries(ROOMS);
-function origTable(c,o){ // o:{show:fn(no), who:string}
-  const cl={W:0,T:0}, beds={};
-  for(const f of FLOOR_ORDER)beds[f]=0;
-  let nClean=0;
-  for(const [no,t] of ROOMS){ if(!isClean(no)||!o.show(no))continue;
-    cl[t]++; beds[no[0]+"F"]+=BEDS[t]; nClean++; }
-  const date=dateVal?dateVal.split("-").map(Number).join("/"):"";
-  const td=(t,cls)=>`<td class="${cls||""}">${t==null?"":t}</td>`;
-  const room=(f,i)=>{
-    const e=OR[f][i]; if(!e||!o.show(e[0]))return null;
-    const st=state[e[0]]||"";
-    const k=(st==="out"||st==="sc")?"g":""; // グレー=清掃（OUT・連泊清掃）、連泊=そのまま
-    const mk=st==="sc"?O_SVG:st==="vac"?X_SVG:""; // 連泊清掃=○、空室=×（マスいっぱい、文字の後ろ）
-    return {t:`<div class="rc${st==="sc"?" o":""}">${mk}<span>${e[0]}</span><span>${e[1]}</span></div>`,c:"b "+k};
-  };
-  const rows=[];
-  const R=cells=>rows.push(`<tr>${cells.map(x=>x===null?td("",""):td(x.t,x.c)).join("")}</tr>`);
-  const E=null;
-  rows.push(`<tr class="h2">${td(date,"r dt")}${td("")}<td class="tt">メイク表</td>${td("")}${td("")}${td(o.who||"","who")}${td("")}${td("")}</tr>`);
-  const lab=(t,c)=>({t,c:c||""}), box=t=>({t,c:"b"+(typeof t==="number"?" r":"")});
-  const fl=(f,t)=>({t:t+(beds[f]?`<small>${beds[f]}ベッド</small>`:""),c:"fl"});
-  const pair=(f,r1,r2)=>{
-    R([0,1,2,3,4,5].map(i=>room(f,i)).concat(r1));
-    R([6,7,8,9,10,11].map(i=>room(f,i)).concat(r2));
-  };
-  const smp=(k,mk)=>({t:`<div class="rc">${mk}</div>`,c:"b "+k}); // 凡例：文字の説明でなく、表と同じマスの見本
-  // 右の集計：清掃／連泊／空室／ツ／ト。行数（17行）は四条堀川版と同じにして、上下2枚の位置を変えない
-  R([E,E,E,E,E,E,E,box("清掃")]);
-  R([fl("3F","3F"),E,E,E,E,E,E,box(nClean)]);
-  pair("3F",[E,box("連泊")],[E,box(c[""])]);
-  R([E,E,E,E,E,E,E,box("空室")]);
-  R([fl("2F","2F"),E,E,E,E,E,E,box(c.vac)]);
-  pair("2F",[E,E],[lab("　   ツ","v"),box(cl.W)]);
-  R([E,E,E,E,E,E,lab("　   ト","v"),box(cl.T)]);
-  R([fl("1F","1F"),E,E,E,E,E,E,E]);
-  pair("1F",[E,E],[E,E]);
-  R([E,E,E,E,E,smp("g",""),lab(" OUT清掃","v"),E]);
-  R([E,E,E,E,E,smp("g",O_SVG),lab(" 連泊清掃","v"),E]);
-  R([E,E,E,E,E,smp("",""),lab(" 連泊","v"),E]);
-  R([E,E,E,E,E,smp("",X_SVG),lab(" 空室","v"),E]);
-  return rows.join("");
-}
-const CG="<colgroup><col style='width:61.7pt'><col style='width:52.5pt'><col style='width:57.6pt'><col style='width:55.5pt'><col style='width:51.4pt'><col style='width:53.5pt'><col style='width:33pt'><col style='width:43pt'></colgroup>";
 function staffCard(sh,k){
   const st=staffStat(k);
   let g="";
@@ -1128,9 +1089,9 @@ function staffCard(sh,k){
     for(const e of OR[f]){
       if(!e){g+='<div class="sn"></div>';continue;}
       const no=e[0];
-      const o=state[no]==="sc"?O_SVG:"";
-      if(isClean(no)&&assign[no]===k)g+=`<div class="sc g">${o}<b>${no}</b></div>`;      // 自分の担当：グレー＋太枠＋太字
-      else if(isClean(no))g+=`<div class="sc ot">${o}<b>${no}</b></div>`;            // ほかの人の清掃：細い文字だけ
+      const o=state[no]==="sc"?`<span class="sm">${O_SVG}</span>`:"";
+      if(isClean(no)&&assign[no]===k)g+=`<div class="sc g">${no}${o}</div>`;      // 自分の担当：グレー＋太枠＋太字
+      else if(isClean(no))g+=`<div class="sc ot">${no}${o}</div>`;            // ほかの人の清掃：細い文字だけ
       else g+='<div class="sc"></div>';
     }
   });
@@ -1138,10 +1099,20 @@ function staffCard(sh,k){
   return `<div class="stc"><div class="sh"><b>${sh.name||("スタッフ"+k)}</b><span>${dateVal?L.ja.date(dateVal):""}</span><span class="cnt">${st.rooms}室・${st.beds} Bed<small>（全体 ${allR}室・${allB} Bed）</small></span></div>
     <div class="sgr">${g}</div></div>`;
 }
-function page1(c){ // 1ページ目：原本どおり上下2枚
-  const x=origTable(c,{show:()=>true});
-  const blank=`<tr class="h39">${"<td></td>".repeat(8)}</tr>`;
-  return `<div class="pg1"><table class="ox">${CG}${x}${blank}${x.replace('<tr class="h2">','<tr class="h39">')}</table></div>`;
+function page1(c){ // メイク表：同じ表を上下2つ。グレー＋太字＝清掃（OUT・連泊清掃）、○＝連泊清掃、×＝空室
+  const cl={W:0,T:0},beds={};let nR=0,nB=0;
+  for(const f of FLOOR_ORDER)beds[f]=0;
+  for(const [no,t] of ROOMS)if(isClean(no)){cl[t]++;beds[no[0]+"F"]+=BEDS[t];nR++;nB+=BEDS[t];}
+  const cell=(s,t)=>`<div class="pm-c${s==="out"||s==="sc"?" g":""}">${s==="sc"||s==="vac"?`<span class="pm-mk">${s==="sc"?O_SVG:X_SVG}</span>`:""}${t}</div>`;
+  let date="";
+  if(dateVal){const [y,m,d]=dateVal.split("-").map(Number);date=`${y}/${m}/${d}（${"日月火水木金土"[new Date(y,m-1,d).getDay()]}）`;}
+  let h=`<div class="pm-hd"><span class="pm-t">メイク表</span><span class="pm-d">${date}</span><div class="pm-sum"><span>清掃</span><b>${nR}</b><span>室</span><b>${nB}</b><span>ベッド</span><span class="pm-ty f">ツ<b>${cl.W}</b></span><span class="pm-ty">ト<b>${cl.T}</b></span></div></div>`;
+  for(const f of FLOOR_SCREEN){
+    h+=`<div class="pm-fl"><div class="pm-fn"><b>${f}</b>${beds[f]?`<span>${beds[f]}ベッド</span>`:""}</div>`;
+    for(const e of OR[f])h+=e?cell(state[e[0]]||"",`<span>${e[0]}</span><i>${e[1]}</i>`):"<div></div>";
+    h+="</div>";}
+  h+=`<div class="pm-lg">${["out","sc","","vac"].map(s=>`<div>${cell(s,"")}${LABEL[s]}<b>${c[s]}</b></div>`).join("")}</div>`; // 凡例：表と同じマスの見本と、その数
+  return `<div class="pg1"><div class="pm-half">${h}</div><i class="pm-cut"></i><i class="pm-cut r"></i><div class="pm-half">${h}</div></div>`;
 }
 function page3(){ // 3ページ目：メイクスタッフ用（最大6枚、2列×3段）
   const cards=[];
@@ -1902,7 +1873,7 @@ function applyTms(t){
   const hand=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="13" fill="var(--accent)" opacity=".25"/><path d="M-4 0a4 4 0 0 1 8 0v13l11 3q5 2 4 7l-3 13h-19l-10-14q2-5 7-1l2 2z" fill="#fff" stroke="#262626" stroke-width="2" stroke-linejoin="round"/></g>`;
   const pill=(x,y,w,t,on)=>`<rect x="${x}" y="${y}" width="${w}" height="40" rx="8" fill="${on?"var(--accent)":"#fff"}" stroke="${on?"var(--accent)":"#a9a69f"}"/>`+tx(x+w/2,y+26,t,17,MB+(on?' fill="#fff"':""));
   const cell=(x,y,no,g,mk,bold)=>`<rect x="${x}" y="${y}" width="92" height="36" fill="${g?"#d0d0d0":"#fff"}" stroke="#000" stroke-width="${bold?4:1.2}"/>`+
-    (mk==="o"?`<ellipse cx="${x+46}" cy="${y+18}" rx="44" ry="16" fill="none" stroke="#000" stroke-width="2"/>`:mk==="x"?`<path d="M${x} ${y}l92 36m0-36l-92 36" stroke="#000" stroke-width="2"/>`:"")+tx(x+(mk==="o"?13:8),y+25,no,mk==="o"?17:18,B)+(bold?"":tx(x+(mk==="o"?79:84),y+24,"ツA",15,'text-anchor="end"'));;
+    (mk==="o"?`<circle cx="${x+53}" cy="${y+18}" r="6.5" fill="none" stroke="#000" stroke-width="2"/>`:mk==="x"?`<path d="M${x+47} ${y+12}l12 12m0-12l-12 12" stroke="#000" stroke-width="2"/>`:"")+tx(x+8,y+25,no,18,g?B:"")+(bold?"":tx(x+86,y+24,"ツA",14,'text-anchor="end"'));
   const svg=(h,label,b)=>`<svg viewBox="0 0 540 ${h}" role="img" aria-label="${label}" fill="#262626">${b}</svg>`;
   const H=(n,t)=>`<h4><i>${n}</i>${t}</h4>`;
   const HELP={};
@@ -1977,7 +1948,7 @@ function applyTms(t){
   document.querySelectorAll(".helpb").forEach(b=>b.addEventListener("click",()=>{hb.innerHTML=HELP[LITE?"make":X2.tab]||HELP.make;openSheet(d);d.scrollTop=0;}));
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.9.2";
+const APP_VER="1.10";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
