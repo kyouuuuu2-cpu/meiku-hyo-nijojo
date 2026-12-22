@@ -7,6 +7,7 @@ const { readJson, writeJson } = require("./files");
 const { bootStart, bootGood, previousGood, TRIES_MAX } = require("./core");
 const cfg = require("./config");
 const updater = require("./updater");
+require("./page"); // app:// の登録は、起動の準備ができる前にしか受け付けられない
 
 const version = app.getVersion();
 const boot = {
@@ -16,6 +17,8 @@ const boot = {
 };
 boot.save();
 app.setAppUserModelId("io.github.kyouuuuu2-cpu.meikuhyo");
+app.userAgentFallback = app.userAgentFallback.replace(/ (?:MeikuHyo|meiku-hyo-app|Electron)\/\S+/g, ""); // TMSから見て、ふつうの Chrome と同じにする
+app.commandLine.appendSwitch("lang", "ja"); // Windows の表示が何語でも、日付の欄などを日本語の形にする
 app.disableHardwareAcceleration(); // 表を読むだけの常駐なので、GPU の不具合で落ちるのを避ける
 app.on("window-all-closed", () => {}); // ウィンドウがなくても動き続ける
 app.on("before-quit", () => boot.save({ tries: 0 })); // ふつうに終わったときは失敗に数えない
