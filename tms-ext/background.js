@@ -7,17 +7,21 @@ const listUrl = (d) => TMS + "/rsv/sch/?date=" + d + "&type=STAY";
 
 // tabs.update / create のあと、そのタブの読み込み完了を待つ（最大 40 秒）
 function waitComplete(tabId) {
-  return new Promise((ok) => {
+  let stop;
+  const p = new Promise((ok) => {
     let done = false;
     const fin = () => { if (done) return; done = true; chrome.tabs.onUpdated.removeListener(f); clearTimeout(t); ok(); };
-    const f = (id, info) => { if (id === tabId && info.status === "complete") fin(); };
+    const f = (id, info, tab) => { if (id === tabId && info.status === "complete" && tab.url && tab.url.startsWith(TMS)) fin(); }; // 前の about:blank の完了をまちがえて拾わない
     const t = setTimeout(fin, 40000);
     chrome.tabs.onUpdated.addListener(f);
+    stop = fin;
   });
+  p.stop = stop;
+  return p;
 }
 async function go(tabId, url) {
   const w = waitComplete(tabId);
-  await chrome.tabs.update(tabId, { url });
+  try { await chrome.tabs.update(tabId, { url }); } catch (e) { w.stop(); throw e; } // タブが閉じられた
   await w;
 }
 
@@ -56,7 +60,7 @@ async function readInPage(want) {
   if (!b1 || !b2) return { ok: false, error: "RESV / C/IN が見つかりません（TMSの画面が変わったかもしれません）" };
   await wt();
   await clickWait(b1); const A = rd();
-  await clickWait(b2); const B = rd();
+  await clickWait(b2); const B = rd().map((x) => Object.assign(x, { c: 1 })); // c＝チェックイン済み
   const d = ($ && $("input[name='current_date']").val()) || want || "";
   return { ok: true, d, rows: A.concat(B).filter((x) => x.n) };
 }
@@ -109,80 +113,195 @@ async function readOne(tabId, d) {
   return { d, ok: !!r.ok, rows: r.ok ? r.rows : [] };
 }
 
+// ページの「データ更新」：手で押したとき。自動の読み取りが動いていたら、そちらを止めて先に読む
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!msg || msg.type !== "READ_TMS") return;
   const from = sender.tab && sender.tab.id;
   const prog = (i, n) => { if (from != null) chrome.tabs.sendMessage(from, { type: "TMS_PROGRESS", i, n }).catch(() => {}); };
-  (async () => {
-    const n = Math.max(1, Math.min(62, msg.days || 1));
-    // start＝最初に読む一覧の日（ページが指定。なければ今の夜勤の日）。今日より前は読まない
-    const base = (typeof msg.start === "string" && /^\d{4}-\d{2}-\d{2}$/.test(msg.start) && msg.start > bizToday()) ? msg.start : bizToday();
-    // 読むためのタブは「最小化したウィンドウ」に開く（画面にChromeが出てこないように）。
-    // 最小化で開けなかったときは、前と同じく今のウィンドウの裏のタブで読む
-    // 先に空のタブを全部作り、画像などを止めるルールを付けてから TMS を開く
-    let winId = null, tab;
-    try {
-      const win = await chrome.windows.create({ url: "about:blank", state: "minimized", focused: false });
-      winId = win.id; tab = win.tabs && win.tabs[0];
-      keepMin(winId).catch(() => {}); // 裏で最小化し直す（読み込みは待たせない）
-      if (!tab) tab = (await chrome.tabs.query({ windowId: winId }))[0];
-    } catch (e) {
-      winId = null; tab = await chrome.tabs.create({ url: "about:blank", active: false });
+  const n = Math.max(1, Math.min(62, msg.days || 1));
+  // start＝最初に読む一覧の日（ページが指定。なければ今の夜勤の日）。今日より前は読まない
+  const base = (typeof msg.start === "string" && /^\d{4}-\d{2}-\d{2}$/.test(msg.start) && msg.start > bizToday()) ? msg.start : bizToday();
+  oneAtATime(() => readTms(base, n, { prog }), true).then(async (res) => {
+    if (!res.ok) { await setState(res.error === "login" ? "login" : "fail"); reply(res); return; }
+    const days = await saveDays(res.days, n);
+    // 互換用（旧メイク表）：初日の o / s / u
+    const o = [], st = [], u = [];
+    for (const x of days[0].rows) {
+      const q = x.n.split("/").map(Number);
+      if (!q[0] || !q[1]) continue;
+      if (x.r) (q[0] === q[1] ? o : st).push(x.r); else u.push(x.t + " " + x.n);
     }
-    const tabs = [tab.id];
-    const closeAll = () => {
-      unblockExtras();
-      if (winId != null) chrome.windows.remove(winId).catch(() => {});
-      else for (const id of tabs) chrome.tabs.remove(id).catch(() => {});
-    };
-    try {
-      for (let w = 1; w < Math.min(WORKERS, n - 1); w++) {
-        const t = await chrome.tabs.create(winId != null ? { windowId: winId, url: "about:blank", active: false } : { url: "about:blank", active: false });
-        tabs.push(t.id);
-      }
-      await blockExtras(tabs);
-      await go(tab.id, listUrl(base));
-      const first = await readDay(tab.id, base);
-      if (!first.ok) {
-        if (first.error === "login") { // ログイン画面を見せる（画像も出るように止めるのをやめる）
-          await unblockExtras();
-          for (const id of tabs.slice(1)) chrome.tabs.remove(id).catch(() => {});
-          await chrome.tabs.reload(tab.id).catch(() => {});
-          if (winId != null) { shown.add(winId); await chrome.windows.update(winId, { state: "normal", focused: true }); }
-          await chrome.tabs.update(tab.id, { active: true });
-          reply({ ok: false, error: "login" }); return;
-        }
-        closeAll(); reply(first); return;
-      }
-      const d0 = base; // URLで指定した日（TMSの画面の日付とずれないように）
-      const days = new Array(n);
-      days[0] = { d: d0, ok: true, rows: first.rows };
-      let done = 1, next = 1;
-      prog(done, n);
-      // 残りの日を WORKERS 個のタブで手分けして読む（タブは上で作ってある）
-      await Promise.all(tabs.map(async (id) => {
-        while (next < n) {
-          const i = next++;
-          days[i] = await readOne(id, addDays(d0, i));
-          prog(++done, n);
-        }
-      }));
-      closeAll();
-      // 互換用（旧メイク表）：初日の o / s / u
-      const o = [], s = [], u = [];
-      for (const x of first.rows) {
-        const q = x.n.split("/").map(Number);
-        if (!q[0] || !q[1]) continue;
-        if (x.r) (q[0] === q[1] ? o : s).push(x.r); else u.push(x.t + " " + x.n);
-      }
-      reply({ ok: true, data: { d: d0, o, s, u, days, v: 2 } });
-    } catch (e) {
-      closeAll();
-      reply({ ok: false, error: String(e && e.message || e) });
-    }
-  })();
+    reply({ ok: true, data: { d: base, o, s: st, u, days, v: 2 } });
+  }).catch((e) => reply({ ok: false, error: String(e && e.message || e) }));
   return true;
 });
+
+// 読み取りは同時に1つだけ。urgent（手で押した）のときは、動いている自動の読み取りを途中でやめさせる
+let running = Promise.resolve(), stopAuto = false;
+function oneAtATime(fn, urgent) {
+  if (urgent) stopAuto = true;
+  const p = running.then(() => { if (urgent) stopAuto = false; return fn(); });
+  running = p.catch(() => {});
+  return p;
+}
+const own = new Set(); // この拡張が読むために開いたタブ
+
+// base の一覧から n 日分を読む。{ok, days:[{d,ok,rows}]} か {ok:false, error}
+//   手で押したとき：最小化したウィンドウ・5タブ。ログインが必要ならその画面を見せる
+//   自動（auto）　：今あるウィンドウの裏のタブ・少ないタブで静かに読む（ウィンドウを作ると一瞬前に出て、入力のじゃまになるため）
+async function readTms(base, n, { prog = () => {}, auto = false } = {}) {
+  const old = (await chrome.storage.session.get("rdTabs")).rdTabs || []; // 前の読み取りが途中で切れて残ったタブ
+  for (const id of old) await chrome.tabs.remove(id).catch(() => {});
+  let winId = null, host = null, tab;
+  if (auto) {
+    const ws = (await chrome.windows.getAll({ windowTypes: ["normal"] })).filter((w) => !w.incognito);
+    host = ws.find((w) => !w.focused) || ws[0] || null;
+  }
+  if (host) tab = await chrome.tabs.create({ windowId: host.id, url: "about:blank", active: false });
+  else try {
+    const win = await chrome.windows.create({ url: "about:blank", state: "minimized", focused: false });
+    winId = win.id; tab = win.tabs && win.tabs[0];
+    keepMin(winId).catch(() => {}); // 裏で最小化し直す（読み込みは待たせない）
+    if (!tab) tab = (await chrome.tabs.query({ windowId: winId }))[0];
+  } catch (e) {
+    winId = null; tab = await chrome.tabs.create({ url: "about:blank", active: false });
+  }
+  const tabs = [tab.id]; own.add(tab.id);
+  const note = () => chrome.storage.session.set({ rdTabs: tabs });
+  const forget = async () => { for (const id of tabs) own.delete(id); await chrome.storage.session.remove("rdTabs"); };
+  const closeAll = async () => {
+    await unblockExtras();
+    for (const id of tabs) await chrome.tabs.remove(id).catch(() => {}); // 最後のタブを閉じるとウィンドウも閉じる
+    await forget();
+  };
+  try {
+    const want = auto ? (n > 10 ? 3 : 1) : Math.max(1, Math.min(WORKERS, n - 1));
+    while (tabs.length < want) {
+      const t = await chrome.tabs.create(Object.assign({ url: "about:blank", active: false }, winId != null ? { windowId: winId } : host ? { windowId: host.id } : {}));
+      tabs.push(t.id); own.add(t.id);
+    }
+    await note();
+    await blockExtras(tabs);
+    let first;
+    for (let k = 0; k < 2; k++) { // 失敗したら1回だけやり直す（ログイン画面のときはやり直さない）
+      await go(tab.id, listUrl(base));
+      first = await readDay(tab.id, base).catch((e) => ({ ok: false, error: String(e && e.message || e) }));
+      if (first.ok || first.error === "login") break;
+    }
+    if (!first.ok) {
+      if (first.error === "login" && !auto) { // ログイン画面を見せる（画像も出るように止めるのをやめる）
+        await unblockExtras();
+        for (const id of tabs.slice(1)) chrome.tabs.remove(id).catch(() => {});
+        await forget(); // このタブは残す
+        await chrome.tabs.reload(tab.id).catch(() => {});
+        if (winId != null) { shown.add(winId); await chrome.windows.update(winId, { state: "normal", focused: true }); }
+        await chrome.tabs.update(tab.id, { active: true });
+      } else await closeAll();
+      return { ok: false, error: first.error || "fail" };
+    }
+    if (first.d && first.d !== base) { await closeAll(); return { ok: false, error: "date" }; }
+    const days = [{ d: base, ok: true, rows: first.rows }];
+    let done = 1, next = 1;
+    prog(done, n);
+    // 残りの日を手分けして読む
+    await Promise.all(tabs.map(async (id) => {
+      while (next < n && !(auto && stopAuto)) {
+        const i = next++;
+        days[i] = await readOne(id, addDays(base, i));
+        prog(++done, n);
+      }
+    }));
+    await closeAll();
+    return { ok: true, days: days.filter(Boolean) };
+  } catch (e) {
+    await closeAll();
+    return { ok: false, error: String(e && e.message || e) };
+  }
+}
+
+// =====================================================================
+// 自動の読み取り：1時間ごと（毎時50分）に TMS を読んで、この拡張の中（chrome.storage.local）にためる。
+// メイク表のページを開いていなくても動く。ページは開いたとき・新しく読めたときに受け取る（content.js）。
+//   "d:2026-12-22" = その日の一覧 {at, rows:[{r:部屋,n:何泊目/何泊,t:プランの[ ]の文字,c:チェックイン済み}]}（お客様の名前は読まない）
+//   "st" = {state:"ok"|"login"|"fail", at:最後に試した時刻, okAt:最後に読めた時刻, fullAt:60日を最後に読んだ時刻}
+// 過ぎた日の一覧は TMS では読み直せない（チェックアウトすると一覧から消える）ので、最後に読んだものを残して月の集計に使う
+const FULL_MS = 6 * 3600e3, KEEP_DAYS = 400;
+async function setState(state, full) {
+  const st = (await chrome.storage.local.get("st")).st || {}, was = st.state, now = Date.now();
+  st.state = state; st.at = now;
+  if (state === "ok") { st.okAt = now; if (full) st.fullAt = now; }
+  await chrome.storage.local.set({ st });
+  const bad = state === "login" || (state === "fail" && now - (st.okAt || 0) > 3 * 3600e3); // 一時的な失敗では知らせない
+  await chrome.action.setBadgeBackgroundColor({ color: "#C0392B" });
+  await chrome.action.setBadgeText({ text: bad ? "!" : "" });
+  await chrome.action.setTitle({ title: state === "login" ? "TMSにログインしてください（押すとTMSを開きます）" : bad ? "TMSを読めていません（押すとTMSを開きます）" : "メイク表を開く" });
+  if (state === "login" && was !== "login") // ログインが切れたときに1回だけ知らせる
+    chrome.notifications.create("login", { type: "basic", iconUrl: "icon.png", title: "TMSにログインしてください", message: "ログインすると、OUT数の自動更新が続きます。", requireInteraction: true }, () => void chrome.runtime.lastError);
+  if (state === "ok") chrome.notifications.clear("login", () => void chrome.runtime.lastError);
+}
+async function saveDays(days, n) {
+  const at = Date.now(), bt = bizToday(), put = {}, out = [];
+  const cur = await chrome.storage.local.get(days.map((x) => "d:" + x.d));
+  for (const x of days) {
+    if (!x.ok) { out.push(x); continue; }
+    const k = "d:" + x.d, c = cur[k];
+    let rows = x.rows;
+    // 急に0件になったら、TMSの表示の失敗かもしれない。1回目は前のデータを残し、次も0件なら本当に0件とする
+    if (!rows.length && c && c.rows.length > 2 && !c.z) { put[k] = Object.assign({}, c, { z: 1 }); out.push({ d: x.d, ok: true, rows: c.rows }); continue; }
+    // 夜中（0〜6時）に早くチェックアウトした部屋は一覧から消える。その日のOUTなので残す
+    if (x.d === bt && ymd(new Date()) !== bt && c) {
+      const has = new Set(rows.map((y) => y.r));
+      rows = rows.concat(c.rows.filter((y) => { const q = y.n.split("/"); return y.c && y.r && q[0] === q[1] && !has.has(y.r); }));
+    }
+    put[k] = { at, rows }; out.push({ d: x.d, ok: true, rows });
+  }
+  await chrome.storage.local.set(put);
+  await setState("ok", n >= 60 && days.filter((x) => x.ok).length >= 55);
+  return out;
+}
+async function autoRead() {
+  if (autoRead.on) return; // もう動いている・順番を待っている
+  autoRead.on = true;
+  try {
+    await oneAtATime(async () => {
+      const st = (await chrome.storage.local.get("st")).st || {};
+      const n = Date.now() - (st.fullAt || 0) > FULL_MS ? 60 : 5; // ふだんは5日分。6時間に1回は60日分
+      const res = await readTms(bizToday(), n, { auto: true });
+      if (res.ok) await saveDays(res.days, n); else await setState(res.error === "login" ? "login" : "fail");
+    });
+    // 古い日を消す
+    const lim = "d:" + addDays(bizToday(), -KEEP_DAYS), all = Object.keys(await chrome.storage.local.get(null));
+    await chrome.storage.local.remove(all.filter((k) => k.startsWith("d:") && k < lim));
+  } catch (e) {} finally { autoRead.on = false; }
+}
+async function ensureAuto() {
+  if (!await chrome.alarms.get("auto")) {
+    const t = new Date(); t.setMinutes(50, 0, 0); if (t <= new Date()) t.setHours(t.getHours() + 1); // 夜勤の日が変わる6時の直前（5:50）にも読む
+    chrome.alarms.create("auto", { when: t.getTime(), periodInMinutes: 60 });
+  }
+}
+async function autoSoon() { // Chromeを開いたとき・拡張を入れたとき：1時間以上読んでいなければ30秒後に読む
+  await ensureAuto();
+  const st = (await chrome.storage.local.get("st")).st || {};
+  if (Date.now() - (st.okAt || 0) > 3600e3) chrome.alarms.create("autoNow", { delayInMinutes: 0.5 });
+}
+chrome.runtime.onInstalled.addListener(autoSoon);
+chrome.runtime.onStartup.addListener(autoSoon);
+ensureAuto();
+chrome.alarms.onAlarm.addListener((a) => { if (a.name === "auto" || a.name === "autoNow") autoRead(); });
+chrome.runtime.onMessage.addListener((msg) => { if (msg && msg.type === "AUTO_NOW") autoRead(); });
+// 自分でログインし直したら、すぐ読む（ID・パスワードには触らない。開いているページのURLを見るだけ）
+chrome.tabs.onUpdated.addListener(async (id, info, tab) => {
+  if (info.status !== "complete" || own.has(id) || !tab.url || !tab.url.startsWith(TMS + "/") || tab.url.startsWith(TMS + "/lgn")) return;
+  const st = (await chrome.storage.local.get("st")).st;
+  if (st && st.state === "login") autoRead();
+});
+const openTmsOrPage = async () => {
+  const st = (await chrome.storage.local.get("st")).st || {};
+  chrome.tabs.create({ url: st.state === "login" || st.state === "fail" ? TMS + "/" : PAGE });
+};
+chrome.action.onClicked.addListener(openTmsOrPage);
+chrome.notifications.onClicked.addListener((id) => { if (id === "login") { chrome.notifications.clear(id); openTmsOrPage(); } });
 
 
 // =====================================================================
