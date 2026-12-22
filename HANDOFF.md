@@ -21,23 +21,6 @@
   - ログインは本人がする。拡張は ID・パスワードに触らない。
 - リネン発注：数の式は「全部シングルベッド」に直したが、発注単位・固定数・納品の流れは四条堀川のまま（未確認）。発注書の店名の○は「二条城前駅」（陳さんに確認済み）。
 
-## Windows プログラム（app/）
-店のパソコンで使う Electron のプログラム。**このリポジトリの index.html をそのまま中に入れて出す**（ユーザーの希望：ページ全体をプログラムにする）。ページを直せばプログラムも同じになる。拡張機能の代わりに、裏で TMS を1時間ごとに読む。
-- ページは `app://meiku/` で開く（`src/page.js`）。店の表はこの住所の localStorage にあるので、**住所を変えない**。GitHub Pages の表とは別。
-- ページとのやり取りは拡張機能と同じ `MAKEHYO_*`（`src/preload.js`）。`<html>` に `data-tms-ext` を付けて、拡張機能 v3.2 があるのと同じに見せる。ページ側でプログラム専用なのは `APP`（`appApi`）を使う所だけ：印刷・「管理」ボタン・文言。
-- 印刷：`doPrint` が紙の HTML（同じCSS）を渡し、`src/print.js` が見本とプリンターの選択を出して印刷する。Electron の `window.print()` には見本が出ないため。
-- TMS の読み方は拡張機能と同じ（`src/read-in-page.js` は `tms-ext/background.js` の `readInPage` の写し）。見えないウィンドウで読む。ログインは本人が TMS の画面でする。ID・パスワード・お客様の名前には触らない。
-- ログインしたばかりだと、予約検索の住所を開いてもトップページに戻される（2026-12-22 四条堀川の写真から）。`enterSearch` がトップページの BOOKING SEARCH を押してから開き直す。Chrome は普段から予約検索を使っているので、拡張機能では起きなかったと考えている（推測）。失敗したときの場所・題名は「記録」に出る。
-- TMS の期限のない cookie は、読み終わるたびに30日残す形で書き直す（`keepLogin`）。残さないと、自動更新で再起動するたびにログインが切れる。
-- データ：`%APPDATA%\MeikuHyo` の `days.json`・`status.json`・`log.json`・`boot.json`。`Store` の "days" / "log" イベントが、次の段階（Google の表・スマホとの同期・操作の記録）のつなぎ目。
-- 管理（SPIアイコンを5回 → 右上「管理」）：ログイン・ログアウト・更新・前の版に戻す・終了・記録。兼職の人が押さないように、ふだんの画面には出さない（ユーザーの希望）。PIN はまだない。
-- 版：`app/package.json` の version は使わない。`.github/workflows/app.yml` が `0.1.<実行番号>` を付け、main に入ると Releases（`app-v0.1.N`）に出す。プログラムは Releases の **latest** を見るので、このリポジトリでほかの Release を latest にしない。Release を消すと、その版には戻せなくなる。
-- 前の版に戻すと、戻す前の版は `boot.json` の `skip` に入り、それより新しい版が出るまで自動では入れない。
-- `src/boot.js`：起動して1分もたずに落ちることが3回続いたら、4回目に、直った新しい版か前に動いた版を入れる。`boot.js`・`updater.js`・`core.js`・`files.js`・`config.js` が壊れると働かないので、小さく保つ。
-- テスト：`cd app && npm ci && node node_modules/electron/install.js`、`npm test`、`xvfb-run -a npm run e2e`（にせの TMS）。`npm run e2e:update` は本物のインストーラーで更新・戻し・印刷を通す（Actions の Windows だけ）。
-- Chrome と同時に同じ TMS にログインしても、Chrome は切れない（2026-12-22 ユーザー確認）。
-- **未検証**：`enterSearch` を入れたあとの本物の TMS での読み取り、ログインが何時間もつか、店のプリンター。
-
 ## 作業の注意
 - 読み取りに失敗したら `retry` アラームで10分後にやり直す（続けて5回まで。6時をまたぐときは2分後）。記録は `chrome.storage.local` の `log`（7日分）。ページの「最終取込」を押すと見られる。
 - 見本データ（`DEMO`）：sessionStorage の印が "3"／"4" のとき。localStorage のキーに `-demo` を付けて本物と分け、拡張機能・クラウド・`storeTake` は止める。
