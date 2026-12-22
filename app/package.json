@@ -3,7 +3,7 @@
   "productName": "MeikuHyo",
   "version": "0.1.0",
   "private": true,
-  "description": "TMSのOUT数を1時間ごとに読む常駐プログラム",
+  "description": "メイク表（二条城）の Windows プログラム",
   "author": "meiku-hyo",
   "main": "src/boot.js",
   "scripts": {
@@ -24,11 +24,11 @@
   "build": {
     "appId": "io.github.kyouuuuu2-cpu.meikuhyo",
     "artifactName": "meiku-hyo-setup-${version}.${ext}",
-    "files": ["src/**", "assets/**", "package.json"],
+    "files": ["src/**", "assets/**", "package.json", { "from": "..", "to": "page", "filter": ["index.html", "icons/**"] }],
     "electronLanguages": ["ja", "en-US"],
     "electronFuses": { "enableCookieEncryption": true },
     "publish": { "provider": "generic", "url": "https://github.com/kyouuuuu2-cpu/meiku-hyo-nijojo/releases/latest/download" },
     "win": { "target": "nsis", "icon": "assets/icon.png" },
-    "nsis": { "oneClick": true, "perMachine": false, "shortcutName": "メイク表 OUT数", "deleteAppDataOnUninstall": false }
+    "nsis": { "oneClick": true, "perMachine": false, "shortcutName": "メイク表 二条城", "deleteAppDataOnUninstall": false }
   }
 }
