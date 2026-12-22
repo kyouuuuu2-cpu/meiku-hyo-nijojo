@@ -3,6 +3,7 @@ const { _electron } = require("playwright-core");
 const fs = require("fs"), os = require("os"), path = require("path"), assert = require("assert");
 const fake = require("./fake-tms");
 const shots = process.env.SHOTS;
+if (shots) fs.mkdirSync(shots, { recursive: true });
 const until = async (f, what, ms = 40000) => { const t = Date.now(); for (;;) { if (await f()) return; if (Date.now() - t > ms) throw new Error("待っても起きない: " + what); await new Promise((r) => setTimeout(r, 150)); } };
 
 (async () => {

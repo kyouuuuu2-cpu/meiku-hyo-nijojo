@@ -31,6 +31,14 @@ jobs:
       - run: node node_modules/electron/install.js
       - run: npm test
       - run: npm run e2e
+        env:
+          SHOTS: ${{ github.workspace }}\shots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shots
+          path: shots
+          retention-days: 14
       - name: ファイルに出すテスト用プリンター
         shell: pwsh
         run: |
