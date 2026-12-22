@@ -31,12 +31,9 @@ html.still *,html.still *::before,html.still *::after{transition:none!important;
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
-html{touch-action:pan-y pinch-zoom} /* 中身が短いページの下の空いた所でもスワイプできるように、body だけでなく html にも */
-html.zoomed,html.zoomed body{touch-action:manipulation} /* 拡大しているときは、横にも動かして見られるように */
-html.sliding,html.sliding body{overflow-x:clip} html.sliding body{position:relative} html.sliding .panel{will-change:transform} /* 横に動いている間、となりのページで画面の幅が広がらないように。html にも付けないと body で切れない */
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;
-  -webkit-tap-highlight-color:transparent;touch-action:pan-y pinch-zoom; /* 横はタブの切り替え（swipe） */
-  padding:12px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+  -webkit-tap-highlight-color:transparent;
+  --pr:max(16px,env(safe-area-inset-right,0px));--pl:max(16px,env(safe-area-inset-left,0px));padding:12px var(--pr) 0 var(--pl)}
 /* ボタンは押すと少し縮む。焦点の枠はキーボード操作のときだけ */
 button{touch-action:manipulation;transition:transform var(--t-fb),background-color var(--t-fb),border-color var(--t-fb),color var(--t-fb),opacity var(--t-fb)}
 @media (prefers-reduced-motion:no-preference){button:active:not(:disabled){transform:scale(.96)}}
@@ -256,8 +253,14 @@ nav.tabs #btnTms.busy svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){nav.tabs #btnTms.busy svg{animation:none}}
 .tmsbar{max-width:1280px;margin:0 auto 12px}
-.panel{max-width:1280px;margin:0 auto;contain:layout style}
-.panel.warm{position:absolute;top:0;left:0;margin:0;height:0;overflow:hidden;visibility:hidden} /* となりのタブ：見えないまま並べておく（paneWarm） */
+/* タブのページは横に並べて、ブラウザ自身の横スクロールで動かす（指の動きを JS で追わない。iPhone は JS で追うとコマ落ちする） */
+.pager{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
+  margin:-8px calc(-1*var(--pr)) 0 calc(-1*var(--pl));padding:8px 0 24px;min-height:calc(100vh - var(--pt,0px));min-height:calc(100svh - var(--pt,0px))} /* 中身が短くても下まで広げ、空いた所でもスワイプできる */
+.pager::-webkit-scrollbar{display:none}
+@media (hover:hover) and (pointer:fine){.pager{overflow-x:hidden}} /* マウスのときはタブを押して切り替える */
+.panel{flex:0 0 100%;min-width:0;padding:0 var(--pr) 0 var(--pl);scroll-snap-align:start;scroll-snap-stop:always;contain:layout style}
+.panel.off{height:0} /* 見ていないページ。高さだけ数えない（ページの長さは見ているタブに合わせる） */
+.panel>.pnl{max-width:1280px;margin:0 auto}
 .pnl{display:flex;flex-direction:column;gap:14px}
 .pnl h2{margin:0;font-size:24px;letter-spacing:.05em}
 .pnl .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -406,11 +409,11 @@ table.om .bar{display:flex;gap:2px;width:calc(100%*var(--w));height:14px} table.
 table.om td.z{color:#a9a69f} table.om td.unk{color:var(--danger);font-weight:700} table.om td.miss{color:var(--sub)}
 table.om .sh{display:none}
 .more{display:block;width:100%;margin-top:10px}
-.lnwrap{overflow-x:auto} .lnwrap.fit{touch-action:pan-y pinch-zoom} /* 横にはみ出していなければ、ここでもスワイプでタブを切り替える */
+.lnwrap{overflow-x:auto}
 @media (max-width:900px){.lnwrap{container:lnw/inline-size}} /* 1列のとき（幅が決まっているとき）だけ */
 /* ---------- スマホ（幅600px以下） ---------- */
 @media (max-width:600px){
-  body{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  body{--pl:max(12px,env(safe-area-inset-left,0px));--pr:max(12px,env(safe-area-inset-right,0px))}
   /* タブ：1行に並べる。Log だけ短い（長い名前は2行に） */
   nav.tabs{display:grid;grid-template-columns:44px repeat(5,auto);justify-content:space-between;gap:0 4px;align-items:end}
   nav.tabs .tb{font-size:clamp(11.5px,3.5vw,13.5px);line-height:1.3;padding:8px 0 12px;min-width:30px;word-break:keep-all;min-height:44px}
@@ -615,7 +618,7 @@ table.om .sh{display:none}
   table.pbd th{font-weight:600}
   table.pbd td:first-child,table.pbd th:first-child{text-align:left}
   /* 印刷するもの：main/staff=メイク表、order=発注書、out=1か月のOUT数 */
-  nav.tabs,.tmsbar,.panel,.ver{display:none!important}
+  nav.tabs,.tmsbar,.pager,.panel,.ver{display:none!important}
   .print[data-demo]::before{content:"見本";display:block;font-size:13pt;font-weight:700;border:1pt solid #000;width:max-content;padding:0 3mm;margin-bottom:2mm}
   body:not([data-pm="staff"]) #print[data-demo]{position:relative}
   body:not([data-pm="staff"]) #print[data-demo]::before{position:absolute;top:134mm;left:85mm;margin:0} /* 上下の表のあいだに出して、1ページに収める */
@@ -698,6 +701,7 @@ table.om .sh{display:none}
 </div></dialog>
 <div class="tmsbar"><div class="demobar" id="demoBar" hidden>見本データ<button type="button" id="demoEnd">終わる</button></div><div class="tmsr" id="tmsr" hidden></div></div>
 
+<div class="pager" id="pager">
 <div class="panel" id="p-make">
 <div class="app">
   <header class="top">
@@ -809,6 +813,7 @@ table.om .sh{display:none}
   <label class="dev">この端末の名前<input id="devName" type="text" maxlength="20" autocomplete="off"></label>
   <div class="fbox pwa" id="histBody"></div>
 </div></div>
+</div>
 
 <div class="print" id="print"></div>
 <div class="print" id="printOrder"></div>
@@ -1336,129 +1341,85 @@ if(LITE){document.querySelector("nav.tabs .tmsw").hidden=true;for(const k of ["l
 const TABS=LITE?["make","full"]:["make",...(HIDE_LINEN?[]:["linen"]),"full","out",...(DEMO?[]:["log"])]; // 見本データのときは記録がない
 document.getElementById("t-log").hidden=!TABS.includes("log");
 const paneOf=k=>document.getElementById("p-"+k),tabOf=k=>document.getElementById("t-"+k);
-// drag＝指で横に動かして離したとき {v:速さ}。先に中身を切り替えてから、見た目だけ動かす
-function showTab(k,drag){
-  if(!TABS.includes(k))k="make";
-  const prev=X2.tab,same=prev===k||!TABS.includes(prev),old=same?null:paneOf(prev),neu=paneOf(k);
-  const mv=old&&!calm()&&!old.hidden,xo=mv?paneX(old):0,xn=mv&&!neu.hidden&&!neu.classList.contains("warm")?paneX(neu):null,box=mv?paneBox(old):null,y0=scrollY,ux=mv?lineX(prev):0;
-  if(!same||!paneAn.length)paneReset(k,mv?old:null);
-  if(mv&&!(!drag&&pageW()>900))paneFloat(old,box,0); // 出ていくページは消さずに浮かせる（消して出し直すと並べ直しで止まる）
-  else if(mv)old.hidden=true;
-  X2.tab=k;saveX();if(typeof fov!=="undefined")closeFov();
-  document.querySelectorAll("nav.tabs .tb").forEach(b=>{const on=b.dataset.tab===k;b.setAttribute("aria-selected",on?"true":"false");b.tabIndex=on?0:-1;});
-  renderTabs();logTab(k==="log");
-  if(same||!LIVE)return;
-  if(y0>paneTop(neu))scrollTo(0,paneTop(neu)); // 下まで見ていたときは、次のタブの頭から
-  if(!mv)return;
-  const dir=TABS.indexOf(k)>TABS.indexOf(prev)?1:-1,wide=!drag&&pageW()>900,D=wide?40:pageW(),from=xn==null?xo+dir*D:xn;
-  const sp=wide?null:springs(from,drag?drag.v:0),t=wide?T_TAB:sp.t;
-  if(wide)paneRun(neu,[{transform:`translateX(${from}px)`,opacity:xn==null?0:1},{transform:"none",opacity:1}],t,EUI);
-  else{paneRun(neu,slide(sp,0),t);if(scrollY!==y0)old.style.top=box.top+scrollY-y0+"px";paneRun(old,slide(sp,-dir*D),t);}
-  const nb=tabOf(k),a=nb.getBoundingClientRect(),b=tabOf(prev).getBoundingClientRect(),u=b.left+b.width/2+ux-a.left-a.width/2;
-  if(Math.abs(a.top-b.top)<4)lineRun(nb,u,sp,t);
-  if(scrollY<paneTop(neu)&&y0>paneTop(neu))document.querySelector("nav.tabs").animate([{opacity:0},{opacity:1}],{duration:t}); // 見えていなかったタブの行が戻る
-}
-// ---- タブの切り替えの動き：ページが横に並んでいるように動く。スマホ・iPad は左右にスワイプしても切り替わる
-const T_TAB=280,pageW=()=>document.documentElement.clientWidth;
-let paneAn=[];
-const paneX=p=>{const t=getComputedStyle(p).transform;return t==="none"?0:new DOMMatrixReadOnly(t).m41;};
+const bodyOf=k=>paneOf(k).firstElementChild; // 動かすのは中身だけ。ページ自体を動かすと、吸いつく位置（scroll-snap）までずれる
+const pager=document.getElementById("pager"),pageW=()=>pager.clientWidth;
+const midOf=k=>{const r=tabOf(k).getBoundingClientRect();return r.left+r.width/2;};
+const paneTop=()=>Math.max(0,pager.getBoundingClientRect().top+scrollY);
 const lineX=k=>{const t=getComputedStyle(tabOf(k),"::after").transform;return !t||t==="none"?0:new DOMMatrixReadOnly(t).m41;};
-const paneBox=p=>{const r=p.getBoundingClientRect();return {left:r.left+scrollX-paneX(p),top:r.top+scrollY,width:r.width};};
-const paneTop=p=>Math.max(0,p.getBoundingClientRect().top+scrollY-8);
-// ばね（行きすぎない）：残り d px を、指を離した速さ v（px/ms）のまま動き出してなめらかに止まる。k＝1コマごとの残り
+let shown=null,sw=null; // shown＝落ち着いて表示しているタブ。sw＝指で横に動いている間だけ
+function markTab(k){ // 見出しの選択と、押せるページ
+  X2.tab=k;
+  document.querySelectorAll("nav.tabs .tb").forEach(b=>{const on=b.dataset.tab===k;b.setAttribute("aria-selected",on?"true":"false");b.tabIndex=on?0:-1;b.style.removeProperty("--ux");});
+  for(const t of TABS)paneOf(t).inert=t!==k;}
+function layPanes(){ // X2.tab のページに合わせて並べる
+  shown=X2.tab;
+  for(const t of ["make","linen","full","out","log"]){const p=paneOf(t);p.hidden=!TABS.includes(t);p.classList.toggle("off",t!==shown);bodyOf(t).style.transform="";}
+  pager.style.setProperty("--pt",paneTop()+"px");
+  const x=TABS.indexOf(shown)*pageW();if(Math.abs(pager.scrollLeft-x)>1)pager.scrollLeft=x;
+  warmSoon();}
+function toHead(y0){ // 下まで見ていたときは、次のタブの頭から
+  const t=paneTop();if(y0<=t)return;
+  scrollTo(0,t);
+  if(!calm())document.querySelector("nav.tabs").animate([{opacity:0},{opacity:1}],{duration:200});}
+function commitTab(){saveX();if(typeof fov!=="undefined")closeFov();renderTabs();logTab(X2.tab==="log");}
+// タブを押したとき。先に中身を切り替えてから、見た目だけ動かす
+function showTab(k){
+  if(!TABS.includes(k))k="make";
+  const prev=X2.tab,same=prev===k||!TABS.includes(prev),mv=!same&&!calm(),old=mv?bodyOf(prev):null,neu=bodyOf(k);
+  const a=mv?old.getBoundingClientRect():null,l=mv?midOf(prev)+lineX(prev):0,y0=scrollY;
+  for(const x of paneAn)x.cancel();paneAn=[];clearTimeout(swT);sw=null;
+  markTab(k);commitTab();layPanes();
+  if(same||!LIVE)return;
+  toHead(y0);
+  if(!mv)return;
+  const b=old.getBoundingClientRect(),n=neu.getBoundingClientRect(),W=pageW(),dir=TABS.indexOf(k)>TABS.indexOf(prev)?1:-1,wide=W>900,u=l-midOf(k);
+  if(wide){paneAn=[neu.animate([{transform:`translateX(${dir*40}px)`,opacity:0},{transform:"none",opacity:1}],{duration:T_TAB,easing:EUI})];lineRun(tabOf(k),u,null,T_TAB);return;}
+  const sp=springs(a.left+dir*W-n.left),o={duration:sp.t,easing:"linear"};
+  paneAn=[neu.animate(slide(sp,0,0),o),old.animate(slide(sp,n.left-dir*W-b.left,a.top-b.top),o)];
+  lineRun(tabOf(k),u,sp,sp.t);
+}
+// ---- タブの切り替えの動き
+const T_TAB=280;
+let paneAn=[];
+// ばね（行きすぎない）：残り d px。k＝1コマごとの残り
 const SPRING=.024;
-function springs(d,v){
-  let B=v+SPRING*d;if(B*d<0)B=0;
-  const k=[];let t=0;for(;t<600;t+=1000/60){const x=(d+B*t)*Math.exp(-SPRING*t);k.push(x);if(t&&Math.abs(x)<.5)break;}
+function springs(d){
+  const k=[];let t=0;for(;t<600;t+=1000/60){const x=d*(1+SPRING*t)*Math.exp(-SPRING*t);k.push(x);if(t&&Math.abs(x)<.5)break;}
   k[k.length-1]=0;return {k,t,d};}
-const slide=(sp,to)=>sp.k.map(x=>({transform:`translateX(${to+x}px)`}));
+const slide=(sp,x0,y)=>sp.k.map(x=>({transform:`translate(${x0+x}px,${y}px)`}));
 function lineRun(b,u,sp,t){ // タブの下の短い線も同じ動き
-  b.animate(sp&&sp.d?sp.k.map(x=>({transform:`translateX(${u*x/sp.d}px)`})):[{transform:`translateX(${u}px)`},{transform:"none"}],{duration:t,easing:sp?"linear":EUI,pseudoElement:"::after"});}
-function paneReset(k,keep){ // k だけを出した、動いていない状態にする
-  for(const a of paneAn){a.onfinish=null;a.cancel();}paneAn=[];
-  for(const t of TABS){const p=paneOf(t);tabOf(t).style.removeProperty("--ux");
-    if(p===keep)continue;
-    if(t===k){p.classList.remove("warm");p.style.cssText="";p.inert=false;p.hidden=false;}
-    else if(!p.hidden&&p.style.position==="absolute"&&nextTo(t,k)){p.style.cssText=`width:${p.style.width}`;p.classList.add("warm");} // 浮かせていたページは、そのまま見えなくするだけ
-    else if(!p.classList.contains("warm")){p.style.cssText="";p.inert=false;p.hidden=true;}}
-  document.documentElement.classList.remove("sliding");warmSoon();}
-// となりのタブは、手があいたときに中身を作って見えないまま並べておく。指を動かした瞬間に作ると、そこで引っかかる
-let warmT=0;
-const nextTo=(t,k)=>t!=="log"&&Math.abs(TABS.indexOf(t)-TABS.indexOf(k))===1;
-function warmSoon(){clearTimeout(warmT);warmT=setTimeout(paneWarm,250);}
-function paneWarm(){
+  paneAn.push(b.animate(sp&&sp.d?sp.k.map(x=>({transform:`translateX(${u*x/sp.d}px)`})):[{transform:`translateX(${u}px)`},{transform:"none"}],{duration:t,easing:sp?"linear":EUI,pseudoElement:"::after"}));}
+// となりのタブは、手があいたときに中身を作っておく
+let warmT=0;const drawn={};
+function warmSoon(){clearTimeout(warmT);warmT=setTimeout(()=>{
   if(!LIVE)return;
-  if(document.documentElement.classList.contains("sliding")||document.querySelector("dialog[open]")){warmSoon();return;}
-  const w=paneOf(X2.tab).offsetWidth;
-  TABS.forEach(t=>{const p=paneOf(t);if(t===X2.tab)return;
-    if(!nextTo(t,X2.tab)){p.classList.remove("warm");p.hidden=true;return;}
-    if(t==="full"||!p.classList.contains("warm"))drawTab(t);
-    p.style.cssText=`width:${w}px`;p.inert=true;p.hidden=false;p.classList.add("warm");});}
-function paneFloat(p,box,dy){p.classList.remove("warm");p.hidden=false;p.inert=true;p.style.cssText=`position:absolute;margin:0;left:${box.left}px;top:${box.top+dy}px;width:${box.width}px`;}
-function paneRun(p,kf,t,easing){
-  document.documentElement.classList.add("sliding");
-  const a=p.animate(kf,{duration:t,easing:easing||"linear",fill:"forwards"});
-  paneAn.push(a);a.onfinish=()=>{if(paneAn.every(x=>x.playState==="finished"))paneReset(X2.tab);};}
-(function(){
-  let g=null,eat=0;
-  const EDGE=20; // 画面の端は iPhone の「戻る」に使うので空けておく
-  const zoomed=()=>!!window.visualViewport&&visualViewport.scale>1.01;
-  if(window.visualViewport)visualViewport.addEventListener("resize",()=>document.documentElement.classList.toggle("zoomed",zoomed()));
-  const busy=t=>{ // 入力している欄と、中で横に動かせる表の上では切り替えない
-    if(!t.closest||t.closest("dialog")||(t===document.activeElement&&t.matches("input,textarea,select")))return true;
-    for(let e=t;e&&e!==document.body;e=e.parentElement)if(e.scrollWidth>e.clientWidth+1&&/auto|scroll/.test(getComputedStyle(e).overflowX))return true;
-    return false;};
-  const fit=new ResizeObserver(()=>document.querySelectorAll(".lnwrap").forEach(w=>w.classList.toggle("fit",w.scrollWidth<=w.clientWidth+1)));
-  document.querySelectorAll(".lnwrap,.lnwrap>table").forEach(e=>fit.observe(e));
-  const nextOf=x=>x?TABS[TABS.indexOf(X2.tab)+(x<0?1:-1)]:null;
-  function start(e){
-    const cur=paneOf(X2.tab);g.x=paneX(cur);g.ux=lineX(X2.tab);
-    paneReset(X2.tab);g.on=true;g.tab=X2.tab;g.sx=e.clientX-g.x;g.box=paneBox(cur);g.log=[];g.drawn={};g.W=pageW();
-    g.c={};for(const t of TABS){const r=tabOf(t).getBoundingClientRect();g.c[t]=r.left+r.width/2;} // 動かしている間は測らない（測ると毎コマ並べ直しになる）
-    document.documentElement.classList.add("sliding");}
-  function move(e){
-    const W=g.W,cur=paneOf(X2.tab);let x=Math.max(-W,Math.min(W,e.clientX-g.sx));
-    const k=nextOf(x);if(!k)x*=.22; // 端のタブより先はない：重くして知らせる
-    g.x=x;g.k=k;g.log.push([e.timeStamp,e.clientX]);while(g.log.length>2&&e.timeStamp-g.log[0][0]>90)g.log.shift();
-    for(const t in g.drawn)if(t!==k)paneOf(t).hidden=true; // 反対側へ動かしたとき
-    cur.style.transform=`translateX(${x}px)`;
-    let ux=0;
-    if(k){const p=paneOf(k);
-      if(!g.drawn[k]){g.drawn[k]=true;drawTab(k);paneFloat(p,g.box,0);
-        const pad=parseFloat(getComputedStyle(document.body).paddingBottom),max=Math.max(0,g.box.top+p.offsetHeight+pad-innerHeight); // 切り替えたあとのスクロールの位置に合わせて出す
-        p.style.top=g.box.top+scrollY-Math.min(scrollY,Math.max(0,g.box.top-8),max)+"px";}
-      p.hidden=false;p.style.transform=`translateX(${x+(x<0?W:-W)}px)`;
-      ux=(g.c[k]-g.c[X2.tab])*Math.abs(x)/W;}
-    tabOf(X2.tab).style.setProperty("--ux",ux+"px");}
-  function end(e,cancel){
-    const d=g;g=null;if(!d||!d.on)return;eat=performance.now()+400;
-    const l=d.log,n=l.length,dt=n>1?e.timeStamp-l[0][0]:0,v=dt>0?(l[n-1][1]-l[0][1])/dt:0,s=Math.sign(d.x),W=pageW();
-    if(!cancel&&d.k&&(v*s>.35||(Math.abs(d.x)>W*.4&&v*s>-.15))){showTab(d.k,{v});return;}
-    if(calm()||!d.x){paneReset(X2.tab);return;}
-    const cur=paneOf(X2.tab),sp=springs(d.x,v),t=sp.t,nb=tabOf(X2.tab),u=lineX(X2.tab);
-    paneRun(cur,slide(sp,0),t);if(d.k)paneRun(paneOf(d.k),slide(sp,-s*W),t);
-    nb.style.removeProperty("--ux");if(u)lineRun(nb,u,sp,t);}
-  document.addEventListener("pointerdown",e=>{
-    if(g){if(e.pointerId!==g.id)end(e,true);return;} // 2本目の指＝拡大なのでやめる
-    eat=0;
-    if(!e.isPrimary||e.pointerType==="mouse"||TABS.length<2||e.clientX<EDGE||e.clientX>pageW()-EDGE||zoomed()||document.querySelector("dialog[open]")||busy(e.target))return;
-    g={id:e.pointerId,x0:e.clientX,y0:e.clientY,on:false};});
-  document.addEventListener("pointermove",e=>{
-    if(!g||e.pointerId!==g.id)return;
-    if(!g.on){const dx=Math.abs(e.clientX-g.x0),dy=Math.abs(e.clientY-g.y0);
-      if(dx<10&&dy<10)return;
-      if(dx<dy*1.3){g=null;return;} // 縦のスクロール
-      start(e);}
-    if(g.tab!==X2.tab){g=null;return;} // 動かしている間に、ほかでタブが変わった
-    move(e);});
-  document.addEventListener("pointerup",e=>{if(g&&e.pointerId===g.id)end(e);});
-  document.addEventListener("pointercancel",e=>{if(g&&e.pointerId===g.id)end(e,true);});
-  document.addEventListener("click",e=>{if(e.isTrusted&&performance.now()<eat){eat=0;e.stopPropagation();e.preventDefault();}},true); // スワイプの指を離したとき、部屋を押したことにしない
-  let w0=pageW();addEventListener("resize",()=>{if(pageW()===w0)return;w0=pageW(); // iPhone のアドレスバーの出入り（高さだけ）では止めない
-    if(g&&g.on){g=null;paneReset(X2.tab);}else if(paneAn.length)paneReset(X2.tab);else warmSoon();});
-  document.addEventListener("dragstart",e=>{if(g)e.preventDefault();});
-})();
+  if(sw||document.querySelector("dialog[open]")){warmSoon();return;}
+  for(const t of TABS)if(t!==X2.tab&&t!=="log"&&Math.abs(TABS.indexOf(t)-TABS.indexOf(X2.tab))===1&&(t==="full"||!drawn[t]))drawTab(t);},250);}
+// ---- スワイプ：動かすのはブラウザ。ここでは見出しの線を合わせ、止まったら切り替えを確定する
+let swT=0,touching=false;
+const swSoon=()=>{clearTimeout(swT);swT=setTimeout(swEnd,90);};
+function swEnd(){
+  if(!sw||touching)return;
+  const f=pager.scrollLeft/pageW();if(Math.abs(f-Math.round(f))>.01){swSoon();return;} // まだ止まっていない
+  sw=null;tabOf(X2.tab).style.removeProperty("--ux");
+  if(X2.tab===shown){for(const t of TABS)bodyOf(t).style.transform="";return;}
+  const y0=scrollY;commitTab();layPanes();toHead(y0);}
+pager.addEventListener("scroll",()=>{
+  if(!shown)return;
+  const W=pageW(),n=TABS.length-1,f=Math.max(0,Math.min(n,pager.scrollLeft/W));
+  if(!sw){
+    if(Math.abs(f-TABS.indexOf(shown))*W<1)return;
+    sw={c:TABS.map(midOf)};
+    const y=scrollY-paneTop();if(y>0)for(const t of TABS)if(t!==shown)bodyOf(t).style.transform=`translateY(${y}px)`;} // となりは頭から見せる
+  const k=TABS[Math.round(f)];if(k!==X2.tab){markTab(k);sw.c=TABS.map(midOf);} // 半分を過ぎたら、見出しは先に切り替える
+  const i=Math.min(n,Math.floor(f)),c=sw.c[i]+((sw.c[i+1]??sw.c[i])-sw.c[i])*(f-i);
+  tabOf(k).style.setProperty("--ux",c-sw.c[TABS.indexOf(k)]+"px");
+  swSoon();},{passive:true});
+for(const e of ["touchstart","touchend","touchcancel"])document.addEventListener(e,ev=>{touching=ev.touches.length>0;if(!touching&&sw)swSoon();},{passive:true});
+new ResizeObserver(()=>{if(!shown)return;const w=pageW();if(pager._w!==w){pager._w=w;clearTimeout(swT);sw=null;markTab(X2.tab);layPanes();}
+  else pager.style.setProperty("--pt",paneTop()+"px");}).observe(pager); // 向きを変えたとき
 function drawTab(k){
+  drawn[k]=true;
   if(k==="linen")buildLinen();
   if(k==="full")renderFull();
   if(k==="out")renderOut();}
@@ -2494,7 +2455,7 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.18";
+const APP_VER="1.19";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
