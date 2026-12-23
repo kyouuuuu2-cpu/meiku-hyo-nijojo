@@ -477,6 +477,7 @@ table.om .sh{display:none}
 .hkf{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .hkf .by{font-size:var(--fs);font-weight:700;overflow-wrap:anywhere;min-width:0}
 .hkf .bs{display:flex;gap:8px;margin-left:auto}
+.cd{display:inline-block;min-width:2.3em;margin-left:4px;font-variant-numeric:tabular-nums;text-align:right}
 .hkb{font:inherit;font-size:var(--fs);font-weight:700;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;white-space:nowrap}
 .hkb.sn{border-color:var(--accent-bg);background:var(--accent-bg);color:var(--accent)}
 .hkb.armed{background:var(--danger);border-color:var(--danger);color:#fff}
@@ -1640,8 +1641,8 @@ document.querySelectorAll(".logo").forEach(b=>b.addEventListener("click",()=>{
   location.reload();})); // 入力はそのつど保存しているので、読み込み直しても消えない
 // ふだん見えるのは連泊表と連泊清掃記録（v1.16）。ほかのタブ・同期の表示・データ更新のボタンは隠す
 document.documentElement.classList.toggle("lite",LITE);
-if(LITE){document.querySelector("nav.tabs .tmsw").hidden=true;for(const k of ["linen","out","hk","ck","stf"])document.getElementById("t-"+k).hidden=true;}
-const TABS=LITE?["make","full"]:["make",...(HIDE_LINEN?[]:["linen"]),"full","out","hk","ck","stf",...(DEMO?[]:["log"])]; // 見本データのときは記録がない
+if(LITE){document.querySelector("nav.tabs .tmsw").hidden=true;for(const k of ["linen","out","ck","stf"])document.getElementById("t-"+k).hidden=true;}
+const TABS=LITE?["make","full","hk"]:["make",...(HIDE_LINEN?[]:["linen"]),"full","out","hk","ck","stf",...(DEMO?[]:["log"])]; // 見本データのときは記録がない
 document.getElementById("t-log").hidden=!TABS.includes("log");
 const paneOf=k=>document.getElementById("p-"+k),tabOf=k=>document.getElementById("t-"+k);
 const bodyOf=k=>paneOf(k).firstElementChild; // 動かすのは中身だけ。ページ自体を動かすと、吸いつく位置（scroll-snap）までずれる
@@ -2737,7 +2738,7 @@ function logToggle(li){const set=(l,on)=>{l.querySelector(".hr").setAttribute("a
 document.getElementById("devName").addEventListener("change",e=>{const v=e.target.value.trim().slice(0,20);try{if(v)localStorage.setItem(DEVK,v);else localStorage.removeItem(DEVK);}catch(x){}e.target.value=devName();});
 
 // =====================================================================
-// ④ 引継（v1.22、v1.23 で2種類だけに。隠しているタブ）。1件＝1枚で、完了を押すまで残る
+// ④ 引継（v1.22、v1.23 で2種類だけに。v1.31 からふだんの画面にも出す）。1件＝1枚で、完了を押すまで残る
 //   いま＝リマインドの日がないもの（b.d なし）と、その日が来たもの。予定＝その日がまだのもの。記録＝完了したもの
 //   X2.hk[id] = {b:{x:本文, d:リマインドの日, w:書いた人, t:書いた時刻, u:直した時刻}, e:{t}＝完了, c:{id:{w,t,x}}＝追記}（写真は b.ph・c.ph、下の「写真」）
 //     書いた人 w は "="＋書いた名前（v1.26）。"=" がないものは v1.25 までの担当の id（X2.hkn）。読むときは hkBy
@@ -2745,6 +2746,7 @@ document.getElementById("devName").addEventListener("change",e=>{const v=e.targe
 //     v1.22 の b.k（種類）・b.r（部屋）・p（固定）は、もう作らない。残っていても消さず、部屋だけは今までどおり見せる
 //   X2.hkn[人] = {n:名前, t:足した時刻, off:1＝外した}。v1.26 までの担当の名前。前に書いた件の名前を出すためだけに残す（新しく足さない）
 //   同期の道：d/hk/<id>/{b,p,e,s/人,c/id}・d/hkn/<人>。別々に送るので、2台で同時に追記しても両方残る（安全ルールは d/$sec/$key なのでそのまま）
+// ・削除できるのは書きこんでから1分だけ（陳さんの希望）。残りの秒を削除ボタンに出し、過ぎたらボタンごとなくす（hkLeft）。写真も撮ってから1分
 // ・終わってから1年たったものは消す（端末の保存場所は 5MB ほど）
 // ・お客様の名前は書かない約束（使い方の絵）。ここは自由に書けるので、コードでは止められない
 // =====================================================================
@@ -2781,13 +2783,25 @@ function hkDue(h){const d=h.b.d,td=today();
   const n=hkDays(ymd(new Date(h.b.t)),td)+1;
   return n>1?`<span class="age${hkDays(ymd(new Date(hkLast(h))),td)>=HK_STALE?" ng":""}">${n}日目</span>`:"";}
 const hkAt=t=>{const d=ymd(new Date(t));return (d===today()?"今日":(d.slice(0,4)===today().slice(0,4)?"":d.slice(0,4)+"/")+mdS(d))+" "+hmS(t);};
+// 削除できる残りの秒。0 なら、もう消せない。端末の時計が少しずれていても1分より長くはしない
+const HK_DEL=60e3,hkLeft=t=>{const a=Date.now()-t;return a>=-HK_DEL&&a<HK_DEL?Math.min(60,Math.ceil((HK_DEL-a)/1000)):0;};
+const hkCdT=n=>`${Math.floor(n/60)}:${String(n%60).padStart(2,"0")}`,hkCd=t=>`<span class="cd" data-t="${t}" aria-hidden="true"></span>`;
+const hkDelB=h=>hkLeft(h.b.t)?`<button type="button" class="hkb" data-go="del"><span>削除</span>${hkCd(h.b.t)}</button>`:"";
+// 1秒ごとに残りの字だけ書きかえる。なくなったら、ボタンを消すために描き直す
+let hkCdI=0,hkCdE=false;
+function hkTick(){let on=false,end=false;
+  for(const e of document.querySelectorAll(".cd")){const d=e.closest("dialog");if(d&&!d.open)continue;const n=hkLeft(+e.dataset.t);if(n){on=true;const t=hkCdT(n);if(e.textContent!==t)e.textContent=t;}else end=true;}
+  if(on&&!hkCdI)hkCdI=setInterval(hkTick,250);else if(!on&&hkCdI){clearInterval(hkCdI);hkCdI=0;}
+  if(end&&!hkCdE){hkCdE=true;for(const b of document.querySelectorAll("#hkDetA .armed"))b.classList.remove("armed");if($h("phV").open)phBar();hkFlip(renderHk);hkCdE=false;}}
+// 2回押して消す。残りの秒は出したまま
+function hkArm(b){const l=b.firstElementChild;if(b.classList.contains("armed"))return true;b.classList.add("armed");l.textContent="もう一度で削除";clearTimeout(b._at);b._at=setTimeout(()=>{b.classList.remove("armed");l.textContent="削除";},4000);return false;}
 const hkMeta=h=>(h.e?`<span class="end">完了</span>`:hkDue(h))+(h.b.r?`<span class="rm">${esc(h.b.r)}</span>`:"");
 const hkCs=h=>Object.values(h.c).sort((a,b)=>a.t-b.t);
 function hkRow(id,h,rec){const b=h.b,cs=hkCs(h),c=cs[cs.length-1],end=rec&&h.e;
-  const low=rec||hkWait(h),n=hkBy(b.w); // 名前は、完了ボタンの行があればそこに、なければ時刻の横に
+  const low=rec||hkWait(h),n=hkBy(b.w),del=hkDelB(h); // 名前は、完了ボタンの行があればそこに、なければ時刻の横に
   return `<button type="button" class="hkt" data-go="open" aria-haspopup="dialog"><span class="hkm">${hkMeta(h)}<span>${hkAt(end?h.e.t:b.t)}${low?`　${end?"記入 ":""}${esc(n)}`:""}</span></span>`+
     `<span class="hkx">${esc(b.x)}</span>${c?`<span class="hkc">${mdS(ymd(new Date(c.t)))} ${esc(hkBy(c.w))}　${esc(c.x||"写真")}</span>`:""}${phRow(h)}</button>`+
-    (low?"":`<div class="hkf"><span class="by"><span class="vh">書いた人 </span>${esc(n)}</span><span class="bs"><button type="button" class="hkb" data-go="done">完了</button></span></div>`);}
+    (low?(del?`<div class="hkf"><span class="bs">${del}</span></div>`:""):`<div class="hkf"><span class="by"><span class="vh">書いた人 </span>${esc(n)}</span><span class="bs">${del}<button type="button" class="hkb" data-go="done">完了</button></span></div>`);}
 
 // ---- 並べる。行は id ごとに使い回す（作り直すと、押した感じ・焦点・動きがなくなる）
 const hkEls=new Map();let hkRecMax=20;
@@ -2817,7 +2831,7 @@ function renderHk(){
   $h("hkRecM").hidden=rec.length<=hkRecMax;
   $h("hkRec0").hidden=!!rec.length;$h("hkRec0").textContent=on?"見つかりません":"完了したことがここに残ります";
   for(const [k,e] of hkEls)if(!e._on){e.remove();hkEls.delete(k);}
-  if($h("hkDet").open)hkDetail();}
+  if($h("hkDet").open)hkDetail();hkTick();}
 // 行が動いたことが見えるように：残る行は新しい場所へすべり、新しい行は薄く出る
 function hkFlip(mutate){
   if(calm()||X2.tab!=="hk"){mutate();return;}
@@ -2842,8 +2856,8 @@ const hkDo={
     closeSheet($h("hkDet"));hkToast("完了にしました",()=>{const x=X2.hk[id];if(x)delete x.e;});},
   back(id){const h=X2.hk[id];if(h)hkWrite(()=>{delete h.e;});},
   edit(id){hkEdit(id);},
-  del(id,b){if(!b.classList.contains("armed")){b.classList.add("armed");b.textContent="もう一度で削除";setTimeout(()=>{b.classList.remove("armed");b.textContent="削除";},4000);return;}
-    const h=X2.hk[id];if(!h||!hkWrite(()=>{delete X2.hk[id];}))return;
+  del(id,b){const h=X2.hk[id];if(!h||!hkLeft(h.b.t)){renderHk();return;}
+    if(!hkArm(b)||!hkWrite(()=>{delete X2.hk[id];}))return;
     logEvt("hkdel","",`${h.b.r?h.b.r+" ":""}${h.b.x}`.replace(/\s+/g," ").slice(0,120));
     closeSheet($h("hkDet"));hkToast("削除しました",()=>{X2.hk[id]=h;});const ph=phOf(h).map(p=>p.id);if(ph.length)setTimeout(()=>{const u=phUsed();phDrop(ph.filter(x=>!u.has(x)));},6500);}};
 $h("p-hk").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)hkDo[b.dataset.go](b.closest(".hki").dataset.id,b);});
@@ -2929,7 +2943,7 @@ async function phSend(now){
   if(net)phT=setTimeout(phSend,30000);else if(!phRule&&phQ().some(x=>x[0]==="-"||used.has(x.slice(1))))phT=setTimeout(phSend,500); // 送っている間に増えた分
   phNote();}
 // 安全ルールがまだ：引継の上に出しておく。写真を付けた直後の1回だけ、すぐ手順を開く
-function phNote(){$h("phNote").hidden=!phRule;if(phRule&&phAsk&&X2.tab==="hk"&&!document.querySelector("dialog[open]")){phAsk=false;phSetup();}}
+function phNote(){$h("phNote").hidden=!phRule;$h("phNote").querySelector("button").hidden=LITE;if(phRule&&phAsk&&!LITE&&X2.tab==="hk"&&!document.querySelector("dialog[open]")){phAsk=false;phSetup();}}
 function phSetup(){$h("phErr").hidden=true;openSheet($h("phDlg"));}
 // 拡張機能の sync.js の rules と同じ文。変えるときは両方
 const fbRules=code=>{const ok=`$code === '${code}'`;return JSON.stringify({rules:{s:{$code:{".read":ok,d:{$sec:{$key:{".write":ok}}},
@@ -2955,20 +2969,21 @@ async function phSweep(){ // 1日1回
 
 // 大きく見る：件の写真を全部横に並べる（スワイプはブラウザの横スクロール）
 let phL=[],phHk="";
+const phT0=p=>Math.max(p.t,parseInt(p.id.slice(1,10),36)||0); // 後から付けた写真は撮った時刻、下書きのあとに書きこんだものは書きこんだ時刻
 const phI=()=>{const s=$h("phSt");return Math.max(0,Math.min(phL.length-1,Math.round(s.scrollLeft/(s.clientWidth||1))));};
 function phView(hid,id){const h=X2.hk[hid];if(!h)return;phHk=hid;phL=phOf(h);const s=$h("phSt");s.textContent="";
   for(const p of phL){const d=document.createElement("div"),im=document.createElement("img");im.alt=`${hkAt(p.t)} ${hkBy(p.w)}の写真`;if(phMem.has(p.id+"/s"))im.src=phMem.get(p.id+"/s");d.append(im);s.append(d);
     phLoad(p.id,"f").catch(()=>"").then(x=>{if(x)im.src=x;else if(!im.src){d.textContent="まだ届いていません";}});}
   openSheet($h("phV"));s.scrollLeft=Math.max(0,phL.findIndex(p=>p.id===id))*s.clientWidth;phBar();}
 function phBar(){const i=phI(),p=phL[i],b=$h("phDel");if(!p)return;$h("phCap").textContent=`${hkAt(p.t)}　${hkBy(p.w)}`;$h("phNo").textContent=phL.length>1?`${i+1} / ${phL.length}`:"";
-  $h("phPrev").disabled=!i;$h("phNext").disabled=i===phL.length-1;$h("phPrev").hidden=$h("phNext").hidden=phL.length<2;if(b._id!==p.id){b._id=p.id;b.classList.remove("armed");b.textContent="削除";}}
+  $h("phPrev").disabled=!i;$h("phNext").disabled=i===phL.length-1;$h("phPrev").hidden=$h("phNext").hidden=phL.length<2;const t=phT0(p),n=hkLeft(t);b.hidden=!n;if(b._id!==p.id){b._id=p.id;clearTimeout(b._at);b.classList.remove("armed");b.innerHTML=n?`<span>削除</span>${hkCd(t)}`:"";}else if(!n)b.textContent="";hkTick();}
 $h("phSt").addEventListener("scroll",phBar,{passive:true});
 for(const [i,n] of [["phPrev",-1],["phNext",1]])$h(i).addEventListener("click",()=>{const s=$h("phSt");s.scrollTo({left:(phI()+n)*s.clientWidth,behavior:calm()?"auto":"smooth"});});
 $h("phV").addEventListener("keydown",e=>{const b={ArrowLeft:"phPrev",ArrowRight:"phNext"}[e.key];if(b){e.preventDefault();$h(b).click();}});
 $h("phX").addEventListener("click",()=>closeSheet($h("phV")));
 $h("phV").addEventListener("close",()=>{$h("phSt").textContent="";});
 $h("phDel").addEventListener("click",()=>{const b=$h("phDel"),p=phL[phI()],h=X2.hk[phHk];if(!p||!h)return;
-  if(!b.classList.contains("armed")){b.classList.add("armed");b.textContent="もう一度で削除";setTimeout(()=>{b.classList.remove("armed");b.textContent="削除";},4000);return;}
+  if(!hkLeft(phT0(p))){phBar();return;}if(!hkArm(b))return;
   const cut=o=>{const n={...o},l=phIds(o.ph).filter(x=>x!==p.id);if(l.length)n.ph=l;else delete n.ph;return n;};
   if(!hkWrite(()=>{if(!p.c)h.b=cut(h.b);else if(h.c[p.c]){const n=cut(h.c[p.c]);if(n.x||n.ph)h.c[p.c]=n;else delete h.c[p.c];}}))return;
   logEvt("hkdel","",`写真（${h.b.x.replace(/\s+/g," ").slice(0,60)}）`);phDrop([p.id]);
@@ -3011,7 +3026,7 @@ function hkDetail(){
   $h("hkDetH").textContent=h.e?"記録":hkWait(h)?"予定":"いま";
   setHtml($h("hkDetB"),`<div class="hkm">${hkMeta(h)}<span>${hkAt(b.t)}　${esc(hkBy(b.w))}</span>${b.u?`<span>${hkAt(b.u)} に直した</span>`:""}</div><div class="hkx">${esc(b.x)}</div>${phBtns(b.ph)}`+
     `<ol class="hkh">${hkCs(h).map(c=>`<li><small>${hkAt(c.t)}　${esc(hkBy(c.w))}</small>${esc(c.x)}${phBtns(c.ph)}</li>`).join("")}${h.e?`<li class="end"><small>${hkAt(h.e.t)}</small>完了</li>`:""}</ol>`);
-  if(!$h("hkDetA").querySelector(".armed"))setHtml($h("hkDetA"),(h.e?act("back","完了を取り消す"):act("done","完了"))+act("edit","内容を直す")+act("del","削除"));}
+  if(!$h("hkDetA").querySelector(".armed"))setHtml($h("hkDetA"),(h.e?act("back","完了を取り消す"):act("done","完了"))+act("edit","内容を直す")+hkDelB(h));hkTick();}
 $h("hkDetB").addEventListener("click",e=>{const b=e.target.closest("[data-ph]");if(b)phView(hkCur,b.dataset.ph);});
 $h("hkDetA").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)hkDo[b.dataset.go](hkCur,b);});
 $h("hkCf").addEventListener("input",e=>{if(e.target.id!=="hkCn")return;const v=$h("hkCn").value;hkKeep("n"+hkCur,v);if(v.trim())hkErr("hkCne","hkCn");});
@@ -3504,8 +3519,9 @@ function applyTms(t){
     pill(14,16,170,"なし",1)+ar(200,36,34)+box(250,8,276,58)+tx(266,44,"12日目",16,B+' fill="var(--sub)"')+tx(330,44,"配達は裏口へ",18,B)+
     `<path d="M14 82h512" stroke="#ccc"/>`+pill(14,120,170,"12/29",1)+ar(200,140,34)+box(250,98,276,34,"none")+tx(266,121,"予定 1件",16,B+' fill="var(--sub)"')+`<path d="M388 136v16m-6-6l6 7 6-7" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+tx(404,152,"12/29 になると",15,B)+box(250,160,276,38)+chip(260,166,48,"今日","var(--accent-bg)","var(--accent)")+tx(320,186,"部品が届く",18,B))+
    H(3,"続きは追記、終わったら完了")+svg(100,"内容を押すと追記できる。完了を押すと記録に移る。記録は言葉、部屋番号、日付でさがせる",box(14,16,130,64)+tx(79,54,"内容を押す",17,MB)+hand(124,62)+ar(160,48,30)+pill(204,28,90,"追記")+pill(304,28,90,"完了")+hand(380,56)+ar(412,48,30)+box(456,16,74,64)+tx(493,54,"記録",18,MB))+
-   H(4,"写真を付ける")+svg(104,"新しく書くときか追記のときに、写真を撮るを押す。写真を押すと大きく見られる",pill(14,30,130,"写真を撮る")+hand(126,58)+ar(166,50,30)+`<rect x="214" y="18" width="66" height="66" rx="8" fill="var(--gray)" stroke="#a9a69f"/><path d="M220 76l18-22 12 13 9-9 15 18z" fill="#a9a69f"/><circle cx="262" cy="36" r="6" fill="#a9a69f"/>`+hand(268,66)+ar(306,50,30)+box(356,8,170,88)+`<path d="M366 88l44-50 30 33 22-22 54 39z" fill="#a9a69f"/><circle cx="490" cy="28" r="9" fill="#a9a69f"/>`)+
-   H(5,"お客様の名前は書かない・写さない")+svg(84,"お客様の名前は書かず、部屋番号で書く。名前やパスポートの写真も付けない",tx(20,50,"山田様　忘れ物",19,B+' fill="var(--sub)"')+`<path d="M14 60L160 28" stroke="var(--danger)" stroke-width="4" stroke-linecap="round"/>`+ar(190,43,40)+box(256,14,240,58)+tx(376,50,"302　忘れ物",20,MB));
+   H(4,"まちがえたら1分以内に削除")+svg(84,"書きこんでから1分は削除できる。時間が過ぎると削除ボタンはなくなる",pill(14,22,150,"削除 0:45")+hand(140,50)+ar(190,42,40)+tx(300,49,"1分たつと",17,B+' text-anchor="middle"')+ar(362,42,30)+pill(420,22,90,"完了"))+
+   H(5,"写真を付ける")+svg(104,"新しく書くときか追記のときに、写真を撮るを押す。写真を押すと大きく見られる",pill(14,30,130,"写真を撮る")+hand(126,58)+ar(166,50,30)+`<rect x="214" y="18" width="66" height="66" rx="8" fill="var(--gray)" stroke="#a9a69f"/><path d="M220 76l18-22 12 13 9-9 15 18z" fill="#a9a69f"/><circle cx="262" cy="36" r="6" fill="#a9a69f"/>`+hand(268,66)+ar(306,50,30)+box(356,8,170,88)+`<path d="M366 88l44-50 30 33 22-22 54 39z" fill="#a9a69f"/><circle cx="490" cy="28" r="9" fill="#a9a69f"/>`)+
+   H(6,"お客様の名前は書かない・写さない")+svg(84,"お客様の名前は書かず、部屋番号で書く。名前やパスポートの写真も付けない",tx(20,50,"山田様　忘れ物",19,B+' fill="var(--sub)"')+`<path d="M14 60L160 28" stroke="var(--danger)" stroke-width="4" stroke-linecap="round"/>`+ar(190,43,40)+box(256,14,240,58)+tx(376,50,"302　忘れ物",20,MB));
   const cbox=(x,y,on)=>`<rect x="${x}" y="${y}" width="26" height="26" rx="6" fill="${on?"var(--accent)":"#fff"}" stroke="${on?"var(--accent)":"#a9a69f"}" stroke-width="2"/>`+(on?`<path d="M${x+6} ${y+14}l5 5 9-11" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`:"");
   HELP.ck=
    H(1,"終わったら押す")+svg(84,"行を押すと印がつき、時刻が残る。もう一度押すと外れる",box(10,12,214,58)+cbox(24,28,0)+tx(64,48,"ロビーの掃除",18,B)+hand(196,48)+ar(238,42,34)+box(286,12,244,58)+cbox(300,28,1)+tx(340,48,"ロビーの掃除",18,B+' fill="var(--sub)"')+tx(518,47,"9:12",16,'text-anchor="end" fill="#66635E"'))+
