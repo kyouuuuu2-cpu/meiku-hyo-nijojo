@@ -114,8 +114,8 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .stf,.stf-g{background:var(--paper);box-shadow:var(--ring);border-radius:12px;padding:14px}
 .stf .top{display:flex;gap:6px;align-items:center;margin-bottom:8px}
 .stf .kn{flex:none;width:26px;height:26px;border-radius:13px;color:#fff;font-size:var(--fs);font-weight:700;display:grid;place-items:center}
-.stf input{font:inherit;font-size:max(16px,var(--fs));font-weight:700;border:1px solid transparent;border-radius:8px;padding:5px 6px;flex:1;min-width:0;color:var(--ink);background:transparent;transition:border-color var(--t-fb),background-color var(--t-fb)}
-.stf input:hover{border-color:var(--line)} .stf input:focus{border-color:var(--accent);background:var(--paper)}
+.stf .nm{font:inherit;font-size:max(16px,var(--fs));font-weight:700;border:1px solid transparent;border-radius:8px;padding:5px 6px;flex:1;min-width:0;color:var(--ink);background:transparent;transition:border-color var(--t-fb),background-color var(--t-fb)}
+.stf .nm:hover,.stf select.nm{border-color:var(--line)} .stf .nm:focus{border-color:var(--accent);background:var(--paper)}
 .stf .chips{display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .stf .chips span{font-size:var(--fs);font-weight:700;color:#fff;border-radius:6px;padding:4px 9px;font-variant-numeric:tabular-nums}
 .stf .chips small{font-size:var(--fs-s);margin-left:2px}
@@ -644,7 +644,7 @@ table.om .sh{display:none}
 }
 /* 指で使う端末（iPad・スマホ）：押すところは 44px。入力欄は 16px（小さいと iPhone が画面を拡大する） */
 @media (pointer:coarse){
-  .stf input{min-height:44px}
+  .stf .nm{min-height:44px}
   .stf .del{min-height:44px;min-width:52px}
   .stf .cpr button{width:44px;height:44px}
   .mg{grid-template-columns:32px repeat(6,minmax(0,1fr));gap:3px}
@@ -1291,14 +1291,22 @@ function staffStat(k){
     for(const x in LINEN[t])r.ln[x]+=LINEN[t][x];}
   return r;
 }
+// 名前：店舗スタッフにメイクがいれば選ぶだけ（その日のメイクが先）。まだ1人もいなければ今までどおり打つ。ほかの表で選んだ人は押せない
+function staffName(d,i){
+  const sh=sheets[i],l=[...new Set(stfOf("m").map(([,s])=>s.n))],tag=l.length?"SELECT":"INPUT";let el=d.querySelector(".nm");
+  if(el.tagName!==tag||!el.hasAttribute("aria-label")){const n=document.createElement(tag);n.className="nm";n.setAttribute("aria-label",`${i+1}の名前`);if(!l.length){n.maxLength=12;n.autocomplete="off";}el.replaceWith(n);el=n;}
+  if(l.length){const df="スタッフ"+(i+1),day=new Set(dsOf(dateVal).map(x=>x[1])),used=new Set(sheets.filter(x=>x!==sh).map(x=>x.name)),
+      op=n=>`<option value="${esc(n)}"${used.has(n)&&n!==sh.name?" disabled":""}>${esc(n)}</option>`,a=l.filter(n=>day.has(n)),b=l.filter(n=>!day.has(n)),g=(t,x)=>x.length?`<optgroup label="${t}">${x.map(op).join("")}</optgroup>`:"";
+    setHtml(el,[...new Set([df,...(l.includes(sh.name)?[]:[sh.name])])].map(op).join("")+(a.length?g("この日のメイク",a)+g("ほかのメイク",b):b.map(op).join("")));}
+  if(el.value!==sh.name)el.value=sh.name;}
 function buildStaffs(){
   const w=document.getElementById("staffs");w.innerHTML="";
   sheets.forEach((sh,i)=>{const k=i+1;
     const d=document.createElement("div");d.className="stf";d._sh=sh;
-    d.innerHTML=`<div class="top"><span class="kn" style="background:${SHEETC[i]}">${k}</span><input maxlength="12" aria-label="名前"><button class="del" type="button">削除</button><button class="tog" type="button" aria-expanded="false" aria-controls="ed${k}">変更</button></div><div class="chips"></div><div class="ed" id="ed${k}"><div class="mg"></div><div class="cpr">印刷 <button class="cm" type="button" aria-label="減らす">−</button><b class="cv"></b>枚 <button class="cpp" type="button" aria-label="増やす">＋</button></div></div><div class="sum"></div>`;
+    d.innerHTML=`<div class="top"><span class="kn" style="background:${SHEETC[i]}">${k}</span><input class="nm"><button class="del" type="button">削除</button><button class="tog" type="button" aria-expanded="false" aria-controls="ed${k}">変更</button></div><div class="chips"></div><div class="ed" id="ed${k}"><div class="mg"></div><div class="cpr">印刷 <button class="cm" type="button" aria-label="減らす">−</button><b class="cv"></b>枚 <button class="cpp" type="button" aria-label="増やす">＋</button></div></div><div class="sum"></div>`;
     d.querySelector(".tog").addEventListener("click",()=>{if(OPEN.has(sh))OPEN.delete(sh);else OPEN.add(sh);staffFold(d,true);});staffFold(d);
-    const inp=d.querySelector("input");inp.value=sh.name;
-    inp.addEventListener("input",()=>{sh.name=inp.value;save();renderPrint();});
+    staffName(d,i);
+    d.addEventListener("input",e=>{if(!e.target.matches(".nm"))return;sh.name=e.target.value;save();renderStaffs();renderPrint();});
     d.querySelector(".cm").addEventListener("click",()=>{const v=cpOf(sh);if(v>0){sh.cp=v-1;save();render();}});
     d.querySelector(".cpp").addEventListener("click",()=>{if(cpTotal()>=6)return;sh.cp=cpOf(sh)+1;save();render();});
     const del=d.querySelector(".del");let t=null;
@@ -1377,6 +1385,7 @@ function renderStaffs(){
       const h=no+(cl&&state[no]==="sc"?"<small>連</small>":"");if(b._h!==h)b.innerHTML=b._h=h;});
     const st=staffStat(k);
     d.querySelector(".sum").innerHTML=`<b>${st.rooms}室・${st.beds} Bed</b>　`+FLOOR_SCREEN.filter(f=>st.fb[f]).map(f=>`${f} ${st.fb[f]}`).join("・")+(st.rooms&&cpOf(sheets[i])!==1?`<span class="cps">　印刷 ${cpOf(sheets[i])}枚</span>`:"");
+    staffName(d,i);
     const ch=FLOOR_SCREEN.flatMap(f=>OR[f].filter(e=>e&&isClean(e[0])&&assign[e[0]]===k).map(e=>e[0]).sort()).map(no=>`<span style="background:${SHEETC[i]}">${no}${state[no]==="sc"?"<small>連</small>":""}</span>`).join("");
     const cb=d.querySelector(".chips");if(cb._h!==ch)cb.innerHTML=cb._h=ch;
   });
@@ -3228,7 +3237,7 @@ function dsTap(e,d){
   if(e.target.closest("[data-stf]")){showTab("stf");return;}
   const b=e.target.closest("[data-ds]");if(!b||fRO(d)||!lsOk())return;const id=b.dataset.ds;
   dsPut(d,id,(X2.dst[d]||{})[id]?"":(X2.stf[id]||{}).n||b.textContent);
-  saveX();drawTab(X2.tab);}
+  saveX();drawTab(X2.tab);renderStaffs();}
 fov.addEventListener("click",e=>dsTap(e,selDay));
 
 function renderStf(){for(const sec of $h("tsW").children){const l=stfOf(sec.dataset.r);
@@ -3243,7 +3252,7 @@ function tsFlip(mutate){
     if(!a||Math.abs(a.left-b.left)>1)e.animate([{opacity:0},{opacity:1}],{duration:T_OUT,easing:EUI});
     else if(Math.abs(dy)>=1)e.animate([{transform:`translateY(${dy}px)`},{transform:"none"}],{duration:T_IN,easing:EUI});}}
 // 書きこみは必ずここを通す（hkWrite と同じ）
-function tsWrite(fn){if(!lsOk())return false;tsFlip(()=>{fn();saveX();renderStf();});return true;}
+function tsWrite(fn){if(!lsOk())return false;tsFlip(()=>{fn();saveX();renderStf();});renderStaffs();return true;}
 const tsNorm=v=>v.replace(/\s+/g," ").trim();
 const tsBad=(n,r,me)=>!n?"名前を入れてください":stfOf(r).some(([id,s])=>id!==me&&s.n===n)?`「${n}」はもう${TS_R[r]}にいます`:"";
 const tsErr=(p,i,t)=>{p.textContent=t;p.hidden=!t;if(t)i.setAttribute("aria-invalid","true");else i.removeAttribute("aria-invalid");};
@@ -3268,7 +3277,7 @@ $h("tsDel").addEventListener("click",()=>{const id=tsId,s=X2.stf[id];if(!s){clos
   const ds=tsDays(id,addD(bizToday(),1));
   if(!tsWrite(()=>{delete X2.stf[id];for(const d of ds)dsPut(d,id,"");}))return;
   logEvt("stfdel","",`${TS_R[s.r]} ${s.n}`);closeSheet($h("tsDlg"));
-  hkToast(`${s.n}を削除しました`,()=>{X2.stf[id]=s;for(const d of ds)dsPut(d,id,s.n);if(X2.tab==="stf")renderStf();});});
+  hkToast(`${s.n}を削除しました`,()=>{X2.stf[id]=s;for(const d of ds)dsPut(d,id,s.n);renderStaffs();if(X2.tab==="stf")renderStf();});});
 
 const hadX=loadX();
 ckPrune();
@@ -3512,7 +3521,7 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.33";
+const APP_VER="1.34";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
