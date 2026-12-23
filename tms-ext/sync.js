@@ -16,12 +16,13 @@ const Sync = (() => {
     },
     link: (fb) => `${PAGE}#join=${fb.db}/${fb.code}`,
     // Firebase の「ルール」に貼るもの。コードを知っている端末だけが読み書きできる。
-    // log（操作ログ用、まだ使わない）は足すだけで、書きかえられない。消せるのは90日より前の分だけ
+    // log（操作ログ用、まだ使わない）は足すだけで、書きかえられない。消せるのは90日より前の分だけ。p は引継の写真（ページの fbRules と同じ文。変えるときは両方）
     rules(code) {
       const ok = `$code === '${code}'`;
       return JSON.stringify({ rules: { s: { $code: { ".read": ok,
         d: { $sec: { $key: { ".write": ok } } },
-        log: { $id: { ".write": `${ok} && (!data.exists() || (!newData.exists() && data.child('t').val() < now - 7776000000))`, ".validate": "newData.child('t').val() === now" } } } } } }, null, 2);
+        log: { $id: { ".write": `${ok} && (!data.exists() || (!newData.exists() && data.child('t').val() < now - 7776000000))`, ".validate": "newData.child('t').val() === now" } },
+        p: { $id: { ".write": ok, ".validate": "newData.child('f').isString() && newData.child('f').val().length < 3000000" } } } } } }, null, 2);
     },
     async test(fb) { // "ok" / "bad"（ルールがまだ・コード違い） / "net"
       try {
