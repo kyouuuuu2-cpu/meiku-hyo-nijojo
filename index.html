@@ -360,7 +360,7 @@ table.lt td.z{color:#c3c8c5}
 .cal .dy .fc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 9px;align-content:start;font-size:var(--fs-f);font-weight:800;line-height:1.25;color:var(--sc-ink)}
 .cal .dy .fc i{font-style:normal}
 .cal .dy.past{background:none;border-color:#e4e1db} .cal .dy.past b{color:var(--sub);font-weight:500} .cal .dy.past.has{background:#e6eef4;border-color:#c5d6e3}
-.cal .dy.today b,.ocal .od.today i{background:var(--ink);color:#fff;border-radius:6px;padding:0 6px;margin-left:-3px}
+.cal .dy.today b,.ocal .od.today>i{background:var(--ink);color:#fff;border-radius:6px;padding:0 6px;margin-left:-3px}
 .cal .dy:hover{border-color:var(--sub)}
 body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset:1px}
 /* これからの連泊清掃：日付順 */
@@ -420,11 +420,24 @@ body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset
 .omhd .obig{margin-left:auto} .omhd .otyp{flex-basis:100%}
 .omhd .otyp{margin:0}
 .calhd button{touch-action:manipulation}
-.ocal .od{min-height:62px;border:1px solid var(--line);border-radius:8px;padding:5px 7px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
-.ocal .od i{font-style:normal;font-size:var(--fs-s);line-height:20px;color:var(--sub);align-self:flex-start}
+.ocal .od{appearance:none;font:inherit;text-align:left;color:var(--ink);background:var(--paper);cursor:pointer;min-height:62px;border:1px solid var(--line);border-radius:8px;padding:5px 7px;display:flex;flex-direction:column;min-width:0}
+.ocal .od>i{font-style:normal;font-size:var(--fs-s);line-height:20px;color:var(--sub);align-self:flex-start}
 .ocal .od b{font-size:var(--fs-t);text-align:right;line-height:1.2;font-variant-numeric:tabular-nums}
 .ocal .od.no b{color:var(--sub);font-weight:400}
 .ocal .od.fut{background:none;border-style:dashed}
+.ocal .od:hover{border-color:var(--sub)} body:has(#ods[open]) .ocal .od.sel{outline:3px solid var(--accent);outline-offset:1px}
+/* その日のメイクの名前：カレンダーのマスの一番下と、1日ごとの棒の下 */
+.ms{position:relative;display:flex;flex-wrap:wrap;gap:0 6px;min-width:0;font-size:var(--fs-s);font-weight:600;line-height:1.35;color:var(--ink)} .ms i{font-style:normal;overflow-wrap:anywhere;min-width:0}
+.cal .dy .ms{grid-column:1/-1;align-self:end} .ocal .od .ms{margin-top:3px} .cal .past .ms{color:var(--sub)}
+table.om .bc .ms{white-space:normal;margin-top:3px;text-align:left}
+.odb{appearance:none;font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;white-space:nowrap} table.om tbody tr{cursor:pointer} @media (hover:hover){table.om tbody tr:hover td{background:var(--bg)}}
+/* メイクを選ぶところ（日付を押したときの小窓の中） */
+.dsp{margin:4px 0 14px} .dsp h4{margin:0 0 6px;font-size:var(--fs)} .dsp h4 span{margin-left:8px;color:var(--sub);font-weight:500;font-variant-numeric:tabular-nums}
+.dsb{display:flex;flex-wrap:wrap;gap:6px}
+.dsb button{font:inherit;font-size:var(--fs);min-width:64px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+.dsb button[aria-pressed=true]{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:700}
+.dsb span{font-size:var(--fs);font-weight:700;padding:6px 12px;border-radius:8px;background:var(--gray)}
+#ods .fbox{padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px))} #ods .otyp{margin:0 0 14px} #ods .dsp{margin-bottom:0}
 .box h3 .outttl{font-variant-numeric:tabular-nums}
 table.om{font-size:var(--fs)}
 table.om th,table.om td{padding:4px 6px;border-bottom:0}
@@ -473,7 +486,7 @@ table.om .sh{display:none}
 .hkq{display:flex;gap:8px;margin:4px 0 10px} .hkq input{min-width:0;min-height:44px;font:inherit;font-size:max(16px,var(--fs));padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)} .hkq input[type=search]{flex:1 1 0} .hkq input[type=date]{flex:0 1 150px}
 /* 小窓：書く・くわしく・名前 */
 .hkd label.t,.hkd .t{display:block;font-size:var(--fs);font-weight:700;margin:14px 0 6px}
-.hkd textarea,.hkd input[type=date],.hkd input[type=text]{width:100%;min-width:0;min-height:44px;font:inherit;font-size:max(16px,var(--fs));line-height:1.6;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.hkd textarea,.hkd input[type=date],.hkd input[type=text],#hkFn,#hkCn{width:100%;min-width:0;min-height:44px;font:inherit;font-size:max(16px,var(--fs));line-height:1.6;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
 .hkd textarea{display:block;height:auto;min-height:5em;max-height:38dvh;field-sizing:content;resize:vertical} .hkd textarea.s{min-height:3.4em}
 .hkd [aria-invalid=true]{border-color:var(--danger)} .hkd .err{margin:6px 0 0!important}
 .hkd fieldset{border:0;margin:16px 0 0;padding:0;min-width:0}
@@ -511,6 +524,15 @@ table.om .sh{display:none}
 .hktoast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:20;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100% - 24px);padding:6px 8px 6px 18px;border-radius:12px;background:var(--ink);color:#fff;font-size:var(--fs);box-shadow:0 4px 18px rgba(0,0,0,.22)}
 .hktoast button{font:inherit;font-weight:700;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:none;color:#f0c9a8;cursor:pointer;white-space:nowrap}
 @media print{.hktoast{display:none!important}}
+/* ---------- 店舗スタッフ ---------- */
+.tsw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start;max-width:900px} @media (min-width:700px){.tsw{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tsw h3 .c{margin-left:8px;color:var(--sub);font-weight:500;font-variant-numeric:tabular-nums}
+.tsl{list-style:none;margin:0;padding:0} .tsl li{border-bottom:1px solid #eceae6;background:var(--paper)}
+.tsl button{display:flex;align-items:center;width:100%;min-height:48px;padding:6px 2px;border:0;background:none;color:inherit;font:inherit;font-size:var(--fs);font-weight:600;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.tsl button::after{content:"";flex:none;width:7px;height:7px;margin:0 4px 0 auto;border:solid var(--sub);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.tsa{display:flex;gap:8px;margin-top:12px;background:var(--paper)} .tsa .hkb{flex:none;padding:0 20px}
+.tsa input{flex:1;min-width:0;min-height:44px;font:inherit;font-size:max(16px,var(--fs));padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)} .tsa input[aria-invalid=true]{border-color:var(--danger)}
+.tsw .err{margin:6px 0 0;font-size:var(--fs);color:var(--danger)}
 /* ---------- Check List ---------- */
 /* 紙のチェック表と同じ：1枚の紙に早番・中番・夜番。広い画面は横に3つ。直すときも同じ紙のまま、四角が消えて行を動かせるようになる */
 #p-ck,#ckForm,#ckM{--ckr:46px}
@@ -563,7 +585,7 @@ table.om .sh{display:none}
   body{padding-top:8px}
   nav.tabs{justify-content:space-between;gap:0 4px;margin-bottom:8px}
   nav.tabs .logo{width:28px;height:28px}
-  nav.tabs .tb{font-size:clamp(8.8px,2.85vw,13.5px)}
+  nav.tabs .tb{font-size:clamp(7.4px,2.44vw,13.5px)}
   html.lite nav.tabs{justify-content:flex-start;gap:0 clamp(14px,5vw,22px)}
   html.lite nav.tabs .tb{font-size:var(--fs)}
   nav.tabs .tmsw{flex:1 0 100%;margin-left:0;justify-content:flex-end;gap:4px 12px}
@@ -610,7 +632,7 @@ table.om .sh{display:none}
   .lnd{order:3;width:100%;flex-direction:column;gap:2px;padding:0}
   .oday{order:3;flex-basis:100%;padding:0} .orooms{gap:5px} .orooms span{padding:3px 7px}
   .omhd .calhd{gap:2px} .omhd .calhd b{min-width:6.4em;font-size:var(--fs)}
-  .ocal .od{min-height:52px;padding:3px 5px}
+  .ocal .od{min-height:52px;padding:3px}
   table.om .lg{display:none} table.om .sh{display:inline} table.om th,table.om td{padding:5px 3px} table.om td.d{width:4.6em}
   .staffhead #btnPrintSt{flex:1 1 100%;min-height:50px;font-size:var(--fs)}
   /* 連泊清掃記録：OUT数は日付の下に（日付と重ならない） */
@@ -810,6 +832,7 @@ table.om .sh{display:none}
   <button class="tb" type="button" role="tab" id="t-out" aria-controls="p-out" data-tab="out">OUT数</button>
   <button class="tb" type="button" role="tab" id="t-hk" aria-controls="p-hk" data-tab="hk">引継</button>
   <button class="tb" type="button" role="tab" id="t-ck" aria-controls="p-ck" data-tab="ck" lang="en">Check List</button>
+  <button class="tb" type="button" role="tab" id="t-stf" aria-controls="p-stf" data-tab="stf">店舗スタッフ</button>
   <button class="tb" type="button" role="tab" id="t-log" aria-controls="p-log" data-tab="log" lang="en">Log</button>
   <div class="tmsw"><button id="cloudSt" class="cst" type="button" aria-haspopup="dialog"></button><button type="button" id="btnDemo" hidden>見本データ</button><button type="button" class="tmsat" id="tmsAt" disabled></button><button id="btnTms" type="button"></button></div>
 </nav>
@@ -1023,6 +1046,7 @@ table.om .sh{display:none}
     <div class="box"><h3>1日ごと<span id="outTitle" class="outttl"></span></h3><table class="lt om" id="outTable"></table>
       <button type="button" class="act more" id="outMore">60日を全部見る</button></div>
   </div>
+  <dialog class="sht" id="ods" aria-labelledby="odsH"><div class="fbox" id="odsB"></div></dialog>
   <dialog class="sht" id="outPr" aria-labelledby="outPrH"><div class="fbox pwa prrange">
     <div class="fhd"><h3 id="outPrH">印刷する期間</h3><button type="button" class="x" id="outPrClose">閉じる</button></div>
     <div class="dr"><input type="date" id="outPrFrom" aria-label="印刷の開始日"><span>〜</span><input type="date" id="outPrTo" aria-label="印刷の終了日"></div>
@@ -1057,6 +1081,30 @@ table.om .sh{display:none}
     <label class="ckset" id="ckSet" hidden>日付が変わる時刻<select id="ckH"></select></label>
   </div>
   <div class="box ckw" id="ckW"></div>
+</div></div>
+
+<!-- 店舗スタッフ -->
+<div class="panel" id="p-stf" hidden><div class="pnl">
+  <div class="row"><h2>店舗スタッフ</h2>
+    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
+  <div class="tsw" id="tsW">
+    <section class="box" data-r="f" aria-label="フロント"><h3>フロント<span class="c"></span></h3><ul class="tsl"></ul>
+      <form class="tsa" data-k="add-f" novalidate><input type="text" maxlength="10" placeholder="名前" aria-label="フロントの名前" aria-describedby="tsEf" autocomplete="off" enterkeyhint="done"><button class="hkb sn">追加</button></form>
+      <p class="err" id="tsEf" role="alert" hidden></p></section>
+    <section class="box" data-r="m" aria-label="メイク"><h3>メイク<span class="c"></span></h3><ul class="tsl"></ul>
+      <form class="tsa" data-k="add-m" novalidate><input type="text" maxlength="10" placeholder="名前" aria-label="メイクの名前" aria-describedby="tsEm" autocomplete="off" enterkeyhint="done"><button class="hkb sn">追加</button></form>
+      <p class="err" id="tsEm" role="alert" hidden></p></section>
+  </div>
+  <dialog class="sht hkd" id="tsDlg" aria-labelledby="tsH"><div class="fbox pwa">
+    <div class="fhd"><h3 id="tsH">スタッフを直す</h3><button type="button" class="x" id="tsX">閉じる</button></div>
+    <form id="tsF" novalidate>
+      <label class="t" for="tsN">名前</label><input type="text" id="tsN" maxlength="10" autocomplete="off" required aria-describedby="tsE">
+      <p class="err" id="tsE" role="alert" hidden></p>
+      <fieldset><legend>仕事</legend><div class="seg"><label><input type="radio" name="r" value="f">フロント</label><label><input type="radio" name="r" value="m">メイク</label></div></fieldset>
+      <button class="act">保存する</button>
+      <button type="button" class="act sub" id="tsDel">削除</button>
+    </form>
+  </div></dialog>
 </div></div>
 
 <!-- ⑤ 操作ログ -->
@@ -1503,7 +1551,7 @@ const KEY2="makehyo-nijojo-ext-v1"+DK;
 //   dr   : {日付:{state, assign, sheets, auto, at}}  今日以降の連泊表（日付ごと。作業中の表）
 let tmsLog=[]; // 拡張機能の読み取り記録 [{t:時刻, s:"ok"|"login"|"fail", n:日数, a:1＝自動, re:1＝やり直し}]
 const tmsAtBtn=()=>{document.getElementById("tmsAt").disabled=!tmsLog.length;};
-let X2={tms:null,fullc:{},lin:{},lcf:{},hist:{},mk:{},dr:{},hk:{},hkn:{},ckt:{},ckd:{},ckc:{},tab:"make"};
+let X2={tms:null,fullc:{},lin:{},lcf:{},hist:{},mk:{},dr:{},hk:{},hkn:{},ckt:{},ckd:{},ckc:{},stf:{},dst:{},tab:"make"};
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const addD=(s,n)=>{const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return ymd(d);};
 const WD="日月火水木金土";
@@ -1592,8 +1640,8 @@ document.querySelectorAll(".logo").forEach(b=>b.addEventListener("click",()=>{
   location.reload();})); // 入力はそのつど保存しているので、読み込み直しても消えない
 // ふだん見えるのは連泊表と連泊清掃記録（v1.16）。ほかのタブ・同期の表示・データ更新のボタンは隠す
 document.documentElement.classList.toggle("lite",LITE);
-if(LITE){document.querySelector("nav.tabs .tmsw").hidden=true;for(const k of ["linen","out","hk","ck"])document.getElementById("t-"+k).hidden=true;}
-const TABS=LITE?["make","full"]:["make",...(HIDE_LINEN?[]:["linen"]),"full","out","hk","ck",...(DEMO?[]:["log"])]; // 見本データのときは記録がない
+if(LITE){document.querySelector("nav.tabs .tmsw").hidden=true;for(const k of ["linen","out","hk","ck","stf"])document.getElementById("t-"+k).hidden=true;}
+const TABS=LITE?["make","full"]:["make",...(HIDE_LINEN?[]:["linen"]),"full","out","hk","ck","stf",...(DEMO?[]:["log"])]; // 見本データのときは記録がない
 document.getElementById("t-log").hidden=!TABS.includes("log");
 const paneOf=k=>document.getElementById("p-"+k),tabOf=k=>document.getElementById("t-"+k);
 const bodyOf=k=>paneOf(k).firstElementChild; // 動かすのは中身だけ。ページ自体を動かすと、吸いつく位置（scroll-snap）までずれる
@@ -1608,7 +1656,7 @@ function markTab(k){ // 見出しの選択と、押せるページ
   for(const t of TABS)paneOf(t).inert=t!==k;}
 function layPanes(){ // X2.tab のページに合わせて並べる
   shown=X2.tab;
-  for(const t of ["make","linen","full","out","hk","ck","log"]){const p=paneOf(t);p.hidden=!TABS.includes(t);p.classList.toggle("off",t!==shown);bodyOf(t).style.transform="";}
+  for(const t of ["make","linen","full","out","hk","ck","stf","log"]){const p=paneOf(t);p.hidden=!TABS.includes(t);p.classList.toggle("off",t!==shown);bodyOf(t).style.transform="";}
   pager.style.setProperty("--pt",paneTop()+"px");
   const x=TABS.indexOf(shown)*pageW();if(Math.abs(pager.scrollLeft-x)>1)pager.scrollLeft=x;
   warmSoon();}
@@ -1616,7 +1664,7 @@ function toHead(y0){ // 下まで見ていたときは、次のタブの頭か�
   const t=paneTop();if(y0<=t)return;
   scrollTo(0,t);
   if(!calm())document.querySelector("nav.tabs").animate([{opacity:0},{opacity:1}],{duration:200});}
-function commitTab(){saveX();if(typeof fov!=="undefined")closeFov();renderTabs();logTab(X2.tab==="log");}
+function commitTab(){saveX();if(typeof fov!=="undefined"){closeFov();closeSheet(ods);}renderTabs();logTab(X2.tab==="log");}
 // タブを押したとき。先に中身を切り替えてから、見た目だけ動かす
 function showTab(k){
   if(!TABS.includes(k))k="make";
@@ -1679,7 +1727,8 @@ function drawTab(k){
   if(k==="full")renderFull();
   if(k==="out")renderOut();
   if(k==="hk")renderHk();
-  if(k==="ck")renderCk();}
+  if(k==="ck")renderCk();
+  if(k==="stf")renderStf();}
 function renderTabs(){
   const at=document.getElementById("tmsAt");
   if(X2.tms){const d=new Date(X2.tms.at);at.textContent=`最終取込 ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;}else at.textContent="";
@@ -2041,7 +2090,7 @@ function renderFull(){
     const n=(X2.fullc[s]||[]).length,v=dayView(s);
     nm+=n;
     h+=`<button type="button" class="dy${n?" has":""}${s<td?" past":""}${s===td?" today":""}" data-d="${s}"><b>${d}</b>`+
-      (v?`<span class="oc"><small>OUT</small>${v.n}</span>`:"")+(n?`<span class="fc" data-r="${n-2}">${X2.fullc[s].map(x=>`<i>${x}</i>`).join(" ")}</span>`:"")+`</button>`;}
+      (v?`<span class="oc"><small>OUT</small>${v.n}</span>`:"")+(n?`<span class="fc" data-r="${n-2}">${X2.fullc[s].map(x=>`<i>${x}</i>`).join(" ")}</span>`:"")+msHtml(s)+`</button>`;}
   const cal=document.getElementById("cal");setHtml(cal,h);
   cal.querySelectorAll(".dy").forEach(b=>b.classList.toggle("sel",b.dataset.d===selDay));rollTo(document.getElementById("calN"),nm);
   const up=Object.keys(X2.fullc).filter(k=>k>=td).sort();
@@ -2053,7 +2102,7 @@ function renderFday(){
   const d=selDay,ro=fRO(d),fs=new Set(X2.fullc[d]||[]),v=dayView(d),st=v?v.st:null,oset=new Set(v?v.o:[]);
   let h=`<div class="fhd"><h3>${mdw(d)}　連泊清掃 ${fs.size}室</h3>`+(ro?`<span class="rob">閲覧のみ</span>`:"")+
     `<button type="button" class="x" id="fClose">閉じる</button></div>`;
-  h+=`<div class="floors fgrid${ro?" ro":""}">`;
+  h+=dsHtml(d)+`<div class="floors fgrid${ro?" ro":""}">`;
   for(const f of FLOOR_SCREEN){
     h+=`<section class="floor"><h2>${f}</h2><div class="grid">`;
     for(const e of OR[f]){
@@ -2120,8 +2169,8 @@ function renderOutSum(){
   [...WD].forEach((w,i)=>{h+=`<div class="dw${i===0?" su":i===6?" sa":""}">${w}</div>`;});
   for(let i=new Date(y,m-1,1).getDay();i>0;i--)h+='<div class="ept"></div>';
   for(let d=1;d<=nd;d++){const k=ymd(new Date(y,m-1,d)),q=outsAny(k);if(q)l.push(q);else no++;
-    h+=`<div class="od${q?"":" no"}${k===td?" today":k>td?" fut":""}"><i>${d}</i><b>${q?q.n:"―"}</b></div>`;}
-  $("omTitle").textContent=`${y}年${m}月`;$("omCal").innerHTML=h;
+    h+=`<button type="button" class="od${q?"":" no"}${k===td?" today":k>td?" fut":" past"}${k===odsD?" sel":""}" data-d="${k}" aria-haspopup="dialog"><i>${d}</i><b>${q?q.n:"―"}</b>${msHtml(k)}</button>`;}
+  $("omTitle").textContent=`${y}年${m}月`;setHtml($("omCal"),h);
   outBig("omN",l.length?l.reduce((a,q)=>a+q.n,0):null);
   $("omT").textContent=l.length?outTypes(l)+(no?`　データなし ${no}日`:""):"データなし";
 }
@@ -2133,7 +2182,8 @@ function renderOut(){
   const sh=outAll?rows:rows.slice(0,OUT_FIRST);
   document.getElementById("outTitle").textContent=`${mdS(sh[0].d)}〜${mdS(sh[sh.length-1].d)}`;
   document.getElementById("outMore").textContent=outAll?"2週間だけ見る":"60日を全部見る";
-  tb.innerHTML=outList(sh,Math.max(1,...rows.map(outTotal)));
+  setHtml(tb,outList(sh,Math.max(1,...rows.map(outTotal))));
+  if(ods.open)renderOds();
 }
 // 画面の1日1行。はじめは2週間分。棒は 濃い色＝OUT、水色＝連泊清掃（OUTと重なる部屋は数えない）
 const OUT_FIRST=14;let outAll=false;
@@ -2144,10 +2194,17 @@ function outList(rows,max){
   const unk=rows.some(r=>r.o&&r.o.unk.length),two=(a,b)=>`<span class="lg">${a}</span><span class="sh">${b}</span>`; // 不明は、あるときだけ列を出す
   let h=`<thead><tr><th>日付</th><th class="tl" colspan="2">合計</th><th><i></i>OUT</th>${LN_ORDER.map(t=>`<th>${two(TNAME[t],TNAME[t][0])}</th>`).join("")}${unk?"<th>不明</th>":""}<th class="f"><i></i>${two("連泊清掃","連清")}</th></tr></thead><tbody>`;
   rows.forEach((r,i)=>{const w=wdOf(r.d),t=outTotal(r),n=r.o?r.o.n:0,c=(v,x)=>r.o?`<td class="${v?x||"":"z"}">${v}</td>`:`<td class="miss">―</td>`;
-    h+=`<tr class="${w===6?"we6":w===0?"we0":""}${w===1&&i?" mon":""}"><td class="d">${mdS(r.d)} <span class="w">${WD[w]}</span></td><td class="tot">${r.o||t?t:"―"}</td>`+
-      `<td class="bc">${t?`<div class="bar" style="--w:${(t/max).toFixed(3)}">${n?`<span style="--n:${n}"></span>`:""}${t-n?`<span class="f" style="--n:${t-n}"></span>`:""}</div>`:""}</td>`+
+    h+=`<tr class="${w===6?"we6":w===0?"we0":""}${w===1&&i?" mon":""}" data-d="${r.d}"><td class="d"><button type="button" class="odb" aria-haspopup="dialog">${mdS(r.d)} <span class="w">${WD[w]}</span></button></td><td class="tot">${r.o||t?t:"―"}</td>`+
+      `<td class="bc">${t?`<div class="bar" style="--w:${(t/max).toFixed(3)}">${n?`<span style="--n:${n}"></span>`:""}${t-n?`<span class="f" style="--n:${t-n}"></span>`:""}</div>`:""}${msHtml(r.d)}</td>`+
       c(n)+LN_ORDER.map(k=>c(r.o?r.o.by[k]:0)).join("")+(unk?c(r.o?r.o.unk.length:0,"unk"):"")+`<td class="${r.f?"":"z"}">${r.f}</td></tr>`;});
   return h+"</tbody>";}
+// 日付を押したとき：その日のOUTと、メイクを選ぶところ
+const ods=document.getElementById("ods");let odsD="";
+function renderOds(){const d=odsD,o=outsAny(d),f=(X2.fullc[d]||[]).length;
+  setHtml(document.getElementById("odsB"),`<div class="fhd"><h3 id="odsH">${mdw(d)}　OUT ${o?o.n+"室":"データなし"}</h3>${fRO(d)?'<span class="rob">閲覧のみ</span>':""}<button type="button" class="x" id="odsX">閉じる</button></div>`+
+    `<div class="otyp">${[o?outTypes([o]):"",f?`連泊清掃 ${f}`:""].filter(Boolean).join("　")}</div>`+dsHtml(d));}
+for(const id of ["omCal","outTable"])document.getElementById(id).addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;odsD=b.dataset.d;renderOut();renderOds();openSheet(ods);});
+ods.addEventListener("click",e=>{if(e.target.id==="odsX")closeSheet(ods);});
 // 1日1行の表。合計＝OUT＋連泊清掃（OUTの部屋と重なる連泊清掃は数えない）
 function outTotal(r){const os=new Set(r.o?r.o.rooms:[]);return (r.o?r.o.n:0)+(X2.fullc[r.d]||[]).filter(no=>!os.has(no)).length;}
 function outGrid(rows,hl,pr){
@@ -2216,6 +2273,7 @@ document.getElementById("btnPrintOut").addEventListener("click",()=>{if(!outPrRo
 //   d/tms/d/日付（JSON）・d/tms/at・d/tms/a60   TMSの一覧（拡張機能も書く）　　d/meta/v   いちばん新しいページの版
 //   d/hk/<id>/…・d/hkn/<人>   引継と担当の名前（形は「④ 引継」）
 //   d/ckt/<id>・d/ckd/<日付>/<id>・d/ckc/t   Check List の項目・印・日付が変わる時刻（形は「Check List」）
+//   d/stf/<id>・d/dst/<日付>/<id>   店舗スタッフと、その日のメイク（形は「店舗スタッフ」）
 //   p/<id>   引継の写真（d の外。見るときだけ読む）
 //   log/…   操作ログ（足すだけ）
 // ・マス1つ・欄1つを別々に送るので、2台で同時に別の部屋を変えても両方残る。同じマスなら後の方
@@ -2255,11 +2313,13 @@ function fbFlat(){const m=new Map();
   for(const id in X2.ckt)m.set("ckt/"+id,JSON.stringify(X2.ckt[id]));
   for(const d in X2.ckd)for(const id in X2.ckd[d])m.set(`ckd/${d}/${id}`,JSON.stringify(X2.ckd[d][id]));
   if(X2.ckc.t)m.set("ckc/t",X2.ckc.t);
+  for(const id in X2.stf)m.set("stf/"+id,JSON.stringify(X2.stf[id]));
+  for(const d in X2.dst)for(const id in X2.dst[d])m.set(`dst/${d}/${id}`,X2.dst[d][id]);
   if(X2.tms){for(const d in X2.tms.days){const x=X2.tms.days[d];if(x.ok)m.set("tms/d/"+d,JSON.stringify({at:x.at||0,rows:x.rows}));} // 拡張機能の fbUpload と同じ形
     if(X2.tms.at)m.set("tms/at",X2.tms.at);if(X2.tms.a60)m.set("tms/a60",X2.tms.a60);}
   return m;}
 function fbUnflat(m){ // 自分だけの表（nw）は残す
-  const n={dr:{},fullc:{},lin:{},lcf:{},hist:{},mk:{},hk:{},hkn:{},ckt:{},ckd:{},ckc:{}},t={days:{},at:0,a60:0};
+  const n={dr:{},fullc:{},lin:{},lcf:{},hist:{},mk:{},hk:{},hkn:{},ckt:{},ckd:{},ckc:{},stf:{},dst:{}},t={days:{},at:0,a60:0};
   const js=v=>{try{return JSON.parse(v);}catch(e){return null;}};
   for(const [p,v] of m){const [s,d,f,k]=p.split("/");
     if(s==="dr"){const x=n.dr[d]=n.dr[d]||{state:{},assign:{},sheets:[],auto:{}};
@@ -2276,6 +2336,8 @@ function fbUnflat(m){ // 自分だけの表（nw）は残す
     else if(s==="ckt"){const y=js(v);if(y&&typeof y.x==="string"&&[0,1,2].includes(y.s)&&Number.isFinite(y.o))n.ckt[d]=y;}
     else if(s==="ckd"){const y=js(v);if(y&&y.t)(n.ckd[d]=n.ckd[d]||{})[f]=y;}
     else if(s==="ckc"){if(d==="t")n.ckc.t=String(v);}
+    else if(s==="stf"){const y=js(v);if(y&&typeof y.n==="string"&&y.n&&(y.r==="f"||y.r==="m"))n.stf[d]=y;}
+    else if(s==="dst"){if(isYmd(d)&&f&&v)(n.dst[d]=n.dst[d]||{})[f]=String(v).slice(0,10);}
     else if(s==="tms"){if(d==="d"){const y=js(v);if(y&&Array.isArray(y.rows))t.days[f]={ok:true,at:y.at,rows:y.rows};}else t[d]=+v||0;}}
   for(const id in n.hk)if(!n.hk[id].b)delete n.hk[id]; // ほかの端末が削除した件に、行きちがいで届いた追記など
   for(const d in n.fullc){const a=new Set(n.fullc[d]);n.fullc[d]=ROOMS.map(r=>r[0]).filter(no=>a.has(no));}
@@ -2299,7 +2361,7 @@ function fbMerge(L){
   for(const [p,v] of L)if(p.startsWith("tms/")){const s=S.get(p);if(s!==undefined&&out.has(p))out.set(p,p.startsWith("tms/d/")?(atOf(s)>=atOf(v)?s:v):Math.max(s,v));} // TMSは新しく読んだ方
   out.srvHas=d=>S.has(`dr/${d}/t`);
   return out;}
-const FB_SECS=/^(dr|fullc|lin|lcf|hist|mk|tms|hk|hkn|ckt|ckd|ckc)\//;
+const FB_SECS=/^(dr|fullc|lin|lcf|hist|mk|tms|hk|hkn|ckt|ckd|ckc|stf|dst)\//;
 function fbDiff(L){const o={};
   for(const [p,v] of L)if(fbSrv.get(p)!==v)o[p]=v;
   for(const p of fbSrv.keys())if(FB_SECS.test(p)&&!L.has(p))o[p]=null;
@@ -2529,7 +2591,7 @@ function logBye(){if(!FB||!logBase)return;logCap("","now");logSend(true);}
 addEventListener("pagehide",logBye);
 
 // ---- 言葉にする
-const L_KIND={reset:"リセット",auto:"自動割当",clear:"割当クリア",del:"スタッフを削除",floor:"階をまとめて割当",tms:"TMSで上書き",print:"印刷",order:"発注書を印刷",undo:"取り消し",back:"この時点に戻した",join:"端末をつないだ",read:"TMSを読んだ",hkdel:"引継を削除",ckdel:"Check List の項目を削除"};
+const L_KIND={reset:"リセット",auto:"自動割当",clear:"割当クリア",del:"スタッフを削除",floor:"階をまとめて割当",tms:"TMSで上書き",print:"印刷",order:"発注書を印刷",undo:"取り消し",back:"この時点に戻した",join:"端末をつないだ",read:"TMSを読んだ",hkdel:"引継を削除",ckdel:"Check List の項目を削除",stfdel:"店舗スタッフを削除"};
 const LN_NAME=k=>([...Object.keys(X2.lcf).sort().reverse().flatMap(d=>X2.lcf[d].it),...LN_OLD].find(i=>i.k===k)||{nm:"消した品目"}).nm.replace(/　/g,"");
 const stName=v=>LABEL[v||""]||"連泊";
 // 変更 {道:[前,後]} → [{d, x:見出し, a:前, b:後}]。部屋の状態と連泊清掃は同じことなので1行にする
@@ -2698,6 +2760,13 @@ function hkNm0(){if(!hkPhone)return "";try{const v=localStorage.getItem(HKNM);if
 function hkNmSave(v){if(hkPhone)try{localStorage.setItem(HKNM,v);}catch(e){}}
 function hkNmList(){const m=new Map();for(const h of Object.values(X2.hk))for(const o of [h.b,...Object.values(h.c)]){const n=hkBy(o.w);if(n&&n!=="？")m.set(n,Math.max(m.get(n)||0,o.u||o.t));} // 前に書いた人を、新しい順に候補へ
   setHtml($h("hkNl"),[...m].sort((a,b)=>b[1]-a[1]).slice(0,20).map(([n])=>`<option value="${esc(n)}"></option>`).join(""));}
+// 名前の欄：店舗スタッフにフロントがいれば選ぶだけ。まだ1人もいなければ今までどおり打つ。was＝前に書いた件の名前（やめた人でも残す）
+function hkNmSet(i,v,was){const l=[...new Set(stfOf("f").map(([,s])=>s.n))],tag=l.length?"SELECT":"INPUT";let el=$h(i);
+  if(el.tagName!==tag){const n=document.createElement(tag);n.id=i;n.required=true;n.setAttribute("aria-describedby",i+"e");
+    if(!l.length){n.type="text";n.maxLength=10;n.autocomplete="off";n.setAttribute("list","hkNl");}el.replaceWith(n);el=n;}
+  if(l.length){if(was&&!l.includes(was))l.push(was);setHtml(el,`<option value="">選んでください</option>`+l.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join(""));if(!l.includes(v))v="";}
+  else hkNmList();
+  el.value=v||"";$h(i+"e").textContent=l.length?"名前を選んでください":"名前を入れてください";hkErr(i+"e",i);}
 function hkPrune(){const lim=Date.now()-HK_KEEP*864e5;let n=0;
   for(const id in X2.hk){const h=X2.hk[id];if(h.e&&Math.max(hkLast(h),h.e.t)<lim){delete X2.hk[id];n++;}}return n;}
 // 書きこみは必ずここを通す。ほかの窓が先に書いていたら false（ページが読み直される。書きかけは HKDR に残っている）
@@ -2914,8 +2983,8 @@ const hkDay=()=>{const d=$h("hkFd").value;$h("hkFt").classList.toggle("none",!d)
 function hkEdit(id){
   const h=id?X2.hk[id]:null;if(id&&!h)return;hkEid=id||"";
   const dr=hkDraft["f"+hkEid],v=dr&&(!h||dr.u===(h.b.u||0))?dr:h?{x:(h.b.r?h.b.r+" ":"")+h.b.x,d:h.b.d,n:hkBy(h.b.w)}:{};
-  $h("hkFx").value=v.x||"";$h("hkFd").value=v.d||"";$h("hkFn").value=v.n??hkNm0();hkNmList();hkDay();
-  hkErr("hkFe","hkFx");hkErr("hkFne","hkFn");phDraw();
+  $h("hkFx").value=v.x||"";$h("hkFd").value=v.d||"";hkNmSet("hkFn",v.n??hkNm0(),h&&hkBy(h.b.w));hkDay();
+  hkErr("hkFe","hkFx");phDraw();
   $h("hkFormH").textContent=h?"内容を直す":"新しく書く";$h("hkFs").textContent=h?"保存する":"書きこむ";
   openSheet($h("hkForm"));$h("hkFx").focus();}
 const hkFkeep=()=>{const x=$h("hkFx").value,h=X2.hk[hkEid];hkKeep("f"+hkEid,x.trim()||h?{x,d:$h("hkFd").value,n:$h("hkFn").value,u:h?h.b.u||0:0}:null);};
@@ -2935,7 +3004,7 @@ hkF.addEventListener("submit",e=>{e.preventDefault();const x=$h("hkFx").value.tr
 $h("hkNew").addEventListener("click",()=>hkEdit(""));
 
 // ---- くわしく（全文・追記など）
-function hkOpen(id){hkCur=id;$h("hkCx").value=hkDraft["c"+id]||"";$h("hkCn").value=hkDraft["n"+id]||hkNm0();hkNmList();hkErr("hkCne","hkCn");phDraw();hkDetail();openSheet($h("hkDet"));$h("hkDet").scrollTop=0;}
+function hkOpen(id){hkCur=id;$h("hkCx").value=hkDraft["c"+id]||"";hkNmSet("hkCn",hkDraft["n"+id]||hkNm0());phDraw();hkDetail();openSheet($h("hkDet"));$h("hkDet").scrollTop=0;}
 function hkDetail(){
   const h=X2.hk[hkCur],d=$h("hkDet");if(!h){closeSheet(d);return;}
   const b=h.b,act=(g,t)=>`<button type="button" class="hkb" data-go="${g}">${t}</button>`;
@@ -2945,12 +3014,12 @@ function hkDetail(){
   if(!$h("hkDetA").querySelector(".armed"))setHtml($h("hkDetA"),(h.e?act("back","完了を取り消す"):act("done","完了"))+act("edit","内容を直す")+act("del","削除"));}
 $h("hkDetB").addEventListener("click",e=>{const b=e.target.closest("[data-ph]");if(b)phView(hkCur,b.dataset.ph);});
 $h("hkDetA").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)hkDo[b.dataset.go](hkCur,b);});
-$h("hkCn").addEventListener("input",()=>{const v=$h("hkCn").value;hkKeep("n"+hkCur,v);if(v.trim())hkErr("hkCne","hkCn");});
+$h("hkCf").addEventListener("input",e=>{if(e.target.id!=="hkCn")return;const v=$h("hkCn").value;hkKeep("n"+hkCur,v);if(v.trim())hkErr("hkCne","hkCn");});
 $h("hkCx").addEventListener("input",()=>hkKeep("c"+hkCur,$h("hkCx").value));
 $h("hkCf").addEventListener("submit",e=>{e.preventDefault();const x=$h("hkCx").value.trim(),n=$h("hkCn").value.trim(),id=hkCur,ph=phPend("c"),h=X2.hk[id];if(!h)return;
   if(!x&&!ph.length){$h("hkCx").focus();return;}hkErr("hkCne","hkCn",!n);if(!n){$h("hkCn").focus();return;}
   if(!hkWrite(()=>{h.c[hkId()]={w:"="+n,t:Math.max(Date.now(),hkLast(h)+1),x,...(ph.length?{ph}:{})};}))return; // 端末の時計がずれていても、追記は最後に並ぶ
-  hkNmSave(n);for(const k of ["c","pc","n"])hkKeep(k+id,null);$h("hkCx").value="";$h("hkCn").value=hkNm0();phDraw();phAdd(ph);});
+  hkNmSave(n);for(const k of ["c","pc","n"])hkKeep(k+id,null);$h("hkCx").value="";hkNmSet("hkCn",hkNm0());phDraw();phAdd(ph);});
 
 for(const d of ["hkForm","hkDet"])$h(d).querySelector("[data-x]").addEventListener("click",()=>closeSheet($h(d)));
 for(const k in hkOpened)$h(k+"B").addEventListener("click",()=>{hkOpened[k]=!hkOpened[k];$h(k+"B").setAttribute("aria-expanded",hkOpened[k]);reveal($h(k+"W"),hkOpened[k]);});
@@ -3151,6 +3220,74 @@ function ckDrop(ok){const p=ckP,{li,ph}=p;p.st="drop";document.documentElement.s
 let ckTd="";const ckTick=()=>{const k=ckDay();if(k===ckTd||ckP)return;ckBack=0;ckTd=k;if(X2.tab==="ck")renderCk();}; // 開いたまま時刻を過ぎたら、新しい表にする
 setInterval(ckTick,20000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")ckTick();});
 
+// =====================================================================
+// 店舗スタッフ（v1.32、隠しているタブ）。足す・直す・削除するのはここだけ
+//   X2.stf[id] = {n:名前, r:"f"フロント|"m"メイク, t:足した時刻（並び順）}
+//     フロント＝引継の名前を選ぶときに出る（hkNmSet）。メイク＝連泊清掃記録・OUT数で日付を押すと選べる
+//   X2.dst[日付][id] = 名前。その日のメイク。名前も入れておくので、やめた人を削除しても過ぎた日には残る
+//   同期の道：d/stf/<id>・d/dst/<日付>/<id>。1人ずつ送るので、2台で同時に選んでも両方残る
+// ・前の日のメイクは見るだけ（連泊清掃と同じ fRO）
+// ・削除・仕事の変更をすると、明日からの予定から外す。名前を直すと、今日からの予定の名前も直す
+// =====================================================================
+const TS_R={f:"フロント",m:"メイク"};
+const stfOf=r=>Object.entries(X2.stf).filter(([,s])=>s.r===r).sort((a,b)=>a[1].t-b[1].t||(a[0]<b[0]?-1:1));
+const dsOf=d=>{const t=id=>(X2.stf[id]||{t:0}).t;return Object.entries(X2.dst[d]||{}).sort((a,b)=>t(a[0])-t(b[0])||(a[0]<b[0]?-1:1));};
+function msHtml(d){const l=dsOf(d);return l.length?`<span class="ms"><span class="vh">メイク </span>${l.map(([,n])=>`<i>${esc(n)}</i>`).join(" ")}</span>`:"";}
+// メイクを選ぶところ。1人も登録がなければ、隠しているときだけ「追加」への道を出す
+function dsHtml(d){const on=dsOf(d),ro=fRO(d),c=`<h4>メイク${on.length?`<span>${on.length}人</span>`:""}</h4>`;
+  if(ro)return on.length?`<div class="dsp">${c}<div class="dsb">${on.map(([,n])=>`<span>${esc(n)}</span>`).join("")}</div></div>`:"";
+  const l=stfOf("m").map(([id,s])=>[id,s.n]);for(const x of on)if(!l.some(y=>y[0]===x[0]))l.push(x);
+  if(!l.length)return LITE?"":`<div class="dsp">${c}<div class="dsb"><button type="button" data-stf>店舗スタッフに追加する</button></div></div>`;
+  const s=X2.dst[d]||{};
+  return `<div class="dsp" role="group" aria-label="メイク">${c}<div class="dsb">${l.map(([id,n])=>`<button type="button" data-ds="${id}" aria-pressed="${id in s}">${esc(n)}</button>`).join("")}</div></div>`;}
+function dsPut(d,id,n){const o={...X2.dst[d]};if(n)o[id]=n;else delete o[id];if(Object.keys(o).length)X2.dst[d]=o;else delete X2.dst[d];}
+function dsTap(e,d){
+  if(e.target.closest("[data-stf]")){showTab("stf");return;}
+  const b=e.target.closest("[data-ds]");if(!b||fRO(d)||!lsOk())return;const id=b.dataset.ds;
+  dsPut(d,id,(X2.dst[d]||{})[id]?"":(X2.stf[id]||{}).n||b.textContent);
+  drawn.out=false;saveX();drawTab(X2.tab);}
+fov.addEventListener("click",e=>dsTap(e,selDay));
+ods.addEventListener("click",e=>dsTap(e,odsD));
+
+function renderStf(){for(const sec of $h("tsW").children){const l=stfOf(sec.dataset.r);
+  sec.querySelector(".c").textContent=l.length?`${l.length}人`:"";
+  setHtml(sec.querySelector(".tsl"),l.map(([id,s])=>`<li data-k="${id}"><button type="button" aria-haspopup="dialog">${esc(s.n)}</button></li>`).join(""));}}
+function tsFlip(mutate){
+  if(calm()||X2.tab!=="stf"){mutate();return;}
+  const q=()=>[...$h("tsW").querySelectorAll("[data-k]")],old=new Map(q().map(e=>[e.dataset.k,e.getBoundingClientRect()]));
+  for(const e of q())for(const a of e.getAnimations())a.cancel();
+  mutate();
+  for(const [e,b] of q().map(e=>[e,e.getBoundingClientRect()])){const a=old.get(e.dataset.k),dy=a?a.top-b.top:0;
+    if(!a||Math.abs(a.left-b.left)>1)e.animate([{opacity:0},{opacity:1}],{duration:T_OUT,easing:EUI});
+    else if(Math.abs(dy)>=1)e.animate([{transform:`translateY(${dy}px)`},{transform:"none"}],{duration:T_IN,easing:EUI});}}
+// 書きこみは必ずここを通す（hkWrite と同じ）
+function tsWrite(fn){if(!lsOk())return false;tsFlip(()=>{fn();drawn.out=false;saveX();renderStf();});return true;}
+const tsNorm=v=>v.replace(/\s+/g," ").trim();
+const tsBad=(n,r,me)=>!n?"名前を入れてください":stfOf(r).some(([id,s])=>id!==me&&s.n===n)?`「${n}」はもう${TS_R[r]}にいます`:"";
+const tsErr=(p,i,t)=>{p.textContent=t;p.hidden=!t;if(t)i.setAttribute("aria-invalid","true");else i.removeAttribute("aria-invalid");};
+$h("tsW").addEventListener("submit",e=>{e.preventDefault();const f=e.target,i=f.querySelector("input"),r=f.parentElement.dataset.r,n=tsNorm(i.value),ng=tsBad(n,r,"");
+  tsErr($h("tsE"+r),i,ng);i.focus();if(ng)return; // 続けて何人も入れられるように、欄に残る
+  if(tsWrite(()=>{X2.stf["s"+logId()]={n,r,t:Date.now()};}))i.value="";});
+$h("tsW").addEventListener("input",e=>tsErr($h("tsE"+e.target.closest("[data-r]").dataset.r),e.target,""));
+let tsId="";
+$h("tsW").addEventListener("click",e=>{const b=e.target.closest(".tsl li");if(!b)return;const s=X2.stf[tsId=b.dataset.k];if(!s)return;
+  $h("tsN").value=s.n;$h("tsF").elements.r.value=s.r;tsErr($h("tsE"),$h("tsN"),"");openSheet($h("tsDlg"));});
+$h("tsX").addEventListener("click",()=>closeSheet($h("tsDlg")));
+$h("tsN").addEventListener("input",()=>tsErr($h("tsE"),$h("tsN"),""));
+const tsDays=(id,from)=>Object.keys(X2.dst).filter(d=>d>=from&&id in X2.dst[d]);
+$h("tsF").addEventListener("submit",e=>{e.preventDefault();const id=tsId,s=X2.stf[id],n=tsNorm($h("tsN").value),r=$h("tsF").elements.r.value;
+  if(!s){alert("ほかの端末で削除されました。");closeSheet($h("tsDlg"));return;}
+  const ng=tsBad(n,r,id);tsErr($h("tsE"),$h("tsN"),ng);if(ng){$h("tsN").focus();return;}
+  if(!tsWrite(()=>{X2.stf[id]={...s,n,r};const bt=bizToday();
+    if(r!=="m")for(const d of tsDays(id,addD(bt,1)))dsPut(d,id,"");
+    for(const d of tsDays(id,bt))dsPut(d,id,n);}))return;
+  closeSheet($h("tsDlg"));});
+$h("tsDel").addEventListener("click",()=>{const id=tsId,s=X2.stf[id];if(!s){closeSheet($h("tsDlg"));return;}
+  const ds=tsDays(id,addD(bizToday(),1));
+  if(!tsWrite(()=>{delete X2.stf[id];for(const d of ds)dsPut(d,id,"");}))return;
+  logEvt("stfdel","",`${TS_R[s.r]} ${s.n}`);closeSheet($h("tsDlg"));
+  hkToast(`${s.n}を削除しました`,()=>{X2.stf[id]=s;for(const d of ds)dsPut(d,id,s.n);drawn.out=false;if(X2.tab==="stf")renderStf();});});
+
 const hadX=loadX();
 ckPrune();
 load();
@@ -3312,16 +3449,20 @@ function applyTms(t){
   const upd=n=>H(n,"ホテルのパソコンが1時間ごとに読む")+svg(208,"TMSにログインしておくと、拡張機能が1時間ごとにOUTと連泊を読む。アイコンに赤い！が出たら、押してTMSにログインし直す",
     box(14,16,150,56)+tx(89,51,"TMSにログイン",17,MB)+ar(174,44,26)+`<circle cx="236" cy="44" r="24" fill="#fff" stroke="var(--accent)" stroke-width="3"/><path d="M236 29v15l10 7" fill="none" stroke="#262626" stroke-width="3" stroke-linecap="round"/>`+tx(306,50,"1時間ごと",17,MB)+ar(362,44,26)+box(400,16,126,56)+tx(463,51,"OUT・連泊",18,MB)+
     `<path d="M14 96h512" stroke="#c9c6bf" stroke-dasharray="4 5"/>`+`<rect x="60" y="118" width="60" height="60" rx="12" fill="#5a3320"/>`+tx(90,155,"SPI",20,MB+' fill="#fff"')+`<rect x="100" y="156" width="30" height="28" rx="6" fill="var(--danger)"/>`+tx(115,177,"!",21,MB+' fill="#fff"')+hand(82,170)+ar(170,148,60)+box(256,120,220,56)+tx(366,155,"もう一度ログイン",18,MB));
+  const chs=(x,y,w,t,on)=>`<rect x="${x}" y="${y}" width="${w}" height="40" rx="8" fill="${on?"var(--accent-bg)":"#fff"}" stroke="${on?"var(--accent)":"#a9a69f"}"/>`+tx(x+w/2,y+26,t,17,MB+(on?" "+A:""));
+  const dsPic=svg(112,"日付をタップして、その日に来るメイクの名前をタップする。もう一度タップすると外れる。名前はカレンダーに出る",
+    day(14,20,"24","","",1)+hand(84,66)+ar(120,55,24)+chs(156,34,64,"山本",1)+chs(226,34,64,"高橋",0)+chs(296,34,64,"中村",1)+hand(342,62)+ar(384,55,30)+day(430,20,"24")+tx(440,80,"山本 中村",16,B));
   HELP.full=
    H(1,"日付をタップする")+svg(112,"カレンダーの日付をタップする",day(66,20,"22")+day(170,20,"23","","",1)+day(274,20,"24")+day(378,20,"25")+hand(236,66))+
    H(2,"連泊清掃の部屋をタップする")+svg(118,"部屋をタップすると連泊清掃になる。もう一度タップすると戻る",
     room(120,24,"301","連泊","")+hand(204,76)+ar(248,56,40)+room(318,24,"301","連泊清掃","sc"))+
-   H(3,"その日の連泊表に自動で入る")+svg(112,"カレンダーに入れた部屋は、その日の連泊表で連泊清掃になる",
+   H(3,"その日のメイクを選ぶ")+dsPic+
+   H(4,"その日の連泊表に自動で入る")+svg(112,"カレンダーに入れた部屋は、その日の連泊表で連泊清掃になる",
     day(76,20,"23","301")+ar(192,55,40)+tx(250,62,"12/23",20,B)+tx(306,62,"連泊表",18,B)+room(384,22,"301","連泊清掃","sc"))+
-   H(4,"数字と色の意味")+svg(152,"カレンダーの右上の数字はその日のOUTの数。連泊 2/3は3泊のうち2泊目。グレーの部屋は連泊ではない",
+   H(5,"数字と色の意味")+svg(152,"カレンダーの右上の数字はその日のOUTの数。連泊 2/3は3泊のうち2泊目。グレーの部屋は連泊ではない",
     day(14,14,"23","","9")+`<circle cx="85" cy="32" r="17" fill="none" stroke="var(--accent)" stroke-width="3"/>`+tx(62,112,"OUTの数",17,MB)+
     room(190,14,"302","連泊 2/3","")+tx(239,112,"3泊の",17,MB)+tx(239,136,"2泊目",17,MB)+
-    room(378,14,"303","OUT","g")+tx(427,112,"連泊ではない部屋",17,MB))+upd(5);
+    room(378,14,"303","OUT","g")+tx(427,112,"連泊ではない部屋",17,MB))+upd(6);
   const cal3=(x,d,t,on)=>box(x,18,146,74,on?"var(--accent-bg)":"#fff")+tx(x+73,48,d,20,MB)+tx(x+73,76,t,18,MB+" "+A);
   const sum=(x,w,a,b)=>box(x,20,w,58)+tx(x+w/2,45,a,17,MB)+tx(x+w/2,68,b,15,MB),op=(x,y,t)=>tx(x,y,t,24,MB+" "+A);
   const dvc=(x,y,t,on)=>`<rect x="${x}" y="${y}" width="40" height="40" rx="7" fill="${on?"var(--accent-bg)":"#fff"}" stroke="${on?"var(--accent)":"#ccc"}"/>`+tx(x+20,y+26,t,17,MB+(on?" "+A:""));
@@ -3344,20 +3485,21 @@ function applyTms(t){
   HELP.out=
    H(1,"月ごとのOUT")+svg(128,"白は過ぎた日の実績、黒い数字は今日、点線はこれからの予約。横棒はデータがない日",
     od(60,"20","―")+od(172,"21","14")+od(284,"22","12","t")+od(396,"23","9","f")+tx(102,114,"データなし",15,MB)+tx(214,114,"実績",15,MB)+tx(326,114,"今日",15,MB)+tx(438,114,"予約",15,MB))+
-   H(2,"合計は OUT と連泊清掃")+svg(150,"合計はOUTと連泊清掃を足した部屋数。横棒はまだデータがない日",
+   H(2,"その日のメイクを選ぶ")+dsPic+
+   H(3,"合計は OUT と連泊清掃")+svg(150,"合計はOUTと連泊清掃を足した部屋数。横棒はまだデータがない日",
     `<g transform="translate(-50 0)">`+box(90,10,360,130)+tx(260,34,"合計",16,MB)+`<rect x="297" y="21" width="13" height="13" rx="3" fill="var(--out)"/><rect x="356" y="21" width="13" height="13" rx="3" fill="#7fabcf"/>`+tx(330,34,"OUT",16,MB)+tx(405,34,"連泊清掃",16,MB)+orow(64,"12/23 水","11","9","2")+orow(96,"12/24 木","14","14","0")+orow(128,"12/25 金","1","―","1").replace(/<path[^>]*>/,"")+
     `<circle cx="330" cy="122" r="13" fill="none" stroke="var(--accent)" stroke-width="3"/>`+tx(462,128,"データなし",17,B)+"</g>")+
-   H(3,"期間を選んで印刷する")+svg(96,"印刷を押し、期間を選んで、もう一度印刷を押す",pill(14,26,90,"印刷",1)+hand(90,54)+ar(118,46,24)+box(156,24,110,44)+tx(211,53,"12/22",20,MB)+tx(283,53,"〜",20,MB)+box(300,24,110,44)+tx(355,53,"1/21",20,MB)+ar(420,46,20)+pill(450,26,80,"印刷",1)+hand(516,54))+
-   H(4,"読み取りの記録を見る")+svg(110,"右上の最終取込を押すと、何時に読んだか、成功か失敗かが出る",tx(110,56,"最終取込 12/22 10:50",18,MB)+`<path d="M22 64h176" stroke="#a9a69f"/>`+hand(176,58)+ar(222,50,34)+box(276,8,230,94)+tx(292,42,"10:50",18,B)+tx(364,42,"成功",18,B+" fill=\"var(--ok)\"")+tx(292,82,"9:50",18,B)+tx(364,82,"失敗",18,B+" fill=\"var(--danger)\""))+upd(5);
+   H(4,"期間を選んで印刷する")+svg(96,"印刷を押し、期間を選んで、もう一度印刷を押す",pill(14,26,90,"印刷",1)+hand(90,54)+ar(118,46,24)+box(156,24,110,44)+tx(211,53,"12/22",20,MB)+tx(283,53,"〜",20,MB)+box(300,24,110,44)+tx(355,53,"1/21",20,MB)+ar(420,46,20)+pill(450,26,80,"印刷",1)+hand(516,54))+
+   H(5,"読み取りの記録を見る")+svg(110,"右上の最終取込を押すと、何時に読んだか、成功か失敗かが出る",tx(110,56,"最終取込 12/22 10:50",18,MB)+`<path d="M22 64h176" stroke="#a9a69f"/>`+hand(176,58)+ar(222,50,34)+box(276,8,230,94)+tx(292,42,"10:50",18,B)+tx(364,42,"成功",18,B+" fill=\"var(--ok)\"")+tx(292,82,"9:50",18,B)+tx(364,82,"失敗",18,B+" fill=\"var(--danger)\""))+upd(6);
   // タブの切り替え（ふだん見える2つのタブの使い方に入れる）
   const swp=n=>H(n,"左右にスワイプしてタブを切り替える")+svg(150,"画面を左右にスワイプすると、連泊表と連泊清掃記録が切り替わる",
     box(60,8,150,134)+tx(135,34,"連泊表",17,MB)+`<rect x="123" y="42" width="24" height="4" rx="2" ${A}/>`+[0,1,2,3].map(i=>`<rect x="${76+i%2*62}" y="${58+(i>>1)*38}" width="56" height="30" rx="5" fill="${i===1?"var(--sc)":i===2?"var(--out)":"#fff"}" stroke="#a9a69f"/>`).join("")+
     `<path d="M236 60h68m-7-6l7 6-7 6M243 54l-7 6 7 6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+hand(264,88)+
     box(330,8,150,134)+tx(405,34,"連泊清掃記録",17,MB)+`<rect x="393" y="42" width="24" height="4" rx="2" ${A}/>`+Array.from({length:15},(_,i)=>`<rect x="${342+i%5*26}" y="${58+(i/5|0)*26}" width="22" height="22" rx="4" fill="${i===7?"var(--sc)":"#fff"}" stroke="#a9a69f"/>`).join(""));
-  HELP.make+=swp(7);HELP.full+=swp(6);
+  HELP.make+=swp(7);HELP.full+=swp(7);
   const chip=(x,y,w,t,f,c)=>`<rect x="${x}" y="${y}" width="${w}" height="26" rx="6" fill="${f}"/>`+tx(x+w/2,y+19,t,15,MB+` fill="${c}"`);
   HELP.hk=
-   H(1,"内容と名前を書く")+svg(92,"新しく書くを押し、内容と自分の名前を入れて書きこむ",pill(14,24,130,"新しく書く")+hand(126,52)+ar(166,46,30)+box(210,8,190,34,"none")+tx(224,31,"配達は裏口へ",16,B)+box(210,50,190,34,"none")+tx(224,73,"田中",16,B)+ar(414,46,26)+pill(450,24,80,"書きこむ",1))+
+   H(1,"内容を書いて、名前を選ぶ")+svg(92,"新しく書くを押し、内容を書き、自分の名前を選んで書きこむ",pill(14,24,130,"新しく書く")+hand(126,52)+ar(166,46,30)+box(210,8,190,34,"none")+tx(224,31,"配達は裏口へ",16,B)+box(210,50,190,34,"none")+tx(224,73,"田中",16,B)+`<path d="M374 63l7 8 7-8" fill="none" stroke="#66635E" stroke-width="2.5"/>`+ar(414,46,26)+pill(450,24,80,"書きこむ",1))+
    H(2,"する日があればリマインドの日を選ぶ")+svg(204,"日を選ばないと、ずっと上に出る。日を選ぶと予定に入り、その日になると上に出る",
     pill(14,16,170,"なし",1)+ar(200,36,34)+box(250,8,276,58)+tx(266,44,"12日目",16,B+' fill="var(--sub)"')+tx(330,44,"配達は裏口へ",18,B)+
     `<path d="M14 82h512" stroke="#ccc"/>`+pill(14,120,170,"12/29",1)+ar(200,140,34)+box(250,98,276,34,"none")+tx(266,121,"予定 1件",16,B+' fill="var(--sub)"')+`<path d="M388 136v16m-6-6l6 7 6-7" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+tx(404,152,"12/29 になると",15,B)+box(250,160,276,38)+chip(260,166,48,"今日","var(--accent-bg)","var(--accent)")+tx(320,186,"部品が届く",18,B))+
@@ -3371,6 +3513,11 @@ function applyTms(t){
    (LITE?"":H(3,"編集：長押しして動かす")+svg(150,"編集を押してから、行を長押しして、浮いたらそのまま動かす",box(14,10,220,130)+tx(30,40,"鍵の確認",18,B)+tx(30,84,"ロビーの掃除",18,B)+tx(30,128,"レジの確認",18,B)+hand(190,84)+ar(250,74,34)+box(300,10,226,130)+tx(316,40,"鍵の確認",18,B)+`<rect x="308" y="54" width="210" height="42" rx="8" fill="var(--gray)"/>`+tx(316,128,"レジの確認",18,B)+`<rect x="316" y="68" width="204" height="44" rx="9" fill="#fff" stroke="#a9a69f"/>`+tx(330,97,"ロビーの掃除",18,B)+hand(494,94))+
    H(4,"編集：長押ししたまま待つ")+svg(132,"長押しして動かさずに待つと、編集、上へ、下へ、削除のメニューが出る",box(14,36,214,54)+tx(30,70,"ロビーの掃除",18,B)+hand(190,70)+ar(250,64,34)+box(310,6,150,120)+["編集","上へ","下へ","削除"].map((t,i)=>tx(328,32+i*28,t,18,B+(i===3?' fill="var(--danger)"':""))).join(""))+
    H(5,"Excel からまとめて足す")+svg(112,"エクセルの列をコピーして、追加の欄に貼ると、1行が1つの項目になる",[0,1,2].map(i=>`<rect x="20" y="${8+i*32}" width="150" height="32" fill="#fff" stroke="#23845f"/>`+tx(30,30+i*32,["鍵の確認","ロビーの掃除","レジの確認"][i],16,B)).join("")+ar(190,56,34)+pill(244,36,96,"＋ 追加")+ar(358,56,34)+[0,1,2].map(i=>cbox(414,6+i*34,0)+`<path d="M452 ${19+i*34}h70" stroke="#a9a69f" stroke-width="5" stroke-linecap="round"/>`).join("")));
+  HELP.stf=
+   H(1,"名前を入れて追加する")+svg(76,"フロントかメイクの欄に名前を入れて、追加を押す",box(60,16,220,44)+tx(76,45,"田中",18,B)+pill(292,18,90,"追加",1)+hand(366,46))+
+   H(2,"名前を押して、直す・削除する")+svg(92,"名前を押すと、名前と仕事を直せる。やめた人は削除する。過ぎた日の名前は残る",box(14,20,190,50)+tx(30,52,"田中",18,B)+hand(170,52)+ar(222,46,34)+pill(276,26,120,"保存する",1)+pill(406,26,90,"削除"))+
+   H(3,"フロントは引継の名前に出る")+svg(110,"引継を書くとき、フロントの名前から選ぶ",tx(14,58,"引継",19,B)+ar(66,52,30)+box(114,30,170,44)+tx(130,58,"選んでください",16)+hand(256,60)+ar(302,52,30)+box(350,6,160,98)+["田中","佐藤","林"].map((t,i)=>tx(368,34+i*28,t,18,B)).join(""))+
+   H(4,"メイクは日付を押して選ぶ")+dsPic;
   HELP.log=
    H(1,"いつ・どの端末が・何を変えたかを見る")+svg(84,"時刻、部屋、前の状態から後の状態、端末の名前が並ぶ",box(70,6,400,72)+tx(90,38,"20:33",18,B)+tx(160,38,"301",18,B)+tx(204,38,"OUT清掃",18)+ar(290,32,24)+tx(328,38,"空室",18,B)+tx(160,64,"iPhone",15,'fill="#66635E"'))+
    H(2,"1つだけ取り消す")+svg(150,"記録を押して、これだけ取り消すを押すと、その部屋だけ前にもどる",box(8,10,250,40)+tx(22,36,"301　OUT清掃 → 空室",17,B)+hand(230,34)+pill(8,84,170,"これだけ取り消す",1)+hand(160,112)+ar(268,82,30)+room(320,18,"301","OUT清掃","out")+room(428,18,"302","連泊","")+tx(369,108,"もどる",16,MB)+tx(477,108,"そのまま",16,MB))+
@@ -3382,7 +3529,7 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.30";
+const APP_VER="1.32";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
@@ -3402,7 +3549,7 @@ function demoFill(){
   for(const [d,l] of [[0,["203","305"]],[1,["108"]],[3,["202","309"]]]){const dd=addD(autoDay(),d),st=staysOn(dd)||{};const a=Object.keys(st).slice(0,l.length);for(const no of a.length?a:l)fcSet(dd,no,true);}
   tmsLog=[];for(let k=0,t=Date.now()-6e5;k<30;k++,t-=36e5){tmsLog.push({t,s:k===4?"fail":"ok",n:k%6?5:60,a:k===2?0:1});if(k===4)tmsLog.splice(-1,0,{t:t+6e5,s:"ok",n:5,a:1,re:1});}
   dateVal=autoDay();dEl.value=dateVal;state=tmsState(dateVal)||{};assign={};auto={};sheets=["スタッフ1","スタッフ2","スタッフ3"].map(name=>({name}));
-  demoHk();demoCk();syncSc();buildStaffs();autoAssign();save();render();renderTabs();}
+  demoHk();demoCk();demoStf();syncSc();buildStaffs();autoAssign();save();render();renderTabs();}
 function demoHk(){ // 見本の引継
   const H=3600e3,D=24*H,now=Date.now(),td=today(),N={a:"田中",b:"佐藤",c:"林",d:"鈴木"};let i=0;
   for(const k in N)X2.hkn["n"+k]={n:N[k],t:now-60*D};
@@ -3427,6 +3574,10 @@ function demoCk(){ // 見本の Check List
   const L=[["鍵とカードの数を確認","レジの金額を確認","ロビーの掃除","朝食の電話を業者に入れる","新聞を並べる"],["チェックインの部屋を確認","両替の準備","アメニティの補充","ゴミを裏に出す"],["売上の締め","正面の入口を閉める","館内の見回り","明日の到着リストを印刷"]],now=Date.now(),D=864e5;
   L.forEach((l,s)=>l.forEach((x,k)=>{const id=`demo${s}${k}`;X2.ckt[id]={x,s,o:k+1,c:now-9*D};
     for(let b=0;b<3;b++){if(b?(s*7+k*3+b)%11===0:s>0||k>2)continue;const d=addD(ckDay(),-b);(X2.ckd[d]=X2.ckd[d]||{})[id]={t:b?new Date(d+"T00:00:00").getTime()+(8+s*7)*36e5+k*13*6e4:now-(5-k)*9*6e4};}}));}
+function demoStf(){ // 見本の店舗スタッフ
+  const t=Date.now();["田中","佐藤","林","鈴木"].forEach((n,i)=>{X2.stf["demof"+i]={n,r:"f",t:t+i};});
+  const M=["山本","グエン","高橋","リン","中村"];M.forEach((n,i)=>{X2.stf["demom"+i]={n,r:"m",t:t+i};});
+  for(let d=-20;d<12;d++)for(let i=0;i<5;i++)if((i+d+40)%5<2+(d+40)%2)dsPut(addD(bizToday(),d),"demom"+i,M[i]);}
 document.getElementById("btnDemo").addEventListener("click",()=>{try{sessionStorage.setItem(FULLKEY,"3");}catch(e){return;}location.reload();});
 document.getElementById("demoEnd").addEventListener("click",()=>{try{for(const k of [KEY,REVK,KEY2])localStorage.removeItem(k);staleR=true;sessionStorage.setItem(FULLKEY,"2");}catch(e){}location.reload();});
 // 開いたまま正午をまたいだら、連泊表・リネン発注の日付を進める（1分ごとに確認）
