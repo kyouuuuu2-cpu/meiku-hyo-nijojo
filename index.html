@@ -481,39 +481,45 @@ table.om .sh{display:none}
 @media print{.hktoast{display:none!important}}
 /* ---------- Check List ---------- */
 /* 紙のチェック表と同じ：1枚の紙に早番・中番・夜番。広い画面は横に3つ。直すときも同じ紙のまま、四角が消えて行を動かせるようになる */
+/* 字の大きさは2つだけ（陳さんの希望）：見出しと数＝--ckt、ほかは全部 --ck。強弱は太さと色で付ける。入力欄だけは16px未満にしない（iPhone が画面を拡大するため） */
+#p-ck,#ckForm,#ckM{--ck:15px;--ckt:19px;--ckr:46px}
+@media (min-width:601px){#p-ck,#ckForm,#ckM{--ck:17px;--ckt:22px;--ckr:52px}}
+#p-ck h2,#p-ck .ckc{font-size:var(--ckt)} #p-ck .row{gap:10px} #p-ck h2{letter-spacing:.01em} #p-ck .hkme,#p-ck .helpb,#ckForm :is(h3,.x,label,.act,.err){font-size:var(--ck)} #ckForm textarea{font-size:max(16px,var(--ck))}
+#p-ck .ckc{font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap} #p-ck .ckc b{display:inline-block;color:var(--ink)}
 .ckw{position:relative;display:grid;grid-template-columns:minmax(0,1fr);padding:4px 16px 12px}
 .cks{min-width:0;display:flex;flex-direction:column}
 .cks+.cks .ckh{border-top:2px solid var(--ink)}
-.ckw .ckh{display:flex;align-items:baseline;gap:10px;margin:0;padding:14px 0 8px;font-size:18px;font-weight:800;background:var(--paper)}
-.ckh .c{color:var(--sub);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
-@media (min-width:760px){.ckw{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px;padding:8px 20px 16px}.cks+.cks .ckh{border-top:0}.ckw .ckh{border-bottom:2px solid var(--ink)}}
+.ckw .ckh{display:flex;align-items:baseline;gap:10px;margin:0;padding:14px 0 8px;font-size:var(--ck);font-weight:800;background:var(--paper)}
+.ckh .c{color:var(--sub);font-weight:500;font-size:var(--ck);font-variant-numeric:tabular-nums}
+/* 横に3つは iPad 横・パソコンの窓から。iPad 縦（834px）で3つにすると、文が折れて、印をつけるたびに行の高さが変わる */
+@media (min-width:1000px){.ckw{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px;padding:8px 20px 16px}.cks+.cks .ckh{border-top:0}.ckw .ckh{border-bottom:2px solid var(--ink)}}
 .ckl{list-style:none;margin:0;padding:0;flex:none}
 .ckr{border-top:1px solid #eceae6;background:var(--paper)} .ckl>.ckr:first-child{border-top-color:transparent}
-.ckb{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 0;border:0;background:none;color:var(--ink);font:inherit;font-size:17px;line-height:1.45;text-align:left;cursor:pointer}
+.ckb{display:flex;align-items:center;gap:12px;width:100%;min-height:var(--ckr);padding:8px 0;border:0;background:none;color:var(--ink);font:inherit;font-size:var(--ck);line-height:1.45;text-align:left;cursor:pointer}
 .ckb:disabled{cursor:default}
-.ckb .bx{flex:none;width:28px;height:28px;border-radius:7px;border:2px solid #a9a69f;display:grid;place-items:center;transition:background-color var(--t-fb),border-color var(--t-fb)}
+.ckb .bx{flex:none;width:26px;height:26px;border-radius:7px;border:2px solid #a9a69f;display:grid;place-items:center;transition:background-color var(--t-fb),border-color var(--t-fb)}
 .ckb .bx svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset var(--t-out) var(--e-ui)}
 .ckb[aria-checked=true] .bx{background:var(--accent);border-color:var(--accent)} .ckb[aria-checked=true] .bx svg{stroke-dashoffset:0}
 .ckb .tx{flex:1;min-width:0;overflow-wrap:anywhere;transition:color var(--t-fb)} .ckb[aria-checked=true] .tx{color:var(--sub)}
-.ckb .by{flex:none;font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums}
+.ckb .by{flex:none;font-size:var(--ck);color:var(--sub);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:no-preference){button.ckb:active:not(:disabled){transform:none} .ckb:active:not(:disabled) .bx{border-color:var(--accent)}}
-.ckn{margin:14px 0 6px;color:var(--sub);font-size:16px;line-height:1.7}
+.ckn{margin:14px 0 6px;color:var(--sub);font-size:var(--ck);line-height:1.7}
 .ckdays{display:flex;gap:6px;flex-wrap:wrap}
-.ckdays button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid transparent;border-radius:8px;background:none;color:var(--sub);cursor:pointer;font-variant-numeric:tabular-nums}
+.ckdays button{font:inherit;font-size:var(--ck);min-height:44px;padding:0 14px;border:1px solid transparent;border-radius:8px;background:none;color:var(--sub);cursor:pointer;font-variant-numeric:tabular-nums}
 .ckdays button[aria-pressed=true]{background:var(--gray);color:var(--ink);font-weight:700}
 /* 直すとき */
-.ckset{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:700}
-.ckset select{font:inherit;font-size:16px;font-weight:700;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+.ckset{display:flex;align-items:center;gap:12px;font-size:var(--ck);font-weight:700}
+.ckset select{font:inherit;font-size:max(16px,var(--ck));font-weight:700;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
 .ckw.ed .ckr,.ckw.ed .ckb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .ckw.ed .ckl{min-height:8px}
-.cka{font:inherit;font-size:16px;font-weight:700;min-height:48px;padding:0;border:0;border-top:1px solid #eceae6;background:var(--paper);color:var(--accent);text-align:left;cursor:pointer}
+.cka{font:inherit;font-size:var(--ck);font-weight:700;min-height:var(--ckr);padding:0;border:0;border-top:1px solid #eceae6;background:var(--paper);color:var(--accent);text-align:left;cursor:pointer}
 .ckph{list-style:none;border-radius:10px;background:var(--gray)}
 .ckr.lift{position:relative;z-index:3;border-color:transparent;border-radius:10px;scale:1.03;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 26px rgba(0,0,0,.2)}
 .ckr{transition:scale var(--t-fb) var(--e-ui),box-shadow var(--t-fb),border-radius var(--t-fb)}
 .ckr.drag{position:absolute;margin:0;cursor:grabbing} .ckr.drag .ckb{cursor:grabbing} .ckr.lift .ckb{padding-left:10px;padding-right:10px;margin:0 -10px;width:calc(100% + 20px)}
 .ckr.lift::before{content:"";position:absolute;inset:0 -10px;border-radius:10px;background:var(--paper);box-shadow:inherit;z-index:-1} .ckr.lift{box-shadow:none;background:none} .ckr.lift::before{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 26px rgba(0,0,0,.2)}
 .ckm{position:fixed;z-index:21;width:200px;padding:6px 0;border-radius:14px;background:var(--paper);box-shadow:0 0 0 1px rgba(0,0,0,.08),0 12px 36px rgba(0,0,0,.24);overflow:hidden}
-.ckm button{display:block;width:100%;min-height:46px;padding:0 18px;border:0;background:none;color:var(--ink);font:inherit;font-size:17px;text-align:left;cursor:pointer}
+.ckm button{display:block;width:100%;min-height:46px;padding:0 18px;border:0;background:none;color:var(--ink);font:inherit;font-size:var(--ck);text-align:left;cursor:pointer}
 .ckm button:disabled{color:#a9a69f;cursor:default} .ckm button:focus-visible{outline-offset:-3px} .ckm .dl{color:var(--danger);border-top:1px solid #eceae6}
 @media (hover:hover){.ckm button:hover:not(:disabled){background:var(--gray)}}
 @media (prefers-reduced-motion:no-preference){.ckm button:active:not(:disabled){transform:none;background:var(--gray)}}
@@ -982,11 +988,10 @@ table.om .sh{display:none}
 
 <!-- Check List -->
 <div class="panel" id="p-ck" hidden><div class="pnl">
-  <div class="row"><h2 lang="en">Check List</h2>
+  <div class="row"><h2 lang="en">Check List</h2><span class="ckc" id="ckC"><span class="vh">終わった数</span><b id="ckN">0</b><span id="ckT"></span></span>
     <button type="button" class="hkme" id="ckEd"></button>
     <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
   <div class="sumv">
-    <div class="ftot"><span class="vh">終わった数</span><b id="ckN">0</b><small id="ckT"></small></div>
     <div class="ckdays" id="ckDays" role="group" aria-label="日付"></div>
     <label class="ckset" id="ckSet" hidden>日付が変わる時刻<select id="ckH"></select></label>
   </div>
@@ -2779,7 +2784,7 @@ function renderCk(){
   if(ckP)return; // 行を持っている間は待つ。はなしたら描く
   const td=ckDay();if(ckEdit)ckBack=0;
   const d=ckShown=addD(td,-ckBack),past=ckBack>0,l=ckList(d),done=X2.ckd[d]||{},w=$h("ckW");
-  rollTo($h("ckN"),ckEdit?l.length:l.filter(r=>done[r[0]]).length);$h("ckT").textContent=ckEdit?"項目":`/ ${l.length}`;
+  rollTo($h("ckN"),l.filter(r=>done[r[0]]).length);$h("ckT").textContent=` / ${l.length}`;$h("ckC").hidden=ckEdit;
   $h("ckDays").hidden=ckEdit;$h("ckSet").hidden=!ckEdit;$h("ckH").value=ckTime();
   setHtml($h("ckDays"),Array.from({length:CK_KEEP+1},(_,i)=>`<button type="button" data-b="${i}" aria-pressed="${i===ckBack}">${i?mdS(addD(td,-i))+`（${WD[wdOf(addD(td,-i))]}）`:"今日 "+mdS(td)}</button>`).join(""));
   const eb=$h("ckEd");eb.hidden=LITE;eb.textContent=ckEdit?"編集を終わる":"編集";
@@ -3154,7 +3159,7 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.27";
+const APP_VER="1.28";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
