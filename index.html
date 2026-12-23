@@ -99,6 +99,18 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:54px;gap:6px}
 .tmsr{border:1px solid #c9b27a;background:#fff8e6;border-radius:8px;padding:8px 10px;font-size:var(--fs);line-height:1.5}
 .tmsr b{font-size:var(--fs)} .tmsr a{color:var(--accent);font-size:var(--fs);font-weight:700;display:inline-block;padding:8px 4px} .tmsr .x{float:right;font:inherit;font-size:var(--fs);border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:2px 8px;cursor:pointer}
+/* TMSで変わった部屋：黄色はここだけで使う（部屋の札・お知らせ・スタッフの表） */
+.chg{display:inline-block;min-width:20px;height:20px;padding:0 4px;border-radius:6px;background:#ffd84a;color:#262626;font-size:var(--fs-s);font-weight:800;line-height:20px;text-align:center;font-style:normal}
+.floors .room{position:relative;overflow:visible} .floors .room .chg{position:absolute;top:-12px;left:-9px;box-shadow:0 0 0 2px #fff}
+.chbar{border:1px solid #c9b27a;background:#fff8e6;border-radius:8px;padding:12px 14px;font-size:var(--fs);line-height:1.5}
+.chbar h3{margin:0 0 6px;font-size:var(--fs)}
+.chbar ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.chbar li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;align-items:start} .chbar li .chg{margin-top:2px}
+.chbar li b{font-variant-numeric:tabular-nums}
+.chbar .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chbar button{font:inherit;font-size:var(--fs);font-weight:700;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
+.chbar button.p{background:var(--accent-bg);border-color:transparent}
+.mc.nwr,.stf .chips .nwr{box-shadow:0 0 0 2.5px #ffd84a}
 .staffwrap{min-width:0;display:flex;flex-direction:column;gap:12px;margin-top:8px}
 .staffhead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .staffhead h3{margin:0 8px 0 0;font-size:var(--fs)}
@@ -634,6 +646,7 @@ table.om .sh{display:none}
   #floors .room .st .f{display:none} #floors .room .st .l{display:inline} /* 「OUT清掃」→「OUT」 */
   /* 担当の番号は右上の角に重ねる（番号の字にかからないように） */
   .floors .room{overflow:visible;position:relative}
+  .floors .room .chg{min-width:17px;height:17px;line-height:17px;padding:0 3px;border-radius:5px;top:-9px;left:-5px;box-shadow:0 0 0 1.5px #fff}
   .floors .room .bd{grid-area:auto;position:absolute;top:-5px;right:-4px;min-width:17px;height:17px;line-height:17px;font-size:var(--fs-s);padding:0 3px;box-shadow:0 0 0 1.5px #fff}
   /* スタッフ：自分の部屋だけ並べる。「変更」で全部の部屋の表が開く */
   .staffhead h3{margin-right:4px} .staffhead #unas{flex:1 1 40%} .staffhead #addStaff{margin-left:-10px} .staffhead button{padding:0 10px}
@@ -972,6 +985,7 @@ table.om .sh{display:none}
       <button class="primary" id="btnPrint" type="button">印刷</button>
     </div>
   </div>
+  <div class="chbar" id="chBar" role="status" hidden></div>
   <div class="floors" id="floors"></div>
   <div class="staffwrap">
     <div class="staffhead"><h3>メイクスタッフ用</h3><span class="un" id="unas"></span><span class="un" id="cpTot"></span><button type="button" id="addStaff">＋スタッフ追加</button><button type="button" id="autoAs">自動割当</button><button type="button" id="clrAs">割当クリア</button><button type="button" id="btnPrintSt" class="pst">「メイクスタッフ用」印刷</button></div>
@@ -1255,7 +1269,7 @@ function save(soft){if(!lsOk())return;try{const j=JSON.stringify(liveData());if(
   // 今日以降の連泊表は日付ごとにも残す（X2.dr）。日付を切り替えたらその日の表を出す
   if(!pastView&&dateVal){try{X2.dr=X2.dr||{};const was=X2.dr[dateVal],c={state,assign,sheets,auto};
     if(was&&(soft===true||!was.nw)&&JSON.stringify(c)===JSON.stringify({state:was.state,assign:was.assign,sheets:was.sheets,auto:was.auto})){saveX();return;}
-    const x=X2.dr[dateVal]=JSON.parse(JSON.stringify({...c,at:Date.now()}));
+    const x=X2.dr[dateVal]=JSON.parse(JSON.stringify({...c,at:Date.now(),b:was?was.b:tmsBase(dateVal)||NOBASE(),c:was&&was.c||{}}));
     if(soft===true&&(!was||was.nw))x.nw=1;
     else if(was&&was.nw)x.b0={state:was.state,assign:was.assign,sheets:was.sheets,auto:was.auto}; // 手を入れる前の形（同期で、手を入れたマスだけを見分ける）
     else if(was&&was.b0)x.b0=was.b0;
@@ -1265,6 +1279,7 @@ function save(soft){if(!lsOk())return;try{const j=JSON.stringify(liveData());if(
 const FLOOR_SCREEN=["3F","2F","1F"];
 const isClean=no=>{const x=state[no]||"";return x==="out"||x==="sc";};
 function onRoom(no){if(pastView)return;const old=state[no]||"",nx=NEXT[old];state[no]=nx;
+  const x=X2.dr[dateVal];if(x&&x.c)delete x.c[no]; // 手で直した部屋は、もう知らせない
   if(nx==="sc")fcSet(dateVal,no,true);else if(old==="sc")fcSet(dateVal,no,false); // 連泊清掃タブのカレンダーとつなぐ
   save();render();renderTabs();}
 function buildScreen(){
@@ -1277,7 +1292,7 @@ function buildScreen(){
       if(!e){const d=document.createElement("div");d.className="blank";g.appendChild(d);continue;}
       const no=e[0];
       const b=document.createElement("button");b.type="button";b.className="room";b.id="r"+no;
-      b.innerHTML=`<span class="no">${no}</span><span class="bd" hidden></span><span class="st"><span class="f"></span><span class="l"></span></span>${tpHtml(no)}`;
+      b.innerHTML=`<span class="no">${no}</span><i class="chg" hidden></i><span class="bd" hidden></span><span class="st"><span class="f"></span><span class="l"></span></span>${tpHtml(no)}`;
       b.addEventListener("click",()=>onRoom(no));
       g.appendChild(b);
     }
@@ -1349,12 +1364,12 @@ function buildStaffs(){
   document.getElementById("addStaff").hidden=sheets.length>=MAX_STAFF;
 }
 // ---- 自動割当：①部屋数を均等（差は最大1）②Bed数をなるべく均等 ③なるべく同じ・隣の階
-function autoAssign(){
+function autoAssign(only){ // only＝この部屋だけ（TMSで増えた分）。もう決まっている割当は、自動の分も動かさない
   const n=sheets.length; if(!n)return;
-  for(const no in auto){if(assign[no])delete assign[no];} auto={}; // 前回の自動割当はやり直す（手動の分は動かさない）
+  if(!only){for(const no in auto){if(assign[no])delete assign[no];} auto={};} // 前回の自動割当はやり直す（手動の分は動かさない）
   for(const no in assign){if(!isClean(no)||!sheets[assign[no]-1])delete assign[no];}
   const ORDER=[];for(const f of FLOOR_SCREEN)for(const e of OR[f])if(e)ORDER.push(e[0]); // 3F→1F、表の並び順
-  const free=ORDER.filter(no=>isClean(no)&&!assign[no]);
+  const free=ORDER.filter(no=>isClean(no)&&!assign[no]&&(!only||only.includes(no)));
   if(!free.length)return;
   const fixed=[];for(let k=1;k<=n;k++)fixed.push(ROOMS.filter(([no])=>isClean(no)&&assign[no]===k).map(([no])=>no));
   // 各人の追加部屋数：少ない人から1部屋ずつ
@@ -1387,16 +1402,16 @@ function autoAssign(){
 // 印刷枚数（A4の6マスに入る数）：部屋が割り当てられた人だけ数える。初期値1
 const cpOf=sh=>sh.cp==null?1:sh.cp;
 function cpTotal(){return sheets.reduce((a,sh,i)=>a+(staffStat(i+1).rooms?cpOf(sh):0),0);}
-function renderStaffs(){
+function renderStaffs(){const nw=pastView?{}:chMarks();
   document.querySelectorAll(".stf").forEach((d,i)=>{const k=i+1;
     d.querySelectorAll(".mc[data-no]").forEach(b=>{const no=b.dataset.no,cl=isClean(no),a=assign[no];
-      b.className="mc "+(!cl?"nc":a===k?"me":a?(auto[no]?"oth au":"oth"):"free");
+      b.className="mc "+(!cl?"nc":a===k?"me":a?(auto[no]?"oth au":"oth"):"free")+(cl&&nw[no]&&!nw[no].k&&(a===k||!a)?" nwr":"");
       b.style.background=(cl&&a===k)?SHEETC[i]:"";
       const h=no+(cl&&state[no]==="sc"?"<small>連</small>":"");if(b._h!==h)b.innerHTML=b._h=h;});
     const st=staffStat(k);
     d.querySelector(".sum").innerHTML=`<b>${st.rooms}室・${st.beds} Bed</b>　`+FLOOR_SCREEN.filter(f=>st.fb[f]).map(f=>`${f} ${st.fb[f]}`).join("・")+(st.rooms&&cpOf(sheets[i])!==1?`<span class="cps">　印刷 ${cpOf(sheets[i])}枚</span>`:"");
     staffName(d,i);
-    const ch=FLOOR_SCREEN.flatMap(f=>OR[f].filter(e=>e&&isClean(e[0])&&assign[e[0]]===k).map(e=>e[0]).sort()).map(no=>`<span style="background:${SHEETC[i]}">${no}${state[no]==="sc"?"<small>連</small>":""}</span>`).join("");
+    const ch=FLOOR_SCREEN.flatMap(f=>OR[f].filter(e=>e&&isClean(e[0])&&assign[e[0]]===k).map(e=>e[0]).sort()).map(no=>`<span${nw[no]&&!nw[no].k?' class="nwr"':""} style="background:${SHEETC[i]}">${no}${state[no]==="sc"?"<small>連</small>":""}</span>`).join("");
     const cb=d.querySelector(".chips");if(cb._h!==ch)cb.innerHTML=cb._h=ch;
   });
   const tot=cpTotal();
@@ -1526,14 +1541,15 @@ function renderPrint(){
   document.getElementById("print").innerHTML=page1(c)+page3();pdfWarm(); // 2ページ目（清掃・リネン集計）はユーザーの希望で印刷しない（v3.6）
 }
 function render(){
-  syncSc();
+  syncSc();const ch=pastView?{}:chMarks();
   for(const [no] of ROOMS){const s=state[no]||"";const b=document.getElementById("r"+no);
     const cl=isClean(no),a=assign[no];
     b.className="room"+(s?" "+s:"");
     b.querySelector(".f").textContent=LABEL[s];b.querySelector(".l").textContent=LSHORT[s];
     const bd=b.querySelector(".bd");
     if(cl&&a&&sheets[a-1]){bd.hidden=false;bd.textContent=a;bd.style.background=SHEETC[a-1];}else bd.hidden=true;
-    b.setAttribute("aria-label",`${no} ${TLAB[no]} ${LABEL[s]}${bd.hidden?"":` 担当${a}`}`);}
+    const cg=b.querySelector(".chg"),m=ch[no];cg.hidden=!m;if(m)cg.textContent=chTag(m);
+    b.setAttribute("aria-label",`${no} ${TLAB[no]} ${LABEL[s]}${bd.hidden?"":` 担当${a}`}${m?` ${chTag(m)==="新"?"新しく追加":"TMSで変わった部屋"}`:""}`);}
   // 階ごと・全体の「n室・n Bed」（OUT清掃＋連泊清掃）
   let tr=0,tb=0;
   document.querySelectorAll("#floors .floor").forEach(sec=>{const f=sec.dataset.f;let r=0,bd=0;
@@ -1541,7 +1557,7 @@ function render(){
     tr+=r;tb+=bd;sec.querySelector(".fr").textContent=`${r}室`;sec.querySelector(".fb").textContent=`${bd} Bed`;});
   rollTo(document.getElementById("ftR"),tr);rollTo(document.getElementById("ftB"),tb);
   const c=counts();document.querySelectorAll(".lgd b").forEach(b=>rollTo(b,c[b.dataset.s]));
-  renderStaffs();printSoon();
+  renderStaffs();renderCh(ch);printSoon();
 }
 
 // =====================================================================
@@ -1554,8 +1570,8 @@ function render(){
 // =====================================================================
 const KEY2="makehyo-nijojo-ext-v1"+DK;
 //   hist : {日付:{st:{部屋:"n/N"}, o:[OUTの部屋], n:OUT数}}  TMSのデータから外れた日の連泊・OUT（過去の連泊清掃の表用）
-//   mk   : {日付:{state, assign, sheets, at}}  その日の連泊表を最後に印刷したときの版（過去の日付で見る・印刷する用）
-//   dr   : {日付:{state, assign, sheets, auto, at}}  今日以降の連泊表（日付ごと。作業中の表）
+//   mk   : 過去の日付で見る・印刷する用。今日以降は {state, assign, sheets, at}＝最後に印刷した版。日が過ぎたら tidy() が最後の表に置きかえる（f:1、形は mkRec）。1年で消す
+//   dr   : {日付:{state, assign, sheets, auto, at, b, c}}  今日以降の連泊表（日付ごと。作業中の表）。b・c は「TMSの変化を表に入れる」を見る
 let tmsLog=[]; // 拡張機能の読み取り記録 [{t:時刻, s:"ok"|"login"|"fail", n:日数, a:1＝自動, re:1＝やり直し}]
 const tmsAtBtn=()=>{document.getElementById("tmsAt").disabled=!tmsLog.length;};
 let X2={tms:null,fullc:{},lin:{},lcf:{},hist:{},mk:{},dr:{},hk:{},hkn:{},ckt:{},ckd:{},ckc:{},stf:{},dst:{},tab:"make"};
@@ -2286,6 +2302,7 @@ function drFlat(m,d,x){const p="dr/"+d+"/";
   for(const no in x.state)if(x.state[no]&&TYPE_OF[no])m.set(p+"r/"+no,x.state[no]);
   for(const no in x.assign)if(x.assign[no]&&TYPE_OF[no])m.set(p+"a/"+no,x.assign[no]);
   for(const no in x.auto)if(x.auto[no]&&TYPE_OF[no])m.set(p+"u/"+no,1);
+  if(x.b)m.set(p+"b",JSON.stringify(x.b));for(const no in x.c)m.set(p+"c/"+no,JSON.stringify(x.c[no]));
   m.set(p+"s",JSON.stringify(x.sheets||[]));m.set(p+"t",1);}
 function fbFlat(){const m=new Map();
   for(const d in X2.dr)if(!X2.dr[d].nw)drFlat(m,d,X2.dr[d]);
@@ -2310,8 +2327,9 @@ function fbUnflat(m){ // 自分だけの表（nw）は残す
   const n={dr:{},fullc:{},lin:{},lcf:{},hist:{},mk:{},hk:{},hkn:{},ckt:{},ckd:{},ckc:{},stf:{},dst:{}},t={days:{},at:0,a60:0};
   const js=v=>{try{return JSON.parse(v);}catch(e){return null;}};
   for(const [p,v] of m){const [s,d,f,k]=p.split("/");
-    if(s==="dr"){const x=n.dr[d]=n.dr[d]||{state:{},assign:{},sheets:[],auto:{}};
+    if(s==="dr"){const x=n.dr[d]=n.dr[d]||{state:{},assign:{},sheets:[],auto:{},c:{}};
       if(f==="r"){if(TYPE_OF[k]&&LABEL[v])x.state[k]=v;}else if(f==="a"){if(+v)x.assign[k]=+v;}else if(f==="u")x.auto[k]=true;
+      else if(f==="b"){const y=js(v);if(y&&typeof y.s==="string"&&y.s.length===ROOMS.length)x.b=y;}else if(f==="c"){const y=js(v);if(y&&TYPE_OF[k])x.c[k]=y;}
       else if(f==="s"){const a=js(v);x.sheets=Array.isArray(a)?a.slice(0,MAX_STAFF).map(y=>{const o={name:String(y&&y.name||"").slice(0,12)};if(y&&Number.isInteger(y.cp))o.cp=y.cp;return o;}):[];}}
     else if(s==="fullc")(n.fullc[d]=n.fullc[d]||[]).push(f);
     else if(s==="lin"){const x=n.lin[d]=n.lin[d]||{typ:{},come:{},cnt:{},ov:{}},y=js(v);if(y===null)continue;
@@ -2347,6 +2365,7 @@ function fbMerge(L){
     for(const p of new Set([...L.keys(),...B.keys(),...S.keys()])){
       const l=L.get(p),v=l!==B.get(p)?l:S.get(p);if(v!==undefined)out.set(p,v);}}
   for(const [p,v] of L)if(p.startsWith("tms/")){const s=S.get(p);if(s!==undefined&&out.has(p))out.set(p,p.startsWith("tms/d/")?(atOf(s)>=atOf(v)?s:v):Math.max(s,v));} // TMSは新しく読んだ方
+  for(const [p,v] of L)if(/^dr\/[^/]+\/b$/.test(p)){const s=S.get(p);if(out.has(p)&&atOf(s)>atOf(v))out.set(p,s);} // どこまでTMSを入れたか：新しい方
   out.srvHas=d=>S.has(`dr/${d}/t`);
   return out;}
 const FB_SECS=/^(dr|fullc|lin|lcf|hist|mk|tms|hk|hkn|ckt|ckd|ckc|stf|dst)\//;
@@ -2365,7 +2384,7 @@ function fbStep(force){
   if(!FB||!fbReady||!lsOk())return;
   const nv=fbSrv.get("meta/v");
   if(nv&&verGt(nv,APP_VER)&&newerReload(nv))return; // ほかの端末が新しい版：古いページのまま書かない
-  let L=fbFlat();const m=fbMerge(L);
+  let L=fbFlat();const m=fbMerge(L);fbSync=false;
   if(force!==true&&fbHold()){ // 画面はそのままにして、この端末で変えた分だけ先に送る
     const o=FB.base?fbDiff(m):{};if(Object.keys(o).length)fbPush(o);
     fbKick(1500);return;}
@@ -2382,7 +2401,9 @@ function fbStep(force){
   logSend();logPrune();phSend();phSweep();
   const df=fbDiff(L);
   if(!nv||verGt(APP_VER,nv))df["meta/v"]=APP_VER;
-  if(Object.keys(df).length)fbPush(df,force===true);else{fbLast=Date.now();fbShow();}}
+  if(Object.keys(df).length)fbPush(df,force===true);else{fbLast=Date.now();fbShow();}
+  fbSync=true;}
+let fbSync=false; // サーバーの中身と合わせ終わっている（tidy() はこのときだけ）
 let fbStaffs=false;
 function fbAdopt(m){
   const cur=pastView?pastView.live:{state,date:dateVal,assign,sheets,auto},was=JSON.stringify(cur.sheets);
@@ -2432,7 +2453,7 @@ function fbOpen(){
     if(fbEs===es)fbFail(k);};
   fbShow();}
 function fbFail(k){fbClose();fbErr=k;fbShow();clearTimeout(fbRe);fbRe=setTimeout(fbOpen,k==="bad"?300000:Math.min(60000,3000*2**fbTry++));}
-function fbClose(){clearTimeout(fbRe);if(fbEs)fbEs.close();fbEs=null;fbReady=false;}
+function fbClose(){clearTimeout(fbRe);if(fbEs)fbEs.close();fbEs=null;fbReady=fbSync=false;}
 // 見えなくなったら：残りを送って切る。戻ったら：ほかのタブが書いていれば読み直し、なければつなぎ直す
 document.addEventListener("visibilitychange",()=>{if(!FB)return;
   if(document.hidden){fbStep(true);logBye();fbClose();}
@@ -2523,7 +2544,7 @@ function logQ(f){let q=[];try{q=JSON.parse(localStorage.getItem(LOGQ)||"[]");if(
 function logStart(){logBase=FB&&FB.base?logFlat():null;}
 function logSoon(){if(!FB||!logBase)return;clearTimeout(logT);logT=setTimeout(logCap,1500);}
 // 前に記録したときから変わったところを記録する。kind があれば全部で1つ、なければ部屋・欄ごとに分ける
-function logCap(kind,n){
+function logCap(kind,n,id){ // id＝記録の番号を決めておく（同じことを何台もするとき、記録は1つだけ残る）
   clearTimeout(logT);if(!FB||!logBase)return;
   const a=document.activeElement;
   if(!kind&&n!=="now"&&a&&a.matches(".stf input,#lnTable input")&&Date.now()-typedAt<4000){logSoon();return;} // 名前・在庫を打っている途中
@@ -2534,14 +2555,14 @@ function logCap(kind,n){
   logBase=L;
   const g=new Map(),dl=addD(today(),-3),ll=addD(today(),-60);
   for(const p in ch){const [s,d,x,no]=p.split("/");
-    if(p===`dr/${d}/t`||(s==="dr"&&d<dl)||(s==="lin"&&(d<ll||x==="snap"||x==="printed"))||(s==="lcf"&&d<ll&&!L.has(p)))continue; // 古い日の片づけなど
+    if(p===`dr/${d}/t`||(s==="dr"&&(d<dl||x==="b"||x==="c"))||(s==="lin"&&(d<ll||x==="snap"||x==="printed"))||(s==="lcf"&&d<ll&&!L.has(p)))continue; // 古い日の片づけなど
     if(s==="dr"&&x==="r"&&!(`fullc/${d}/${no}` in ch)){const v=ch[p],f=L.has(`fullc/${d}/${no}`); // カレンダーで決めた連泊清掃が、あとから表に写っただけ
       if((v[1]==="sc"&&v[0]===null&&f)||(v[0]==="sc"&&v[1]===null&&!f))continue;}
     const u=kind?"":s==="lin"?"lin/"+d:s==="lcf"?"lcf":s==="fullc"?d+"/"+x:x==="s"?d+"/s":d+"/"+no;
     if(!g.has(u))g.set(u,{d:s==="lin"?addD(d,1):d,k:kind||(s==="lin"||s==="lcf"?s:x==="s"?"staff":"room"),c:{}});
     g.get(u).c[p]=ch[p];}
-  for(const e of g.values())logPut({...e,...(kind&&n?{n}:{})});}
-function logAs(kind,fn,n){logCap("","now");fn();logCap(kind,n);}
+  for(const e of g.values())logPut({...e,...(kind&&n?{n}:{}),...(id?{id,sent:0}:{})});}
+function logAs(kind,fn,n,id){logCap("","now");fn();logCap(kind,n,id);}
 function logOrder(X){logCap("","now");lnPersist(X,true);if(logBase)logBase=logFlat();logEvt("order",addD(X,1));} // 印刷した控え（snap）は発注履歴にあるので、記録には入れず、戻す対象にもしない
 function logEvt(k,d,n){if(!FB||!logBase)return;logCap("","now");logPut({k,d:d||"",n:n||""});}
 function logPut(e){logQ(q=>{q.push({...e,a:Date.now()});});logSend();}
@@ -2551,7 +2572,7 @@ const logId=()=>Date.now().toString(36).padStart(9,"0")+Math.random().toString(3
 async function logSend(bye){
   if(logBusy||!FB||!FB.base)return;
   const now=Date.now(),box={};let i=0; // 同じときに送る分は、id の順＝操作した順
-  const q=logQ(q=>{const b=logId();for(const e of q.slice(0,60))if(!e.id||now-e.sent>1800e3){e.id=b.slice(0,9)+(i++).toString(36).padStart(2,"0")+b.slice(9);e.sent=now;}});
+  const q=logQ(q=>{const b=logId();for(const e of q.slice(0,60))if(e.id&&!e.sent)e.sent=now;else if(!e.id||now-e.sent>1800e3){e.id=b.slice(0,9)+(i++).toString(36).padStart(2,"0")+b.slice(9);e.sent=now;}});
   if(!q.length)return;
   const part=q.slice(0,60);for(const e of part)box[e.id]=logRow(e);
   logBusy=true;let ok=false;const me=FB;
@@ -2579,7 +2600,7 @@ function logBye(){if(!FB||!logBase)return;logCap("","now");logSend(true);}
 addEventListener("pagehide",logBye);
 
 // ---- 言葉にする
-const L_KIND={reset:"リセット",auto:"自動割当",clear:"割当クリア",del:"スタッフを削除",floor:"階をまとめて割当",tms:"TMSで上書き",print:"印刷",order:"発注書を印刷",undo:"取り消し",back:"この時点に戻した",join:"端末をつないだ",read:"TMSを読んだ",hkdel:"引継を削除",ckdel:"Check List の項目を削除",stfdel:"店舗スタッフを削除"};
+const L_KIND={reset:"リセット",auto:"自動割当",clear:"割当クリア",del:"スタッフを削除",floor:"階をまとめて割当",tms:"TMSで上書き",add:"TMSの変化を反映",addas:"追加分を割当",print:"印刷",order:"発注書を印刷",undo:"取り消し",back:"この時点に戻した",join:"端末をつないだ",read:"TMSを読んだ",hkdel:"引継を削除",ckdel:"Check List の項目を削除",stfdel:"店舗スタッフを削除"};
 const LN_NAME=k=>([...Object.keys(X2.lcf).sort().reverse().flatMap(d=>X2.lcf[d].it),...LN_OLD].find(i=>i.k===k)||{nm:"消した品目"}).nm.replace(/　/g,"");
 const stName=v=>LABEL[v||""]||"連泊";
 // 変更 {道:[前,後]} → [{d, x:見出し, a:前, b:後}]。部屋の状態と連泊清掃は同じことなので1行にする
@@ -3307,7 +3328,7 @@ if(!hadX){ // 初めて：今のメイク表の連泊清掃をカレンダーの
 const dEl=document.getElementById("date");
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 // 連泊表の日付：日本時間の正午を過ぎたら次の日の表に自動で切り替える（先の日付を選んでいるときはそのまま）
-X2.dr=X2.dr||{};for(const d in X2.dr)if(d<addD(today(),-3))delete X2.dr[d]; // 過ぎた日の作業中の表は消す（印刷した版は mk に残る）
+X2.dr=X2.dr||{};
 const jumpAtStart=!dateVal||dateVal<autoDay();
 dEl.value=dateVal;
 // TMSのデータからその日の表を作る（OUT＝OUT清掃、連泊＝連泊、どちらでもない＝空室）。データがなければ null
@@ -3317,12 +3338,87 @@ function tmsState(v){const o=outsOn(v),st=staysOn(v);if(!o||!st)return null;
 const useTms=()=>!LITE||fbOn();
 // 見ている表がTMSから作ったまま（nw）なら、新しいTMSのデータで作り直す
 // 何も入っていない表で、日付ごとの記録（dr）がないもの（v1.10 までに作った空の表）も、まだ誰も触っていない表とみなす。変わったら true
-function freshNew(){if(pastView||!dateVal||!useTms())return false;
+function freshNew(fill){const ch=mergeTms(fill);return freshNw()||ch;}
+function freshNw(){if(pastView||!dateVal||!useTms())return false;
   if(!X2.dr[dateVal]&&dateVal>=today()&&!Object.values(state).some(Boolean)&&!Object.values(assign).some(Boolean))save(true);
   const x=X2.dr[dateVal];if(!x||!x.nw)return false;
-  const ts=tmsState(dateVal);if(!ts)return false;
-  const was=JSON.stringify(x.state);state=ts;syncSc();save(true);
+  const ts=tmsState(dateVal),nb=tmsBase(dateVal);if(!ts||(x.b&&x.b.at===nb.at&&x.b.s===nb.s))return false; // もう入れてある
+  const was=JSON.stringify(x.state);state=ts;syncSc();save(true);X2.dr[dateVal].b=nb;saveX();
   return JSON.stringify(X2.dr[dateVal].state)!==was;}
+
+// ---- TMSの変化を表に入れる（人が手を入れた表 dr。まだ誰も触っていない nw は freshNw が丸ごと作り直す）
+//   b : {at, s, z}  前に入れたTMSの姿。s は ROOMS の順に1部屋1文字（o＝OUT、-＝連泊、v＝空室、?＝わからない）。z:1＝全部消した表（""の部屋は手つかず）
+//   c : {部屋:{a:前, b:TMS, k, p}}  まだ「確認」を押していない変化。k:1＝手で変えた部屋なので表はそのまま、p:1＝印刷したあと
+// 部屋ごとに 前のTMS・今のTMS・表 をくらべる。TMSが変わった部屋だけを直し、手で変えた部屋（表が前のTMSと違う）は知らせるだけ。割当はそのまま、清掃がなくなった部屋だけ外す
+// どの端末がやっても同じ結果になるように、時刻や乱数を入れない
+const TC={out:"o","":"-",vac:"v"},TS={o:"out","-":"",v:"vac"};
+const NOBASE=()=>({at:0,s:"?".repeat(ROOMS.length),z:1});
+const cleanS=s=>s==="out"||s==="sc";
+function tmsBase(d){const t=tmsState(d);return t&&{at:X2.tms.days[addD(d,-1)].at||0,s:ROOMS.map(([no])=>TC[t[no]]).join("")};}
+function mergeDay(d,nb,fill){
+  const x=X2.dr[d],ob=x.b,c=x.c=x.c||{},fs=new Set(X2.fullc[d]||[]),cur=no=>x.state[no]||(fs.has(no)?"sc":"");
+  x.b=nb;
+  if(!ob){ // v1.36 より前から手を入れていた表：何を手で変えたかわからないので直さない。OUTが抜けているときだけ知らせる（多すぎるときは別の表とみなす）
+    const l=ROOMS.map(r=>r[0]).filter((no,i)=>nb.s[i]==="o"&&!cleanS(cur(no)));if(l.length<=8)for(const no of l)c[no]={b:"out",k:1};return;}
+  const n0=[...ob.s].filter(q=>q==="o").length,gone=[...ob.s].filter((q,i)=>q==="o"&&nb.s[i]!=="o").length,odd=gone>=5&&gone>n0/2; // OUTが半分より多く消えた：読みまちがいかもしれないので消さずに知らせる
+  if(ob.z&&!fill&&!ob.s.includes("?"))nb.z=1;
+  const printed=X2.mk[d]&&!X2.mk[d].f;
+  ROOMS.forEach(([no],i)=>{const was=TS[ob.s[i]],now=TS[nb.s[i]],s=cur(no),blank=was===undefined||(fill&&ob.z);
+    if(!blank&&was===now)return;
+    if(blank){if(s==="")x.state[no]=now;return;}
+    if((s===was||(ob.z&&s===""))&&!(odd&&was==="out")){
+      x.state[no]=now;if(now!=="out"){delete x.assign[no];delete x.auto[no];}
+      if((s==="out")===(now==="out"))return; // 連泊⇔空室は清掃に関係ない
+      const a=c[no]&&!c[no].k?c[no].a:s;
+      if((a==="out")===(now==="out"))delete c[no];else c[no]={a,b:now,...(printed?{p:1}:{})};}
+    else if(s!==now&&(cleanS(s)||now==="out"))c[no]={b:now,k:1};
+    else delete c[no];});}
+function mergeTms(fill){if(!useTms()||!X2.tms||(FB&&!fbReady)||!lsOk())return false; // つながる前にすると、ほかの端末で手を入れた部屋を上書きしてしまう
+  let ch=false;const td=today();
+  for(const d in X2.dr){const x=X2.dr[d];if(d<td||x.nw)continue;
+    const nb=tmsBase(d),ob=x.b;if(!nb||(ob&&!(fill&&ob.z)&&(nb.at<=ob.at||nb.s===ob.s)))continue;
+    ch=true;logAs("add",()=>{mergeDay(d,nb,fill);
+      const L=pastView?pastView.live:{date:dateVal};if(d!==L.date)return;
+      const y=JSON.parse(JSON.stringify({state:x.state,assign:x.assign,auto:x.auto}));if(pastView)Object.assign(L,y);else({state,assign,auto}=y);
+    },"",nb.at.toString(36).padStart(9,"0")+"t"+d.slice(5).replace("-",""));}
+  if(ch){try{localStorage.setItem(KEY,JSON.stringify(liveData()));}catch(e){}saveX();}
+  return ch;}
+// まだ確認していない変化。そのあと手で変えて合わなくなったものは出さない
+function chMarks(){const x=X2.dr&&X2.dr[dateVal],o={};if(!x||!x.c)return o;
+  for(const no in x.c){const m=x.c[no],s=state[no]||"";if(m.k?s!==m.b:(m.b==="out")===isClean(no))o[no]=m;}
+  return o;}
+const chTag=m=>m.k?"？":m.b==="out"?"新":"変";
+const chFree=ch=>Object.keys(ch).filter(no=>!ch[no].k&&isClean(no)&&!(assign[no]&&sheets[assign[no]-1]));
+function renderCh(ch){const el=document.getElementById("chBar"),l=Object.keys(ch).sort(),g=f=>l.filter(no=>f(ch[no]));
+  if(!l.length){if(!el.hidden)reveal(el,false);return;}
+  const rows=[],add=g(m=>!m.k&&m.b==="out"),off=g(m=>!m.k&&m.b!=="out"),kp=g(m=>m.k),row=(t,h,r)=>rows.push(`<li><i class="chg" aria-hidden="true">${t}</i><span>${h}　<b>${r}</b></span></li>`);
+  if(add.length)row("新","OUT清掃に追加",add.join("・"));
+  if(off.length)row("変","清掃なしに変更",off.map(no=>`${no}（${LABEL[ch[no].b]}）`).join("・"));
+  if(kp.length)row("？","手で変えた部屋がTMSと違う",kp.map(no=>`${no}（TMSは${LABEL[ch[no].b]}）`).join("・"));
+  const fr=sheets.length?chFree(ch).length:0;
+  setHtml(el,`<h3>${l.some(no=>ch[no].p)?"印刷したあとに変わりました":"TMSで変わりました"}</h3><ul>${rows.join("")}</ul><div class="bt">${fr?`<button type="button" class="p" data-ch="as">追加の${fr}室だけ割当</button>`:""}<button type="button" data-ch="ok">確認</button></div>`);
+  if(el.hidden||el._rv)reveal(el,true);}
+document.getElementById("chBar").addEventListener("click",e=>{const b=e.target.closest("[data-ch]");if(!b||pastView)return;
+  if(b.dataset.ch==="as")logAs("addas",()=>{autoAssign(chFree(chMarks()));save();});
+  else{const x=X2.dr[dateVal];if(!x||!lsOk())return;x.c={};saveX();}
+  render();});
+// ---- 日が過ぎた表を残す：最後の姿を mk に入れ、3日たったら作業中の表を消す
+//   {f:1, r:部屋の状態, a:担当の番号, s:スタッフ, p:印刷した時刻}  r・a は ROOMS の順に1部屋1文字。どの端末で作っても同じになる
+const MK_DAYS=366,MC={out:"o",sc:"s",vac:"v"},MS={o:"out",s:"sc",v:"vac"};
+function mkRec(d){const x=X2.dr[d],o=X2.mk[d];if(!x)return o||null;
+  if(x.nw&&(o||!Object.values(x.state||{}).some(Boolean)))return o||null;
+  const fs=new Set(X2.fullc[d]||[]),p=o?(o.f?o.p:o.at):0;
+  return {f:1,r:ROOMS.map(([no])=>MC[x.state[no]||(fs.has(no)?"sc":"")]||"-").join(""),a:x.nw?"":ROOMS.map(([no])=>x.assign[no]||0).join(""),
+    s:x.nw?[]:(x.sheets||[]).map(y=>({name:y.name||"",...(y.cp==null?{}:{cp:y.cp})})),...(p?{p}:{})};}
+function mkOpen(o){if(!o||!o.f)return o?{...o,p:o.at}:null;const st={},as={};
+  ROOMS.forEach(([no],i)=>{if(MS[o.r[i]])st[no]=MS[o.r[i]];if(+o.a[i])as[no]=+o.a[i];});
+  return {state:st,assign:as,sheets:o.s||[],p:o.p||0};}
+function tidy(){if((FB&&!fbSync)||!lsOk())return;const td=today();let ch=false; // 同期の前にすると、古い端末が古い表を残してしまう
+  for(const d in X2.dr){if(d>=td)continue;const r=mkRec(d);if(r&&JSON.stringify(r)!==JSON.stringify(X2.mk[d])){X2.mk[d]=r;ch=true;}
+    if(d<addD(td,-3)){delete X2.dr[d];ch=true;}}
+  for(const d in X2.mk)if(d<addD(td,-MK_DAYS)){delete X2.mk[d];ch=true;}
+  if(ch)saveX();}
+setTimeout(tidy,8000);setInterval(tidy,60000);
 // 今日以降の日付に切り替える：今の表を残して、その日の表（なければTMSから作る）を出す
 function gotoDate(v){
   if(pastView)leavePast();
@@ -3337,13 +3433,13 @@ function gotoDate(v){
   if(note){el.innerHTML=`<button class="x" type="button">閉じる</button><b>${note}</b>`;el.hidden=false;el.querySelector(".x").addEventListener("click",()=>{el.hidden=true;});}
   else el.hidden=true;}
 dEl.addEventListener("change",()=>{const v=dEl.value;if(!v)return;
-  if(v<today()){enterPast(v);return;} // 今日より前＝最後に印刷した版を見るだけ
+  if(v<today()){enterPast(v);return;} // 今日より前＝残した表を見るだけ
   gotoDate(v);});
-// ---- 過去の日付の連泊表（最後に印刷した版。見る・印刷するだけ）
+// ---- 過去の日付の連泊表（その日の最後の表。見る・印刷するだけ）
 const RO_EL=()=>["floors","staffs","addStaff","autoAs","clrAs","btnReset"].map(id=>document.getElementById(id)); // メイクスタッフ用印刷は押せるまま
 function enterPast(d){
   if(!pastView)pastView={live:{state,date:dateVal,assign,sheets,auto}};
-  const rec=JSON.parse(JSON.stringify((X2.mk||{})[d]||{}));
+  const rec=JSON.parse(JSON.stringify(mkOpen(mkRec(d))||{}));
   state=rec.state||{};assign=rec.assign||{};sheets=rec.sheets||[];auto={};dateVal=d;dEl.value=d;
   document.body.classList.add("ro");RO_EL().forEach(el=>el.inert=true);
   buildStaffs();render();renderTabs();showPastBar();}
@@ -3353,16 +3449,18 @@ function leavePast(){if(!pastView)return;const L=pastView.live;pastView=null;
   reveal(document.getElementById("pastBar"),false);
   document.getElementById("btnPrint").disabled=document.getElementById("btnPrintSt").disabled=false;
   buildStaffs();}
-function showPastBar(){if(!pastView)return;const d=dateVal,rec=(X2.mk||{})[d],el=document.getElementById("pastBar");
+function showPastBar(){if(!pastView)return;const d=dateVal,rec=mkOpen(mkRec(d)),el=document.getElementById("pastBar");
   let h;
-  if(rec){const t=new Date(rec.at);h=`<span><b>${mdw(d)}</b>の連泊表（${t.getMonth()+1}月${t.getDate()}日 ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")} に印刷した版）・見るだけ</span>`;}
-  else h=`<span><b>${mdw(d)}</b>の連泊表は保存されていません（印刷したときに保存されます）</span>`;
+  if(rec){const t=new Date(rec.p);h=`<span><b>${mdw(d)}</b>の連泊表・見るだけ${rec.p?`（${t.getMonth()+1}月${t.getDate()}日 ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")} に印刷）`:""}</span>`;}
+  else h=`<span><b>${mdw(d)}</b>の連泊表は残っていません</span>`;
   el.innerHTML=h+`<button type="button" id="pastBack">今の表に戻る</button>`;if(el.hidden||el._rv)reveal(el,true);
   document.getElementById("btnPrint").disabled=document.getElementById("btnPrintSt").disabled=!rec;
   document.getElementById("pastBack").addEventListener("click",()=>{leavePast();save(true);render();renderTabs();});}
-// 印刷したとき：その日の連泊表を保存（同じ日はあとで印刷した版で上書き）
+// 印刷したとき：その日の連泊表を保存（日が過ぎたら tidy() が最後の表に置きかえ、印刷した時刻だけ残す）
 function snapMake(){if(pastView)return;const st={};for(const k in state)if(state[k])st[k]=state[k];
-  X2.mk=X2.mk||{};X2.mk[dateVal]=JSON.parse(JSON.stringify({state:st,assign,sheets,at:Date.now()}));saveX();}
+  X2.mk=X2.mk||{};X2.mk[dateVal]=JSON.parse(JSON.stringify({state:st,assign,sheets,at:Date.now()}));
+  const c=(X2.dr[dateVal]||{}).c;for(const no in c)delete c[no].p; // この紙にはもう入っている
+  saveX();}
 buildScreen();buildStaffs();
 // ---- TMS取込（ブックマークから #tms=... で渡される）
 function showTms(t,applied){
@@ -3387,7 +3485,11 @@ function applyTms(t){
   if(pastView)leavePast(); // 過去の表を見ていたら、今の表に戻してから
   if(t.days)saveTmsDays(t);
   // 連泊表のタブで読んだときだけ連泊表を入れ替える。ほかのタブはデータを入れるだけ
-  if(t.mode&&t.mode!=="make"){renderTabs();showTms(t,null);return;}
+  if(t.mode&&t.mode!=="make"){freshNew();render();renderTabs();showTms(t,null);return;}
+  if(t.days&&dateVal>=today()){ // 変わった部屋だけ入れる（手で変えた部屋・割当はそのまま）。リセットした表は全部入る
+    freshNew(true);render();renderTabs();
+    t.cf=(X2.fullc[dateVal]||[]).filter(no=>state[no]==="out"||state[no]==="vac");
+    showTms(t,true);return;}
   // この表の日付：今の日付の前の日の一覧を読んでいればその日、なければ読んだ最初の一覧の次の日
   const pd=dateVal&&t.days?t.days.find(x=>x.d===addD(dateVal,-1)&&x.ok):null;
   const nd=pd?dateVal:addD(t.d,1);
@@ -3405,7 +3507,7 @@ function applyTms(t){
   syncSc();
   t.cf=(X2.fullc[dateVal]||[]).filter(no=>state[no]==="out"||state[no]==="vac");
   for(const n in assign)if(!isClean(n)){delete assign[n];delete auto[n];}
-  t.v=v;save();logCap("tms");render();renderTabs();showTms(t,true);
+  t.v=v;save();X2.dr[dateVal].b=tmsBase(dateVal)||NOBASE();X2.dr[dateVal].c={};saveX();logCap("tms");render();renderTabs();showTms(t,true);
 }
 // バージョン（変えたら CHANGELOG.md にも書く）。拡張のバージョンは content.js が入れる
 // ---- 使い方（絵）：画面と同じ色・形の SVG をここで描く。画面の色や手順を変えたら、ここも直す
@@ -3451,7 +3553,12 @@ function applyTms(t){
     tx(202,47,"その日の表に変わる",18,B)+
     `<rect x="396" y="20" width="130" height="40" rx="8" fill="#fff" stroke="#a9a69f"/>`+tx(461,46,"リセット",18,MB)+hand(500,52)+
     tx(202,75,"過去の日は見るだけ",18,B)+tx(461,112,"2回で全部消える",16,MB+' fill="var(--danger)"'));
-  HELP.make+=H(6,"部屋のタイプ")+svg(104,"ツはシングルベッド2台、トは3台。部屋の右下に出る",
+  const ctag=(x,y,t)=>`<rect x="${x-13}" y="${y-13}" width="26" height="26" rx="7" fill="#ffd84a" stroke="#fff" stroke-width="2.5"/>`+tx(x,y+6,t,16,MB);
+  HELP.make+=H(6,"TMSで部屋が増えたとき")+svg(232,"増えた部屋は自動でOUT清掃になり、新の札が付く。追加の分だけ割当を押すと、前の割当は動かない。変は清掃がなくなった部屋、？は手で変えた部屋がTMSと違うとき",
+    room(20,18,"203","空室","vac")+ar(128,50,26)+room(168,18,"203","OUT清掃","out")+ctag(168,14,"新")+tx(284,57,"自動で入る",18,B)+
+    `<rect x="14" y="100" width="512" height="58" rx="8" fill="#fff8e6" stroke="#c9b27a"/>`+pill(26,109,196,"追加の1室だけ割当")+hand(206,140)+tx(240,136,"前の割当は動かない",18,B)+
+    ctag(30,196,"変")+tx(52,202,"清掃なしに変わった",17,B)+ctag(268,196,"？")+tx(290,202,"手で変えた部屋がTMSと違う",17,B));
+  HELP.make+=H(7,"部屋のタイプ")+svg(104,"ツはシングルベッド2台、トは3台。部屋の右下に出る",
     room(60,20,"303","連泊","")+tx(148,72,"ツA",15,'text-anchor="end"')+tx(176,60,"ベッド2台",18,B)+room(300,20,"302","連泊","")+tx(388,72,"トB",15,'text-anchor="end" font-weight="800"')+tx(416,60,"ベッド3台",18,B));
   // 隠しているタブの使い方
   const A='fill="var(--accent)"',box=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${f||"#fff"}" stroke="#a9a69f"/>`;
@@ -3507,7 +3614,7 @@ function applyTms(t){
     box(60,8,150,134)+tx(135,34,"連泊表",17,MB)+`<rect x="123" y="42" width="24" height="4" rx="2" ${A}/>`+[0,1,2,3].map(i=>`<rect x="${76+i%2*62}" y="${58+(i>>1)*38}" width="56" height="30" rx="5" fill="${i===1?"var(--sc)":i===2?"var(--out)":"#fff"}" stroke="#a9a69f"/>`).join("")+
     `<path d="M236 60h68m-7-6l7 6-7 6M243 54l-7 6 7 6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+hand(264,88)+
     box(330,8,150,134)+tx(405,35,"🗓️",22,MB)+`<rect x="393" y="42" width="24" height="4" rx="2" ${A}/>`+Array.from({length:15},(_,i)=>`<rect x="${342+i%5*26}" y="${58+(i/5|0)*26}" width="22" height="22" rx="4" fill="${i===7?"var(--sc)":"#fff"}" stroke="#a9a69f"/>`).join(""));
-  HELP.make+=swp(7);HELP.full+=swp(LITE?10:11);
+  HELP.make+=swp(8);HELP.full+=swp(LITE?10:11);
   const chip=(x,y,w,t,f,c)=>`<rect x="${x}" y="${y}" width="${w}" height="26" rx="6" fill="${f}"/>`+tx(x+w/2,y+19,t,15,MB+` fill="${c}"`);
   HELP.hk=
    H(1,"新しく書くを押して、送る")+svg(92,"新しく書くを押し、自分の名前を選び、内容を書いて送る",pill(14,24,130,"新しく書く")+hand(126,52)+ar(166,46,30)+box(210,8,190,34,"none")+tx(224,31,"田中",16,B)+`<path d="M374 21l7 8 7-8" fill="none" stroke="#66635E" stroke-width="2.5"/>`+box(210,50,190,34,"none")+tx(224,73,"配達は裏口へ",16,B)+ar(414,46,26)+pill(450,24,80,"送る",1))+
@@ -3542,7 +3649,7 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.35";
+const APP_VER="1.36";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
@@ -3880,7 +3987,7 @@ rb.addEventListener("click",()=>{
   if(!rb.classList.contains("armed")){rb.classList.add("armed");rb.textContent="全部消す";armT=setTimeout(disarm,5000);return;}
   disarm();logAs("reset",()=>{state={};assign={};auto={};sheets=[];flipStaffs(buildStaffs);if(!dateVal)dateVal=autoDay();dEl.value=dateVal;
   delete X2.fullc[dateVal]; // 残すと syncSc() が連泊清掃を表に書き戻す
-  save();});render();renderTabs();
+  save();const x=X2.dr[dateVal];x.b={...(x.b||NOBASE()),z:1};x.c={};saveX();});render();renderTabs();
 }); // ほかの日の表・連泊清掃、リネン発注、TMSの1か月分は消さない
 </script>
 <!-- html2canvas 1.4.1（MIT License, https://html2canvas.hertzen.com）。iPad/iPhone で印刷用のPDFを作るときだけ、PDF用の見えない枠に入れて使う（このページでは動かさない） -->
