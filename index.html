@@ -1121,7 +1121,7 @@ table.om .sh{display:none}
     <div class="cside">
       <div class="box"><h3>これからの連泊清掃</h3><div class="upl" id="calUp"></div></div>
       <div class="box"><h3>1日ごと<span id="outTitle" class="outttl"></span></h3><div class="omw"><table class="lt om" id="outTable"></table></div>
-        <button type="button" class="act more" id="outMore">60日を全部見る</button></div>
+        <button type="button" class="act more" id="outMore">全部見る</button></div>
     </div>
   </div>
   <dialog class="sht" id="fov" aria-labelledby="fdayH"><div class="fbox" id="fday"></div></dialog>
@@ -1646,6 +1646,9 @@ const WD="日月火水木金土";
 const wdOf=s=>new Date(s+"T00:00:00").getDay();
 // 夜勤の日（営業日）：0時〜6時は前の日の夜勤として扱う（拡張機能と同じ）
 const bizToday=()=>ymd(new Date(Date.now()-6*3600e3));
+// TMS を読む終わりの日（v1.50、陳さんの希望。拡張機能の readEnd と同じ）：月末まで。月末の5日前（12月なら26日）からは次の月の末まで
+function readEnd(bt){const end=k=>{const [y,m]=bt.split("-").map(Number);return ymd(new Date(y,m+k,0));},e=end(0);return daySpan(bt,e)>5?e:end(1);}
+const daySpan=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
 // 画面の日付を自動で変える節目＝日本時間の正午。24日12時前は「24日」、12時からは「25日」
 //   リネン発注：発注日＝jstDay(+12)（中では作った夜＝その前の日）／連泊表：jstDay(+12) の表
 const jstDay=h=>new Date(Date.now()+(9+h)*3600e3).toISOString().slice(0,10);
@@ -1686,9 +1689,11 @@ function saveTmsDays(t){
   for(const k in prevDays)if(k>=bt)days[k]=prevDays[k];
   for(const x of t.days){if(!x.ok&&days[x.d]&&days[x.d].ok)continue;
     days[x.d]={ok:!!x.ok,at:Date.now(),rows:(x.rows||[]).map(r=>({r:r.r||"",n:r.n||"",t:r.t||""}))};}
+  // 読む範囲より先の一覧（リネンで先の日を見たとき・60日読んでいたころの分）は、もう新しくならないので1日で消す
+  const re=readEnd(bt);for(const k in days)if(k>re&&(days[k].at||0)<Date.now()-864e5)delete days[k];
   const map=tmsMap(days);
   X2.tms={at:t.at||Date.now(),base:bt,days,map,a60:t.a60||(X2.tms&&X2.tms.a60)||0};
-  if(t.days.length>=60&&t.days.filter(x=>x.ok).length>=55)X2.tms.a60=Date.now(); // 60日読んだ時刻（ほかの端末にも同期。1時間ごとに60日読む）
+  if(t.days.some(x=>x.d>=re)&&t.days.filter(x=>x.ok).length>=t.days.length*.9)X2.tms.a60=Date.now(); // 月末（readEnd）まで読んだ時刻（ほかの端末にも同期）。名前は60日読んでいたころのまま
   if(t.mode!=="out"&&t.mode!=="linen")lnDateVal=""; // リネン発注のタブで読んだときは、見ている発注日をそのまま（読むのは今日からなので t.d に変えない）
   // リネン発注の古い記録を消す（60日より前）。連泊清掃の記録（fullc・hist）はあとで見るので消さない
   const old=addD(today(),-60);
@@ -2241,19 +2246,19 @@ document.getElementById("calPrev").addEventListener("click",()=>{const [y,m]=cal
 document.getElementById("calNext").addEventListener("click",()=>{const [y,m]=calYM.split("-").map(Number);calYM=ymd(new Date(y,m,1)).slice(0,7);renderFull();});
 
 
-// ---- OUT数：今日（夜勤の日）から60日
-const OUT_DAYS=60;
+// ---- OUT数：今日（夜勤の日）から、TMS を読む終わりの日（readEnd）まで
+const outDays=()=>daySpan(bizToday(),readEnd(bizToday()))+1;
 // その日のOUT。今のTMSデータ → なければ残しておいた記録（hist。今日の分など）
 function outsAny(d){const o=outsOn(d);if(o)return o;const h=X2.hist&&X2.hist[d];if(!h)return null;
   const r={by:{},n:h.n||0,rooms:h.o||[],unk:[]};for(const t of LN_ORDER)r.by[t]=0;
   for(const no of r.rooms){const t=TYPE_OF[no];if(t)r.by[t]++;else r.unk.push(no);} // この店の部屋表にない番号は「不明」に数える
   for(let i=r.rooms.length;i<r.n;i++)r.unk.push("（部屋なし）");
   return r;}
-function outRows(n){const bt=bizToday(),out=[];
-  for(let i=0;i<(n||OUT_DAYS);i++){const d=addD(bt,i);out.push({d,o:outsAny(d),f:(X2.fullc[d]||[]).length});}
+function outRows(){const bt=bizToday(),out=[],n=outDays();
+  for(let i=0;i<n;i++){const d=addD(bt,i);out.push({d,o:outsAny(d),f:(X2.fullc[d]||[]).length});}
   return out;}
-// 印刷する期間（開始日〜終了日）。今日〜60日の中。初期値は今日から31日
-function outPrRange(){const bt=bizToday(),last=addD(bt,OUT_DAYS-1),cl=d=>d<bt?bt:d>last?last:d;
+// 印刷する期間（開始日〜終了日）。今日〜OUT数の終わりの日の中。初期値は今日から31日
+function outPrRange(){const bt=bizToday(),last=addD(bt,outDays()-1),cl=d=>d<bt?bt:d>last?last:d;
   const fe=document.getElementById("outPrFrom"),te=document.getElementById("outPrTo");
   let f=cl(fe.value||(X2.outPr&&X2.outPr.f)||bt),t=cl(te.value||(X2.outPr&&X2.outPr.t)||addD(bt,30));
   if(t<f)t=f;
@@ -2269,7 +2274,7 @@ function renderOutList(){
   tb.closest(".box").hidden=!rows.some(r=>r.o||r.f); // 同期していない端末など、データが1日もないときは出さない
   const sh=outAll?rows:rows.slice(0,OUT_FIRST);
   document.getElementById("outTitle").textContent=`${mdS(sh[0].d)}〜${mdS(sh[sh.length-1].d)}`;
-  document.getElementById("outMore").textContent=outAll?"2週間だけ見る":"60日を全部見る";
+  const mo=document.getElementById("outMore");mo.hidden=rows.length<=OUT_FIRST;mo.textContent=outAll?"2週間だけ見る":`${mdS(rows[rows.length-1].d)}まで見る`;
   setHtml(tb,outList(sh,Math.max(1,...rows.map(outTotal))));
 }
 // 画面の1日1行。はじめは2週間分。棒は 濃い色＝OUT、水色＝連泊清掃（OUTと重なる部屋は数えない）
@@ -3532,20 +3537,23 @@ function tmsState(v){const o=outsOn(v),st=staysOn(v);if(!o||!st)return null;
   const O=new Set(o.rooms),s={};for(const [no] of ROOMS)s[no]=O.has(no)?"out":(no in st)?"":"vac";return s;}
 // TMSのデータで表を作るか。ふだんの画面（LITE）では、同期しているときだけ（データが届くので）
 const useTms=()=>!LITE||fbOn();
+// 表に入れる形。🗓で連泊清掃を入れた部屋は、TMSで空室でも連泊清掃のまま（人が入れた方を使う）
+function tmsFill(v){const s=tmsState(v);if(s)for(const no of X2.fullc[v]||[])if(s[no]==="vac")s[no]="";return s;}
 // 見ている表がTMSから作ったまま（nw）なら、新しいTMSのデータで作り直す
 // 何も入っていない表で、日付ごとの記録（dr）がないもの（v1.10 までに作った空の表）も、まだ誰も触っていない表とみなす。変わったら true
 function freshNew(fill){const ch=mergeTms(fill);return freshNw()||ch;}
 function freshNw(){if(pastView||!dateVal||!useTms())return false;
   if(!X2.dr[dateVal]&&dateVal>=today()&&!Object.values(state).some(Boolean)&&!Object.values(assign).some(Boolean))save(true);
   const x=X2.dr[dateVal];if(!x||!x.nw)return false;
-  const ts=tmsState(dateVal),nb=tmsBase(dateVal);if(!ts||(x.b&&x.b.at===nb.at&&x.b.s===nb.s))return false; // もう入れてある
+  const ts=tmsFill(dateVal),nb=tmsBase(dateVal);if(!ts||(x.b&&x.b.at===nb.at&&x.b.s===nb.s))return false; // もう入れてある
   const was=JSON.stringify(x.state);state=ts;syncSc();save(true);X2.dr[dateVal].b=nb;saveX();
   return JSON.stringify(X2.dr[dateVal].state)!==was;}
 
 // ---- TMSの変化を表に入れる（人が手を入れた表 dr。まだ誰も触っていない nw は freshNw が丸ごと作り直す）
 //   b : {at, s, z}  前に入れたTMSの姿。s は ROOMS の順に1部屋1文字（o＝OUT、-＝連泊、v＝空室、?＝わからない）。z:1＝全部消した表（""の部屋は手つかず）
-//   c : {部屋:{a:前, b:TMS, k, p}}  まだ「確認」を押していない変化。k:1＝手で変えた部屋なので表はそのまま、p:1＝印刷したあと
-// 部屋ごとに 前のTMS・今のTMS・表 をくらべる。TMSが変わった部屋だけを直し、手で変えた部屋（表が前のTMSと違う）は知らせるだけ。割当はそのまま、清掃がなくなった部屋だけ外す
+//   c : {部屋:{a:前, b:TMS, k, p}}  まだ「確認」を押していない変化。k:1＝表はそのまま（手で変えた部屋・清掃が残っている部屋）、p:1＝印刷したあと
+// 部屋ごとに 前のTMS・今のTMS・表 をくらべる。TMSが変わった部屋だけを直し、手で変えた部屋（表が前のTMSと違う）は知らせるだけ
+// TMSは清掃を足すだけで、減らさない（v1.50、陳さんの希望）：表で清掃する部屋は、TMSで清掃なしになってもそのまま残し、知らせるだけ。割当も動かさない
 // どの端末がやっても同じ結果になるように、時刻や乱数を入れない
 const TC={out:"o","":"-",vac:"v"},TS={o:"out","-":"",v:"vac"};
 const NOBASE=()=>({at:0,s:"?".repeat(ROOMS.length),z:1});
@@ -3556,17 +3564,13 @@ function mergeDay(d,nb,fill){
   x.b=nb;
   if(!ob){ // v1.36 より前から手を入れていた表：何を手で変えたかわからないので直さない。OUTが抜けているときだけ知らせる（多すぎるときは別の表とみなす）
     const l=ROOMS.map(r=>r[0]).filter((no,i)=>nb.s[i]==="o"&&!cleanS(cur(no)));if(l.length<=8)for(const no of l)c[no]={b:"out",k:1};return;}
-  const n0=[...ob.s].filter(q=>q==="o").length,gone=[...ob.s].filter((q,i)=>q==="o"&&nb.s[i]!=="o").length,odd=gone>=5&&gone>n0/2; // OUTが半分より多く消えた：読みまちがいかもしれないので消さずに知らせる
   if(ob.z&&!fill&&!ob.s.includes("?"))nb.z=1;
   const printed=X2.mk[d]&&!X2.mk[d].f;
   ROOMS.forEach(([no],i)=>{const was=TS[ob.s[i]],now=TS[nb.s[i]],s=cur(no),blank=was===undefined||(fill&&ob.z);
     if(!blank&&was===now)return;
-    if(blank){if(s===""||(s==="sc"&&fill&&ob.z&&now))x.state[no]=now;return;} // リセットのあとも🗓の連泊清掃は残る。OUT・空室になっていればそちらを使う
-    if((s===was||(ob.z&&s===""))&&!(odd&&was==="out")){
-      x.state[no]=now;if(now!=="out"){delete x.assign[no];delete x.auto[no];}
-      if((s==="out")===(now==="out"))return; // 連泊⇔空室は清掃に関係ない
-      const a=c[no]&&!c[no].k?c[no].a:s;
-      if((a==="out")===(now==="out"))delete c[no];else c[no]={a,b:now,...(printed?{p:1}:{})};}
+    if(blank){if(s===""||(s==="sc"&&fill&&ob.z&&now==="out"))x.state[no]=now;return;} // リセットのあとも🗓の連泊清掃は残る。OUTになっていればOUTを使う
+    if((s===was||(ob.z&&s===""))&&!cleanS(s)){
+      x.state[no]=now;if(now==="out")c[no]={a:s,b:now,...(printed?{p:1}:{})};} // 連泊⇔空室は清掃に関係ないので知らせない
     else if(s!==now&&(cleanS(s)||now==="out"))c[no]={b:now,k:1};
     else delete c[no];});}
 function mergeTms(fill){if(!useTms()||!X2.tms||(FB&&!fbReady)||!lsOk())return false; // つながる前にすると、ほかの端末で手を入れた部屋を上書きしてしまう
@@ -3587,9 +3591,10 @@ const chTag=m=>m.k?"？":m.b==="out"?"新":"変";
 const chFree=ch=>Object.keys(ch).filter(no=>!ch[no].k&&isClean(no)&&!(assign[no]&&sheets[assign[no]-1]));
 function renderCh(ch){const el=document.getElementById("chBar"),l=Object.keys(ch).sort(),g=f=>l.filter(no=>f(ch[no]));
   if(!l.length){if(!el.hidden)reveal(el,false);return;}
-  const rows=[],add=g(m=>!m.k&&m.b==="out"),off=g(m=>!m.k&&m.b!=="out"),kp=g(m=>m.k),row=(t,h,r)=>rows.push(`<li><i class="chg" aria-hidden="true">${t}</i><span>${h}　<b>${r}</b></span></li>`);
+  const rows=[],add=g(m=>!m.k&&m.b==="out"),off=g(m=>!m.k&&m.b!=="out"),kp=g(m=>m.k&&m.b==="out"),st=g(m=>m.k&&m.b!=="out"),row=(t,h,r)=>rows.push(`<li><i class="chg" aria-hidden="true">${t}</i><span>${h}　<b>${r}</b></span></li>`);
   if(add.length)row("新","OUT清掃に追加",add.join("・"));
   if(off.length)row("変","清掃なしに変更",off.map(no=>`${no}（${LABEL[ch[no].b]}）`).join("・"));
+  if(st.length)row("？","TMSでは清掃なし。表はそのまま",st.map(no=>`${no}（TMSは${LABEL[ch[no].b]}）`).join("・"));
   if(kp.length)row("？","手で変えた部屋がTMSと違う",kp.map(no=>`${no}（TMSは${LABEL[ch[no].b]}）`).join("・"));
   const fr=sheets.length?chFree(ch).length:0;
   setHtml(el,`<h3>${l.some(no=>ch[no].p)?"印刷したあとに変わりました":"TMSで変わりました"}</h3><ul>${rows.join("")}</ul><div class="bt">${fr?`<button type="button" class="p" data-ch="as">追加の${fr}室だけ割当</button>`:""}<button type="button" data-ch="ok">確認</button></div>`);
@@ -3622,7 +3627,7 @@ function gotoDate(v){
   if(dateVal)save(true);
   const dr=X2.dr[v];let note="";
   if(dr&&!dr.nw){const c=JSON.parse(JSON.stringify(dr));state=c.state||{};assign=c.assign||{};sheets=c.sheets||[];auto=c.auto||{};}
-  else{const ts=useTms()?tmsState(v):null;sheets=sheets.map(s=>({name:s.name}));assign={};auto={};
+  else{const ts=useTms()?tmsFill(v):null;sheets=sheets.map(s=>({name:s.name}));assign={};auto={};
     if(ts)state=ts;else{state={};if(!LITE&&hasExt())note=`${mdw(v)}　TMSのデータなし`;}}
   dateVal=v;dEl.value=v;syncSc();save(true);buildStaffs();render();renderTabs();
   const el=document.getElementById("tmsr");
@@ -3664,7 +3669,7 @@ function showTms(t,applied){
   const md=md2;
   // ふだんは「読み込みました」だけ。直す必要があるときだけ赤で1行足す
   let h=`${IB_X}<b>読み込みました</b>`;
-  if(applied){if(t.cf&&t.cf.length)h+=`<br><span style="color:var(--danger)">連泊清掃の記録があるのにOUT・空室になった部屋：${esc(t.cf.join("、"))}（🗓️ で確認してください）</span>`;}
+  if(applied){if(t.cf&&t.cf.length)h+=`<br><span style="color:var(--danger)">連泊清掃の記録があるのに、TMSではOUT・空室の部屋：${esc(t.cf.join("、"))}（🗓️ で確認してください）</span>`;}
   else if(applied===false)h+="<br>連泊表は変えていません。";
   if(t.days){const miss=t.days.filter(x=>!x.ok).map(x=>md(x.d));
     if(miss.length)h+=`<br><span style="color:var(--danger)">読めなかった日：${miss.join("、")}（もう一度読み込んでください）</span>`;}
@@ -3684,7 +3689,7 @@ function applyTms(t){
   if(t.mode&&t.mode!=="make"){freshNew();render();renderTabs();showTms(t,null);return;}
   if(t.days&&dateVal>=today()){ // 変わった部屋だけ入れる（手で変えた部屋・割当はそのまま）。リセットした表は全部入る
     freshNew(true);render();renderTabs();
-    t.cf=(X2.fullc[dateVal]||[]).filter(no=>state[no]==="out"||state[no]==="vac");
+    const ts=tmsState(dateVal)||{};t.cf=(X2.fullc[dateVal]||[]).filter(no=>ts[no]==="out"||ts[no]==="vac");
     showTms(t,true);return;}
   // この表の日付：今の日付の前の日の一覧を読んでいればその日、なければ読んだ最初の一覧の次の日
   const pd=dateVal&&t.days?t.days.find(x=>x.d===addD(dateVal,-1)&&x.ok):null;
@@ -3753,10 +3758,10 @@ function applyTms(t){
     `<rect x="396" y="20" width="130" height="40" rx="8" fill="#fff" stroke="#a9a69f"/>`+tx(461,46,"リセット",18,MB)+hand(500,52)+
     tx(202,75,"過去の日は見るだけ",18,B)+tx(400,112,"2回で消える（連泊清掃は残る）",16,MB+' fill="var(--danger)"'));
   const ctag=(x,y,t)=>`<rect x="${x-13}" y="${y-13}" width="26" height="26" rx="7" fill="#ffd84a" stroke="#fff" stroke-width="2.5"/>`+tx(x,y+6,t,16,MB);
-  HELP.make+=H(7,"TMSで部屋が増えたとき")+svg(232,"増えた部屋は自動でOUT清掃になり、新の札が付く。追加の分だけ割当を押すと、前の割当は動かない。変は清掃がなくなった部屋、？は手で変えた部屋がTMSと違うとき",
+  HELP.make+=H(7,"TMSで部屋が増えたとき")+svg(232,"増えた部屋は自動でOUT清掃になり、新の札が付く。追加の分だけ割当を押すと、前の割当は動かない。TMSで清掃がなくなっても、表の清掃は消えない。？は表とTMSが違う部屋",
     room(20,18,"203","空室","vac")+ar(128,50,26)+room(168,18,"203","OUT清掃","out")+ctag(168,14,"新")+tx(284,57,"自動で入る",18,B)+
     `<rect x="14" y="100" width="512" height="58" rx="8" fill="#fff8e6" stroke="#c9b27a"/>`+pill(26,109,196,"追加の1室だけ割当")+hand(206,140)+tx(240,136,"前の割当は動かない",18,B)+
-    ctag(30,196,"変")+tx(52,202,"清掃なしに変わった",17,B)+ctag(268,196,"？")+tx(290,202,"手で変えた部屋がTMSと違う",17,B));
+    ctag(30,196,"？")+tx(52,202,"表とTMSが違う（表はそのまま、消えない）",17,B));
   HELP.make+=H(8,"部屋のタイプ")+svg(104,"ツはシングルベッド2台、トは3台。部屋の右下に出る",
     room(60,20,"303","連泊","")+tx(148,72,"ツA",15,'text-anchor="end"')+tx(176,60,"ベッド2台",18,B)+room(300,20,"302","連泊","")+tx(388,72,"トB",15,'text-anchor="end" font-weight="800"')+tx(416,60,"ベッド3台",18,B));
   // 隠しているタブの使い方
@@ -3944,14 +3949,13 @@ const bt=document.getElementById("btnTms");
 bt.hidden=LITE||!hasExt(); // 拡張機能のない端末（スマホなど）では rqShow が、同期しているときだけ出す
 let tmsBusy=false,tmsTimer=null;
 const TMS_FAIL="TMSから読み込めませんでした。\nChromeでTMSにログインしてから、もう一度右上の「データ更新」を押してください。";
-// 読む日数：いつもは今日（夜勤の日）の一覧から5日。その日の最初の1回だけ60日（OUT数の60日分）。
+// 読む日数：ふだんは今日（夜勤の日）の一覧から7日。月末（readEnd）まで最後に読んでから1時間たっていたら、月末まで。
 // 今見ている日（連泊表の日付・リネンは納品日の次の日の分まで）がその先なら、そこまで読む
 let tmsMode="make";
-// 読む日数：ふだんは5日。60日を最後に読んでから1時間たっていたら60日
 const H60=3600e3;
 function tmsNeed60(){return !(X2.tms&&Date.now()-(X2.tms.a60||0)<H60);}
 function tmsPlan(){const bt=bizToday(),k=X2.tab;
-  let days=tmsNeed60()?60:5,need=bt; // need＝読まないといけない一覧の日
+  let days=tmsNeed60()?outDays():7,need=bt; // need＝読まないといけない一覧の日
   if(k==="make"&&dateVal)need=addD(dateVal,-1);
   if(k==="linen")need=addD(lnEnd(lnDateVal||lnDefaultDate()),-1); // 次の納品日のOUT・連泊まで見るので、その前の日の一覧まで
   const span=Math.round((new Date(need)-new Date(bt))/864e5)+1;
@@ -3987,7 +3991,7 @@ function tmsStart(quiet){return new Promise(res=>{
   if(tmsBusy){res(false);return;}
   if(!hasExt()){res(false);return;} // 拡張機能がない（スマホなど）：読めない（データ更新はパソコンだけ）
   const p=tmsPlan(),ev=document.documentElement.dataset.tmsExtVer||"0"; // "2.10" を 2.1 と読まないよう、版は verGt で比べる
-  if(p.days>40&&verGt("2.6",ev)){alert("拡張機能が古いので、60日分は読めません。\nchrome://extensions で「メイク表 TMS取込」の「再読み込み」を押してください（v2.6以上）。");res(false);return;}
+  if(p.days>40&&verGt("2.6",ev)){alert("拡張機能が古いので、1か月分は読めません。\nchrome://extensions で「メイク表 TMS取込」の「再読み込み」を押してください（v2.6以上）。");res(false);return;}
   tmsCb=res;tmsQuiet=!!quiet;tmsMode=p.mode;tmsBusy=true;bt.disabled=true;tmsBtn(true);
   window.postMessage({type:"MAKEHYO_TMS_REQ",days:p.days,start:p.start},"*");
   tmsArm();});}
@@ -4040,8 +4044,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function tmsNote(m){const el=document.getElementById("tmsr");
   el.innerHTML=`${IB_X}<span style="color:var(--danger)">${esc(m).replace(/\n/g,"<br>")}</span>`;
   el.hidden=false;el.querySelector(".x").addEventListener("click",()=>{el.hidden=true;});}
-// パソコン（拡張機能あり）で開いたとき：毎回データ更新（ふだん5日、60日を読んでから1時間たっていれば60日）。
-// 開いたままのときは1時間ごとに60日を読む（入力中・部屋表などを開いている間は待つ）。スマホなどでは読まない
+// パソコン（拡張機能あり）で開いたとき：毎回データ更新（ふだん7日、月末まで読んでから1時間たっていれば月末まで）。
+// 開いたままのときは1時間ごとに月末まで読む（入力中・部屋表などを開いている間は待つ）。スマホなどでは読まない
 function autoRun(jump){
   if(autoExt())return; // v3.0からの拡張機能は自分で1時間ごとに読む
   if(tmsBusy||!hasExt())return;

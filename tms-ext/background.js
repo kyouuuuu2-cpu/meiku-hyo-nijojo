@@ -139,7 +139,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   oneAtATime(() => readTms(base, n, { prog }), true).then(async (res) => {
     if (!res.ok) { const s = res.error === "login" ? "login" : "fail"; await addLog({ s, n, a: 0 }); await setState(s); reply(res); Sync.tell(s); return; }
     await addLog({ s: "ok", n, a: 0 });
-    const days = await saveDays(res.days, n);
+    const days = await saveDays(res.days);
     Sync.tell("ok");
     // 互換用（旧メイク表）：初日の o / s / u
     const o = [], st = [], u = [];
@@ -304,8 +304,15 @@ async function readTabs(base, n, { prog = () => {}, auto = false } = {}) {
 // 自動の読み取り：1時間ごと（毎時50分）に TMS を読んで、この拡張の中（chrome.storage.local）にためる。
 // メイク表のページを開いていなくても動く。ページは開いたとき・新しく読めたときに受け取る（content.js）。
 //   "d:2026-12-22" = その日の一覧 {at, rows:[{r:部屋,n:何泊目/何泊,t:プランの[ ]の文字,c:チェックイン済み}]}（お客様の名前は読まない）
-//   "st" = {state:"ok"|"login"|"fail", at:最後に試した時刻, okAt:最後に読めた時刻, fullAt:60日を最後に読んだ時刻}
+//   "st" = {state:"ok"|"login"|"fail", at:最後に試した時刻, okAt:最後に読めた時刻, fullAt:月末（readEnd）まで最後に読んだ時刻}
 // 過ぎた日の一覧は TMS では読み直せない（チェックアウトすると一覧から消える）ので、最後に読んだものを残して月の集計に使う
+// 読む終わりの日（index.html の readEnd と同じ）：月末まで。月末の5日前（12月なら26日）からは次の月の末まで
+const DAYS = 7;
+const daySpan = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+function readEnd(bt) {
+  const [y, m] = bt.split("-").map(Number), e = ymd(new Date(y, m, 0));
+  return daySpan(bt, e) > 5 ? e : ymd(new Date(y, m + 1, 0));
+}
 const FULL_MS = 6 * 3600e3, KEEP_DAYS = 400;
 // 読み取りの記録（最近7日）。ページの「最終取込」を押すと見られる
 async function addLog(e) {
@@ -327,7 +334,7 @@ async function setState(state, full) {
     chrome.notifications.create("login", { type: "basic", iconUrl: "icon.png", title: stop ? "TMSに自動でログインできません" : "TMSにログインしてください", message: stop ? "設定で、IDとパスワードを入れ直してください。" : "ログインすると、OUT数の自動更新が続きます。", requireInteraction: true }, () => void chrome.runtime.lastError);
   if (state === "ok") chrome.notifications.clear("login", () => void chrome.runtime.lastError);
 }
-async function saveDays(days, n) {
+async function saveDays(days) {
   const at = Date.now(), bt = bizToday(), put = {}, out = [];
   const cur = await chrome.storage.local.get(days.map((x) => "d:" + x.d));
   for (const x of days) {
@@ -344,7 +351,7 @@ async function saveDays(days, n) {
     put[k] = { at, rows }; out.push({ d: x.d, ok: true, rows });
   }
   await chrome.storage.local.set(put);
-  await setState("ok", n >= 60 && days.filter((x) => x.ok).length >= 55);
+  await setState("ok", days.some((x) => x.d >= readEnd(bt)) && days.filter((x) => x.ok).length >= days.length * 0.9);
   await upload();
   return out;
 }
@@ -359,12 +366,12 @@ async function autoRead(re) {
   try {
     await oneAtATime(async () => {
       const got = await chrome.storage.local.get(["st", "tries"]), st = got.st || {}, tries = re ? got.tries || 0 : 0;
-      const n = Date.now() - (st.fullAt || 0) > FULL_MS ? 60 : 5; // ふだんは5日分。6時間に1回は60日分
-      const res = await readTms(bizToday(), n, { auto: true });
+      const bt = bizToday(), n = Date.now() - (st.fullAt || 0) > FULL_MS ? Math.max(DAYS, daySpan(bt, readEnd(bt)) + 1) : DAYS; // ふだんは7日分。6時間に1回は月末まで
+      const res = await readTms(bt, n, { auto: true });
       const miss = res.ok && res.days.some((x) => !x.ok); // 読めなかった日がある
       const s = res.ok ? (miss ? "fail" : "ok") : res.error === "login" ? "login" : "fail";
       await addLog(Object.assign({ s, n: res.ok ? res.days.length : n, a: 1 }, re ? { re: 1 } : {}));
-      if (res.ok) await saveDays(res.days, n); else await setState(s);
+      if (res.ok) await saveDays(res.days); else await setState(s);
       const again = s === "fail" && tries < RETRY_MAX; // ログイン切れは、本人がログインしたら読む
       await chrome.storage.local.set({ tries: again ? tries + 1 : 0 });
       if (!res.ok) await upload(); // 前に送れなかった分
@@ -391,10 +398,10 @@ async function checkAsk() {
     let s = "fail";
     try {
       s = await oneAtATime(async () => {
-        const n = 5, res = await readTms(bizToday(), n, { auto: true });
+        const n = DAYS, res = await readTms(bizToday(), n, { auto: true });
         const s = res.ok ? (res.days.some((x) => !x.ok) ? "fail" : "ok") : /login$/.test(res.error) ? "login" : "fail";
         await addLog({ s, n: res.ok ? res.days.length : n, a: 1, q: 1 });
-        if (res.ok) await saveDays(res.days, n); else { await setState(s); await upload(); }
+        if (res.ok) await saveDays(res.days); else { await setState(s); await upload(); }
         return s;
       }, true);
     } finally { await Sync.tell(s); }
