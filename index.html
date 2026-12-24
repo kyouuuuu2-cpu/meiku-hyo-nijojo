@@ -39,9 +39,17 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:var
   -webkit-tap-highlight-color:transparent;
   --pr:max(16px,env(safe-area-inset-right,0px));--pl:max(16px,env(safe-area-inset-left,0px));padding:12px var(--pr) 0 var(--pl)}
 /* ボタンは押すと少し縮む。焦点の枠はキーボード操作のときだけ */
-button{touch-action:manipulation;transition:transform var(--t-fb),background-color var(--t-fb),border-color var(--t-fb),color var(--t-fb),opacity var(--t-fb)}
-@media (prefers-reduced-motion:no-preference){button:active:not(:disabled){transform:scale(.96)}}
-@media (hover:hover){.room:hover{border-color:var(--sub)}.staffhead button:hover:not(:disabled),.btns button:hover:not(:disabled),.stf button:hover:not(:disabled),.helpb:hover{border-color:var(--accent)}}
+button{touch-action:manipulation;transition:transform var(--t-fb),background-color var(--t-fb),border-color var(--t-fb),color var(--t-fb),opacity var(--t-fb),filter var(--t-fb)}
+@media (prefers-reduced-motion:no-preference){button:active:not(:disabled){transform:scale(.96)}
+  /* 横に長いものは縮みを小さく（同じ割合だと端が大きく動く）。1行まるごと押す所は縮めず、色だけ変える */
+  button:is(.hkt,.hkmore,.more,.act:not(.chr .act),#btnPrintSt):active:not(:disabled){transform:scale(.985)}
+  :is(.upl,.tsl,.hist) button:active:not(:disabled){transform:none}}
+:is(.upl,.tsl,.hist) button:active{background:var(--bg);box-shadow:-8px 0 var(--bg),8px 0 var(--bg)}
+@media (hover:hover){.room:hover{border-color:var(--sub)}.staffhead button:hover:not(:disabled),.btns button:hover:not(:disabled),.stf button:hover:not(:disabled),.helpb:hover{border-color:var(--accent)}
+  /* マウスをのせたとき：押せるものはどれも少し濃くなる */
+  nav.tabs .tb:hover{color:var(--ink)} .ckb:hover:not(:disabled) .bx{border-color:var(--accent)}
+  button:is(.primary,.act,.hkt,.hkb,.stb,.calhd button,.dsb button,.chbar button,.pastbar button,.syncbar button,.ckdays button):hover:not(:disabled){filter:brightness(.93)}
+  :is(.upl,.tsl,.hist) button:hover{background:var(--bg);box-shadow:-8px 0 var(--bg),8px 0 var(--bg)}}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .app{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1280px;margin:0 auto}
 header.top{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -73,6 +81,10 @@ dialog:modal{overscroll-behavior:contain}
 dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .sht .fbox{contain:layout style;box-shadow:none;border-radius:0;background:none;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 @media (min-width:600px){.sht{width:480px}}
+/* 広い画面：小さい窓は下からでなく、真ん中に出す（引継と同じ。v1.59）。右から出る 使い方・リネンの設定 は別 */
+@media (min-width:760px){.sht:not(.help,.lcd,.chat,.hkq){--from:translateY(14px) scale(.97);inset:0;margin:auto;height:fit-content;border-radius:18px;opacity:0;transition-property:transform,opacity;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 18px 60px rgba(20,25,23,.28)}
+  .sht:not(.help,.lcd,.chat,.hkq)[open]:not([data-closing]){opacity:1}
+  @starting-style{.sht:not(.help,.lcd,.chat,.hkq)[open]:not([data-closing]){opacity:0}}}
 @media (min-width:760px){.sht.help{--from:translateX(100%);inset:0 0 0 auto;width:min(560px,92vw);height:100dvh;max-height:none;margin:0;border-radius:18px 0 0 18px}}
 .help .fbox{padding-left:16px;padding-right:16px;padding-top:0}
 .help .fhd{position:sticky;top:0;background:var(--paper);padding:12px 0;margin:0;z-index:1}
@@ -153,7 +165,7 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .mc{appearance:none;font:inherit;font-size:var(--fs-s);font-variant-numeric:tabular-nums;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink);padding:0;cursor:pointer;min-width:0;line-height:1;white-space:nowrap}
 .mc small{font-size:var(--fs-s);margin-left:1px}
 .mc.nc{border-style:dashed;color:#a9a69f;background:transparent;pointer-events:none}
-.mc.oth{background:var(--gray);color:#8a867e;border-color:var(--gray);pointer-events:none}
+.mc.oth{background:var(--gray);color:var(--sub);border-color:var(--gray);pointer-events:none}
 .mc.oth.au{pointer-events:auto;cursor:pointer}
 .mc.free{border-color:#7d8582;font-weight:700}
 .mc.me{color:#fff;font-weight:700;border-color:transparent}
@@ -327,6 +339,7 @@ table.lt td.ord{font-size:var(--fs-t);font-weight:800}
 #lnTable .gh th{padding:16px 0 6px;border:0;font-size:var(--fs);font-weight:700;color:var(--ink)} #lnTable tbody+tbody .gh th{padding-top:26px}
 #lnTable .zero td{color:var(--sub)} #lnTable .zero input[data-g="cnt"]:placeholder-shown{background:var(--paper);border-color:var(--line)} /* 必要数0：数えなくてよい */
 #lnTable thead th{font-size:var(--fs-s)}
+#lnTable .o0 .ord input,table.lt td.ord.o0{color:var(--sub);font-weight:500} /* 発注数0は薄く：頼むものだけが目に入るように */
 table.lt small.sub{display:block;font-size:var(--fs-s);color:var(--sub);font-weight:400}
 table.lt thead th{line-height:1.25}
 table.lt .rs{font:inherit;font-size:var(--fs-s);border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:2px 6px;margin-left:4px;cursor:pointer;color:var(--sub)}
@@ -416,6 +429,7 @@ body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset
 .fbox .floor{grid-template-columns:36px minmax(0,1fr)}
 .fbox .floor h2{font-size:var(--fs)}
 .fbox .grid{gap:4px;grid-auto-rows:58px}
+@media (min-width:601px){.fbox .grid{grid-auto-rows:66px}} /* 字が大きいぶん、3行目が枠に当たらないように */
 /* 番号・タイプ・状態を1行ずつ。iPhone の数字は幅が広く、番号とタイプを横に並べると重なる */
 .fbox .room{padding:4px 6px;grid-template-columns:minmax(0,1fr);grid-template-areas:"no" "tp" "st";align-content:start;gap:1px}
 .fbox .room .no{font-size:var(--fs)}
@@ -438,7 +452,11 @@ nav.tabs .em{display:block;font-size:max(15px,1em);line-height:1.3;margin-block:
 .cday{display:grid;grid-template-columns:auto minmax(0,1fr) 90px 292px;gap:10px 18px;align-items:start}
 .cnum .n{display:flex;align-items:baseline;font-variant-numeric:tabular-nums} .cnum b{display:inline-block;font-size:var(--fs-n);font-weight:800;line-height:1.15;letter-spacing:-.02em} .cnum small{font-size:var(--fs);font-weight:700;margin-left:4px}
 .crm{display:flex;flex-direction:column;gap:6px;min-width:0} .crm .otyp{margin:0} .cday .crm:last-child{padding-top:calc(var(--fs)*1.5 + 6px)}
-@media (max-width:900px){.cday{grid-template-columns:auto minmax(0,1fr)}}
+@media (max-width:900px){.cday{grid-template-columns:auto minmax(0,1fr)}
+  /* 連泊清掃が0室の日は、見出しと数を1行にして場所を取らない */
+  .cday:has(#otS:empty) .cnum:has(.s){grid-column:1/-1;display:flex;align-items:baseline;gap:10px} .cday:has(#otS:empty) .cnum:has(.s) b{font-size:var(--fs-t)} .cday .crm:has(#otS:empty){display:none}}
+/* iPad 縦：印刷・リセットを数字と同じ行に、凡例を次の行に（スマホと同じ並び） */
+@media (min-width:601px) and (max-width:900px){#p-make .lgd{order:3;width:100%}}
 .msum{display:flex;flex-wrap:wrap;gap:2px 16px;margin-left:auto} .msum b{display:inline-block;font-size:var(--fs-t);font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
 .otyp{font-size:var(--fs);color:var(--sub);margin:2px 0 10px;font-variant-numeric:tabular-nums}
 .orooms{display:flex;flex-wrap:wrap;gap:6px}
@@ -470,7 +488,7 @@ table.om tr.mon td{border-top:1px solid var(--line)}
 table.om td.tot{width:2em;font-weight:800;font-size:var(--fs)}
 table.om .bc{width:45%;padding-left:4px}
 table.om .bar{display:flex;gap:2px;width:calc(100%*var(--w));height:14px} table.om .bar span{flex:var(--n) 1 0;border-radius:3px;background:var(--out)} table.om .bar .f{background:#7fabcf}
-table.om td.z{color:#a9a69f} table.om td.unk{color:var(--danger);font-weight:700} table.om td.miss{color:var(--sub)}
+table.om td.z{color:#8a867e} table.om td.unk{color:var(--danger);font-weight:700} table.om td.miss{color:var(--sub)}
 table.om .sh{display:none}
 /* せまい所（右の列・スマホ）は短い見出しにする */
 .omw{container-type:inline-size}
@@ -750,6 +768,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   #lnTable,#lnTable tbody{display:block}
   #lnTable thead{display:none}
   #lnTable tr{display:grid;grid-template-columns:clamp(46px,17cqw,66px) minmax(0,1fr) auto clamp(66px,23cqw,86px);gap:6px 10px;padding:12px 0;border-top:1px solid #eceae6;align-items:end}
+  #lnTable tbody:first-of-type tr:first-child{border-top:0;padding-top:0}
   #lnTable tr.gh{display:block;padding:0;border:0} #lnTable .gh th{padding-top:0} #lnTable tbody+tbody tr.gh{padding-top:18px}
   #lnTable td{display:block;padding:0;border:0;text-align:left;white-space:nowrap;min-width:0}
   #lnTable td.nil{display:none}
@@ -2008,7 +2027,7 @@ function renderLnHist(){
   let h=`<select id="lnHistSel" aria-label="発注履歴を選ぶ">${ds.map(d=>`<option value="${d}"${d===lnHistSel?" selected":""}>${mdw(addD(d,1))} 発注（${hm(X2.lin[d].snap.at)} 印刷）</option>`).join("")}</select>`;
   h+=`<p class="hmeta">発注 <b>${mdw(X1)}</b> → 納品 <b>${mdw(s.deliv)}</b></p>`;
   h+=`<table class="lt hist"><thead><tr><th>種類</th><th>発注数</th></tr></thead><tbody>`; // 見せるのは種類と発注数だけ（保存はほかの数も）
-  for(const r of s.rows)h+=`<tr><td>${esc(r.nm)}</td><td class="ord">${r.ord==null?"":r.ord}</td></tr>`;
+  for(const r of s.rows)h+=`<tr><td>${esc(r.nm)}</td><td class="ord${r.ord===0?" o0":""}">${r.ord==null?"":r.ord}</td></tr>`;
   h+=`</tbody></table><button class="act" type="button" id="lnHistPrint">この発注書を印刷</button>`;
   el.innerHTML=h;
 }
@@ -2028,7 +2047,7 @@ function updLinen(all,persist){ // 入力中の欄はさわらずに数字だけ
       setIn("come",k,r.come,r.comeAuto?"auto":"");
       setIn("cnt",k,r.cnt,"");
     }
-    setIn("ov",k,r.ord,r.ov?"ov":"");}
+    setIn("ov",k,r.ord,r.ov?"ov":"");if(nd)nd.parentElement.classList.toggle("o0",r.ord===0);}
   rollTo(document.getElementById("lnLeft"),c.rows.filter(r=>!r.fix&&r.need!==0&&r.cnt==null).length); // まだ在庫を入れていない品目
   if(persist)lnPersist(X);
   renderOrderPrint();
@@ -2281,8 +2300,12 @@ fov.addEventListener("click",e=>{
   fcSet(selDay,no,on);
   if(selDay===dateVal){save(true);render();}
   renderFull();const nb=fov.querySelector(`.room[data-no="${no}"]`);if(nb)nb.focus({preventScroll:true});}); // 何室も続けて入れられるように、自動では閉じない（×・外側・Escで閉じる）
-document.getElementById("calPrev").addEventListener("click",()=>{const [y,m]=calYM.split("-").map(Number);calYM=ymd(new Date(y,m-2,1)).slice(0,7);renderFull();});
-document.getElementById("calNext").addEventListener("click",()=>{const [y,m]=calYM.split("-").map(Number);calYM=ymd(new Date(y,m,1)).slice(0,7);renderFull();});
+// 月を変える：次の月は右から、前の月は左から少しすべって入る。続けて押したら前の動きはやめる
+let calAn=null;
+function calGo(n){const [y,m]=calYM.split("-").map(Number),el=document.getElementById("cal");calYM=ymd(new Date(y,m-1+n,1)).slice(0,7);renderFull();
+  if(calAn)calAn.cancel();calAn=calm()?null:el.animate([{opacity:0,transform:`translateX(${n*24}px)`},{opacity:1,transform:"none"}],{duration:T_OUT,easing:EUI});}
+document.getElementById("calPrev").addEventListener("click",()=>calGo(-1));
+document.getElementById("calNext").addEventListener("click",()=>calGo(1));
 
 
 // ---- OUT数：今日（夜勤の日）から、TMS を読む終わりの日（readEnd）まで
@@ -3928,7 +3951,7 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.58";
+const APP_VER="1.59";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
