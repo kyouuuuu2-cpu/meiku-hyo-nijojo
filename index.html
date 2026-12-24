@@ -3690,7 +3690,7 @@ function renderCh(ch){const el=document.getElementById("chBar"),l=Object.keys(ch
   if(st.length)row("？","TMSでは清掃なし。表はそのまま",st.map(no=>`${no}（TMSは${LABEL[ch[no].b]}）`).join("・"));
   if(kp.length)row("？","手で変えた部屋がTMSと違う",kp.map(no=>`${no}（TMSは${LABEL[ch[no].b]}）`).join("・"));
   const fr=sheets.length?chFree(ch).length:0;
-  setHtml(el,`<h3>${l.some(no=>ch[no].p)?"印刷したあとに変わりました":"TMSで変わりました"}</h3><ul>${rows.join("")}</ul><div class="bt">${fr?`<button type="button" class="p" data-ch="as">追加の${fr}室だけ割当</button>`:""}<button type="button" data-ch="ok">確認</button></div>`);
+  setHtml(el,`<h3>${l.some(no=>ch[no].p)?"印刷したあとに変わりました":add.length?"新しい予約が入りました":"TMSで変わりました"}</h3><ul>${rows.join("")}</ul><div class="bt">${fr?`<button type="button" class="p" data-ch="as">追加の${fr}室だけ割当</button>`:""}<button type="button" data-ch="ok">確認</button></div>`);
   if(el.hidden||el._rv)reveal(el,true);}
 document.getElementById("chBar").addEventListener("click",e=>{const b=e.target.closest("[data-ch]");if(!b||pastView)return;
   if(b.dataset.ch==="as")logAs("addas",()=>{autoAssign(chFree(chMarks()));save();});
