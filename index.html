@@ -51,10 +51,11 @@ header.top h1{font-size:var(--fs-t);margin:0;letter-spacing:.05em}
    5秒から決まるまで震えるだけ（v1.52、陳さんの希望で輪をやめた）。iPhone・iPad は本体を震わせられないので、アイコンが震える */
 .fab{position:fixed;right:var(--fr);bottom:var(--fb);z-index:15;width:56px;height:56px;padding:0;border:0;border-radius:16px;background:none;box-shadow:0 0 0 2px var(--paper),0 2px 5px rgba(43,24,13,.2),0 8px 20px rgba(43,24,13,.24);cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .fab img{display:block;width:100%;height:100%;border-radius:16px;pointer-events:none}
+.fab.fab.buzz{transform:scale(1.45);transform-origin:100% 100%;transition:transform .3s var(--e-ui)} /* 指で隠れるので、まわりにはみ出す大きさにして震わせる */
 @media (prefers-reduced-motion:no-preference){.fab.buzz img{animation:fabz .11s linear infinite}}
 @keyframes fabz{25%{transform:translate(-1.5px,1px) rotate(-2deg)}75%{transform:translate(1.5px,-1px) rotate(2deg)}}
 /* タブの一覧（v1.52）：記号の列をSPIアイコンの真上にそろえ、字はその左。いまのタブは、SPIアイコンと同じ焦糖色の四角。アイコンの上から広がって出る */
-.tabm{position:fixed;inset:auto var(--fr) calc(var(--fb) + 66px) auto;margin:0;padding:6px 0;border:0;max-width:calc(100vw - 28px);max-height:calc(100dvh - var(--fb) - 80px);overflow:auto;border-radius:20px;background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px rgba(43,24,13,.07),0 14px 40px rgba(43,24,13,.22);
+.tabm{position:fixed;inset:auto var(--fr) calc(var(--fb) + 66px) auto;margin:0;padding:6px 0;border:0;max-width:calc(100vw - 28px);max-height:calc(100dvh - var(--fb) - 80px);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:auto;border-radius:20px;background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px rgba(43,24,13,.07),0 14px 40px rgba(43,24,13,.22);
   clip-path:inset(calc(100% - 56px) 0 0 calc(100% - 56px) round 20px);transform:translateY(12px);opacity:0;transition:clip-path var(--t-sin) var(--e-sp),transform var(--t-sin) var(--e-sp),opacity .1s}
 .tabm[open]:not([data-closing]){clip-path:inset(-60px round 20px);transform:none;opacity:1}
 @starting-style{.tabm[open]:not([data-closing]){clip-path:inset(calc(100% - 56px) 0 0 calc(100% - 56px) round 20px);transform:translateY(12px);opacity:0}}
@@ -2324,7 +2325,7 @@ for(const id of ["outPrFrom","outPrTo"])document.getElementById(id).addEventList
 // ---- 右下のSPIアイコン：押すとタブの一覧、10秒の長押しで隠している画面に入る・出る（v1.51、陳さんの希望）
 const fab=document.getElementById("fab"),tabM=document.getElementById("tabM"),FAB_BUZZ=5000,FAB_HOLD=10000; // BUZZ の長さ＝FAB_HOLD-FAB_BUZZ
 let fabH=null,fabUp=0;
-const fabIn=e=>{const r=fab.getBoundingClientRect();return e.clientX>r.left-14&&e.clientX<r.right+14&&e.clientY>r.top-14&&e.clientY<r.bottom+14;};
+const fabIn=(e,m=14)=>{const r=fab.getBoundingClientRect();return e.clientX>r.left-m&&e.clientX<r.right+m&&e.clientY>r.top-m&&e.clientY<r.bottom+m;};
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}; // Android だけ。iPhone・iPad の Safari には振動の命令がない
 const BUZZ=Array.from({length:50},(_,i)=>{const on=30+(i>>1)*5;return i%2?200-on:on;}); // 5秒ぶん。だんだん強く感じるように、震える時間を長くしていく
 function fabDown(){fabOff();const h=fabH={on:false,a:setTimeout(()=>{h.on=true;fab.classList.add("buzz");buzz(BUZZ);},FAB_BUZZ),b:setTimeout(fabGo,FAB_HOLD)};}
@@ -2334,12 +2335,19 @@ function fabGo(){
   fabH=null;fab.classList.remove("buzz");buzz(150);
   history.scrollRestoration="manual"; // 読み込み直したら一番上から
   setTimeout(()=>location.reload(),200);} // 入力はそのつど保存しているので、読み込み直しても消えない
-fab.addEventListener("pointerdown",e=>{if(e.button||!e.isPrimary)return;try{fab.setPointerCapture(e.pointerId);}catch(x){}fabDown();});
-fab.addEventListener("pointerup",()=>{fabUp=Date.now();if(fabOff()==="tap")openSheet(tabM);}); // 長めに押すと click が来ない端末があるので、離したときに開く
+// 指：touchstart を止める（preventDefault）。止めないと iPhone・iPad が文字選択・拡大鏡などの自分の長押しに切りかえ、押している途中で切れることがある（WebKit 231161）
+//   指は10秒のうちに動くので、離れすぎ（40px）までは続ける。マウス・ペンは下の pointer で
+for(const el of [fab,tabM]){
+  el.addEventListener("touchstart",e=>{if(e.touches.length>1){fabOff();return;}if(el===tabM&&(e.target!==tabM||!fabIn(e.touches[0])))return;e.preventDefault();fabDown();},{passive:false});
+  el.addEventListener("touchmove",e=>{if(fabH&&!fabIn(e.touches[0],40))fabOff();},{passive:true});
+  el.addEventListener("touchend",()=>{if(!fabH)return;fabUp=Date.now();if(fabOff()==="tap"){if(el===fab)openSheet(tabM);else closeSheet(tabM);}});
+  el.addEventListener("touchcancel",()=>fabOff());}
+fab.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"||e.button||!e.isPrimary)return;try{fab.setPointerCapture(e.pointerId);}catch(x){}fabDown();});
+fab.addEventListener("pointerup",e=>{if(e.pointerType==="touch")return;fabUp=Date.now();if(fabOff()==="tap")openSheet(tabM);}); // 長めに押すと click が来ない端末があるので、離したときに開く
 fab.addEventListener("click",()=>{if(Date.now()-fabUp>800)openSheet(tabM);}); // 読み上げソフトの「押す」
-tabM.addEventListener("pointerdown",e=>{if(!e.button&&e.isPrimary&&e.target===tabM&&fabIn(e))fabDown();}); // 一覧を出したままでも長押しできる
-tabM.addEventListener("pointerup",()=>fabOff());
-for(const el of [fab,tabM]){el.addEventListener("pointermove",e=>{if(fabH&&!fabIn(e))fabOff();});el.addEventListener("pointercancel",()=>fabOff());}
+tabM.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch"&&!e.button&&e.isPrimary&&e.target===tabM&&fabIn(e))fabDown();}); // 一覧を出したままでも長押しできる
+tabM.addEventListener("pointerup",e=>{if(e.pointerType!=="touch")fabOff();});
+for(const el of [fab,tabM]){el.addEventListener("pointermove",e=>{if(e.pointerType!=="touch"&&fabH&&!fabIn(e))fabOff();});el.addEventListener("pointercancel",e=>{if(e.pointerType!=="touch")fabOff();});}
 fab.addEventListener("contextmenu",e=>e.preventDefault());tabM.addEventListener("contextmenu",e=>e.preventDefault());
 fab.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;e.preventDefault();if(!e.repeat)fabDown();});
 fab.addEventListener("keyup",e=>{if(e.key!=="Enter"&&e.key!==" ")return;e.preventDefault();if(fabOff()==="tap")openSheet(tabM);});
@@ -3866,7 +3874,7 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.53";
+const APP_VER="1.54";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
