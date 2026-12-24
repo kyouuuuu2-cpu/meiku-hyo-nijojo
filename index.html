@@ -13,8 +13,9 @@
 /* 画面: 左に3フロア並び、右に集計。印刷: A4縦 上=日本語 下=英語 */
 :root{
   /* 字の大きさはこれだけ（v1.30、陳さんの希望）。見出し --fs-t、数 --fs-n、ほかは全部 --fs。--fs-s は部屋のマス・カレンダー・表の見出しのように場所がないところだけ。
-     強弱は太さと色で付ける。新しく px を書かない。入力欄は max(16px,var(--fs))（16px 未満だと iPhone が画面を拡大する）。印刷の紙は pt のまま */
-  --fs:15px; --fs-t:19px; --fs-n:32px; --fs-s:clamp(9px,2.82vw,11px); --fs-f:clamp(11px,3.4vw,13px);
+     強弱は太さと色で付ける。新しく px を書かない。入力欄は max(16px,var(--fs))（16px 未満だと iPhone が画面を拡大する）。印刷の紙は pt のまま。
+     --fs-l は操作ログだけ（v1.67、陳さんの希望：たくさん並べて読む表なので小さく） */
+  --fs-l:13px; --fs:15px; --fs-t:19px; --fs-n:32px; --fs-s:clamp(9px,2.82vw,11px); --fs-f:clamp(11px,3.4vw,13px);
   /* 色は renga と同じ：浅い底色・白いカード・主色は深い焦糖色（「いまここ」と主なボタンだけ） */
   --bg:#F2F2EF; --paper:#ffffff; --ink:#262626; --sub:#66635E; --line:#D6D3CC; --accent:#7E4520;
   --accent-bg:#F3E7DC; --gray:#E8E6E1; --ok:#4F7560; --ring:0 0 0 1px rgba(0,0,0,.06);
@@ -244,22 +245,46 @@ nav.tabs button.tmsat:not(:disabled),nav.tabs #btnDemo{cursor:pointer;text-decor
 /* 見本データ */
 .demobar{display:flex;align-items:center;gap:12px;background:var(--accent);color:#fff;border-radius:8px;padding:4px 6px 4px 14px;font-weight:700;margin-bottom:12px}
 .demobar button{margin-left:auto;font:inherit;font-weight:700;min-height:40px;padding:0 16px;border:0;border-radius:6px;background:#fff;color:var(--accent);cursor:pointer}
-/* 操作ログ */
-.logp{max-width:760px}
-#histBody h4{font-size:var(--fs);margin:20px 0 4px} #histBody>:first-child{margin-top:0} #histBody>:last-child{margin-bottom:0}
-.dev{display:flex;align-items:center;gap:12px;font-size:var(--fs);color:var(--sub)}
-.dev input,.pin{flex:1;min-width:0;box-sizing:border-box;min-height:44px;font:inherit;font-size:max(16px,var(--fs));padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
-.hist,.chg{list-style:none;margin:0;padding:0;font-size:var(--fs);line-height:1.5;font-variant-numeric:tabular-nums}
-.hist li{border-top:1px solid #eceae6}
-.hist .hr{display:grid;grid-template-columns:3.2em 1fr;gap:0 10px;width:100%;min-height:52px;align-content:center;padding:8px 0;border:0;background:none;color:inherit;font:inherit;text-align:left}
-.hist button.hr{cursor:pointer}
-.hist .hr .k{grid-column:2;color:var(--sub);font-size:var(--fs)}
-.hist .tx .k{color:var(--sub);font-size:var(--fs)}
-.hist .tm{color:var(--sub)}
-.hist s,.chg s{text-decoration:none;color:var(--sub)} .hist i,.chg i{font-style:normal;color:var(--sub)}
-.hist .hb{display:flex;gap:8px;padding:2px 0 14px}
-.fbox.pwa .hb .act.act{margin:0;padding:11px 6px}
-.chg li{padding:7px 0;border-top:1px solid #eceae6}
+/* 操作ログ：1件1行の表。スマホは2行（上＝時刻・種類・対象日・端末、下＝内容）。字は --fs-l */
+.logp{max-width:1080px}
+#histBody{font-size:var(--fs-l);padding:4px 14px 14px} #histBody p,#histBody .seg button{font-size:var(--fs-l)}
+#histBody h4{font-size:var(--fs-l);margin:0} #histBody>p:first-child{margin:12px 0 0}
+#histBody .dy{display:flex;align-items:baseline;gap:8px;padding:16px 0 6px} #histBody .dy span{font-weight:400;color:var(--sub);font-variant-numeric:tabular-nums}
+.pnl .row .dev{flex:0 1 auto;min-width:0;gap:8px;margin-left:auto;font-size:var(--fs-l)} .dev+.helpb{margin-left:0}
+.pnl.logp .row{flex-wrap:nowrap} .logp h2{flex:none} .dev{white-space:nowrap}
+.dev input{width:9.5em;min-width:0;flex:0 1 auto;min-height:36px;box-sizing:border-box;font:inherit;font-size:16px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.pin{box-sizing:border-box;min-height:44px;font:inherit;font-size:max(16px,var(--fs));padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+/* しぼりこみ：選ぶところは、見える字の上に透明の select をかぶせる（16px 未満の select は iPhone が拡大する） */
+.lgf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:var(--fs-l)}
+.lgf input{flex:1 1 100%;min-width:0;min-height:40px;box-sizing:border-box;font:inherit;font-size:16px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);-webkit-appearance:none;appearance:none}
+.lgs{position:relative;display:flex;align-items:center;gap:4px;min-width:0;min-height:36px;padding:0 6px 0 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);transition:border-color var(--t-fb),background-color var(--t-fb)}
+.lgs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(9em,17vw)} .lgs svg{flex:none;width:14px;height:14px;color:var(--sub)}
+.lgs.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent);font-weight:700} .lgs:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.lgs select{position:absolute;inset:-4px 0;width:100%;height:calc(100% + 8px);font-size:16px;opacity:0;cursor:pointer}
+.lgf .ib{min-height:0;margin:0 -4px;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:none;color:var(--sub);cursor:pointer}
+.lgn{margin-left:auto;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hist,.lgc{list-style:none;margin:0;padding:0;font-size:var(--fs-l);line-height:1.45;font-variant-numeric:tabular-nums}
+.hist li,.lgh{border-top:1px solid #eceae6}
+.hist .hr{display:grid;grid-template:"tm ct dt dv" "tx tx tx tx"/auto auto 1fr auto;gap:1px 10px;align-items:baseline;width:100%;min-height:44px;align-content:center;padding:6px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.hr .tm{grid-area:tm} .hr .ct{grid-area:ct} .hr .dt{grid-area:dt} .hr .dv{grid-area:dv} .hr .tx{grid-area:tx}
+.hist .hr>:not(.tx){color:var(--sub);white-space:nowrap} .hist .dv{overflow:hidden;text-overflow:ellipsis;max-width:11em}
+.hist .tx{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.hist .dt:not(:empty)::before{content:"対象 "}
+.hist .ng b:first-child{color:var(--danger)}
+.hist .sb{color:var(--sub);font-weight:400}
+.lgh{display:none}
+@media (min-width:760px){.lgf input{flex:1 1 14em;max-width:22em}
+  .lgh,.hist .hr{display:grid;grid-template:"tm ct tx dt dv"/4.8em 8em minmax(0,1fr) 5.6em 9.5em;gap:0 12px}
+  .hist .hr{min-height:34px;padding:5px 0} .hist .tx{-webkit-line-clamp:1} .hist .dt:not(:empty)::before{content:none}
+  .lgh{border:0;padding:12px 0 0;color:var(--sub);font-weight:700}}
+.hist s,.lgc s{text-decoration:none;color:var(--sub)} .hist i,.lgc i{font-style:normal;color:var(--sub)}
+/* 押すと開く明細 */
+.hist .hb{padding:2px 0 12px}
+.hist dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:0;padding:10px 12px;border-radius:8px;background:var(--bg)}
+.hist dt{color:var(--sub)} .hist dd{margin:0;overflow-wrap:anywhere} .hist dd .lgc li{border:0;padding:0}
+.hist .go{display:flex;gap:8px;margin-top:8px}
+.fbox.pwa .hist .go .act.act{flex:1;max-width:16em;margin:0;min-height:40px;padding:8px 6px;font-size:var(--fs-l)}
+.lgc li{padding:5px 0;border-top:1px solid #eceae6}
 #histBody .dh{margin:14px 0 4px}
 #histBody .warn{background:#fff8e6;border:1px solid #e3cf8f;border-radius:8px;padding:10px 12px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--gray);border-radius:10px;padding:4px;margin:10px 0 14px}
@@ -1222,8 +1247,16 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 <!-- ⑤ 操作ログ -->
 <div class="panel" id="p-log" hidden><div class="pnl logp">
   <div class="row"><h2>操作ログ</h2>
+    <label class="dev">この端末<input id="devName" type="text" maxlength="20" autocomplete="off" aria-label="この端末の名前"></label>
     <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
-  <label class="dev">この端末の名前<input id="devName" type="text" maxlength="20" autocomplete="off"></label>
+  <div class="lgf" id="logBar" role="search" hidden>
+    <input id="logFq" type="search" placeholder="検索" aria-label="記録を検索" autocomplete="off" enterkeyhint="search">
+    <label class="lgs"><span></span><svg aria-hidden="true"><use href="#i-down"/></svg><select id="logFc" aria-label="種類"></select></label>
+    <label class="lgs"><span></span><svg aria-hidden="true"><use href="#i-down"/></svg><select id="logFw" aria-label="端末"></select></label>
+    <label class="lgs"><span></span><svg aria-hidden="true"><use href="#i-down"/></svg><select id="logFd" aria-label="記録した日"></select></label>
+    <button type="button" class="ib" id="logFx" aria-label="しぼりこみをやめる" hidden><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    <span class="lgn" id="logN" role="status"></span>
+  </div>
   <div class="fbox pwa" id="histBody"></div>
 </div></div>
 </div>
@@ -1773,6 +1806,7 @@ function lgDown(){lgOff();const h=lgH={on:false,a:setTimeout(()=>{h.on=true;logo
 function lgOff(){const h=lgH;if(!h)return;lgH=null;clearTimeout(h.a);clearTimeout(h.b);logo.classList.remove("buzz");if(h.on)buzz(0);}
 function lgGo(){
   if(LITE)try{sessionStorage.setItem(FULLKEY,"1");}catch(e){lgOff();return;}
+  if(LITE)logEvt("open");
   lgH=null;logo.classList.remove("buzz");buzz(150);
   history.scrollRestoration="manual"; // 読み込み直したら一番上から。出てきたタブが見えるように
   setTimeout(()=>location.reload(),200);} // 入力はそのつど保存しているので、読み込み直しても消えない
@@ -2598,7 +2632,7 @@ function fbStep(force){
     const o=FB.base?fbDiff(m):{};if(Object.keys(o).length)fbPush(o);
     fbKick(1500);return;}
   const first=!FB.base,ch=!mapSame(L,m);
-  if(ch){if(logBase)for(const p of new Set([...L.keys(),...m.keys()]))if(LOG_SECS.test(p)&&L.get(p)!==m.get(p)){if(m.has(p))logBase.set(p,m.get(p));else logBase.delete(p);} // ほかの端末の変更は、その端末が記録する
+  if(ch){if(logBase)for(const p of new Set([...L.keys(),...m.keys()]))if(LOG_ALL.test(p)&&L.get(p)!==m.get(p)){if(m.has(p))logBase.set(p,m.get(p));else logBase.delete(p);} // ほかの端末の変更は、その端末が記録する
     fbAdopt(m);}
   const nb=new Map([...fbSrv].filter(([p])=>FB_SECS.test(p))),bs=first||!mapSame(nb,new Map(Object.entries(FB.base)));
   FB.base=Object.fromEntries(nb);
@@ -2673,7 +2707,7 @@ setInterval(()=>{if(FB&&fbEs&&!document.hidden&&Date.now()-fbSeen>75000)fbOpen()
 function fbJoin(c,src){
   if(FB&&FB.db===c.db&&FB.code===c.code){if(src==="ext"&&FB.src!=="ext"){FB.src="ext";fbSave();}return;}
   FB={db:c.db,code:c.code,src,base:null};logBase=null;logQ(()=>[]);fbErr="";fbLast=0;fbTry=0;fbSrv.clear();fbSave();fbOpen();}
-function fbLeave(){logBye();fbClose();logBase=null;clearTimeout(fbT);FB=null;fbErr="";fbSrv.clear();fbSave();fbShow();}
+function fbLeave(){logEvt("leave");logBye();fbClose();logBase=null;clearTimeout(fbT);FB=null;fbErr="";fbSrv.clear();fbSave();fbShow();}
 let fbGreet=false;
 async function fbCopy(b){if(!FB)return;const l=b._l||(b._l=b.textContent);
   try{await navigator.clipboard.writeText(fbLink());b.textContent="コピーしました";}catch(e){prompt("連携リンク",fbLink());}
@@ -2800,15 +2834,17 @@ async function fbSettle(){
 //   足すだけで書きかえられない（安全ルール）。90日より前は logPrune が消す
 // ・logBase＝記録ずみの中身。いまの中身とのちがいが「まだ記録していない操作」。ほかの端末から届いた分は fbStep が logBase にも入れる
 // ・部屋を続けて押したときは、1.5秒止まったところで部屋ごとに1つの記録にする。まとめて変える操作（リセットなど）は logAs で1つにする
+// ・引継・Check List・店舗スタッフは戻せないが、記録はする（v1.67、logWatch）。種類の分け方は logCat、名前は L_KIND
 // ・送れなかった記録は LOGQ に残り、つながったときに送る
 // ・戻すとき：PIN（d/meta/pin に「塩:ハッシュ」）を入れてもらう。まちがい防止のもので、コードを知っている人の書きこみは防げない
 // =====================================================================
 const LOGQ="makehyo-nijojo-log-v1",DEVK="makehyo-nijojo-device"+DK,LOG_DAYS=90;
-const LOG_SECS=/^(dr|fullc|lin|lcf)\//;
+const LOG_SECS=/^(dr|fullc|lin|lcf)\//; // 戻せるもの
+const LOG_ALL=/^(dr|fullc|lin|lcf|hk|ckt|ckd|ckc|stf|dst)\//; // 記録するもの（v1.67）。戻せないほうは logWatch が言葉にして残す
 let logBase=null,logT=0;
 const devDefault=()=>/iPhone/.test(navigator.userAgent)?"iPhone":IOS?"iPad":/Android/.test(navigator.userAgent)?"Android":"パソコン";
 const devName=()=>{try{return localStorage.getItem(DEVK)||devDefault();}catch(e){return devDefault();}};
-const logFlat=()=>new Map([...fbFlat()].filter(([p])=>LOG_SECS.test(p)));
+const logFlat=()=>new Map([...fbFlat()].filter(([p])=>LOG_ALL.test(p)));
 function logQ(f){let q=[];try{q=JSON.parse(localStorage.getItem(LOGQ)||"[]");if(f){q=f(q)||q;localStorage.setItem(LOGQ,JSON.stringify(q.slice(-500)));}}catch(e){}return q;}
 function logStart(){logBase=FB&&FB.base?logFlat():null;}
 function logSoon(){if(!FB||!logBase)return;clearTimeout(logT);logT=setTimeout(logCap,1500);}
@@ -2823,7 +2859,8 @@ function logCap(kind,n,id){ // id＝記録の番号を決めておく（同じ�
   const ch={};for(const p of new Set([...old.keys(),...L.keys()]))if(old.get(p)!==L.get(p))ch[p]=[old.get(p)??null,L.get(p)??null];
   logBase=L;
   const g=new Map(),dl=addD(today(),-3),ll=addD(today(),-60);
-  for(const p in ch){const [s,d,x,no]=p.split("/");
+  logWatch(ch,old,L);
+  for(const p in ch){const [s,d,x,no]=p.split("/");if(!LOG_SECS.test(p))continue;
     if(p===`dr/${d}/t`||(s==="dr"&&(d<dl||x==="b"||x==="c"))||(s==="lin"&&(d<ll||x==="snap"||x==="printed"))||(s==="lcf"&&d<ll&&!L.has(p)))continue; // 古い日の片づけなど
     if(s==="dr"&&x==="r"&&!(`fullc/${d}/${no}` in ch)){const v=ch[p],f=L.has(`fullc/${d}/${no}`); // カレンダーで決めた連泊清掃が、あとから表に写っただけ
       if((v[1]==="sc"&&v[0]===null&&f)||(v[0]==="sc"&&v[1]===null&&!f))continue;}
@@ -2831,6 +2868,40 @@ function logCap(kind,n,id){ // id＝記録の番号を決めておく（同じ�
     if(!g.has(u))g.set(u,{d:s==="lin"?addD(d,1):d,k:kind||(s==="lin"||s==="lcf"?s:x==="s"?"staff":"room"),c:{}});
     g.get(u).c[p]=ch[p];}
   for(const e of g.values())logPut({...e,...(kind&&n?{n}:{}),...(id?{id,sent:0}:{})});}
+// 引継・Check List・店舗スタッフ（v1.67）。戻す対象ではないので、道ではなく読める言葉で残す：n＝何を、c＝{"#/見出し":[前,後]}（見せるだけ。LOG_SECS に当たらないので戻す処理は触らない）
+// ・消えたものはここでは残さない：人の削除は hkdel・ckdel・stfdel が残し、古いものの片づけ（hkPrune・ckPrune）は操作ではない
+// ・LG_GONE＝この画面で削除した id。戻ってきたら「削除を取り消し」
+const LG_GONE=new Set();
+const lgCut=x=>String(x||"").replace(/\s+/g," ").trim().slice(0,120);
+function logWatch(ch,old,L){
+  const js=v=>{try{return JSON.parse(v);}catch(e){return null;}},put=(k,n,c,d)=>logPut({k,d:d||"",...(n?{n:lgCut(n)}:{}),...(c?{c}:{})});
+  const back=new Set(),on={},add=[],move=[],days=new Set();let ckN=0,stN=0;
+  const hkS=(m,w)=>{const p=phIds(m.ph).length;return (w&&hkBy(m.w)?hkBy(m.w)+"：":"")+hkTx(m)+(p?`（写真${p}枚）`:"");},rem=b=>b&&b.d?hkWn(b):"なし";
+  // 書いた人の名前は「書いた」「追記」だけに出す（完了を押した人に見えないように。だれが押したかは残さない決まり）
+  const ckS=i=>`${CK_S[i.s]} ${i.x}`;
+  for(const p in ch){const [s,id]=p.split("/");if((s==="hk"||s==="stf")&&LG_GONE.has(id)&&ch[p][1]!==null)back.add(id);}
+  for(const p in ch){const [s,id,f,x]=p.split("/"),[a,b]=ch[p],A=js(a),B=js(b);
+    if(s==="hk"){const h=X2.hk[id];if(!h)continue;
+      if(back.has(id)){if(f==="b")put("hkback",hkS(h.b));}
+      else if(f==="b"&&B){if(!A)put("hk",hkS(B,1),B.d?{"#/リマインド":["なし",rem(B)]}:null);else if(rem(A)!==rem(B))put("hkrem",hkS(B),{"#/リマインド":[rem(A),rem(B)]});}
+      else if(f==="e"&&!a!==!b)put(b?"hkend":"hkopen",hkS(h.b));
+      else if(f==="c"&&!a&&B&&!B.k)put("hkadd",hkS(B,1)+"　＜"+hkTx(h.b).slice(0,30)+"＞");}
+    else if(s==="ckt"&&B){
+      if(!A){if(!B.d)add.push(ckS(B));ckN++;}
+      else if(A.d||B.d){if(!B.d)put("ckback",ckS(B));ckN++;}
+      else if(A.x!==B.x||A.s!==B.s){ckN++;put("ckedit",ckS(B),{...(A.x!==B.x?{"#/内容":[A.x,B.x]}:{}),...(A.s!==B.s?{"#/時間帯":[CK_S[A.s],CK_S[B.s]]}:{})});}
+      else if(A.o!==B.o)move.push(ckS(B));}
+    else if(s==="ckd"){const i=X2.ckt[f];if(!i||!a===!b||id<addD(ckDay(),-CK_SHOW))continue;const k=(b?"ckon":"ckoff")+"|"+id;(on[k]=on[k]||[]).push(ckS(i));}
+    else if(s==="ckc")put("cktime","",{"#/日付が変わる時刻":[a||"06:00",b||"06:00"]});
+    else if(s==="stf"){stN++;if(!B)continue;
+      if(back.has(id))put("stfback",`${TS_R[B.r]} ${B.n}`);else if(!A)put("stfadd",`${TS_R[B.r]} ${B.n}`);
+      else if(A.n!==B.n||A.r!==B.r)put("stfedit",B.n,{...(A.n!==B.n?{"#/名前":[A.n,B.n]}:{}),...(A.r!==B.r?{"#/仕事":[TS_R[A.r],TS_R[B.r]]}:{})});}
+    else if(s==="dst"&&id>=bizToday())days.add(id);}
+  for(const k in on){const [t,d]=k.split("|");put(t,on[k].join("、"),null,d);}
+  if(add.length)put("ckadd",add.join("、"));
+  if(move.length&&!ckN)put("ckmove",move.length>3?"":move.join("、"));
+  if(!stN)for(const d of days){const l=m=>[...m].filter(([p])=>p.startsWith(`dst/${d}/`)).map(([,n])=>n).sort().join("・")||"なし";put("dst","",{"#/メイク":[l(old),l(L)]},d);} // 名簿を直したときに付いて変わった分は、名簿の記録だけにする
+  for(const id of back)LG_GONE.delete(id);}
 function logAs(kind,fn,n,id){logCap("","now");fn();logCap(kind,n,id);}
 function logOrder(X){logCap("","now");lnPersist(X,true);if(logBase)logBase=logFlat();logEvt("order",addD(X,1));} // 印刷した控え（snap）は発注履歴にあるので、記録には入れず、戻す対象にもしない
 function logEvt(k,d,n){if(!FB||!logBase)return;logCap("","now");logPut({k,d:d||"",n:n||""});}
@@ -2869,13 +2940,22 @@ function logBye(){if(!FB||!logBase)return;logCap("","now");logSend(true);}
 addEventListener("pagehide",logBye);
 
 // ---- 言葉にする
-const L_KIND={reset:"リセット",auto:"自動割当",clear:"割当クリア",del:"スタッフを削除",floor:"階をまとめて割当",tms:"TMSで上書き",add:"TMSの変化を反映",addas:"追加分を割当",print:"印刷",order:"発注書を印刷",undo:"取り消し",back:"この時点に戻した",join:"端末をつないだ",read:"TMSを読んだ",hkdel:"引継を削除",ckdel:"チェックリストの項目を削除",stfdel:"店舗スタッフを削除"};
+const L_KIND={reset:"リセット",auto:"自動割当",clear:"割当クリア",del:"スタッフを削除",floor:"階をまとめて割当",tms:"TMSで上書き",add:"TMSの変化を反映",addas:"追加分を割当",print:"印刷",order:"発注書を印刷",undo:"取り消し",back:"この時点に戻した",join:"端末をつないだ",read:"TMSを読んだ",hkdel:"削除",ckdel:"項目を削除",stfdel:"スタッフを削除",
+  hk:"新しく書いた",hkadd:"追記",hkend:"完了",hkopen:"完了を取り消し",hkrem:"リマインドを変更",hkback:"削除を取り消し",
+  ckon:"チェック",ckoff:"チェックを外した",ckadd:"項目を追加",ckedit:"項目を変更",ckmove:"並べ替え",ckback:"削除を取り消し",cktime:"設定を変更",
+  stfadd:"スタッフを追加",stfedit:"スタッフを変更",stfback:"削除を取り消し",dst:"出勤を変更",
+  leave:"端末の同期を切った",dev:"端末の名前を変更",pin:"PINを決めた",pinng:"PINを5回まちがえた",open:"管理用の画面を開いた"};
+const L_CATS=["連泊表","連泊清掃","リネン発注","引継","チェックリスト","店舗スタッフ","復元","端末・TMS"];
+const L_NG=new Set(["reset","clear","del","tms","hkdel","ckdel","stfdel","leave","pinng"]); // 消す・上書きするものは赤
+const logCat=e=>e.k==="room"&&e.c&&Object.keys(e.c).some(p=>p.startsWith("fullc/"))?"連泊清掃":/^(lin|lcf|order)$/.test(e.k)?"リネン発注":/^hk/.test(e.k)?"引継":/^ck/.test(e.k)?"チェックリスト":/^(stf|dst)/.test(e.k)?"店舗スタッフ":
+  /^(undo|back)$/.test(e.k)?"復元":/^(join|leave|dev|pin|pinng|open|read)$/.test(e.k)?"端末・TMS":"連泊表";
 const LN_NAME=k=>([...Object.keys(X2.lcf).sort().reverse().flatMap(d=>X2.lcf[d].it),...LN_OLD].find(i=>i.k===k)||{nm:"消した品目"}).nm.replace(/　/g,"");
 const stName=v=>LABEL[v||""]||"連泊";
 // 変更 {道:[前,後]} → [{d, x:見出し, a:前, b:後}]。部屋の状態と連泊清掃は同じことなので1行にする
 function logLines(c){const o=[];
   for(const p of Object.keys(c).sort()){const [s,d,x,no]=p.split("/"),[a,b]=c[p];
-    if(s==="fullc"){if(!(`dr/${d}/r/${x}` in c))o.push({d,x,a:a?"連泊清掃":"なし",b:b?"連泊清掃":"なし"});}
+    if(s==="#")o.push({d:"",x:p.slice(2),a:a??"なし",b:b??"なし"});
+    else if(s==="fullc"){if(!(`dr/${d}/r/${x}` in c))o.push({d,x,a:a?"連泊清掃":"なし",b:b?"連泊清掃":"なし"});}
     else if(s==="dr"&&x==="r")o.push({d,x:no,a:stName(a),b:stName(b)});
     else if(s==="dr"&&x==="a")o.push({d,x:no+" 担当",a:a||"なし",b:b||"なし"});
     else if(s==="dr"&&x==="s"){const j=v=>{try{return JSON.parse(v)||[];}catch(e){return [];}},A=j(a),B=j(b);
@@ -2891,11 +2971,21 @@ function logGroup(ls){const g=new Map();
   for(const l of ls){const m=/^(\d{3})( 担当)?$/.exec(l.x),k=m?[m[2]||"",l.a,l.b].join("|"):l.x+"|"+g.size;
     if(!g.has(k))g.set(k,{...l,no:[],sf:m&&m[2]||""});if(m)g.get(k).no.push(m[1]);}
   return [...g.values()].map(l=>l.no.length?{...l,x:l.no.join("・")+l.sf}:l);}
-const lineH=l=>`${esc(l.x)} <s>${esc(l.a)}</s> <i aria-label="から">→</i> <b>${esc(l.b)}</b>`;
-function logText(e){const ls=e.c?logLines(e.c):[];
-  if(e.k==="room"||e.k==="staff"||e.k==="lin"||e.k==="lcf")return (e.k==="lcf"?"<b>リネン発注の設定</b><br>":"")+(ls.length?ls.slice(0,3).map(lineH).join("<br>")+(ls.length>3?`<br>ほか${ls.length-3}件`:""):e.k==="lin"?"リネン発注の計算":e.k==="lcf"?"変わりなし":"割当");
-  const n=e.n?" "+esc(e.n):"",rooms=new Set(ls.filter(l=>/^\d{3}/.test(l.x)).map(l=>l.x.slice(0,3))).size;
-  return `<b>${esc(L_KIND[e.k]||e.k)}</b>${n}${rooms?` <span class="k">${rooms}室</span>`:""}`;}
+const lineH=l=>`${esc(l.x)} <s>${esc(l.a)}</s> <i aria-label="から">→</i> <b>${esc(l.b)}</b>`;
+const L_RAW=/^(room|staff|lin|lcf)$/; // 変更をそのまま見せる種類。ほかは名前（L_KIND）が先
+function logText(e){const ls=e.c?logLines(e.c):[],g=logGroup(ls),few=l=>l.slice(0,2).map(lineH).join("　")+(l.length>2?` <span class="sb">ほか${l.length-2}件</span>`:"");
+  if(L_RAW.test(e.k))return (e.k==="lcf"?"<b>設定を変更</b> ":"")+(g.length?few(g):e.k==="lin"?"計算を更新":e.k==="lcf"?"変わりなし":"割当");
+  const n=e.n?" "+esc(e.n):"",rooms=new Set(ls.filter(l=>/^\d{3}/.test(l.x)).map(l=>l.x.slice(0,3))).size,own=e.c&&Object.keys(e.c)[0].startsWith("#/");
+  return `<b>${esc(L_KIND[e.k]||e.k)}</b>${n}${own?"　"+few(g):rooms?` <span class="sb">${rooms}室</span>`:""}`;}
+// 押すと開く明細：全部の変更と、時刻・端末
+const hmSS=t=>hmS(t)+":"+String(new Date(t).getSeconds()).padStart(2,"0"),lgAt=t=>`${mdw(ymd(new Date(t)))} ${hmSS(t)}`;
+function logDet(e){const by={},rows=[];for(const l of e.c?logLines(e.c):[])(by[l.d]=by[l.d]||[]).push(l);
+  const ds=Object.keys(by).sort(),n=ds.reduce((a,d)=>a+by[d].length,0);
+  rows.push(["種類",esc(logCat(e))+(L_RAW.test(e.k)?"":" / "+esc(L_KIND[e.k]||e.k))]);
+  if(e.n)rows.push(["内容",esc(e.n)]);if(e.d)rows.push(["対象日",mdw(e.d)]);
+  if(n)rows.push([`変更 ${n}件`,ds.map(d=>(ds.length>1&&d?`<b>${mdw(d)}</b>`:"")+`<ul class="lgc">${logGroup(by[d]).map(l=>`<li>${lineH(l)}</li>`).join("")}</ul>`).join("")]);
+  rows.push(["端末",esc(e.w)],["操作した時刻",lgAt(e.a)]);if(Math.abs(e.t-e.a)>60000)rows.push(["届いた時刻",lgAt(e.t)]);
+  return `<dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>`+(canUndo(e)?`<div class="go"><button type="button" class="act" data-go="undo">これだけ取り消す</button><button type="button" class="act sub" data-go="back">この時点に戻す</button></div>`:"");}
 const canUndo=e=>!!e.c&&Object.keys(e.c).some(p=>LOG_SECS.test(p))&&(e.d>=today()||/^lcf\//.test(Object.keys(e.c)[0])||(/^lin\//.test(Object.keys(e.c)[0])&&e.d>=addD(today(),-1)));
 
 // ---- 画面
@@ -2903,25 +2993,57 @@ const logSeen=()=>X2.tab==="log"&&!LITE; // Log のタブを見ている
 let logAll=[],logOpen="",logMore=false,logPlan=null,pinOk=DEMO?Infinity:0,pinNg=0,pinWait=0,logLiveT=0,logY=0;
 const logBody2=document.getElementById("histBody");
 const hmS=t=>{const d=new Date(t);return `${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;};
+// しぼりこみ（v1.67）。日だけはサーバーに頼んでその日を全部読む。種類・端末・文字は、読んだ分から探し、足りなければ前へ読み足す（logFill）
+const logF={q:"",cat:"",dev:"",day:""},logFo={cat:document.getElementById("logFc"),dev:document.getElementById("logFw"),day:document.getElementById("logFd")};
+const lgNorm=x=>x.normalize("NFKC").toLowerCase();
+let lgSeq=0;
+const logTxt=e=>e._s||(e._s=lgNorm([logCat(e),L_RAW.test(e.k)?"":L_KIND[e.k]||e.k,e.n,e.w,e.d?mdS(e.d):"",...(e.c?logLines(e.c):[]).map(l=>`${l.x} ${l.a} ${l.b}`)].join(" ")));
+function logHits(){const w=lgNorm(logF.q).split(/\s+/).filter(Boolean);
+  return logAll.filter(e=>(!logF.cat||logCat(e)===logF.cat)&&(!logF.dev||e.w===logF.dev)&&(!logF.day||ymd(new Date(e.t))===logF.day)&&w.every(x=>logTxt(e).includes(x)));}
 async function logLoad(more){
+  const dy=logF.day,k=t=>Math.max(0,t).toString(36).padStart(9,"0");
+  if(dy){const a=new Date(dy+"T00:00:00").getTime(),l=await logGet(`startAt="${k(a-36e5)}"&endAt="${k(a+25*36e5)}"`); // id は送ったときの端末の時刻なので、前後1時間広く読む
+    if(dy===logF.day){logMore=false;logAll=l.filter(e=>ymd(new Date(e.t))===dy);}return;}
   const q=more&&logAll.length?`endAt="${logAll.reduce((a,e)=>e.id<a?e.id:a,logAll[0].id)}"&limitToLast=201`:"limitToLast=200";
-  const l=await logGet(q),have=new Set(more?logAll.map(e=>e.id):[]);
+  const l=await logGet(q);if(logF.day)return;const have=new Set(more?logAll.map(e=>e.id):[]);
   logMore=l.length>=200;logAll=(more?logAll:[]).concat(l.filter(e=>!have.has(e.id))).sort(logCmp);}
+// 当てはまるものが n 件になるまで前へ読む（1回に5回まで。続きは「もっと見る」）
+async function logFill(n){const s=++lgSeq;
+  for(let i=0;i<5&&logMore&&logHits().length<n;i++){await logLoad(true);if(s!==lgSeq)return;}
+  if(logSeen()&&!logPlan)logList();}
+function logBarDraw(n){
+  const opt=(k,all,l)=>{const el=logFo[k],v=logF[k];if(v&&!l.some(o=>o[0]===v))l.push([v,v]);
+    setHtml(el,`<option value="">すべての${all}</option>`+l.map(([a,b])=>`<option value="${esc(a)}">${esc(b)}</option>`).join(""));el.value=v;
+    el.parentElement.classList.toggle("on",!!v);el.parentElement.firstElementChild.textContent=v?l.find(o=>o[0]===v)[1]:all;};
+  opt("cat","種類",L_CATS.map(c=>[c,c]));
+  for(const e of logAll)lgDevs.add(e.w);opt("dev","端末",[...lgDevs].filter(Boolean).sort().map(w=>[w,w]));
+  opt("day","日付",Array.from({length:LOG_DAYS},(_,i)=>addD(today(),-i)).map(d=>[d,`${mdS(d)}（${WD[wdOf(d)]}）`]));
+  document.getElementById("logFx").hidden=!(logF.q||logF.cat||logF.dev||logF.day);
+  document.getElementById("logN").textContent=n==null?"":`${n}件${logMore&&logAll.length?`（${mdS(ymd(new Date(logAll[0].t)))}〜）`:""}`;}
+const lgDevs=new Set();
 function logList(){
-  logPlan=null;let h="",last="";
-  for(const e of [...logAll].reverse()){const day=ymd(new Date(e.t));if(day!==last){h+=`${last?"</ul>":""}<h4>${mdw(day)}</h4><ul class="hist">`;last=day;}
-    const off=Math.abs(e.t-e.a)>120000?`<span class="k">${ymd(new Date(e.a))===day?"":mdS(ymd(new Date(e.a)))+" "}${hmS(e.a)} の操作</span>`:"",u=canUndo(e);
-    const row=`<span class="tm">${hmS(e.t)}</span><span class="tx">${logText(e)}</span><span class="k">${esc(e.w)}${e.d&&e.d!==day?(e.k==="lcf"?"":`　${mdS(e.d)}の表`):""}</span>${off}`;
-    h+=`<li data-id="${esc(e.id)}">${u?`<button type="button" class="hr" aria-expanded="${logOpen===e.id}">${row}</button><div class="hb"${logOpen===e.id?"":" hidden"}><button type="button" class="act" data-go="undo">これだけ取り消す</button><button type="button" class="act sub" data-go="back">この時点に戻す</button></div>`:`<div class="hr">${row}</div>`}</li>`;}
-  logBody2.innerHTML=(h?h+"</ul>":`<p>まだ記録はありません</p>`)+(logMore?`<button type="button" class="act sub ib" data-go="more" aria-label="もっと見る">${ic("down")}</button>`:"");}
+  logPlan=null;document.getElementById("logBar").hidden=false;const l=logHits(),cnt={};let h="",last="";for(const e of l){const d=ymd(new Date(e.t));cnt[d]=(cnt[d]||0)+1;}
+  logBarDraw(l.length);
+  for(const e of [...l].reverse()){const day=ymd(new Date(e.t)),op=logOpen===e.id;
+    if(day!==last){h+=`${last?"</ul>":`<div class="lgh" aria-hidden="true"><span>時刻</span><span>種類</span><span>内容</span><span>対象日</span><span>端末</span></div>`}<div class="dy"><h4>${mdw(day)}</h4><span>${cnt[day]}件</span></div><ul class="hist">`;last=day;}
+    h+=`<li data-id="${esc(e.id)}"><button type="button" class="hr${L_NG.has(e.k)?" ng":""}" aria-expanded="${op}"><span class="tm">${hmSS(e.t)}</span><span class="ct">${logCat(e)}</span><span class="tx">${logText(e)}</span><span class="dt">${e.d?mdS(e.d):""}</span><span class="dv">${esc(e.w)}</span></button><div class="hb"${op?"":" hidden"}>${op?logDet(e):""}</div></li>`;}
+  logBody2.innerHTML=(h?h+"</ul>":`<p>${logAll.length||logF.day?"当てはまる記録はありません":"まだ記録はありません"}</p>`)+(logMore?`<button type="button" class="act sub ib" data-go="more" aria-label="もっと見る">${ic("down")}</button>`:"");}
 function logMsg(t){logPlan=null;logBody2.innerHTML=`<p role="status">${esc(t)}</p>`;}
+// 条件を変えた：日を変えたときだけ読み直す
+async function logPick(re){const s=++lgSeq;logOpen="";
+  try{if(re){logAll=[];logMore=false;logBarDraw();logMsg("読み込んでいます");await logLoad();if(s!==lgSeq)return;}
+    if(logSeen()&&!logPlan)logList();await logFill(40);}catch(e){if(s===lgSeq&&logSeen()&&!logPlan&&!logAll.length)logMsg("つながらないので、記録を読めません。");}}
+for(const k in logFo)logFo[k].addEventListener("change",()=>{logF[k]=logFo[k].value;logPick(k==="day");});
+let lgQt=0;document.getElementById("logFq").addEventListener("input",e=>{logF.q=e.target.value;clearTimeout(lgQt);lgQt=setTimeout(()=>logPick(false),250);});
+document.getElementById("logFx").addEventListener("click",()=>{const d=!!logF.day;Object.assign(logF,{q:"",cat:"",dev:"",day:""});document.getElementById("logFq").value="";logPick(d);});
 async function logTab(on){ // タブを開いたとき読む。離れたら戻す画面はやめる
   clearTimeout(logLiveT);logPlan=null;logOpen="";logY=0;if(!on)return;
   document.getElementById("devName").value=devName();
+  document.getElementById("logBar").hidden=!FB&&!DEMO;
   if(!FB&&!DEMO){logMsg("端末の同期をつなぐと、操作が記録されます。");return;}
-  if(!logAll.length)logMsg("読み込んでいます");
+  if(!logAll.length){logBarDraw();logMsg("読み込んでいます");}
   logCap("","now");
-  try{await logLoad();if(logSeen()&&!logPlan)logList();}catch(e){if(logSeen()&&!logPlan)logMsg("つながらないので、記録を読めません。");}}
+  try{await logLoad();if(logSeen()&&!logPlan){logList();if(!document.getElementById("logFx").hidden)await logFill(40);}}catch(e){if(logSeen()&&!logPlan)logMsg("つながらないので、記録を読めません。");}}
 function logLive(){ // 一覧を見ている間に新しい記録が入ったら読み直す（戻す画面・開いている行はそのまま）
   if(!logSeen()||logPlan)return;clearTimeout(logLiveT);
   logLiveT=setTimeout(async()=>{if(!logSeen()||logPlan)return;try{const keep=logAll.length>220;if(keep)return;await logLoad();if(logSeen()&&!logPlan){const y=scrollY;logList();scrollTo(0,y);}}catch(e){}},1200);}
@@ -2941,14 +3063,14 @@ async function logMake(mode,e,all){
 function logNow(){const m=fbFlat(),d=pastView?pastView.live.date:dateVal; // TMSから作っただけの表も、いま見えているとおりに
   for(const k in X2.dr)if(X2.dr[k].nw)drFlat(m,k,X2.dr[k]);return m;}
 function logAsk(pl){
-  logPlan=pl;const e=pl.e,ls=logLines(pl.c),by={},has=Object.keys(pl.c).length;for(const l of ls)(by[l.d]=by[l.d]||[]).push(l);
+  document.getElementById("logBar").hidden=true;logPlan=pl;const e=pl.e,ls=logLines(pl.c),by={},has=Object.keys(pl.c).length;for(const l of ls)(by[l.d]=by[l.d]||[]).push(l);
   const lateRooms=new Set(logLines(Object.fromEntries(pl.late.map(p=>[p,pl.c[p]]))).map(l=>l.x));
   const at=`${mdS(ymd(new Date(e.t)))} ${hmS(e.t)}`;
   let h=`<div class="lgb"><button type="button" class="ib" data-go="list" aria-label="一覧へもどる">${ic("back")}</button><h4>${pl.mode==="undo"?"これだけ取り消す":`${at} の時点に戻す`}</h4></div>`;
   if(pl.mode==="back")h+=`<div class="seg" role="group" aria-label="戻す範囲"><button type="button" data-all="0" aria-pressed="${!pl.all}">${mdS(e.d)} だけ</button><button type="button" data-all="1" aria-pressed="${!!pl.all}">すべての日</button></div>`;
   if(lateRooms.size)h+=`<p class="warn">そのあとにも変更があります。戻すと、あとの変更も消えます：${esc([...lateRooms].join("、"))}</p>`;
   if(!has)h+="<p>いまと同じなので、変わるところはありません。</p>";
-  else{for(const d of Object.keys(by).sort())h+=`<p class="dh"><b>${mdw(d)}</b></p><ul class="chg">${logGroup(by[d]).map(l=>`<li>${lineH(l)}</li>`).join("")}</ul>`;
+  else{for(const d of Object.keys(by).sort())h+=`<p class="dh"><b>${mdw(d)}</b></p><ul class="lgc">${logGroup(by[d]).map(l=>`<li>${lineH(l)}</li>`).join("")}</ul>`;
     if(!ls.length)h+="<p>割当の印だけが変わります。</p>";
     if(Date.now()>pinOk){const nw=!fbSrv.get("meta/pin");
       h+=`<form id="pinF" novalidate><label for="pin1">${nw?"新しいPIN（数字4〜8けた）":"PIN"}</label><input id="pin1" class="pin" type="text" inputmode="numeric" autocomplete="off" maxlength="8">${nw?`<label for="pin2">もう一度</label><input id="pin2" class="pin" type="text" inputmode="numeric" autocomplete="off" maxlength="8">`:""}<p class="err" id="pinE" role="alert" hidden></p><button class="act">${pl.mode==="undo"?"取り消す":"戻す"}</button></form>`;}
@@ -2967,8 +3089,8 @@ async function pinCheck(a,b){
     const x=await pinHash(v,hexOf(crypto.getRandomValues(new Uint8Array(8))));
     if(fbSrv.get("meta/pin"))return "ほかの端末でPINが決まりました。もう一度入れてください";
     const r=await fetch(fbUrl("d")+"?print=silent",{method:"PATCH",body:JSON.stringify({"meta/pin":x})}).catch(()=>null);
-    if(!r||!r.ok)return "つながらないので、PINを決められません";fbSrv.set("meta/pin",x);}
-  else if(await pinHash(v,String(cur).split(":")[0])!==cur){if(++pinNg>=5){pinNg=0;pinWait=Date.now()+60000;}return "PINが違います";}
+    if(!r||!r.ok)return "つながらないので、PINを決められません";fbSrv.set("meta/pin",x);logEvt("pin");}
+  else if(await pinHash(v,String(cur).split(":")[0])!==cur){if(++pinNg>=5){logEvt("pinng");pinNg=0;pinWait=Date.now()+60000;}return "PINが違います";}
   pinNg=0;pinOk=Date.now()+5*60000;return "";} // 5分は入れ直さなくてよい
 async function logDo(){
   const pl=logPlan,E=document.getElementById("pinE"),btn=document.querySelector("#pinF .act"),say=t=>{E.textContent=t;E.hidden=!t;btn.disabled=false;};
@@ -3003,16 +3125,16 @@ logBody2.addEventListener("click",async ev=>{
   if(b.dataset.go==="list"){logList();scrollTo(0,logY);return;} // 見ていた行へ
   b.disabled=true;
   try{
-    if(b.dataset.go==="more"){await logLoad(true);const y=scrollY;if(logSeen()){logList();scrollTo(0,y);}return;}
+    if(b.dataset.go==="more"){const y=scrollY;await logFill(logHits().length+40);if(logSeen())scrollTo(0,y);return;}
     if(b.dataset.all){const pl=logPlan,n=await logMake("back",pl.e,b.dataset.all==="1");if(logPlan===pl)logAsk(n);return;}
     const e=logAll.find(x=>x.id===b.closest("li").dataset.id);logY=scrollY;logCap("","now");const pl=await logMake(b.dataset.go,e,false);if(logSeen())logAsk(pl);
   }catch(x){logMsg("つながらないので、記録を読めません。");}});
-logBody2.addEventListener("contextmenu",ev=>{const li=ev.target.closest(".hist li");if(!li||!li.querySelector("button.hr"))return;ev.preventDefault();if(logOpen!==li.dataset.id)logToggle(li);}); // 右クリックでも出る
+logBody2.addEventListener("contextmenu",ev=>{const li=ev.target.closest(".hist li");if(!li)return;ev.preventDefault();if(logOpen!==li.dataset.id)logToggle(li);}); // 右クリックでも出る
 logBody2.addEventListener("submit",ev=>{ev.preventDefault();logDo();});
-function logToggle(li){const set=(l,on)=>{l.querySelector(".hr").setAttribute("aria-expanded",on);reveal(l.querySelector(".hb"),on);};
+function logToggle(li){const set=(l,on)=>{l.querySelector(".hr").setAttribute("aria-expanded",on);const b=l.querySelector(".hb"),e=on&&logAll.find(x=>x.id===l.dataset.id);if(e)b.innerHTML=logDet(e);reveal(b,on);};
   const was=logOpen,cur=was&&logBody2.querySelector(`li[data-id="${was}"]`);if(cur)set(cur,false);
   logOpen=was===li.dataset.id?"":li.dataset.id;if(logOpen)set(li,true);}
-document.getElementById("devName").addEventListener("change",e=>{const v=e.target.value.trim().slice(0,20);try{if(v)localStorage.setItem(DEVK,v);else localStorage.removeItem(DEVK);}catch(x){}e.target.value=devName();});
+document.getElementById("devName").addEventListener("change",e=>{const v=e.target.value.trim().slice(0,20);const was=devName();try{if(v)localStorage.setItem(DEVK,v);else localStorage.removeItem(DEVK);}catch(x){}e.target.value=devName();if(was!==devName())logEvt("dev","",`${was} → ${devName()}`);});
 
 // =====================================================================
 // ④ 引継（v1.22、v1.23 で2種類だけに。v1.31 からふだんの画面にも出す、v1.35 で会話の形に。v1.42〜44 はノートの形だった）。1件＝1つの会話で、完了を押すまで残る
@@ -3138,7 +3260,7 @@ const hkDo={
   cut(id,b){if(LITE||!hkArm(b,hkDetail))return;hkCut(id,b.closest("li").dataset.c);}};
 const hkLogDel=x=>logEvt("hkdel","",x.replace(/\s+/g," ").slice(0,120));
 function hkWipe(id){const h=X2.hk[id];if(!h||!hkWrite(()=>{delete X2.hk[id];}))return; // 件をまるごと
-  hkLogDel(hkTx(h.b)||"写真");hkShut();hkToast("削除しました",()=>{X2.hk[id]=h;});
+  LG_GONE.add(id);hkLogDel(hkTx(h.b)||"写真");hkShut();hkToast("削除しました",()=>{X2.hk[id]=h;});
   const ph=phOf(h).map(p=>p.id);if(ph.length)setTimeout(()=>{const u=phUsed();phDrop(ph.filter(x=>!u.has(x)));},6500);}
 // 1つだけ消す（pid があればその写真だけ）。最初のものを消したら、次のものを先頭にする。最後の1つなら件ごと
 function hkCut(id,c,pid){const h=X2.hk[id],m=h&&(c?h.c[c]:h.b);if(!m)return;
@@ -3686,7 +3808,7 @@ $h("tsF").addEventListener("submit",e=>{e.preventDefault();const id=tsId,s=X2.st
 $h("tsDel").addEventListener("click",()=>{const id=tsId,s=X2.stf[id];if(!s){closeSheet($h("tsDlg"));return;}
   const ds=tsDays(id,addD(bizToday(),1));
   if(!tsWrite(()=>{delete X2.stf[id];for(const d of ds)dsPut(d,id,"");}))return;
-  logEvt("stfdel","",`${TS_R[s.r]} ${s.n}`);closeSheet($h("tsDlg"));
+  LG_GONE.add(id);logEvt("stfdel","",`${TS_R[s.r]} ${s.n}`);closeSheet($h("tsDlg"));
   hkToast(`${s.n}を削除しました`,()=>{X2.stf[id]=s;for(const d of ds)dsPut(d,id,s.n);renderStaffs();if(X2.tab==="stf")renderStf();});});
 
 const hadX=loadX();
@@ -4017,17 +4139,19 @@ function applyTms(t){
    H(3,"フロントは引継の名前に出る")+svg(110,"引継を書くとき、フロントの名前から選ぶ",tx(14,58,"引継",19,B)+ar(66,52,30)+box(114,30,170,44)+tx(130,58,"名前",16)+hand(256,60)+ar(302,52,30)+box(350,6,160,98)+["田中","佐藤","林"].map((t,i)=>tx(368,34+i*28,t,18,B)).join(""))+
    H(4,"メイクは日付を押して選ぶ")+dsPic;
   HELP.log=
-   H(1,"いつ・どの端末が・何を変えたかを見る")+svg(84,"時刻、部屋、前の状態から後の状態、端末の名前が並ぶ",box(70,6,400,72)+tx(90,38,"20:33",18,B)+tx(160,38,"301",18,B)+tx(204,38,"OUT清掃",18)+ar(290,32,24)+tx(328,38,"空室",18,B)+tx(160,64,"iPhone",15,'fill="#66635E"'))+
-   H(2,"1つだけ取り消す")+svg(150,"記録を押して、これだけ取り消すを押すと、その部屋だけ前にもどる",box(8,10,250,40)+tx(22,36,"301　OUT清掃 → 空室",17,B)+hand(230,34)+pill(8,84,170,"これだけ取り消す",1)+hand(160,112)+ar(268,82,30)+room(320,18,"301","OUT清掃","out")+room(428,18,"302","連泊","")+tx(369,108,"もどる",16,MB)+tx(477,108,"そのまま",16,MB))+
-   H(3,"その時点にまとめて戻す")+svg(112,"この時点に戻すを押し、その日だけか、すべての日かを選ぶ",pill(8,30,160,"この時点に戻す")+hand(150,58)+ar(196,50,30)+pill(246,30,130,"12/23 だけ",1)+pill(386,30,130,"すべての日"))+
-   H(4,"PINを入れて決める")+svg(70,"PINを入れてから戻すを押す",box(110,14,150,40)+tx(185,42,"● ● ● ●",17,MB)+ar(276,34,30)+pill(326,14,100,"戻す",1)+hand(410,40));
+   H(1,"いつ・どの端末が・何を変えたかを見る")+svg(84,"上の段に時刻、種類、対象日、端末の名前。下の段に部屋と、前の状態から後の状態",box(70,6,400,72)+tx(90,34,"20:33:05",15,'fill="#66635E"')+tx(170,34,"連泊表",15,'fill="#66635E"')+tx(236,34,"対象 12/23",15,'fill="#66635E"')+tx(454,34,"iPhone",15,'fill="#66635E" text-anchor="end"')+tx(90,64,"301",18,B)+tx(134,64,"OUT清掃",18)+ar(220,58,24)+tx(258,64,"空室",18,B))+
+   H(2,"さがす")+svg(116,"文字を入れるか、種類、端末、日を選ぶ。ばつで全部にもどる",box(14,8,512,42)+tx(30,35,"301",18,B)+hand(80,38)+pill(14,64,140,"引継")+pill(164,64,140,"iPhone")+pill(314,64,140,"12/23")+icn(478,64,"x"))+
+   H(3,"押すと明細が出る")+svg(130,"記録を押すと、対象日、全部の変更、操作した時刻が出る",box(14,6,512,118)+tx(30,34,"自動割当　18室",18,B)+hand(170,36)+[["対象日","12/23（水）"],["変更 18件","301・303 担当 なし → 1"],["操作した時刻","12/22（火） 20:33:05"]].map(([a,b],i)=>tx(30,64+i*24,a,15,'fill="#66635E"')+tx(170,64+i*24,b,15)).join(""))+
+   H(4,"1つだけ取り消す")+svg(150,"記録を押して、これだけ取り消すを押すと、その部屋だけ前にもどる",box(8,10,250,40)+tx(22,36,"301　OUT清掃 → 空室",17,B)+hand(230,34)+pill(8,84,170,"これだけ取り消す",1)+hand(160,112)+ar(268,82,30)+room(320,18,"301","OUT清掃","out")+room(428,18,"302","連泊","")+tx(369,108,"もどる",16,MB)+tx(477,108,"そのまま",16,MB))+
+   H(5,"その時点にまとめて戻す")+svg(112,"この時点に戻すを押し、その日だけか、すべての日かを選ぶ",pill(8,30,160,"この時点に戻す")+hand(150,58)+ar(196,50,30)+pill(246,30,130,"12/23 だけ",1)+pill(386,30,130,"すべての日"))+
+   H(6,"PINを入れて決める")+svg(70,"PINを入れてから戻すを押す",box(110,14,150,40)+tx(185,42,"● ● ● ●",17,MB)+ar(276,34,30)+pill(326,14,100,"戻す",1)+hand(410,40));
   const d=document.getElementById("helpDlg"),hb=document.getElementById("helpBody");
   document.querySelectorAll(".helpb").forEach(b=>b.addEventListener("click",()=>{setHtml(hb,HELP[X2.tab]||HELP.make);openSheet(d);d.scrollTop=0;}));
   // 初めて開くときに図の文字の準備で引っかからないよう、手があいたときに一度だけ見えないまま並べておく
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.66";
+const APP_VER="1.67";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
@@ -4089,7 +4213,18 @@ function demoLog(){
   const room=(ago,w,no,a,b)=>no&&add(ago,w,"room",{d,c:{[`dr/${d}/r/${no}`]:[a,b]}});
   room(6*m,"iPhone",o1,null,"out");room(21*m,"フロント iPad",v1,"out","vac");room(48*m,"iPhone",o2,"vac","out");
   add(75*m,"フロント パソコン","print",{d});
+  add(26*m,"フロント iPad","ckon",{d:bizToday(),n:"早番 鍵とカードの数を確認、早番 レジの金額を確認"});
+  add(33*m,"フロント iPad","hkadd",{n:"佐藤：業者に連絡しました。明日の午前に来ます　＜205号室 エアコンの効きが悪い＞"});
+  add(52*m,"iPhone","hkrem",{n:"団体のお客様の朝食の数を確認",c:{"#/リマインド":["なし",mdS(addD(today(),2))+" 9:00"]}});
+  add(66*m,"フロント パソコン","auto",{d,c:Object.fromEntries(of("out").slice(0,12).map((no,i)=>[`dr/${d}/a/${no}`,[null,i%3+1]]))});
+  add(82*m,"フロント パソコン","read",{n:"成功 7日分"});
+  add(95*m,"iPhone","dst",{d:addD(today(),1),c:{"#/メイク":["山本・リン","グエン・山本・リン"]}});
+  add(110*m,"iPhone","room",{d:addD(today(),3),c:{[`fullc/${addD(today(),3)}/${ROOMS[4][0]}`]:[null,1]}});
   add(3*D/24,"フロント iPad","hkdel",{n:"同じ内容を2回書いたもの"});
+  add(D-20*m,"フロント iPad","hkend",{n:"忘れ物の傘を発送"});
+  add(D+30*m,"フロント パソコン","ckedit",{n:"夜番 館内の見回り",c:{"#/内容":["見回り","館内の見回り"]}});
+  add(D+50*m,"フロント パソコン","stfadd",{n:"メイク 中村"});
+  add(2*D-9*m,"フロント iPad","dev",{n:"iPad → フロント iPad"});
   const it=lnCfg(addD(X,2)).it.find(i=>i.f===null),n=it&&((X2.lin[X]||{}).cnt||{})[it.k];
   if(n!=null)add(D-40*m,"フロント パソコン","lin",{d:addD(X,1),c:{[`lin/${X}/cnt/${it.k}`]:[JSON.stringify(n+it.u),JSON.stringify(n)]}});
   add(D-32*m,"フロント パソコン","order",{d:addD(X,1)});
