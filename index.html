@@ -1694,10 +1694,10 @@ document.querySelectorAll(".logo").forEach(b=>b.addEventListener("click",()=>{
   if(LITE)try{sessionStorage.setItem(FULLKEY,"1");}catch(e){return;}
   history.scrollRestoration="manual"; // 読み込み直したら一番上から。出てきたタブが見えるように
   location.reload();})); // 入力はそのつど保存しているので、読み込み直しても消えない
-// ふだん見えるのは連泊表・🗓・引継。ほかのタブ・同期の表示・データ更新のボタンは隠す
+// ふだん見えるのは連泊表・🗓・引継・Check List（印をつけるだけ）。ほかのタブ・同期の表示・データ更新のボタンは隠す
 document.documentElement.classList.toggle("lite",LITE);
-if(LITE){document.querySelector("nav.tabs .tmsw").hidden=true;for(const k of ["linen","ck","stf"])document.getElementById("t-"+k).hidden=true;}
-const TABS=LITE?["make","full","hk"]:["make",...(HIDE_LINEN?[]:["linen"]),"full","hk","ck","stf",...(DEMO?[]:["log"])]; // 見本データのときは記録がない
+if(LITE){document.querySelector("nav.tabs .tmsw").hidden=true;for(const k of ["linen","stf"])document.getElementById("t-"+k).hidden=true;}
+const TABS=LITE?["make","full","hk","ck"]:["make",...(HIDE_LINEN?[]:["linen"]),"full","hk","ck","stf",...(DEMO?[]:["log"])]; // 見本データのときは記録がない
 document.getElementById("t-log").hidden=!TABS.includes("log");
 const paneOf=k=>document.getElementById("p-"+k),tabOf=k=>document.getElementById("t-"+k);
 const bodyOf=k=>paneOf(k).firstElementChild; // 動かすのは中身だけ。ページ自体を動かすと、吸いつく位置（scroll-snap）までずれる
@@ -3172,7 +3172,7 @@ let hkTd="";setInterval(()=>{const k=today()+bizToday();if(k!==hkTd){hkTd=k;if(X
 //   同期の道：d/ckt/<id>・d/ckd/<日付>/<id>・d/ckc/t。印は1つずつ送るので、2台で同時に付けても両方残る
 // ・見られるのは今日と前の2日（陳さんの希望）。それより前は消す
 // ・項目を直しても前の日の表は変わらない：消した時刻（d）と前の文（h）を、前の日の表がなくなるまで持っておく
-// ・直すのは隠しているときだけ（LITE では「編集」を出さない）。印をつける画面だけを後でふだんの画面に出せる
+// ・直すのは隠しているときだけ（LITE では「編集」を出さない）。印をつける画面はふだんから見える（v1.47、陳さんの希望）
 // =====================================================================
 const CK_S=["早番","中番","夜番"],CK_KEEP=2,CK_TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>';
 const ckTime=()=>/^\d\d:\d\d$/.test(X2.ckc.t||"")?X2.ckc.t:"06:00";
@@ -3766,7 +3766,7 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.46";
+const APP_VER="1.47";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
