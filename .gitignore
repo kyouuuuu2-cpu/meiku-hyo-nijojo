@@ -7,3 +7,4 @@ _preview.html
 
 # アイコンは公開する（上の *.png の例外）
 !icons/*.png
+!tms-ext/icon*.png

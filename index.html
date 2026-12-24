@@ -3951,7 +3951,7 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.59";
+const APP_VER="1.60";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
@@ -4153,12 +4153,14 @@ setInterval(()=>{if(LITE)return;
 // 拡張機能（v3.0〜）が裏で読んでためた一覧を受け取る。開いたときと、新しく読めたとき。画面はふさがない
 const autoExt=()=>hasExt()&&!verGt("3.0",document.documentElement.dataset.tmsExtVer||"0");
 let autoAsk=false,storeT=null;
+// 失敗の理由（拡張 v3.8〜 の log の w。background.js の why）。前の拡張の記録にはない
+const LOG_WHY={net:"つながらない",login:"ログイン切れ",relogin:"ログイン不可",date:"日付が違う",empty:"0件",timeout:"応答なし",screen:"画面が違う",other:"その他"};
 function logShow(){ // 最近7日の記録。新しい順
   const hm=t=>{const d=new Date(t);return `${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`;},dk=t=>ymd(new Date(t)),td=today();
   const l=[...tmsLog].sort((a,b)=>b.t-a.t),t0=l.filter(x=>dk(x.t)===td),ok=t0.filter(x=>x.s==="ok").length;
   let h=`<p class="logn">今日 <b>${ok}</b>回${t0.length-ok?`<span class="bad">失敗 ${t0.length-ok}回</span>`:""}</p><ul class="logs">`,last="";
   for(const x of l){const k=dk(x.t);if(k!==last){h+=`<li class="dh">${mdw(k)}</li>`;last=k;}
-    h+=`<li><span>${hm(x.t)}</span>`+(x.s==="ok"?`<span class="ok">成功</span>`:`<span class="ng">失敗</span>`)+`<span class="k">${x.s==="login"?"ログイン切れ":x.s==="ok"?`${+x.n||0}日分`:""}</span><span class="k">${x.q?"スマホ":x.a?x.re?"やり直し":"自動":"手動"}</span></li>`;}
+    h+=`<li><span>${hm(x.t)}</span>`+(x.s==="ok"?`<span class="ok">成功</span>`:`<span class="ng">失敗</span>`)+`<span class="k">${x.s==="ok"?`${+x.n||0}日分`:LOG_WHY[x.s==="login"?"login":x.w]||""}</span><span class="k">${x.q?"スマホ":x.a?x.re?"やり直し":"自動":"手動"}</span></li>`;}
   document.getElementById("logBody").innerHTML=h+"</ul>";openSheet(document.getElementById("logDlg"));}
 document.getElementById("tmsAt").addEventListener("click",logShow);
 document.getElementById("logClose").addEventListener("click",()=>closeSheet(document.getElementById("logDlg")));

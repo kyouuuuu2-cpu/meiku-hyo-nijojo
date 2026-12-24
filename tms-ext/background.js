@@ -30,8 +30,14 @@ async function go(tabId, url) {
 // tabId は、タブの番号か、見えないページの中の枠（"h0" など。hidden.js）。どちらでも同じように使う
 async function runIn(tabId, name, args = []) {
   if (Hidden.is(tabId)) return Hidden.run(tabId, name, args);
-  const [r] = await chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", func: TMS_PAGE[name], args });
-  return r && r.result;
+  // ページが固まると返事が来ない。待ち続けると、あとの読み取りが全部止まるので、時間で切る（見えないページは hidden-page.js が同じ時間で切る）
+  const res = await limit(chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", func: TMS_PAGE[name], args }), RUN_MS);
+  return res[0] && res[0].result;
+}
+const RUN_MS = 90e3, READ_MS = 15 * 60e3; // 1つの頼み／読み取り全体の上限
+function limit(p, ms) { // ms で返ってこなければ Error("timeout")
+  let t;
+  return Promise.race([p, new Promise((_, ng) => { t = setTimeout(() => ng(new Error("timeout")), ms); })]).finally(() => clearTimeout(t));
 }
 const pageInfo = (tabId) => (Hidden.is(tabId) ? Hidden.info(tabId) : chrome.tabs.get(tabId)); // {url, status}
 async function readDay(tabId, d) {
@@ -121,12 +127,22 @@ async function openList(tabId, d) {
 
 async function readOne(tabId, d) {
   let r = { ok: false };
-  for (let k = 0; k < 2 && !r.ok; k++) { // 失敗したら1回だけやり直す
+  for (let k = 0; k < 2 && !r.ok && r.error !== "timeout"; k++) { // 失敗したら1回だけやり直す（固まったページは、やり直しても待つだけ）
     try { await openList(tabId, d); r = await readDay(tabId, d); } catch (e) { r = { ok: false, error: String(e && e.message || e) }; }
     if (r.ok && r.d && r.d !== d) r = { ok: false, error: "date" }; // 日付が変わっていない
   }
-  return { d, ok: !!r.ok, rows: r.ok ? r.rows : [] };
+  return { d, ok: !!r.ok, rows: r.ok ? r.rows : [], ...(r.ok ? {} : { error: r.error }) };
 }
+
+// 失敗の理由。記録（log の w）に残し、ページの「最終取込」で見せる（言葉は index.html の LOG_WHY）。
+// 分からないものは "other" にして、もとの文を m に残す
+function why(error) {
+  const e = String(error || "");
+  if (/^(net|login|relogin|date|empty|timeout)$/.test(e)) return { w: e };
+  if (e.startsWith("RESV / C/IN")) return { w: "screen" };
+  return { w: "other", m: e.slice(0, 120) };
+}
+const dayWhy = (days) => { const x = days.find((y) => !y.ok); return x ? why(x.error) : {}; };
 
 // ページの「データ更新」：手で押したとき。自動の読み取りが動いていたら、そちらを止めて先に読む
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
@@ -137,8 +153,8 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   // start＝最初に読む一覧の日（ページが指定。なければ今の夜勤の日）。今日より前は読まない
   const base = (typeof msg.start === "string" && /^\d{4}-\d{2}-\d{2}$/.test(msg.start) && msg.start > bizToday()) ? msg.start : bizToday();
   oneAtATime(() => readTms(base, n, { prog }), true).then(async (res) => {
-    if (!res.ok) { const s = res.error === "login" ? "login" : "fail"; await addLog({ s, n, a: 0 }); await setState(s); reply(res); Sync.tell(s); return; }
-    await addLog({ s: "ok", n, a: 0 });
+    if (!res.ok) { const s = res.error === "login" ? "login" : "fail"; await addLog({ s, n, a: 0, ...why(res.error) }); await setState(s); reply(res); Sync.tell(s); return; }
+    await addLog({ s: "ok", n, a: 0, ...dayWhy(res.days) });
     const days = await saveDays(res.days);
     Sync.tell("ok");
     // 互換用（旧メイク表）：初日の o / s / u
@@ -169,7 +185,21 @@ const loginStopped = async () => { const m = (await chrome.storage.local.get("ac
 // まず見えないページで読む（ウィンドウもタブも出ない）。だめなら、今までどおりタブで読む（readTabs）
 //   "hid" = {okAt:見えないページで最後に読めた時刻, bad:続けてだめだった回数, at:最後に試した時刻, how:"hidden"|"tab" 最後に読めた方法, howAt}
 const HID_BAD = 3, HID_WAIT = 6 * 3600e3; // 続けて3回だめなら、しばらくは最初からタブで読む
+let gen = 0; // 読み取りの番号。変わっていたら、前の読み取りの残りなのでやめる
+// 途中で何が起きても投げずに {ok:false, error} を返す（記録とやり直しは、呼んだ側がこの返事を見てするため）
 async function readTms(base, n, opt = {}) {
+  const live = setInterval(() => chrome.runtime.getPlatformInfo().catch(() => {}), 20000); // 待っているあいだ、拡張の裏側が止まらないように
+  gen++;
+  try { return await limit(readBoth(base, n, opt), READ_MS); }
+  catch (e) { // 時間切れなら、残った読み取りも片づける（次の読み取りとぶつからないように）
+    gen++;
+    await Hidden.close(); await closeOld().catch(() => {});
+    return { ok: false, error: String(e && e.message || e) };
+  }
+  finally { clearInterval(live); }
+}
+const online = () => fetch(TMS + "/", { method: "HEAD", credentials: "omit", redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(10000) }).then(() => true, () => false);
+async function readBoth(base, n, opt) {
   const getHid = async () => (await chrome.storage.local.get("hid")).hid || {};
   const setHid = async (x) => chrome.storage.local.set({ hid: { ...await getHid(), ...x } });
   const h = await getHid();
@@ -177,9 +207,9 @@ async function readTms(base, n, opt = {}) {
     const r = await readHidden(base, n, opt, !!h.okAt).catch((e) => ({ ok: false, error: String(e && e.message || e) }));
     if (r.ok) { await setHid({ okAt: Date.now(), at: Date.now(), bad: 0, how: "hidden", howAt: Date.now() }); return r; }
     if (r.final) return { ok: false, error: r.error };
-    if (!await fetch(TMS + "/", { method: "HEAD", credentials: "omit", redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(10000) }).then(() => true, () => false)) return { ok: false, error: "net" }; // つながらないときは、タブでも読めない
+    if (!await online()) return { ok: false, error: "net" }; // つながらないときは、タブでも読めない
     await setHid({ at: Date.now(), bad: r.error === "login" ? h.bad || 0 : (h.bad || 0) + 1 });
-  }
+  } else if (!await online()) return { ok: false, error: "net" };
   const r = await readTabs(base, n, opt);
   if (r.ok) await setHid({ how: "tab", howAt: Date.now() });
   return r;
@@ -218,24 +248,31 @@ async function readHidden(base, n, { prog = () => {}, auto = false }, proven) {
 // 残りの日を手分けして読む
 async function readRest(pages, base, n, first, prog, auto) {
   const days = [{ d: base, ok: true, rows: first.rows }];
+  const g = gen;
   let done = 1, next = 1;
   prog(done, n);
   await Promise.all(pages.map(async (id) => {
-    while (next < n && !(auto && stopAuto)) {
+    while (next < n && g === gen && !(auto && stopAuto)) {
       const i = next++;
       days[i] = await readOne(id, addDays(base, i));
       prog(++done, n);
+      if (days[i].error === "timeout") break; // このページは固まっている。残りはほかのページで読む
     }
   }));
+  if (!(auto && stopAuto)) for (let i = 1; i < n; i++) days[i] ||= { d: addDays(base, i), ok: false, rows: [], error: "timeout" }; // 全部のページが固まって読めなかった日
   return days.filter(Boolean);
 }
 
+async function closeOld() { // 前の読み取りが途中で切れて残ったタブ
+  const old = (await chrome.storage.session.get("rdTabs")).rdTabs || [];
+  for (const id of old) await chrome.tabs.remove(id).catch(() => {});
+  await chrome.storage.session.remove("rdTabs");
+}
 // タブで読む（見えないページで読めなかったとき）
 //   手で押したとき：最小化したウィンドウ・5タブ。ログインが必要ならその画面を見せる
 //   自動（auto）　：今あるウィンドウの裏のタブ・少ないタブで静かに読む（ウィンドウを作ると一瞬前に出て、入力のじゃまになるため）
 async function readTabs(base, n, { prog = () => {}, auto = false } = {}) {
-  const old = (await chrome.storage.session.get("rdTabs")).rdTabs || []; // 前の読み取りが途中で切れて残ったタブ
-  for (const id of old) await chrome.tabs.remove(id).catch(() => {});
+  await closeOld();
   let winId = null, host = null, tab;
   if (auto) {
     const ws = (await chrome.windows.getAll({ windowTypes: ["normal"] })).filter((w) => !w.incognito);
@@ -270,7 +307,7 @@ async function readTabs(base, n, { prog = () => {}, auto = false } = {}) {
     for (let k = 0; k < 2; k++) { // 失敗したら1回だけやり直す
       await openList(tab.id, base);
       first = await readDay(tab.id, base).catch((e) => ({ ok: false, error: String(e && e.message || e) }));
-      if (first.ok) break;
+      if (first.ok || first.error === "timeout") break;
       if (first.error !== "login") continue;
       if (tried) break; // 入れたのに、またログイン画面
       tried = true;
@@ -370,7 +407,7 @@ async function autoRead(re) {
       const res = await readTms(bt, n, { auto: true });
       const miss = res.ok && res.days.some((x) => !x.ok); // 読めなかった日がある
       const s = res.ok ? (miss ? "fail" : "ok") : res.error === "login" ? "login" : "fail";
-      await addLog(Object.assign({ s, n: res.ok ? res.days.length : n, a: 1 }, re ? { re: 1 } : {}));
+      await addLog(Object.assign({ s, n: res.ok ? res.days.length : n, a: 1 }, re ? { re: 1 } : {}, res.ok ? dayWhy(res.days) : why(res.error)));
       if (res.ok) await saveDays(res.days); else await setState(s);
       const again = s === "fail" && tries < RETRY_MAX; // ログイン切れは、本人がログインしたら読む
       await chrome.storage.local.set({ tries: again ? tries + 1 : 0 });
@@ -381,7 +418,7 @@ async function autoRead(re) {
     // 古い日を消す
     const lim = "d:" + addDays(bizToday(), -KEEP_DAYS), all = Object.keys(await chrome.storage.local.get(null));
     await chrome.storage.local.remove(all.filter((k) => k.startsWith("d:") && k < lim));
-  } catch (e) {} finally { autoRead.on = false; }
+  } catch (e) { await addLog({ s: "fail", n: 0, a: 1, ...why(e && e.message || e) }).catch(() => {}); } finally { autoRead.on = false; }
 }
 // スマホから頼まれた読み取り（v3.6）：30秒ごとに見に行き、新しい頼みがあれば静かに読む。自動の読み取りの途中なら、そちらを止めて先に読む
 //   "rqAt" = 最後に受けた頼みの時刻（サーバーの時刻）。受けたらすぐ残す（途中で止まっても、同じ頼みで何度もログインを試さない）
@@ -400,7 +437,7 @@ async function checkAsk() {
       s = await oneAtATime(async () => {
         const n = DAYS, res = await readTms(bizToday(), n, { auto: true });
         const s = res.ok ? (res.days.some((x) => !x.ok) ? "fail" : "ok") : /login$/.test(res.error) ? "login" : "fail";
-        await addLog({ s, n: res.ok ? res.days.length : n, a: 1, q: 1 });
+        await addLog({ s, n: res.ok ? res.days.length : n, a: 1, q: 1, ...(res.ok ? dayWhy(res.days) : why(res.error)) });
         if (res.ok) await saveDays(res.days); else { await setState(s); await upload(); }
         return s;
       }, true);
