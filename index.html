@@ -48,7 +48,7 @@ button{touch-action:manipulation;transition:transform var(--t-fb),background-col
 @media (hover:hover){.room:hover{border-color:var(--sub)}.staffhead button:hover:not(:disabled),.btns button:hover:not(:disabled),.stf button:hover:not(:disabled),.helpb:hover{border-color:var(--accent)}
   /* マウスをのせたとき：押せるものはどれも少し濃くなる */
   nav.tabs .tb:hover{color:var(--ink)}
-  button:is(.primary,.act,.hkt,.hkb,.stb,.calhd button,#lnLock,.dsb button,.chbar button,.pastbar button,.syncbar button):hover:not(:disabled){filter:brightness(.93)}
+  button:is(.primary,.act,.hkt,.hkb,.stb,.calhd button,.dsb button,.chbar button,.pastbar button,.syncbar button):hover:not(:disabled){filter:brightness(.93)}
   :is(.upl,.tsl,.hist) button:hover{background:var(--bg);box-shadow:-8px 0 var(--bg),8px 0 var(--bg)}}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .app{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1280px;margin:0 auto}
@@ -319,10 +319,6 @@ nav.tabs #btnTms.busy svg{animation:spin 1s linear infinite}
 #lnHist .hnone{color:var(--sub);font-size:var(--fs);margin:6px 0}
 #lnHist table.hist{font-size:var(--fs)}
 #lnHist table.hist td.ord{font-size:var(--fs);font-weight:800}
-/* 固定（v1.65）：ふだんは見るだけ。鍵を外すと、その日の発注数だけ直せる */
-.lnhh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px} .lnhh h3{margin:0}
-#lnLock{border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer} #lnLock[aria-pressed=false]{border-color:var(--accent);background:var(--accent-bg);color:var(--accent)}
-#lnHist td input{font:inherit;font-size:max(16px,var(--fs));font-weight:800;width:88px;height:44px;padding:4px 8px;text-align:right;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
 #lnHist .act{margin-top:12px;width:100%;border:1px solid var(--accent);color:var(--accent);background:var(--paper);font-weight:700}
 table.lt{width:100%;border-collapse:collapse;font-size:var(--fs);font-variant-numeric:tabular-nums}
 table.lt th,table.lt td{padding:5px 6px;border-bottom:1px solid #eceeed;text-align:right;white-space:nowrap}
@@ -977,7 +973,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <div class="tmsw"><button id="cloudSt" class="cst" type="button" aria-haspopup="dialog"></button><button type="button" id="btnDemo" hidden>見本データ</button><button type="button" class="tmsat" id="tmsAt" disabled></button><span class="tmsng" id="tmsNg" role="status"></span><button id="btnTms" type="button"></button></div>
 </nav>
 <!-- ボタンの記号（v1.43）。HTML は <use href="#i-…">、JS は ic() -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></symbol><symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 11h13v9h-13zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"/></symbol><symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 11h13v9h-13zM8.5 11V7.5a3.5 3.5 0 0 1 6.8-1.2"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z M14 6.5l3.5 3.5"/></symbol><symbol id="i-s0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18.5h18M7 18.5a5 5 0 0 1 10 0M12 5.5v3M4.6 10.6l1.9 1.6M19.4 10.6l-1.9 1.6"/></symbol><symbol id="i-s1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.2 12a4.2 4.2 0 1 1-8.4 0a4.2 4.2 0 1 1 8.4 0M12 2.8v1.8M12 19.4v1.8M2.8 12h1.8M19.4 12h1.8M5.5 5.5l1.3 1.3M17.2 17.2l1.3 1.3M18.5 5.5l-1.3 1.3M6.8 17.2l-1.3 1.3"/></symbol><symbol id="i-s2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 14.4A8 8 0 0 1 9.6 4.4a8 8 0 1 0 10 10z"/></symbol><symbol id="i-dots" viewBox="0 0 24 24" fill="currentColor"><path d="M7.4 12a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0M13.9 12a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0M20.4 12a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.1 5.3L10.4 2.5L13.6 2.5L13.9 5.3L15.5 5.9L17.5 4.2L19.8 6.5L18.1 8.5L18.7 10.1L21.5 10.4L21.5 13.6L18.7 13.9L18.1 15.5L19.8 17.5L17.5 19.8L15.5 18.1L13.9 18.7L13.6 21.5L10.4 21.5L10.1 18.7L8.5 18.1L6.5 19.8L4.2 17.5L5.9 15.5L5.3 13.9L2.5 13.6L2.5 10.4L5.3 10.1L5.9 8.5L4.2 6.5L6.5 4.2L8.5 5.9z M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></symbol><symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z M14 6.5l3.5 3.5"/></symbol><symbol id="i-s0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18.5h18M7 18.5a5 5 0 0 1 10 0M12 5.5v3M4.6 10.6l1.9 1.6M19.4 10.6l-1.9 1.6"/></symbol><symbol id="i-s1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.2 12a4.2 4.2 0 1 1-8.4 0a4.2 4.2 0 1 1 8.4 0M12 2.8v1.8M12 19.4v1.8M2.8 12h1.8M19.4 12h1.8M5.5 5.5l1.3 1.3M17.2 17.2l1.3 1.3M18.5 5.5l-1.3 1.3M6.8 17.2l-1.3 1.3"/></symbol><symbol id="i-s2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 14.4A8 8 0 0 1 9.6 4.4a8 8 0 1 0 10 10z"/></symbol><symbol id="i-dots" viewBox="0 0 24 24" fill="currentColor"><path d="M7.4 12a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0M13.9 12a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0M20.4 12a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.1 5.3L10.4 2.5L13.6 2.5L13.9 5.3L15.5 5.9L17.5 4.2L19.8 6.5L18.1 8.5L18.7 10.1L21.5 10.4L21.5 13.6L18.7 13.9L18.1 15.5L19.8 17.5L17.5 19.8L15.5 18.1L13.9 18.7L13.6 21.5L10.4 21.5L10.1 18.7L8.5 18.1L6.5 19.8L4.2 17.5L5.9 15.5L5.3 13.9L2.5 13.6L2.5 10.4L5.3 10.1L5.9 8.5L4.2 6.5L6.5 4.2L8.5 5.9z M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></symbol></svg>
 <dialog class="sht" id="pdfDlg" aria-labelledby="pdfH"><div class="fbox pwa">
   <div class="fhd"><h3 id="pdfH">PDFができました</h3><button type="button" class="x ib" id="pdfClose" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <p id="pdfMsg">「印刷する」を押して、出てきたメニューから「プリント」を選んでください。</p>
@@ -1171,7 +1167,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
     <div class="box lnno" id="lnNone" hidden></div>
     <div class="box lnbox"><div class="lnwrap"><div id="lnTable"></div></div></div>
     <div class="box hbox">
-      <div class="lnhh"><h3>発注履歴</h3><button type="button" class="ib" id="lnLock" aria-label="固定" aria-pressed="true" hidden><svg aria-hidden="true"><use href="#i-lock"/></svg></button></div>
+      <h3>発注履歴</h3>
       <div id="lnHist"></div>
     </div>
   </div>
@@ -1844,7 +1840,7 @@ function toHead(y0){ // 下まで見ていたときは、次のタブの頭か�
   const t=paneTop();if(y0<=t)return;
   scrollTo(0,t);
   if(!calm())document.querySelector("nav.tabs").animate([{opacity:0},{opacity:1}],{duration:200});}
-function commitTab(){if(lnUnl&&X2.tab!=="linen"){lnUnl="";renderLnHist();}saveX();tabKeep();if(typeof fov!=="undefined"){closeFov();}renderTabs();logTab(X2.tab==="log");}
+function commitTab(){saveX();tabKeep();if(typeof fov!=="undefined"){closeFov();}renderTabs();logTab(X2.tab==="log");}
 // タブを押したとき。先に中身を切り替えてから、見た目だけ動かす
 function showTab(k){
   if(k==="out")k="full"; // v1.32 まで別だった OUT数 のタブ（印が残っていたとき）
@@ -2057,30 +2053,23 @@ function lnPersist(X,printed){const c=lnCalc(X),rec=linRec(X);if(c.none){saveX()
     lnHistSel=X;}
   saveX();}
 // ---- 発注履歴（右の欄）
-let lnHistSel="",lnUnl=""; // lnUnl＝固定を外している日（1日だけ。日・タブを変える、開き直すと固定に戻る）
+let lnHistSel="";
 const hm=ts=>{const d=new Date(ts);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;};
 function renderLnHist(){
   const el=document.getElementById("lnHist");if(!el)return;
-  const ds=Object.keys(X2.lin).filter(d=>X2.lin[d].snap).sort().reverse(),bt=document.getElementById("lnLock");
-  bt.hidden=!ds.length;
+  const ds=Object.keys(X2.lin).filter(d=>X2.lin[d].snap).sort().reverse();
   if(!ds.length){el._h=null;el.innerHTML='<p class="hnone">まだありません</p>';return;}
   if(!ds.includes(lnHistSel))lnHistSel=ds[0];
-  if(lnUnl&&lnUnl!==lnHistSel)lnUnl="";
-  const s=X2.lin[lnHistSel].snap,X1=addD(lnHistSel,1),on=lnUnl===lnHistSel;
-  bt.innerHTML=ic(on?"unlock":"lock");bt.setAttribute("aria-pressed",!on);
+  const s=X2.lin[lnHistSel].snap,X1=addD(lnHistSel,1);
   let h=`<select id="lnHistSel" aria-label="発注履歴を選ぶ">${ds.map(d=>`<option value="${d}">${mdw(addD(d,1))} 発注（${hm(X2.lin[d].snap.at)} 印刷）</option>`).join("")}</select>`;
   h+=`<p class="hmeta">発注 <b>${mdw(X1)}</b> → 納品 <b>${mdw(s.deliv)}</b></p>`;
   h+=`<table class="lt hist"><thead><tr><th>種類</th><th>発注数</th></tr></thead><tbody>`; // 見せるのは種類と発注数だけ（保存はほかの数も）
-  const rows=lnHistRows(lnHistSel);
-  for(const r of rows)h+=`<tr><td>${esc(r.nm)}</td><td class="ord${r.ord===0?" o0":""}">${on?`<input type="text" inputmode="numeric" enterkeyhint="next" autocomplete="off" maxlength="6" data-hk="${esc(r.k)}" aria-label="${esc(r.nm)}の発注数">`:r.ord==null?"":r.ord}</td></tr>`;
+  for(const r of lnHistRows(lnHistSel))h+=`<tr><td>${esc(r.nm)}</td><td class="ord${r.ord===0?" o0":""}">${r.ord==null?"":r.ord}</td></tr>`;
   h+=`</tbody></table><button class="act" type="button" id="lnHistPrint">この発注書を印刷</button>`;
   setHtml(el,h);el.querySelector("select").value=lnHistSel;
-  if(on)for(const i of el.querySelectorAll("[data-hk]"))if(document.activeElement!==i){const r=rows.find(r=>r.k===i.dataset.hk);i.value=r.ord==null?"":r.ord;} // 打っている欄はさわらない
 }
 // 残すのは1日に1つ、最後に変えたもの：数は ord（印刷したあとに直しても、ここが新しい）。ほかは印刷したときの控え
 function lnHistRows(X){const L=X2.lin[X];return L.snap.rows.map(r=>({...r,ord:L.ord&&L.ord[r.k]!=null?L.ord[r.k]:r.ord}));}
-// 発注履歴の発注数を直す。ov にも入れる：その日の表も同じ数になり、計算で上書きされない。次の日からの「納品」は ord を見る
-function lnHistSet(X,k,v){const L=linRec(X);(L.ov=L.ov||{})[k]=v;(L.ord=L.ord||{})[k]=v;saveX();updLinen(true);}
 function updLinen(all,persist){ // 入力中の欄はさわらずに数字だけ入れ直す
   const X=lnDateVal,c=lnCalc(X),L=X2.lin[X]||{typ:{},come:{},cnt:{},ov:{}};
   const setIn=(g,k,v,cls)=>{const el=document.querySelector(`#p-linen input[data-g="${g}"][data-k="${k}"]`);if(!el)return;
@@ -2138,7 +2127,7 @@ function updLinen(all,persist){ // 入力中の欄はさわらずに数字だけ
     let n=l[i+d];if(e.key==="Enter"&&d>0)n=[...l.slice(i+1),...l.slice(0,i)].find(x=>x.value===""&&!x.closest(".zero"));
     if(n)n.focus();else if(e.key==="Enter")el.blur();});
   // 欄に入ったら中を全部選ぶ：消さずに打ち直せる
-  let nf=null;p.addEventListener("focusin",e=>{if(e.target.matches("#lnTable input,#lnHist input")){nf=e.target;nf.select();}});
+  let nf=null;p.addEventListener("focusin",e=>{if(e.target.matches("#lnTable input")){nf=e.target;nf.select();}});
   p.addEventListener("click",e=>{if(e.target===nf)nf.select();nf=null;});
   document.getElementById("lnDate").addEventListener("change",e=>{if(!e.target.value)return;lnDateVal=addD(e.target.value,-1);buildLinen();}); // 画面の日付は発注日。中では作った夜の日で持つ
 })();
@@ -2479,12 +2468,7 @@ document.getElementById("btnPrintOrder").addEventListener("click",async()=>{
   const ok=await tmsStart(true);lnDateVal=X;buildLinen();
   if(!ok){alert("データを更新できなかったので、印刷しません。\nTMSにログインしているか確かめて、もう一度「発注書を印刷」を押してください。");return;}
   logOrder(X);buildLinen();doPrint("order");}); // 印刷したときの発注数を保存（次の日の「届く数」になる）。発注書は発注履歴にも残る
-{const el=document.getElementById("lnHist"),rd=i=>i.value.normalize("NFKC").replace(/\D/g,"");
-document.getElementById("lnLock").addEventListener("click",()=>{lnUnl=lnUnl?"":lnHistSel;renderLnHist();});
-el.addEventListener("change",e=>{if(e.target.id==="lnHistSel"){lnHistSel=e.target.value;renderLnHist();}else if(e.target.dataset.hk){const r=lnHistRows(lnHistSel).find(r=>r.k===e.target.dataset.hk);e.target.value=r&&r.ord!=null?r.ord:"";}}); // 空にしたら前の数のまま
-el.addEventListener("input",e=>{const k=e.target.dataset.hk;if(!k||lnUnl!==lnHistSel)return;const t=rd(e.target);if(t!=="")lnHistSet(lnHistSel,k,+t);});
-el.addEventListener("keydown",e=>{if(!e.target.dataset.hk||e.isComposing||e.keyCode===229)return;const d={Enter:e.shiftKey?-1:1,ArrowDown:1,ArrowUp:-1}[e.key];if(!d)return;
-  e.preventDefault();const l=[...el.querySelectorAll("[data-hk]")],n=l[l.indexOf(e.target)+d];if(n)n.focus();else if(e.key==="Enter")e.target.blur();});}
+document.getElementById("lnHist").addEventListener("change",e=>{if(e.target.id==="lnHistSel"){lnHistSel=e.target.value;renderLnHist();}});
 document.getElementById("lnHist").addEventListener("click",e=>{if(e.target.id!=="lnHistPrint"||!X2.lin[lnHistSel])return;
   renderOrderPrint(lnHistSel);doPrint("order");renderOrderPrint();}); // 保存した版をそのまま印刷（保存し直さない）
 document.getElementById("btnOutPr").addEventListener("click",()=>openSheet(document.getElementById("outPr")));
@@ -2832,7 +2816,7 @@ function logSoon(){if(!FB||!logBase)return;clearTimeout(logT);logT=setTimeout(lo
 function logCap(kind,n,id){ // id＝記録の番号を決めておく（同じことを何台もするとき、記録は1つだけ残る）
   clearTimeout(logT);if(!FB||!logBase)return;
   const a=document.activeElement;
-  if(!kind&&n!=="now"&&a&&a.matches(".stf input,#lnTable input,#lnHist input")&&Date.now()-typedAt<4000){logSoon();return;} // 名前・在庫を打っている途中
+  if(!kind&&n!=="now"&&a&&a.matches(".stf input,#lnTable input")&&Date.now()-typedAt<4000){logSoon();return;} // 名前・在庫を打っている途中
   const L=logFlat(),old=new Map();
   for(const d in X2.dr){const x=X2.dr[d];if(x.b0&&!logBase.has(`dr/${d}/t`))drFlat(old,d,x.b0);} // TMSから作った表に初めて手を入れた
   for(const [p,v] of logBase)old.set(p,v);
@@ -3981,12 +3965,10 @@ function applyTms(t){
     `<rect x="258" y="6" width="272" height="138" rx="10" fill="var(--bg)"/>`+["必要","在庫","納品"].map((t,i)=>tx(274,34+i*28,t,17,B)).join("")+tx(514,34,"71",18,'text-anchor="end"')+tx(514,62,"− 0",18,'text-anchor="end"')+tx(514,90,"− 50",18,'text-anchor="end"')+
     `<path d="M274 100h240" stroke="#66635E"/>`+tx(274,128,"足りない 21",17,B)+ar(388,122,24)+tx(514,129,"30枚",20,'text-anchor="end" font-weight="800"'+A))+
    H(5,"発注書を印刷する")+svg(96,"発注書を印刷を押すと、データを読み直してから印刷する",pill(100,26,150,"発注書を印刷",1)+hand(234,52)+ar(274,46,40)+box(348,8,62,80)+tx(379,30,"発注書",14,MB)+`<path d="M358 42h42M358 54h42M358 66h42M358 78h26" stroke="#a9a69f" stroke-width="2"/>`)+
-   H(6,"前の発注数を直す")+svg(96,"発注履歴の右上の鍵を押すと固定が外れ、発注数を直せる。もう一度押すと固定に戻る",
-    tx(14,54,"発注履歴",18,B)+icn(112,28,"lock")+hand(146,62)+ar(184,48,30)+icn(228,28,"unlock")+ar(286,48,30)+tx(332,54,"シーツ S",18,B)+box(424,24,96,46)+tx(472,55,"60",22,MB)+hand(502,64))+
-   (LITE?"":H(7,"納品日と会社を変える")+svg(112,"歯車を押して、納品の曜日を選ぶ。カレンダーの納品日を押すと、その日だけ休みになる",
+   (LITE?"":H(6,"納品日と会社を変える")+svg(112,"歯車を押して、納品の曜日を選ぶ。カレンダーの納品日を押すと、その日だけ休みになる",
     icn(26,34,"gear")+hand(62,64)+ar(104,54,30)+["月","火","水","木","金","土"].map((t,i)=>dvc(146+i*44,34,t,[0,2,5].includes(i))).join("")+ar(420,54,24)+dvc(456,8,"30",1)+hand(484,34)+`<rect x="456" y="64" width="40" height="40" rx="7" fill="none" stroke="#a9a69f" stroke-dasharray="4 3"/>`+tx(476,90,"休み",15,MB))+
-   H(8,"計算の数を変える")+svg(96,"歯車の中の計算を開き、1部屋の枚数や倍率を直すと、必要数がその場で変わる。使い始める納品日を選んで保存する",
-    tx(10,30,"バスタオル",18,B)+tx(10,72,"ツイン",16,B)+box(66,48,56,38)+tx(94,74,"3",20,MB)+hand(116,72)+ar(142,64,24)+tx(240,72,"必要 52 → 78",17,MB)+ar(312,64,26)+box(350,46,84,40)+tx(392,72,"12/30",18,MB)+pill(446,46,86,"保存する",1)))+upd(LITE?7:9);
+   H(7,"計算の数を変える")+svg(96,"歯車の中の計算を開き、1部屋の枚数や倍率を直すと、必要数がその場で変わる。使い始める納品日を選んで保存する",
+    tx(10,30,"バスタオル",18,B)+tx(10,72,"ツイン",16,B)+box(66,48,56,38)+tx(94,74,"3",20,MB)+hand(116,72)+ar(142,64,24)+tx(240,72,"必要 52 → 78",17,MB)+ar(312,64,26)+box(350,46,84,40)+tx(392,72,"12/30",18,MB)+pill(446,46,86,"保存する",1)))+upd(LITE?6:8);
   const orow=(y,d,n,o,f)=>`<path d="M100 ${y+12}h340" stroke="#ddd"/>`+tx(120,y,d,18,B)+tx(260,y,n,20,MB)+tx(330,y,o,18,'text-anchor="middle"')+tx(405,y,f,18,'text-anchor="middle"');
   HELP.full+=
    H(7,"合計は OUT と連泊清掃")+svg(150,"合計はOUTと連泊清掃を足した部屋数。横棒はまだデータがない日",
@@ -4045,7 +4027,7 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.65";
+const APP_VER="1.66";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
