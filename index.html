@@ -1407,6 +1407,13 @@ const KEEPTAB=(()=>{try{const k=sessionStorage.getItem(FULLKEY+"-tab");sessionSt
 function keepFull(){try{sessionStorage.setItem(FULLKEY+"-tab",X2.tab);if(!LITE)sessionStorage.setItem(FULLKEY,DEMO?"4":"2");}catch(e){}} // ページが自分で読み込み直すときは、出したまま・見ていたタブのままにする
 function lsOk(){if(staleR)return false;try{if((localStorage.getItem(REVK)||"")!==myRev){staleReload();return false;}}catch(e){}return true;}
 function lsBump(){myRev=Date.now().toString(36)+Math.random().toString(36).slice(2,6);try{localStorage.setItem(REVK,myRev);}catch(e){}}
+// 端末に保存する。入りきらない・保存を止めてあるときは false で、上の黄色い知らせに出る（lsBad＝いま残せていないもの。fbNg が見る）
+const lsBad=new Set();
+function lsPut(k,v){let ok=true;try{localStorage.setItem(k,v);}catch(e){ok=false;}
+  if(lsBad.has(k)===ok){if(ok)lsBad.delete(k);else lsBad.add(k);setTimeout(()=>fbBar());}return ok;}
+// 入りきらないときは、場所を取っている同期の控え（KEY3 の base）を先にあきらめて、もう一度
+const lsFit=(k,v)=>lsPut(k,v)||(!!FB&&!!FB.base&&fbLean()&&lsPut(k,v));
+const lsSame=(k,v)=>{try{return localStorage.getItem(k)===v;}catch(e){return false;}}; // 変わらないのに書くと、並べて開いた窓がおたがいに読み直し続ける
 window.addEventListener("storage",e=>{ // ほかのタブが保存した：見ているタブなら読み直す（入力中なら次に書くときに）
   if(e.key!==REVK||e.newValue===myRev||document.hidden)return;
   const a=document.activeElement;if(!(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")))staleReload();});
@@ -1421,7 +1428,7 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){
 let pastView=null;
 function liveData(){return pastView?pastView.live:{state,date:dateVal,assign,sheets,auto};}
 // soft＝人が手を入れたのではない保存。TMSから作っただけの表（nw）は nw のまま（同期で送らず、TMSが新しくなれば作り直す）
-function save(soft){if(!lsOk())return;try{const j=JSON.stringify(liveData());if(j!==localStorage.getItem(KEY)){localStorage.setItem(KEY,j);lsBump();}}catch(e){}
+function save(soft){if(!lsOk())return;const j=JSON.stringify(liveData());if(!lsSame(KEY,j)&&lsFit(KEY,j))lsBump();
   // 今日以降の連泊表は日付ごとにも残す（X2.dr）。日付を切り替えたらその日の表を出す
   if(!pastView&&dateVal){try{X2.dr=X2.dr||{};const was=X2.dr[dateVal],c={state,assign,sheets,auto};
     if(was&&(soft===true||!was.nw)&&JSON.stringify(c)===JSON.stringify({state:was.state,assign:was.assign,sheets:was.sheets,auto:was.auto})){saveX();return;}
@@ -1727,11 +1734,13 @@ function render(){
 // =====================================================================
 const KEY2="makehyo-nijojo-ext-v1"+DK;
 //   hist : {日付:{st:{部屋:"n/N"}, o:[OUTの部屋], n:OUT数}}  TMSのデータから外れた日の連泊・OUT（過去の連泊清掃の表用）
-//   mk   : 過去の日付で見る・印刷する用。今日以降は {state, assign, sheets, at}＝最後に印刷した版。日が過ぎたら tidy() が最後の表に置きかえる（f:1、形は mkRec）。1年で消す
+//   mk   : 過去の日付で見る・印刷する用。今日以降は {state, assign, sheets, at}＝最後に印刷した版。日が過ぎたら tidy() が最後の表に置きかえる（f:1、形は mkRec）。1年で消すが、月ごとにしまった分（arc）は残る
 //   dr   : {日付:{state, assign, sheets, auto, at, b, c}}  今日以降の連泊表（日付ごと。作業中の表）。b・c は「TMSの変化を表に入れる」を見る
 let tmsLog=[]; // 拡張機能の読み取り記録 [{t:時刻, s:"ok"|"login"|"fail", n:日数, a:1＝自動, re:1＝やり直し}]
 const tmsAtBtn=()=>{document.getElementById("tmsAt").disabled=!tmsLog.length;};
-let X2={tms:null,fullc:{},lin:{},lcf:{},hist:{},mk:{},dr:{},hk:{},hkn:{},ckt:{},ckd:{},ckc:{},stf:{},dst:{},tab:"make"};
+//   arc・hkx : 古い記録を月ごとにしまった先の索引（形は「古い記録」）。読んで重ねた分（arU）は X2 には入るが、端末には残さない
+let X2={tms:null,fullc:{},lin:{},lcf:{},hist:{},mk:{},dr:{},hk:{},hkn:{},hkx:{},arc:{},ckt:{},ckd:{},ckc:{},stf:{},dst:{},tab:"make"};
+const arU=new Map(); // 重ねて見せている古い記録："hist/日付"・"hk/id" → {s,d,k:月, b・j:読んだときの中身（平らな形・X2 のままの形）}
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const addD=(s,n)=>{const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return ymd(d);};
 const WD="日月火水木金土";
@@ -1751,8 +1760,11 @@ const mdS=s=>{const a=s.split("-");return `${+a[1]}/${+a[2]}`;};
 const md2=s=>{const a=s.split("-");return `${+a[1]}月${+a[2]}日`;};
 const mdw=s=>md2(s)+`（${WD[wdOf(s)]}）`;
 function loadX(){let had=false;try{const s=JSON.parse(localStorage.getItem(KEY2)||"null");if(s){X2=Object.assign(X2,s);had=true;}}catch(e){}return had;}
-const x2Json=()=>JSON.stringify({...X2,tab:undefined}); // 開いているタブは窓ごと
-function saveX(){if(!lsOk())return;try{const j=x2Json();if(j!==localStorage.getItem(KEY2)){localStorage.setItem(KEY2,j);lsBump();}}catch(e){}fbKick();if(LIVE)warmSoon();} // 変わらないのに書くと、並べて開いた窓がおたがいに読み直し続ける
+function x2Json(){const o={...X2,tab:undefined}; // 開いているタブは窓ごと
+  for(const {s,d} of arU.values()){if(o[s]===X2[s])o[s]={...X2[s]};delete o[s][d];}
+  return JSON.stringify(o);}
+function x2Save(){const j=x2Json();return !lsSame(KEY2,j)&&lsFit(KEY2,j);}
+function saveX(){if(!lsOk())return;arCheck();if(x2Save())lsBump();fbKick();if(LIVE)warmSoon();}
 function fcSet(d,no,on){const a=new Set(X2.fullc[d]||[]);if(on)a.add(no);else a.delete(no);
   if(a.size)X2.fullc[d]=ROOMS.map(r=>r[0]).filter(n=>a.has(n));else delete X2.fullc[d];saveX();}
 // メイク表の「連泊清掃」＝その日の連泊清掃の記録（連泊の部屋だけ。OUT・空室はそのまま）
@@ -1790,7 +1802,7 @@ function saveTmsDays(t){
   // リネン発注の古い記録を消す（60日より前）。連泊清掃の記録（fullc・hist）はあとで見るので消さない
   const old=addD(today(),-60);
   lnPrune(old);
-  for(const d in X2.lin)if(d<old&&!X2.lin[d].snap)delete X2.lin[d]; // 印刷した発注書（snap）は消さない
+  for(const d in X2.lin)if(d<old&&!X2.lin[d].snap&&!arU.has("lin/"+d))delete X2.lin[d]; // 印刷した発注書（snap）は消さない
   saveX();
 }
 function rowType(x){if(x.r&&TYPE_OF[x.r])return TYPE_OF[x.r];const m=(X2.tms&&X2.tms.map)||{};return m[x.t]||guessType(x.t)||"?";}
@@ -2111,11 +2123,14 @@ let lnHistSel="";
 const hm=ts=>{const d=new Date(ts);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;};
 function renderLnHist(){
   const el=document.getElementById("lnHist");if(!el)return;
-  const ds=Object.keys(X2.lin).filter(d=>X2.lin[d].snap).sort().reverse();
+  const at={};for(const k in X2.arc)if(k[0]==="r"){const o=(arIdx(k)||{}).o;for(const d in o)at[`${k.slice(1,5)}-${k.slice(5)}-${d}`]=o[d]*6e4;} // しまってある月は、日と印刷した時刻だけ先に出す
+  for(const d in X2.lin)if(X2.lin[d].snap)at[d]=X2.lin[d].snap.at;
+  const ds=Object.keys(at).sort().reverse();
   if(!ds.length){el._h=null;el.innerHTML='<p class="hnone">まだありません</p>';return;}
-  if(!ds.includes(lnHistSel))lnHistSel=ds[0];
+  if(!(X2.lin[lnHistSel]&&X2.lin[lnHistSel].snap))lnHistSel=ds.find(d=>X2.lin[d]&&X2.lin[d].snap)||"";
+  if(!lnHistSel){setHtml(el,`<select id="lnHistSel" aria-label="発注履歴を選ぶ"><option value="">選んでください</option>${ds.map(d=>`<option value="${d}">${mdw(addD(d,1))} 発注（${hm(at[d])} 印刷）</option>`).join("")}</select>`);return;}
   const s=X2.lin[lnHistSel].snap,X1=addD(lnHistSel,1);
-  let h=`<select id="lnHistSel" aria-label="発注履歴を選ぶ">${ds.map(d=>`<option value="${d}">${mdw(addD(d,1))} 発注（${hm(X2.lin[d].snap.at)} 印刷）</option>`).join("")}</select>`;
+  let h=`<select id="lnHistSel" aria-label="発注履歴を選ぶ">${ds.map(d=>`<option value="${d}">${mdw(addD(d,1))} 発注（${hm(at[d])} 印刷）</option>`).join("")}</select>`;
   h+=`<p class="hmeta">発注 <b>${mdw(X1)}</b> → 納品 <b>${mdw(s.deliv)}</b></p>`;
   h+=`<table class="lt hist"><thead><tr><th>種類</th><th>発注数</th></tr></thead><tbody>`; // 見せるのは種類と発注数だけ（保存はほかの数も）
   for(const r of lnHistRows(lnHistSel))h+=`<tr><td>${esc(r.nm)}</td><td class="ord${r.ord===0?" o0":""}">${r.ord==null?"":r.ord}</td></tr>`;
@@ -2159,7 +2174,7 @@ function updLinen(all,persist){ // 入力中の欄はさわらずに数字だけ
     updLinen(false,true);});
   p.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.g)updLinen(true);});
   p.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-    if(b.dataset.nx){lnDateVal=addD(b.dataset.nx,-1);buildLinen();document.getElementById("lnDate").focus({preventScroll:true});return;}
+    if(b.dataset.nx){lnGo(addD(b.dataset.nx,-1)).then(()=>document.getElementById("lnDate").focus({preventScroll:true}));return;}
     if(b.classList.contains("rs")){const L=linRec(lnDateVal);if(L[b.dataset.g])delete L[b.dataset.g][b.dataset.k];updLinen(true,true);}
     if(b.dataset.stp&&!held){ // 在庫の − ＋：1単位（その品の「n枚単位」）ずつふやす・へらす
       const el=p.querySelector(`input[data-g="cnt"][data-k="${b.dataset.k}"]`);if(!el)return;
@@ -2183,8 +2198,11 @@ function updLinen(all,persist){ // 入力中の欄はさわらずに数字だけ
   // 欄に入ったら中を全部選ぶ：消さずに打ち直せる
   let nf=null;p.addEventListener("focusin",e=>{if(e.target.matches("#lnTable input")){nf=e.target;nf.select();}});
   p.addEventListener("click",e=>{if(e.target===nf)nf.select();nf=null;});
-  document.getElementById("lnDate").addEventListener("change",e=>{if(!e.target.value)return;lnDateVal=addD(e.target.value,-1);buildLinen();}); // 画面の日付は発注日。中では作った夜の日で持つ
+  document.getElementById("lnDate").addEventListener("change",e=>{if(e.target.value)lnGo(addD(e.target.value,-1));}); // 画面の日付は発注日。中では作った夜の日で持つ
 })();
+// 発注日を替える。しまってある月なら、読んでから出す（読む前に書きこむと、しまってある分とぶつかるため）。8日前＝まだ届いていない分の発注
+let lnGoN=0;
+async function lnGo(X){const n=++lnGoN,ok=await arWait([arKey("lin",X),arKey("lin",addD(X,-8))]);if(n!==lnGoN)return;if(ok)lnDateVal=X;buildLinen();}
 function ymdJa(s){const a=s.split("-");return `　${+a[0]}年　${+a[1]}月　${+a[2]}日`;}
 function renderOrderPrint(hx){ // 発注書.docx と同じ見た目。hx＝発注履歴の日（保存した版をそのまま）
   if(!lnDateVal)lnDateVal=lnDefaultDate();
@@ -2364,7 +2382,8 @@ function renderFull(){
   $("otDay").textContent=`今日 ${mdw(td)}`;$("otT").textContent=o?outTypes([o]):"データなし";rollTo($("otN"),o?o.n:"―");rollTo($("otF"),fs.length);
   setHtml($("otR"),o?chips(o.rooms):"");setHtml($("otS"),chips(fs));
   // 月
-  const [y,m]=calYM.split("-").map(Number),nd=new Date(y,m,0).getDate(),l=[];let nm=0,no=0;
+  const wt=arWant("r"+arMon(calYM)),[y,m]=calYM.split("-").map(Number),nd=new Date(y,m,0).getDate(),l=[];let nm=0,no=0;
+  if(!wt&&calYM<td.slice(0,7))arPull("r"+arMon(addD(calYM+"-01",-1)),true); // さかのぼって見ているとき：もう1つ前の月も読んでおくと、次に押したとき待たない
   $("calTitle").textContent=`${y}年${m}月`;
   let h=[..."日月火水木金土"].map((w,i)=>`<div class="dw${i===0?" su":i===6?" sa":""}">${w}</div>`).join("");
   for(let i=new Date(y,m-1,1).getDay();i>0;i--)h+='<div class="ept"></div>';
@@ -2374,8 +2393,8 @@ function renderFull(){
       `<span class="oc${q?"":" no"}"><span class="vh">OUT </span>${q?q.n:"―"}</span>`+(n?`<span class="fc" data-r="${n-2}"><span class="vh">連泊清掃 </span>${f.map(x=>`<i>${x}</i>`).join(" ")}</span>`:"")+msHtml(s)+`</button>`;}
   setHtml($("cal"),h);$("cal").classList.toggle("nod",!l.length);
   $("cal").querySelectorAll(".dy").forEach(b=>b.classList.toggle("sel",b.dataset.d===selDay));
-  rollTo($("omN"),l.length?l.reduce((a,q)=>a+q.n,0):"―");rollTo($("calN"),nm);
-  $("omT").textContent=l.length?outTypes(l)+(no?`　データなし ${no}日`:""):"";
+  rollTo($("omN"),l.length&&!wt?l.reduce((a,q)=>a+q.n,0):"―");rollTo($("calN"),wt?"―":nm);
+  $("omT").textContent=wt||l.length?wt||outTypes(l)+(no?`　データなし ${no}日`:""):"";
   // これから
   const up=Object.keys(X2.fullc).filter(k=>k>=td).sort();
   setHtml($("calUp"),up.map(k=>`<button type="button" data-d="${k}" aria-haspopup="dialog"><b>${mdS(k)}（${WD[wdOf(k)]}）</b><span class="rs">${X2.fullc[k].map(x=>`<span>${x}</span>`).join("")}</span><span class="c">${X2.fullc[k].length}室</span></button>`).join("")||"<p>まだありません</p>");
@@ -2383,10 +2402,10 @@ function renderFull(){
 }
 const fRO=d=>d<bizToday(); // 今日（夜勤の日）より前は見るだけ
 function renderFday(){
-  const d=selDay,ro=fRO(d),fs=new Set(X2.fullc[d]||[]),v=dayView(d),st=v?v.st:null,oset=new Set(v?v.o:[]),q=outsAny(d);
+  const d=selDay,ro=fRO(d),ms=arMiss("r"+arMon(d)),fs=new Set(X2.fullc[d]||[]),v=dayView(d),st=v?v.st:null,oset=new Set(v?v.o:[]),q=outsAny(d);
   let h=`<div class="fhd"><h3 id="fdayH">${mdw(d)}</h3>`+(ro?`<span class="rob">見るだけ</span>`:"")+
     `${ib("x","閉じる",'class="x ib" id="fClose"')}</div>`+
-    `<div class="dsum"><span class="k o"><i></i>OUT <b>${q?q.n+"室":"データなし"}</b></span><span class="k s"><i></i>連泊清掃 <b>${fs.size}室</b></span>${q?`<span class="otyp">${outTypes([q])}</span>`:""}</div>`;
+    `<div class="dsum"><span class="k o"><i></i>OUT <b>${q?q.n+"室":ms?"―":"データなし"}</b></span><span class="k s"><i></i>連泊清掃 <b>${ms?"―":fs.size+"室"}</b></span>${q?`<span class="otyp">${outTypes([q])}</span>`:""}</div>`;
   h+=dsHtml(d)+`<div class="floors fgrid${ro?" ro":""}">`;
   for(const f of FLOOR_SCREEN){
     h+=`<section class="floor"><h2>${f}</h2><div class="grid">`;
@@ -2522,7 +2541,8 @@ document.getElementById("btnPrintOrder").addEventListener("click",async()=>{
   const ok=await tmsStart(true);lnDateVal=X;buildLinen();
   if(!ok){popSay("データを更新できないので印刷しません\nTMSにログインしているか確かめて、もう一度「発注書を印刷」を押してください。");return;}
   logOrder(X);buildLinen();doPrint("order");}); // 印刷したときの発注数を保存（次の日の「届く数」になる）。発注書は発注履歴にも残る
-document.getElementById("lnHist").addEventListener("change",e=>{if(e.target.id==="lnHistSel"){lnHistSel=e.target.value;renderLnHist();}});
+document.getElementById("lnHist").addEventListener("change",e=>{if(e.target.id!=="lnHistSel")return;const v=e.target.value;
+  arWait([arKey("lin",v)]).then(ok=>{if(ok&&v)lnHistSel=v;renderLnHist();});});
 document.getElementById("lnHist").addEventListener("click",e=>{if(e.target.id!=="lnHistPrint"||!X2.lin[lnHistSel])return;
   renderOrderPrint(lnHistSel);doPrint("order");renderOrderPrint();}); // 保存した版をそのまま印刷（保存し直さない）
 document.getElementById("btnOutPr").addEventListener("click",()=>openSheet(document.getElementById("outPr")));
@@ -2540,7 +2560,8 @@ document.getElementById("btnPrintOut").addEventListener("click",()=>{if(!outPrRo
 //   d/hk/<id>/…・d/hkn/<人>   引継と担当の名前（形は「④ 引継」）
 //   d/ckt/<id>・d/ckd/<日付>/<id>・d/ckc/t   Check List の項目・印・日付が変わる時刻（形は「Check List」）
 //   d/stf/<id>・d/dst/<日付>/<id>   店舗スタッフと、その日のメイク（形は「店舗スタッフ」）
-//   p/<id>   引継の写真（d の外。見るときだけ読む）
+//   d/arc/<月>・d/hkx/<引継の id>   先々月より前の記録をしまった先の索引（形は「古い記録」）
+//   p/<id>   引継の写真と、月ごとにしまった古い記録（d の外。見るときだけ読む）
 //   log/…   操作ログ（足すだけ）
 // ・マス1つ・欄1つを別々に送るので、2台で同時に別の部屋を変えても両方残る。同じマスなら後の方
 // ・base＝前回そろえたときのサーバーの中身。base と違うものだけが「この端末で変えたもの」
@@ -2548,7 +2569,7 @@ document.getElementById("btnPrintOut").addEventListener("click",()=>{if(!outPrRo
 // ・見ている日付は端末ごと（送らない）。お客様の名前・TMSのアカウントは初めから持っていない
 // =====================================================================
 const KEY3="makehyo-nijojo-sync-v1";
-// {db, code, src:"ext"|"link", base:{道:値}|null（まだ一度もそろえていない）}
+// {db, code, src:"ext"|"link", base:{道:値}|null（まだ一度もそろえていない）, lean:1（base が入りきらなくて捨てた。fbLean）}
 let FB=null;try{const c=DEMO?null:JSON.parse(localStorage.getItem(KEY3)||"null");if(c&&/^[a-z0-9.-]+$/.test(c.db)&&/^[a-z0-9]{20,64}$/.test(c.code))FB=c;}catch(e){}
 let fbSrv=new Map(),fbReady=false,fbEs=null,fbSeen=0,fbErr="",fbLast=0,fbBusy=false,fbFly=null,fbT=0,fbRe=0,fbTry=0,fbBarT=0,typedAt=0;
 const fbOn=()=>!!FB;
@@ -2558,7 +2579,14 @@ function fbParse(s){ // 連携リンク・コード（db/コード）→ {db,cod
   const m=String(s||"").trim().replace(/^[^]*#join=(\S*)[^]*$/,"$1").replace(/^https:\/\//,"").match(/^([a-z0-9.-]+)\/([a-z0-9]{20,64})$/);
   return m&&fbHostOk(m[1])?{db:m[1],code:m[2]}:null;}
 const fbLink=()=>location.origin+location.pathname+`#join=${FB.db}/${FB.code}`;
-function fbSave(){if(!lsOk())return;try{if(FB)localStorage.setItem(KEY3,JSON.stringify(FB));else localStorage.removeItem(KEY3);lsBump();}catch(e){}}
+// KEY2（中身）と base（前回そろえた中身）は、いつも同じときのものを残す。片方だけ新しいと、次に開いたとき、ほかの端末の新しい変更を古い中身で上書きしてしまう
+//   どちらかが入りきらない：base なしで残す（fbLean。lean＝そのしるし）。次に開いたとき、初めてつなぐときと同じようにサーバーに合わせ直す
+const fbLean=()=>lsPut(KEY3,JSON.stringify({...FB,base:null,lean:1}));
+function fbSave(){if(!lsOk())return;
+  if(!FB){try{localStorage.removeItem(KEY3);}catch(e){}lsBad.delete(KEY3);}
+  else if(FB.base&&(lsBad.has(KEY2)||!lsPut(KEY3,JSON.stringify(FB))))fbLean();
+  else if(!FB.base)lsPut(KEY3,JSON.stringify(FB));
+  lsBump();}
 
 // ---- X2 ⇄ 平らな形（道 → 値）
 function drFlat(m,d,x){const p="dr/"+d+"/";
@@ -2567,27 +2595,32 @@ function drFlat(m,d,x){const p="dr/"+d+"/";
   for(const no in x.auto)if(x.auto[no]&&TYPE_OF[no])m.set(p+"u/"+no,1);
   if(x.b)m.set(p+"b",JSON.stringify(x.b));for(const no in x.c)m.set(p+"c/"+no,JSON.stringify(x.c[no]));
   m.set(p+"s",JSON.stringify(x.sheets||[]));m.set(p+"t",1);}
-function fbFlat(){const m=new Map();
-  for(const d in X2.dr)if(!X2.dr[d].nw)drFlat(m,d,X2.dr[d]);
-  for(const d in X2.fullc)for(const no of X2.fullc[d])m.set(`fullc/${d}/${no}`,1);
-  for(const d in X2.lin)for(const f in X2.lin[d]){const v=X2.lin[d][f];if(v==null)continue;
+// たまっていくもの：1日・1件（道の頭2つ）ごとに分ける
+const AR_S=["fullc","lin","hist","mk","hk","dst"],AR_RE=/^(fullc|lin|hist|mk|hk|dst)\//;
+function arFlat(m,s,d){const x=X2[s][d];
+  if(s==="fullc")for(const no of x)m.set(`fullc/${d}/${no}`,1);
+  else if(s==="dst")for(const id in x)m.set(`dst/${d}/${id}`,x[id]);
+  else if(s==="lin")for(const f in x){const v=x[f];if(v==null)continue;
     if(typeof v==="object"&&f!=="snap"){for(const k in v)if(v[k]!=null)m.set(`lin/${d}/${f}/${k}`,JSON.stringify(v[k]));}
     else m.set(`lin/${d}/${f}`,JSON.stringify(v));}
+  else if(s==="hk"){const p=`hk/${d}/`;m.set(p+"b",JSON.stringify(x.b));if(x.p)m.set(p+"p",1);if(x.e)m.set(p+"e",JSON.stringify(x.e));
+    for(const n in x.s)m.set(p+"s/"+n,x.s[n]);for(const c in x.c)m.set(p+"c/"+c,JSON.stringify(x.c[c]));}
+  else m.set(`${s}/${d}`,JSON.stringify(x));}
+function fbFlat(){const m=new Map();
+  for(const d in X2.dr)if(!X2.dr[d].nw)drFlat(m,d,X2.dr[d]);
+  for(const s of AR_S)for(const d in X2[s])if(!arU.has(s+"/"+d))arFlat(m,s,d);
   for(const d in X2.lcf)m.set("lcf/"+d,JSON.stringify(X2.lcf[d]));
-  for(const sec of ["hist","mk"])for(const d in X2[sec])m.set(`${sec}/${d}`,JSON.stringify(X2[sec][d]));
-  for(const id in X2.hk){const h=X2.hk[id],p=`hk/${id}/`;m.set(p+"b",JSON.stringify(h.b));if(h.p)m.set(p+"p",1);if(h.e)m.set(p+"e",JSON.stringify(h.e));
-    for(const n in h.s)m.set(p+"s/"+n,h.s[n]);for(const c in h.c)m.set(p+"c/"+c,JSON.stringify(h.c[c]));}
   for(const n in X2.hkn)m.set("hkn/"+n,JSON.stringify(X2.hkn[n]));
+  for(const s of ["arc","hkx"])for(const k in X2[s])m.set(s+"/"+k,X2[s][k]);
   for(const id in X2.ckt)m.set("ckt/"+id,JSON.stringify(X2.ckt[id]));
   for(const d in X2.ckd)for(const id in X2.ckd[d])m.set(`ckd/${d}/${id}`,JSON.stringify(X2.ckd[d][id]));
   if(X2.ckc.t)m.set("ckc/t",X2.ckc.t);
   for(const id in X2.stf)m.set("stf/"+id,JSON.stringify(X2.stf[id]));
-  for(const d in X2.dst)for(const id in X2.dst[d])m.set(`dst/${d}/${id}`,X2.dst[d][id]);
   if(X2.tms){for(const d in X2.tms.days){const x=X2.tms.days[d];if(x.ok)m.set("tms/d/"+d,JSON.stringify({at:x.at||0,rows:x.rows}));} // 拡張機能の fbUpload と同じ形
     if(X2.tms.at)m.set("tms/at",X2.tms.at);if(X2.tms.a60)m.set("tms/a60",X2.tms.a60);}
   return m;}
-function fbUnflat(m){ // 自分だけの表（nw）は残す
-  const n={dr:{},fullc:{},lin:{},lcf:{},hist:{},mk:{},hk:{},hkn:{},ckt:{},ckd:{},ckc:{},stf:{},dst:{}},t={days:{},at:0,a60:0};
+function fbRead(m){
+  const n={dr:{},fullc:{},lin:{},lcf:{},hist:{},mk:{},hk:{},hkn:{},hkx:{},arc:{},ckt:{},ckd:{},ckc:{},stf:{},dst:{}},t={days:{},at:0,a60:0};
   const js=v=>{try{return JSON.parse(v);}catch(e){return null;}};
   for(const [p,v] of m){const [s,d,f,k]=p.split("/");
     if(s==="dr"){const x=n.dr[d]=n.dr[d]||{state:{},assign:{},sheets:[],auto:{},c:{}};
@@ -2602,6 +2635,7 @@ function fbUnflat(m){ // 自分だけの表（nw）は残す
     else if(s==="hk"){const h=n.hk[d]=n.hk[d]||{s:{},c:{}},y=f==="p"||f==="s"?null:js(v);
       if(f==="p")h.p=1;else if(f==="s"){if(+v)h.s[k]=+v;}else if(f==="b"&&y&&typeof y.x==="string"&&y.t)h.b=y;else if(f==="e"&&y&&y.t)h.e=y;else if(f==="c"&&y&&y.t)h.c[k]=y;}
     else if(s==="hkn"){const y=js(v);if(y&&y.n)n.hkn[d]=y;}
+    else if(s==="arc"||s==="hkx")n[s][d]=String(v);
     else if(s==="ckt"){const y=js(v);if(y&&typeof y.x==="string"&&[0,1,2].includes(y.s)&&Number.isFinite(y.o))n.ckt[d]=y;}
     else if(s==="ckd"){const y=js(v);if(y&&y.t)(n.ckd[d]=n.ckd[d]||{})[f]=y;}
     else if(s==="ckc"){if(d==="t")n.ckc.t=String(v);}
@@ -2610,7 +2644,11 @@ function fbUnflat(m){ // 自分だけの表（nw）は残す
     else if(s==="tms"){if(d==="d"){const y=js(v);if(y&&Array.isArray(y.rows))t.days[f]={ok:true,at:y.at,rows:y.rows};}else t[d]=+v||0;}}
   for(const id in n.hk)if(!n.hk[id].b)delete n.hk[id]; // ほかの端末が削除した件に、行きちがいで届いた追記など
   for(const d in n.fullc){const a=new Set(n.fullc[d]);n.fullc[d]=ROOMS.map(r=>r[0]).filter(no=>a.has(no));}
+  return {n,t};}
+function fbUnflat(m){ // 自分だけの表（nw）は残す
+  const {n,t}=fbRead(m);
   for(const d in X2.dr){const x=X2.dr[d];if(!n.dr[d]&&x.nw)n.dr[d]=x;else if(n.dr[d]&&x.b0&&!m.srvHas(d))n.dr[d].b0=x.b0;}
+  arKeep(n);
   Object.assign(X2,n);
   if(Object.keys(t.days).length)X2.tms={at:t.at,base:bizToday(),days:t.days,map:tmsMap(t.days),a60:t.a60};}
 const fbUnit=p=>{const a=p.split("/");return a[0]==="tms"?p:a[0]+"/"+a[1];};
@@ -2621,20 +2659,28 @@ function fbMerge(L){
   if(!FB.base){ // 初めてつなぐ：サーバーにある日はサーバーの方。ない日だけ足す（何も入れていない表は足さない）
     const has=new Set();for(const [p,v] of S){out.set(p,v);has.add(fbUnit(p));}
     const filled=new Set();for(const p of L.keys())if(/^dr\/[^/]+\/[ra]\//.test(p))filled.add(fbUnit(p));
-    for(const [p,v] of L){const u=fbUnit(p);if(has.has(u)||(u.startsWith("dr/")&&!filled.has(u))||(u.startsWith("fullc/")&&has.has("dr/"+u.slice(6))))continue;out.set(p,v);}
+    const hz=[...S.keys()].filter(p=>p.startsWith("arc/h")).sort().pop()||"",put=u=>{const [s,d]=u.split("/"),k=X2[s]&&X2[s][d]?arKey(s,d,X2[s][d]):"";return !!k&&(S.has("arc/"+k)||(s==="hk"&&"arc/"+k<=hz));}; // もうしまってある月の分は、しまった方が新しい
+    for(const [p,v] of L){const u=fbUnit(p);if(has.has(u)||(u.startsWith("dr/")&&!filled.has(u))||(u.startsWith("fullc/")&&has.has("dr/"+u.slice(6)))||(AR_RE.test(p)&&put(u)))continue;out.set(p,v);}
   }else{
     const B=new Map(Object.entries(FB.base));
     for(const d in X2.dr){const x=X2.dr[d];if(x.b0&&!B.has(`dr/${d}/t`)&&S.has(`dr/${d}/t`))drFlat(B,d,x.b0);} // TMSから作った表に手を入れた：ほかの端末が先に送っていたら、手を入れたマスだけを自分の変更とみなす（まだ誰も送っていなければ表ごと送る）
+    const mine=new Set();
     for(const p of new Set([...L.keys(),...B.keys(),...S.keys()])){
-      const l=L.get(p),v=l!==B.get(p)?l:S.get(p);if(v!==undefined)out.set(p,v);}}
+      const l=L.get(p),my=l!==B.get(p)&&!p.startsWith("arc/"),v=my?l:S.get(p);if(v!==undefined)out.set(p,v);if(my&&AR_RE.test(p))mine.add(fbUnit(p));}
+    // つながっていないあいだに手元で直した日・件が、ほかの端末で月ごとしまわれていた：直したところだけだと欠けるので、まるごと手元の方を残す（しまった方は arRun が直す）
+    for(const p of S.keys())if(mine.size&&AR_RE.test(p))mine.delete(fbUnit(p));
+    for(const u of mine){const [s,d]=u.split("/"),b=[...B].filter(([p])=>fbUnit(p)===u),k=b.length?arKey(s,d,s==="hk"?fbRead(new Map(b)).n.hk[d]:1):"";
+      if(!k||S.get("arc/"+k)===B.get("arc/"+k))continue;
+      for(const [p,v] of L)if(fbUnit(p)===u)out.set(p,v);
+      if(s==="hk")out.set("hkx/"+d,k);}}
   for(const [p,v] of L)if(p.startsWith("tms/")){const s=S.get(p);if(s!==undefined&&out.has(p))out.set(p,p.startsWith("tms/d/")?(atOf(s)>=atOf(v)?s:v):Math.max(s,v));} // TMSは新しく読んだ方
   for(const [p,v] of L)if(/^dr\/[^/]+\/b$/.test(p)){const s=S.get(p);if(out.has(p)&&atOf(s)>atOf(v))out.set(p,s);} // どこまでTMSを入れたか：新しい方
   out.srvHas=d=>S.has(`dr/${d}/t`);
   return out;}
-const FB_SECS=/^(dr|fullc|lin|lcf|hist|mk|tms|hk|hkn|ckt|ckd|ckc|stf|dst)\//;
+const FB_SECS=/^(dr|fullc|lin|lcf|hist|mk|tms|hk|hkn|hkx|arc|ckt|ckd|ckc|stf|dst)\//;
 function fbDiff(L){const o={};
   for(const [p,v] of L)if(fbSrv.get(p)!==v)o[p]=v;
-  for(const p of fbSrv.keys())if(FB_SECS.test(p)&&!L.has(p))o[p]=null;
+  for(const p of fbSrv.keys())if(FB_SECS.test(p)&&!L.has(p)&&!p.startsWith("arc/"))o[p]=null; // しまった先の索引を消すのは arRun だけ
   return o;}
 const mapSame=(a,b)=>{if(a.size!==b.size)return false;for(const [k,v] of a)if(b.get(k)!==v)return false;return true;};
 // 入力している間は画面を入れかえない（最後に打ってから15秒まで）。部屋表を開いている間も待つ
@@ -2644,7 +2690,7 @@ document.addEventListener("input",()=>{typedAt=Date.now();},true);
 function fbKick(ms){if(!FB)return;logSoon();clearTimeout(fbT);fbT=setTimeout(fbStep,ms==null?400:ms);}
 function fbStep(force){
   clearTimeout(fbT);
-  if(!FB||!fbReady||!lsOk())return;
+  if(!FB||!fbReady||(document.hidden&&force!==true)||!lsOk())return; // 見えていないあいだは、届いたものを fbSrv にためておくだけ
   const nv=fbSrv.get("meta/v");
   if(nv&&verGt(nv,APP_VER)&&newerReload(nv))return; // ほかの端末が新しい版：古いページのまま書かない
   let L=fbFlat();const m=fbMerge(L);fbSync=false;
@@ -2656,12 +2702,12 @@ function fbStep(force){
     fbAdopt(m);}
   const nb=new Map([...fbSrv].filter(([p])=>FB_SECS.test(p))),bs=first||!mapSame(nb,new Map(Object.entries(FB.base)));
   FB.base=Object.fromEntries(nb);
-  if(ch){try{localStorage.setItem(KEY2,x2Json());localStorage.setItem(KEY,JSON.stringify(liveData()));}catch(e){}}
+  if(ch){x2Save();lsFit(KEY,JSON.stringify(liveData()));}
   if(ch||bs)fbSave(); // 変わらないのに書くと、同じ端末のほかの窓が読み直してしまう
   if(ch){fbRoll();fbPaint();L=fbFlat();}
   else if(freshNew()){render();renderTabs();} // 届いた中身は前と同じでも、見ている表がまだ空のとき
-  if(first){fbHello();logStart();logEvt("join");phMove();}
-  logSend();logPrune();phSend();phSweep();
+  if(first){fbHello();logStart();if(FB.lean)delete FB.lean;else logEvt("join");phMove();arMove();}
+  logSend();logPrune();phSend();phSweep();arSoon();
   const df=fbDiff(L);
   if(!nv||verGt(APP_VER,nv))df["meta/v"]=APP_VER;
   if(Object.keys(df).length)fbPush(df,force===true);else{fbLast=Date.now();fbShow();}
@@ -2697,20 +2743,22 @@ async function fbPush(df,bye){
   else{fbFly=null;fbKick(Math.min(60000,3000*2**fbTry++));}
   fbShow();}
 // ---- 受け取る（サーバーから変わったところだけ流れてくる）
-function fbPut(path,data){ // 道の下を入れかえる
-  const pre=path.split("/").filter(Boolean).join("/");
-  if(!pre)fbSrv.clear();else for(const p of [...fbSrv.keys()])if(p===pre||p.startsWith(pre+"/"))fbSrv.delete(p);
-  if(fbFly)for(const p of [...fbFly.keys()])if(!pre||p===pre||p.startsWith(pre+"/"))fbFly.delete(p); // 自分が送った分より後の知らせが正しい
-  (function walk(p,v){if(v==null)return;if(typeof v==="object")for(const k in v)walk(p?p+"/"+k:k,v[k]);else fbSrv.set(p,v);})(pre,data);}
+function fbPut(l){ // l＝[[道, 中身]…]。道の下を入れかえる（たくさんあっても1回で見る）
+  l=l.map(([p,v])=>[p.split("/").filter(Boolean).join("/"),v]);
+  const ks=new Set(l.map(x=>x[0])),hit=p=>{if(ks.has(""))return true;for(let i=p.indexOf("/");i>0;i=p.indexOf("/",i+1))if(ks.has(p.slice(0,i)))return true;return ks.has(p);};
+  for(const m of [fbSrv,fbFly])if(m)for(const p of [...m.keys()])if(hit(p))m.delete(p); // fbFly も：自分が送った分より後の知らせが正しい
+  const walk=(p,v)=>{if(v==null)return;if(typeof v==="object")for(const k in v)walk(p?p+"/"+k:k,v[k]);else fbSrv.set(p,v);};
+  for(const [p,v] of l)walk(p,v);}
 function fbOpen(){
   fbClose();if(!FB)return;
   const es=fbEs=new EventSource(fbUrl("d")),live=()=>{fbSeen=Date.now();};
   live();
-  es.addEventListener("put",e=>{live();const x=JSON.parse(e.data);if(x.path==="/")fbReady=true;fbPut(x.path,x.data);fbErr="";fbTry=0;rqShow();if(x.path==="/")tabSync();if(!/^\/(rq|ui)(\/|$)/.test(x.path))fbKick(60);});
-  es.addEventListener("patch",e=>{live();const x=JSON.parse(e.data);for(const k in x.data)fbPut(x.path+"/"+k,x.data[k]);rqShow();fbKick(60);});
+  es.addEventListener("put",e=>{live();const x=JSON.parse(e.data);if(x.path==="/")fbReady=true;fbPut([[x.path,x.data]]);fbErr="";fbTry=0;rqShow();if(x.path==="/")tabSync();if(!/^\/(rq|ui)(\/|$)/.test(x.path))fbKick(60);});
+  es.addEventListener("patch",e=>{live();const x=JSON.parse(e.data);fbPut(Object.entries(x.data).map(([k,v])=>[x.path+"/"+k,v]));rqShow();fbKick(60);});
   es.addEventListener("keep-alive",live);
   es.addEventListener("cancel",()=>{fbFail("bad");}); // 安全ルールが変わって読めなくなった
   es.onerror=async()=>{if(fbEs!==es)return;
+    if(document.hidden){fbClose();return;} // 見えていないあいだに切れたら、戻ったときにつなぎ直す
     fbReady=false;if(es.readyState!==2){fbErr=fbErr||"net";fbShow();return;} // 自分でつなぎ直している
     let k="net";try{const r=await fetch(fbUrl("d/meta"));if(r.status===401||r.status===403)k="bad";}catch(e){}
     if(fbEs===es)fbFail(k);};
@@ -2718,9 +2766,12 @@ function fbOpen(){
 function fbFail(k){fbClose();fbErr=k;fbShow();clearTimeout(fbRe);fbRe=setTimeout(fbOpen,k==="bad"?300000:Math.min(60000,3000*2**fbTry++));}
 function fbClose(){clearTimeout(fbRe);if(fbEs)fbEs.close();fbEs=null;fbReady=fbSync=false;}
 // 見えなくなったら：残りを送って切る。戻ったら：ほかのタブが書いていれば読み直し、なければつなぎ直す
-document.addEventListener("visibilitychange",()=>{if(!FB)return;
-  if(document.hidden){fbStep(true);tabPush();logBye();fbClose();}
-  else if(lsOk()){fbTry=0;fbOpen();}});
+// パソコンだけは、10分はつないだままにする（v1.69）：TMS など、ほかのタブから戻るたびに全部を読み直さないように。スマホ・iPad は OS がすぐ止めるので切る
+const fbPc=!IOS&&!/Android/.test(navigator.userAgent);let fbBg=0;
+document.addEventListener("visibilitychange",()=>{if(!FB)return;clearTimeout(fbBg);
+  if(document.hidden){fbStep(true);tabPush();logBye();fbSync=false;
+    if(fbPc&&fbReady)fbBg=setTimeout(()=>{if(document.hidden)fbClose();},600e3);else fbClose();}
+  else if(lsOk()){fbTry=0;if(fbEs&&fbReady&&Date.now()-fbSeen<45000){fbKick(0);fbShow();}else fbOpen();}}); // 45秒＝30秒ごとの合図が来ている
 addEventListener("online",()=>{if(FB&&!document.hidden){fbTry=0;fbOpen();}});
 setInterval(()=>{if(FB&&fbEs&&!document.hidden&&Date.now()-fbSeen>75000)fbOpen();},15000); // 30秒ごとの合図が来ない＝切れている
 // ---- つなぐ・切る
@@ -2763,13 +2814,14 @@ function fbText(){
 // 上の黄色い知らせ。どのタブでも見える。一瞬切れただけでは出さず、10秒続いたら出す
 //   none＝ふだんの画面で、どこともつながっていない端末。ここに書いたものはほかの人に見えないのに、画面はふつうに見えてしまうため
 //   （Safari は7日使わないサイトの保存を消すので、前につないだ端末でも起きる）。拡張機能のあるパソコンは、拡張機能からつながるので出さない
-const FB_NG={bad:"連携が切れています",none:"この端末はつながっていません"};
-const fbNg=()=>FB?(document.hidden?"":fbErr):LITE&&!DEMO&&!hasExt()?"none":"";
+//   full＝この端末の保存場所に入りきらない（lsPut。v1.69）。書いたものが残らないので、待たずに出す
+const FB_NG={bad:"連携が切れています",none:"この端末はつながっていません",full:"この端末に保存できません"},FB_GO={none:"つなぐ",full:"くわしく"};
+const fbNg=()=>DEMO?"":lsBad.size?"full":FB?(document.hidden?"":fbErr):LITE&&!hasExt()?"none":"";
 function fbBar(){const bar=document.getElementById("syncBar");
-  const put=()=>{const k=fbNg();if(!k)return false;bar.querySelector("b").textContent=FB_NG[k]||"同期できていません";document.getElementById("syncRetry").textContent=k==="none"?"つなぐ":"つなぎ直す";return true;};
+  const put=()=>{const k=fbNg();if(!k)return false;bar.querySelector("b").textContent=FB_NG[k]||"同期できていません";document.getElementById("syncRetry").textContent=FB_GO[k]||"つなぎ直す";return true;};
   if(!fbNg()){clearTimeout(fbBarT);fbBarT=0;if(!bar.hidden)reveal(bar,false);}
   else if(!bar.hidden)put();
-  else if(!fbBarT)fbBarT=setTimeout(()=>{fbBarT=0;if(put())reveal(bar,true);},10000);}
+  else if(!fbBarT||fbNg()==="full"){clearTimeout(fbBarT);fbBarT=setTimeout(()=>{fbBarT=0;if(put())reveal(bar,true);},fbNg()==="full"?0:10000);}}
 function fbShow(){
   const [tx,cl]=fbText(),b=document.getElementById("cloudSt");b.textContent=tx;b.className="cst "+cl;
   fbBar();
@@ -2838,7 +2890,9 @@ function fbDlg(){
     if(!FB||!d.open)return;qr.innerHTML=qrSvg(fbLink());qb.textContent="QRコードを隠す";qb.setAttribute("aria-expanded","true");reveal(qr,true);});
   off.addEventListener("click",()=>{if(!off.classList.contains("armed")){off.classList.add("armed");off.textContent="もう一度押すと切ります";t=setTimeout(calmOff,4000);return;}
     calmOff();qrHide();fbLeave();fbDlg();});
-  $("syncRetry").addEventListener("click",()=>{if(!FB){sync();return;}fbTry=0;fbOpen();});})();
+  $("syncRetry").addEventListener("click",()=>{
+    if(fbNg()==="full"){popSay("この端末の保存場所がいっぱいです\n"+(FB&&!fbErr?"つながっているあいだに書いたものは、ほかの端末に残ります。電波のないところで書いたものは、画面を閉じると消えます。":"ここで書いたものは、画面を閉じると消えます。ほかの端末で書いてください。"));return;}
+    if(!FB){sync();return;}fbTry=0;fbOpen();});})();
 const verGt=(a,b)=>{const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);
   for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
 function newerReload(v){ // 新しい版のページを読み直す（同じ版で何度も読み直さない）
@@ -2854,6 +2908,130 @@ async function fbSettle(){
   if(!FB)return false;
   for(let i=0;i<66;i++){if(fbReady&&!fbBusy){fbStep(true);if(!fbBusy&&!fbErr)return true;}await sleep(300);}
   return false;}
+
+// =====================================================================
+// 古い記録（v1.69）。先々月より前のものは、月ごとに1つにまとめて d の外（写真と同じ p）にしまい、見るときだけ読む
+//   d に置いたままだと、つなぐたびに全部を読むことになり、端末の保存場所（Safari は1つのサイトに 5MB）も1年あまりでいっぱいになるため
+//   p/<本文の id> = {t:時刻, f:JSON{道:値}}　　id＝"arc"＋月＋時刻＋乱数。書きかえない（しまい直すときは新しい id にする）
+//   d/arc/<月> = JSON{id:本文, …}　　月＝"r202610" 日付ごとの記録（o:{日:発注書を印刷した時刻（分）}）・"h202610" 完了した引継（最後に動いた月。n:件数, ph:[写真の id]）
+//   d/hkx/<引継の id> = 月　　その月にしまってある写しはもう使わない（直して手元に戻した・削除した）
+// ・同じ日・同じ件が d にもあれば、いつも d の方が正しい
+// ・しまうとき（arRun）：本文を書く → 読み返して確かめる → 「索引を書く」と「d から消す」を1回の PATCH で。どこで止まっても、必ずどちらかに残っている
+// ・見るとき：描きながら読む arWant（🗓）・読めてから進む arWait（ほかの画面）。読んだ月は X2 に重ねて、しるしを arU に入れる。端末の保存・同期・Log には入らない
+//   重ねたものを直すと、arCheck がふだんのものに戻す（みんなに送られ、次の arRun でまたしまわれる）
+// ・置きかわった本文は7日おいて phSweep が消す（arGone）。索引がないだけの本文は消さない：索引がこわれても、本文から作り直せる
+// =====================================================================
+const ARC="makehyo-nijojo-arc",AR_OK=/^arc[rh]\d{6}[a-z0-9]{13}$/;
+const arAge=id=>Date.now()-parseInt(id.slice(10,19),36); // 本文を書いてからの時間
+const arMon=d=>d.slice(0,4)+d.slice(5,7),arJson=(s,d)=>{const m=new Map();arFlat(m,s,d);return JSON.stringify([...m]);};
+const arIdx=k=>{const v=X2.arc[k];if(AR_OK.test(v))return {id:v};try{const a=JSON.parse(v);return a&&AR_OK.test(a.id)?a:null;}catch(e){return null;}}; // id だけでもよい（索引がこわれて、手で入れ直したとき）
+function arKey(s,d,x){return s!=="hk"?"r"+arMon(d):x&&x.e?"h"+arMon(ymd(new Date(Math.max(hkLast(x),x.e.t)))):"";} // しまう月。完了していない引継は ""
+
+// ---- 重ねる
+const arGot=new Map(),arP=new Map(),arNg=new Map(),arLost=new Set(); // 月 → 重ねてある本文の id・読んでいる途中・読めなかった時刻　arLost＝サーバーになかった本文の id
+const arMiss=k=>{const a=arIdx(k);return !!a&&arGot.get(k)!==a.id;}; // しまってあって、まだ読んでいない
+// 同期で X2 を入れかえるとき（n＝新しい中身）：重ねたものを移す。たったいましまわれたものも、開いている画面から急に消えないように重ねたことにする
+function arKeep(n){
+  for(const s of AR_S)for(const d in X2[s]){const u=s+"/"+d,o=arU.get(u),k=o?o.k:arKey(s,d,X2[s][d]);
+    if(n[s][d]!==undefined||!k||!(k in n.arc)||(s==="hk"&&d in n.hkx)||(!o&&n.arc[k]===X2.arc[k])){arU.delete(u);continue;}
+    n[s][d]=X2[s][d];if(!o)arMark(k,s,d);}}
+const arMark=(k,s,d)=>arU.set(s+"/"+d,{s,d,k,b:arJson(s,d),j:JSON.stringify(X2[s][d])});
+function arCheck(){for(const [u,o] of arU){const {s,d}=o,x=X2[s][d],j=JSON.stringify(x);if(j===o.j)continue; // 保存のたびに全部を見るので、まず速い方でくらべる
+  if(!x)arU.delete(u);
+  else if(arJson(s,d)===o.b)o.j=j;
+  else{arU.delete(u);if(s==="hk")X2.hkx[d]=o.k;
+    if(logBase)for(const [p,v] of JSON.parse(o.b))if(LOG_ALL.test(p))logBase.set(p,v);}}} // Log には、直したところだけが残る
+function arLay(k,id,m){
+  for(const [u,o] of arU)if(o.k===k){delete X2[o.s][o.d];arU.delete(u);} // 前に重ねた分
+  const {n}=fbRead(m);
+  for(const s of AR_S)for(const d in n[s]){if((s==="hk"&&d in X2.hkx)||(X2[s][d]!==undefined&&arJson(s,d)!=="[]"))continue;
+    X2[s][d]=n[s][d];arMark(k,s,d);}
+  arGot.set(k,id);}
+// ---- 読む：手元の Cache、なければサーバー。1度読んだ月はつながらなくても見られる
+const arUrl=id=>location.origin+"/__arc/"+id;
+const arMap=f=>{try{const o=JSON.parse(f);return o&&typeof o==="object"&&!Array.isArray(o)?new Map(Object.entries(o)):null;}catch(e){return null;}}; // 知らない種類（もっと新しい版の分）も落とさない
+async function arHave(id){try{const r=await(await caches.open(ARC)).match(arUrl(id));return r?await r.text():"";}catch(e){return "";}}
+async function arPut(id,f){try{await(await caches.open(ARC)).put(arUrl(id),new Response(f));}catch(e){}}
+const arFetch=(p,o)=>fetch(fbUrl(p)+(o&&o.method?"?print=silent":""),{cache:"no-store",signal:AbortSignal.timeout?AbortSignal.timeout(60000):undefined,...o});
+async function arDoc(id,low){const c=arMap(await arHave(id));if(c||!FB)return c;arLost.delete(id);
+  const r=await arFetch(`p/${id}/f`,low?{priority:"low"}:{});if(!r.ok)return null;
+  const f=await r.json(),m=typeof f==="string"?arMap(f):null;if(m)await arPut(id,f);else if(f===null)arLost.add(id);return m;}
+const arNone=k=>arLost.has((arIdx(k)||{}).id); // つながっているのに、本文がない（引っ越しで送れなかったなど）
+function arLoad(k,low){if(!arP.has(k))arP.set(k,(async()=>{
+  for(let i=0;i<3&&arMiss(k);i++){const id=arIdx(k).id,m=await arDoc(id,low);if(!m)return false;if((arIdx(k)||{}).id===id)arLay(k,id,m);}
+  return !arMiss(k);})().catch(()=>false).finally(()=>arP.delete(k)));return arP.get(k);}
+// 描きながら読む：届いたら描き直す。返すのは、それまで出しておく言葉（もう手元にあれば ""）。すぐ読めるときに言葉がちらつかないよう、はじめの 0.3秒は空ける
+const arT0=new Map(),arNgNow=k=>Date.now()-(arNg.get(k)||0)<15000;
+function arPull(k,low){if(!arMiss(k)||arP.has(k)||arNgNow(k))return;arT0.set(k,Date.now());setTimeout(arDraw,310);
+  arLoad(k,low).then(ok=>{if(ok)arNg.delete(k);else{arNg.set(k,Date.now());setTimeout(arDraw,15100);}arDraw();});} // 読めなければ15秒おきにもう一度
+function arWant(k){if(!arMiss(k))return "";arPull(k);
+  return arNgNow(k)?arNone(k)?"この月の記録が見つかりません":"つながらないので、この月の記録を読めません":Date.now()-(arT0.get(k)||0)<300?"\u00a0":"読んでいます";}
+function arDraw(){if(X2.tab==="full")renderFull();}
+// 読めてから進む：書きこめる画面と、1日だけ・1枚だけを見る画面。読めなければ false（知らせも出す）
+async function arWait(ks){const l=[...new Set(ks)].filter(arMiss);if(!l.length)return true;
+  let up=false,ok=true;const t=setTimeout(()=>{if(!busyDlg.open){up=true;busyShow(true,"","前の記録を読んでいます");}},600);
+  for(const k of l)if(!await arLoad(k))ok=false;
+  clearTimeout(t);if(up)busyShow(false);
+  if(!ok)popSay(l.some(arNone)?"前の記録が見つかりません":"前の記録を読めません\nインターネットを確かめて、もう一度選んでください。");
+  return ok;}
+
+// ---- しまう。同期している端末のどれかが、開いてしばらくしてから1回する（2台が同時にしても、同じ中身を書くだけ）
+const arCut=()=>{const [y,m]=addD(today(),-7).split("-").map(Number);return ymd(new Date(y,m-2,1));}; // この日より前をしまう：先月の1日（月がかわってから7日は、その前の月の1日のまま）
+const arOld=k=>k[0]==="h"&&addD(ymd(new Date(+k.slice(1,5),+k.slice(5),1)),HK_KEEP)<today(); // 全部が完了から1年たった引継の月（hkPrune と同じ決まり）
+// 月 → {道:値}（サーバーの中身）。空の月＝写しを抜く・1年たったので消す
+function arDue(){const cut=arCut(),g=new Map(),hk=new Map(),at=(m,k)=>{if(!m.has(k))m.set(k,new Map());return m.get(k);};
+  for(const [p,v] of fbSrv){const [s,d]=p.split("/");
+    if(s==="hkx")at(g,String(v));else if(s==="hk")at(hk,d).set(p,v);else if(AR_RE.test(p)&&isYmd(d)&&d<cut)at(g,arKey(s,d)).set(p,v);}
+  for(const [id,m] of hk){const k=arKey("hk",id,fbRead(m).n.hk[id]);if(k&&k.slice(1)<arMon(cut))for(const [p,v] of m)at(g,k).set(p,v);}
+  for(const k in X2.arc)if(arOld(k))at(g,k);
+  return g;}
+let arBusy=false,arT=0,arAt=0; // arAt＝次に見る時刻
+function arSoon(){if(!arT&&FB&&Date.now()>arAt)arT=setTimeout(arRun,FB.src==="ext"?20e3:90e3);} // ホテルのパソコンが先
+setInterval(()=>{if(fbSync)arSoon();},600e3);
+async function arRun(){arT=0;
+  const me=FB,ok=()=>FB===me&&fbReady&&fbSync&&!document.hidden&&Date.now()-fbSeen<45000;
+  if(arBusy||DEMO||!FB||!FB.base||!ok()||!lsOk())return;
+  arAt=Date.now()+1800e3;const l=[...arDue().keys()].sort(),done=new Set();
+  if(!l.length){arCache();return;}
+  if(Math.abs(Date.now()-(+fbSrv.get("meta/arc")||0))<600e3){arAt=Date.now()+660e3;return;} // ほかの端末がしている
+  arBusy=true;
+  try{ // 時計が大きくずれている端末がすると、まだ使う月までしまってしまう：サーバーの時刻とくらべる
+    if((await arFetch("d/meta/arc",{method:"PUT",body:'{".sv":"timestamp"}'})).ok&&Math.abs(await(await arFetch("d/meta/arc")).json()-Date.now())<432e5)
+      for(const k of l){await sleep(300);if(!ok())break;if(await arOne(k,ok))done.add(`${k.slice(1,5)}年${+k.slice(5)}月`);}
+  }catch(e){}
+  arBusy=false;if(done.size)logEvt("arc","",[...done].join("・"));
+  arCache();}
+async function arOne(k,ok){
+  const g=arDue().get(k),ix=fbSrv.get("arc/"+k),a=arIdx(k),body={};if(!g||(ix!==undefined&&!a))return false; // 索引が読めない（もっと新しい版の形など）ときは、さわらない
+  const us=new Set([...g.keys()].map(fbUnit)),vd=new Set([...fbSrv].filter(([p,v])=>p.startsWith("hkx/")&&String(v)===k).map(([p])=>p));
+  if(arOld(k))body["arc/"+k]=null;
+  else{const m=new Map();
+    if(a){const o=await arDoc(a.id);if(!o)return false; // 前にしまった分が読めないうちは、しまい直さない
+      for(const [p,v] of o)if(!us.has(fbUnit(p))&&!vd.has("hkx/"+p.split("/")[1]))m.set(p,v);}
+    for(const [p,v] of g)m.set(p,v);
+    if(!m.size)body["arc/"+k]=null; // 全部手元に戻した・消した
+    else{const f=JSON.stringify(Object.fromEntries(m)),id="arc"+k+logId();if(f.length>2.9e6)return false; // 安全ルールの上限は 300万字
+      if(!(await arFetch("p/"+id,{method:"PUT",body:JSON.stringify({t:{".sv":"timestamp"},f})})).ok||await(await arFetch(`p/${id}/f`)).json()!==f)return false;
+      await arPut(id,f);body["arc/"+k]=JSON.stringify(arIx(id,k,m));}}
+  for(const u of us)body[u]=null;for(const p of vd)body[p]=null;
+  // しまう分が、そのあいだに変わっていたらやめる（書いた本文は使われないまま消える。30分後にやり直す）
+  const same=()=>{let n=0;for(const [p,v] of fbSrv)if(AR_RE.test(p)&&us.has(fbUnit(p))){if(g.get(p)!==v)return false;n++;}
+    return ok()&&n===g.size&&fbSrv.get("arc/"+k)===ix&&!Object.keys(fbDiff(fbFlat())).some(p=>us.has(fbUnit(p))||vd.has(p));};
+  if(!same()||((await(await arFetch("d/arc/"+k)).json())??undefined)!==ix||!same())return false;
+  return (await arFetch("d",{method:"PATCH",body:JSON.stringify(body)})).ok;}
+function arIx(id,k,m){const x={id},{n}=fbRead(m);
+  if(k[0]==="r"){const o={};for(const d in n.lin)if(n.lin[d].snap)o[d.slice(8)]=Math.floor(n.lin[d].snap.at/6e4);x.o=o;}
+  else{const l=Object.values(n.hk),ph=l.flatMap(h=>phOf(h).map(p=>p.id));x.n=l.length;if(ph.length)x.ph=ph;}
+  return x;}
+// 手元の Cache：使わなくなった本文を消す。ホテルのパソコンは全部の月を持っておく（データベースを引っ越したとき、arMove で送り直せるように）
+async function arCache(){const me=FB,ids=new Set(Object.keys(X2.arc).map(k=>(arIdx(k)||{}).id));
+  try{const c=await caches.open(ARC);for(const r of await c.keys()){const id=r.url.split("/__arc/")[1];if(!ids.has(id)&&arAge(id)>36e5)await c.delete(r);} // しまったばかりの本文は、索引がまだ届いていないことがある
+    if(me&&me.src==="ext")for(const id of ids)if(id&&FB===me&&!document.hidden&&!await arHave(id))await arDoc(id,true);}catch(e){}}
+async function arMove(){const me=FB;
+  for(const k in X2.arc)try{const id=(arIdx(k)||{}).id,f=id&&await arHave(id);if(!f||FB!==me)continue;
+    const r=await arFetch(`p/${id}/t`);if(r.ok&&await r.json()===null)await arFetch("p/"+id,{method:"PUT",body:JSON.stringify({t:{".sv":"timestamp"},f})});}catch(e){}}
+function arGone(id){if(!AR_OK.test(id)||arAge(id)<7*864e5)return false; // 置きかわって7日たった本文・1年たった引継の月
+  const k=id.slice(3,10),a=arIdx(k);return a?arAge(a.id)<arAge(id):!(k in X2.arc)&&arOld(k);}
 
 // =====================================================================
 // 操作ログと復元（同期しているときだけ。隠しているタブ「Log」で見る）
@@ -2971,11 +3149,11 @@ const L_KIND={reset:"リセット",auto:"自動割当",clear:"割当クリア",d
   hk:"新しく書いた",hkadd:"追記",hkend:"完了",hkopen:"完了を取り消し",hkrem:"リマインドを変更",hkback:"削除を取り消し",
   ckon:"チェック",ckoff:"チェックを外した",ckadd:"項目を追加",ckedit:"項目を変更",ckmove:"並べ替え",ckback:"削除を取り消し",cktime:"設定を変更",
   stfadd:"スタッフを追加",stfedit:"スタッフを変更",stfback:"削除を取り消し",dst:"出勤を変更",
-  leave:"端末の同期を切った",dev:"端末の名前を変更",pin:"PINを決めた",pinng:"PINを5回まちがえた",open:"管理用の画面を開いた"};
+  leave:"端末の同期を切った",arc:"古い記録を月ごとにまとめた",dev:"端末の名前を変更",pin:"PINを決めた",pinng:"PINを5回まちがえた",open:"管理用の画面を開いた"};
 const L_CATS=["連泊表","連泊清掃","リネン発注","引継","チェックリスト","店舗スタッフ","復元","端末・TMS"];
 const L_NG=new Set(["reset","clear","del","tms","hkdel","ckdel","stfdel","leave","pinng"]); // 消す・上書きするものは赤
 const logCat=e=>e.k==="room"&&e.c&&Object.keys(e.c).some(p=>p.startsWith("fullc/"))?"連泊清掃":/^(lin|lcf|order)$/.test(e.k)?"リネン発注":/^hk/.test(e.k)?"引継":/^ck/.test(e.k)?"チェックリスト":/^(stf|dst)/.test(e.k)?"店舗スタッフ":
-  /^(undo|back)$/.test(e.k)?"復元":/^(join|leave|dev|pin|pinng|open|read)$/.test(e.k)?"端末・TMS":"連泊表";
+  /^(undo|back)$/.test(e.k)?"復元":/^(join|leave|arc|dev|pin|pinng|open|read)$/.test(e.k)?"端末・TMS":"連泊表";
 const LN_NAME=k=>([...Object.keys(X2.lcf).sort().reverse().flatMap(d=>X2.lcf[d].it),...LN_OLD].find(i=>i.k===k)||{nm:"消した品目"}).nm.replace(/　/g,"");
 const stName=v=>LABEL[v||""]||"連泊";
 // 変更 {道:[前,後]} → [{d, x:見出し, a:前, b:後}]。部屋の状態と連泊清掃は同じことなので1行にする
@@ -3083,7 +3261,7 @@ async function logMake(mode,e,all){
     for(const x of l){if(logCmp(x,e)<=0||!x.c)continue;
       for(const p in x.c){const [s,d]=p.split("/");if(tg.has(p)||(!all&&!ds.has((/^l/.test(s)?s+"/":"")+d)))continue;tg.set(p,x.c[p][0]);}}}
   const cur=logNow(),c={},late=[];
-  for(const [p,v] of tg){const [s,d]=p.split("/");if(!LOG_SECS.test(p)||p===`dr/${d}/t`||(!/^l/.test(s)&&d<today()))continue;
+  for(const [p,v] of tg){const [s,d]=p.split("/");if(!LOG_SECS.test(p)||p===`dr/${d}/t`||(!/^l/.test(s)&&d<today())||(s==="lin"&&arKey(s,d) in X2.arc))continue; // しまった月には戻さない
     const now=cur.get(p)??null;if(now===v)continue;
     c[p]=[now,v];if(mode==="undo"&&now!==e.c[p][1])late.push(p);}
   return {mode,e,all,c,late};}
@@ -3196,7 +3374,7 @@ function hkNmSet(i,v){const l=[...new Set(stfOf("f").map(([,s])=>s.n))],tag=l.le
   else hkNmList();
   el.value=v||"";$h(i+"e").textContent=l.length?"名前を選んでください":"名前を入れてください";hkErr(i+"e",i);}
 function hkPrune(){const lim=Date.now()-HK_KEEP*864e5;let n=0;
-  for(const id in X2.hk){const h=X2.hk[id];if(h.e&&Math.max(hkLast(h),h.e.t)<lim){delete X2.hk[id];n++;}}return n;}
+  for(const id in X2.hk){const h=X2.hk[id];if(h.e&&!arU.has("hk/"+id)&&Math.max(hkLast(h),h.e.t)<lim){delete X2.hk[id];n++;}}return n;} // しまった分は、月ごとに arRun が消す
 // 書きこみは必ずここを通す。ほかの窓が先に書いていたら false（ページが読み直される。書きかけは HKDR に残っている）
 function hkWrite(fn){if(!lsOk())return false;hkFlip(()=>{fn();hkPrune();saveX();renderHk();});return true;}
 
@@ -3247,18 +3425,23 @@ function hkRow(h,on){const b=h.b,to=hkMs(h).map(m=>hkTo(hkTx(m))).filter(l=>l.le
 // ---- 並べる。行は id ごとに使い回す（作り直すと、押した感じ・焦点・動きがなくなる）
 const hkWide=()=>innerWidth>=760;
 const hkEls=new Map();let hkMax=20,hkOn=false,hkIn=null; // hkOn＝会話が開いている　hkIn＝その場で開いている li（スマホ）
+let hkEnds=0; // 手元にある完了の件数
+// しまってあって、まだ読んでいない完了：l＝月（新しい順）、n＝件数（もう使わない写しと、手元に重ねてある分はのぞく）
+function arHk(){const l=Object.keys(X2.arc).filter(k=>k[0]==="h"&&arMiss(k)).sort().reverse(),c={};
+  for(const k of Object.values(X2.hkx))c[k]=(c[k]||0)+1;for(const o of arU.values())c[o.k]=(c[o.k]||0)+1;
+  return {l,n:l.reduce((a,k)=>a+Math.max(0,(arIdx(k).n||0)-(c[k]||0)),0)};}
 let hkTd="";const hkKey=()=>today()+bizToday()+Object.keys(X2.hk).filter(id=>hkWait(X2.hk[id]));
 function renderHk(){hkTd=hkKey();hkReC=undefined;
   const all=Object.entries(X2.hk),at=h=>h.b.d+hkHm(h.b),day=(a,b)=>at(a)<at(b)?-1:at(a)>at(b)?1:0;
   const now=all.filter(([,h])=>!h.e&&!hkWait(h)).sort(([,a],[,b])=>!a.b.d-!b.b.d||(a.b.d&&day(a,b))||hkLast(b)-hkLast(a)); // 日の決まったものが先、あとは新しく書かれた順
   const wait=all.filter(([,h])=>!h.e&&hkWait(h)).sort(([,a],[,b])=>day(a,b)||a.b.t-b.b.t),end=all.filter(([,h])=>h.e).sort(([,a],[,b])=>b.e.t-a.e.t);
-  rollTo($h("hkN"),now.length);rollTo($h("hkNw"),wait.length);rollTo($h("hkNe"),end.length);
+  const ar=arHk();rollTo($h("hkN"),now.length);rollTo($h("hkNw"),wait.length);rollTo($h("hkNe"),end.length+ar.n);
   const l=[...now,...wait,...end.slice(0,hkMax)],ul=$h("hkL"),ids=new Set(l.map(([id])=>id));
   if(hkIn){const p=new Map([...ul.children].map((e,i)=>[e.dataset.id,i])),m=l.filter(([id])=>p.has(id)).sort(([a],[b])=>p.get(a)-p.get(b));let j=0;l.forEach((e,i)=>{if(p.has(e[0]))l[i]=m[j++];});} // その場で開いているあいだは並べ替えない（書いているところが動くと、キーボードも閉じる）
   for(const [id,li] of hkEls)if(!ids.has(id)){if(li===hkIn){$h("hkDet").append(hkW);hkIn=null;hkOn=false;}li.remove();hkEls.delete(id);} // 先に抜くと、残りのマスを動かさずにすむ
   l.forEach(([id,h],i)=>{let li=hkEls.get(id);if(!li){li=document.createElement("li");li.dataset.id=id;li.innerHTML='<div class="hkr"></div>';hkEls.set(id,li);}
     li.className="hki"+(h.e?" e":hkWait(h)?" w":"")+(hkOn&&id===hkCur?" cur":"")+(li===hkIn?" in":"");setHtml(li.firstChild,hkRow(h,li===hkIn));if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);});
-  $h("hkM").hidden=end.length<=hkMax;
+  $h("hkM").hidden=end.length<=hkMax&&!ar.l.length;hkEnds=end.length;
   $h("hkL0").hidden=!!l.length;
   if(hkOn)hkDetail();}
 // マスが動いたことが見えるように：残るマスは新しい場所へすべり、新しいマスは薄く出る
@@ -3292,7 +3475,7 @@ const hkDo={
   del(id,b){if(!LITE&&hkArm(b,hkDetail))hkWipe(id);},
   cut(id,b){if(LITE||!hkArm(b,hkDetail))return;hkCut(id,b.closest("li").dataset.c);}};
 const hkLogDel=x=>logEvt("hkdel","",x.replace(/\s+/g," ").slice(0,120));
-function hkWipe(id){const h=X2.hk[id];if(!h||!hkWrite(()=>{delete X2.hk[id];}))return; // 件をまるごと
+function hkWipe(id){const h=X2.hk[id],a=arU.get("hk/"+id);if(!h||!hkWrite(()=>{delete X2.hk[id];if(a){X2.hkx[id]=a.k;arAt=0;}}))return; // 件をまるごと
   LG_GONE.add(id);hkLogDel(hkTx(h.b)||"写真");hkShut();hkToast("削除しました",()=>{X2.hk[id]=h;});
   const ph=phOf(h).map(p=>p.id);if(ph.length)setTimeout(()=>{const u=phUsed();phDrop(ph.filter(x=>!u.has(x)));},6500);}
 // 1つだけ消す（pid があればその写真だけ）。最初のものを消したら、次のものを先頭にする。最後の1つなら件ごと
@@ -3328,7 +3511,7 @@ async function phLoad(id,k){const key=id+"/"+k,v=await phHave(key);if(v||!FB)ret
   const x=await r.json();if(typeof x!=="string"||!PH_IMG.test(x))return "";await phPut(key,x);return x;}
 const phIds=a=>(Array.isArray(a)?a:[]).filter(id=>PH_OK.test(id));
 const phOf=h=>[...phIds(h.b.ph).map(id=>({id,w:h.b.w,t:h.b.t,c:""})),...Object.entries(h.c).sort((a,b)=>a[1].t-b[1].t).flatMap(([c,x])=>phIds(x.ph).map(id=>({id,w:x.w,t:x.t,c})))];
-const phUsed=()=>new Set(Object.values(X2.hk).flatMap(h=>phOf(h).map(p=>p.id)));
+const phUsed=()=>new Set([...Object.values(X2.hk).flatMap(h=>phOf(h).map(p=>p.id)),...Object.keys(X2.arc).flatMap(k=>phIds((arIdx(k)||{}).ph))]); // しまった引継の写真も
 const phDraft=()=>new Set(Object.keys(hkDraft).filter(k=>k[0]==="p").flatMap(k=>phIds(hkDraft[k])));
 const phAge=id=>Date.now()-parseInt(id.slice(1,10),36); // id の頭は撮った時刻
 // 小さい絵。まだ手元になければ読みに行き、届いたら描き直す
@@ -3406,6 +3589,7 @@ async function phSweep(){ // 1日1回
   try{const used=phUsed(),keep=phDraft();for(const x of phQ())keep.add(x.slice(1));
     const c=await caches.open(PHC);for(const r of await c.keys()){const id=r.url.split("/__ph/")[1].split("/")[0];if(!used.has(id)&&!keep.has(id)&&phAge(id)>864e5)await c.delete(r);}}catch(e){}
   try{const r=await fetch(fbUrl("p")+"?shallow=true",{cache:"no-store"});if(!r.ok)return;const o=await r.json()||{},used=phUsed();
+    for(const id of Object.keys(o).filter(arGone))await arFetch("p/"+id,{method:"DELETE"});
     if(!Object.keys(X2.hk).length)return; // 何も読めていないときに全部消さない
     const l=Object.keys(o).filter(id=>old(id)&&!used.has(id));if(l.length)phDrop(l);}catch(e){}}
 
@@ -3564,7 +3748,9 @@ $h("hkCf").addEventListener("submit",e=>{e.preventDefault();const x=$h("hkCx").v
 
 $h("hkL").addEventListener("keydown",e=>{if(e.key==="Escape"&&hkIn&&!e.isComposing)hkShut();});
 for(const d of ["hkDet","hkRem"])$h(d).querySelector("[data-x]").addEventListener("click",()=>closeSheet($h(d)));
-$h("hkM").addEventListener("click",()=>{hkMax+=50;renderHk();});
+$h("hkM").addEventListener("click",async()=>{const m=hkMax+50; // 手元の分を出しきったら、しまってある月を新しい方から読む
+  while(hkEnds<=hkMax){const k=arHk().l[0];if(!k||!await arWait([k]))return;renderHk();}
+  hkMax=m;renderHk();});
 const hkTick=()=>{if(X2.tab==="hk"&&hkTd!==hkKey())hkFlip(renderHk);}; // リマインドの日時が来たものを上へ（hkTd＝前に描いたときのもの）
 setInterval(hkTick,10000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)hkTick();});
 
@@ -3902,7 +4088,7 @@ function mergeTms(fill){if(!useTms()||!X2.tms||(FB&&!fbReady)||!lsOk())return fa
       const L=pastView?pastView.live:{date:dateVal};if(d!==L.date)return;
       const y=JSON.parse(JSON.stringify({state:x.state,assign:x.assign,auto:x.auto}));if(pastView)Object.assign(L,y);else({state,assign,auto}=y);
     },"",nb.at.toString(36).padStart(9,"0")+"t"+d.slice(5).replace("-",""));}
-  if(ch){try{localStorage.setItem(KEY,JSON.stringify(liveData()));}catch(e){}saveX();}
+  if(ch){lsFit(KEY,JSON.stringify(liveData()));saveX();}
   return ch;}
 // まだ確認していない変化。そのあと手で変えて合わなくなったものは出さない
 function chMarks(){const x=X2.dr&&X2.dr[dateVal],o={};if(!x||!x.c)return o;
@@ -3932,7 +4118,7 @@ function mkOpen(o){if(!o||!o.f)return o?{...o,p:o.at}:null;const st={},as={};
 function tidy(){if((FB&&!fbSync)||!lsOk())return;const td=today();let ch=false; // 同期の前にすると、古い端末が古い表を残してしまう
   for(const d in X2.dr){if(d>=td)continue;const r=mkRec(d);if(r&&JSON.stringify(r)!==JSON.stringify(X2.mk[d])){X2.mk[d]=r;ch=true;}
     if(d<addD(td,-3)){delete X2.dr[d];ch=true;}}
-  for(const d in X2.mk)if(d<addD(td,-MK_DAYS)){delete X2.mk[d];ch=true;}
+  for(const d in X2.mk)if(d<addD(td,-MK_DAYS)&&!arU.has("mk/"+d)){delete X2.mk[d];ch=true;}
   if(ch)saveX();}
 setTimeout(tidy,8000);setInterval(tidy,60000);
 // 今日以降の日付に切り替える：今の表を残して、その日の表（なければTMSから作る）を出す
@@ -3946,8 +4132,8 @@ function gotoDate(v){
     if(ts)state=ts;else{state={};if(!LITE&&hasExt())note=`${mdw(v)}　TMSのデータなし`;}}
   dateVal=v;dEl.value=v;syncSc();save(true);buildStaffs();render();renderTabs();
   if(note)tmsrShow(`${IB_X}<b>${note}</b>`);else tmsrHide();}
-dEl.addEventListener("change",()=>{const v=dEl.value;if(!v)return;
-  if(v<today()){enterPast(v);return;} // 今日より前＝残した表を見るだけ
+dEl.addEventListener("change",async()=>{const v=dEl.value;if(!v)return;
+  if(v<today()){const ok=await arWait([arKey("mk",v)]);if(dEl.value!==v)return;if(ok)enterPast(v);else dEl.value=dateVal;return;} // 今日より前＝残した表を見るだけ
   gotoDate(v);});
 // ---- 過去の日付の連泊表（その日の最後の表。見る・印刷するだけ）
 const RO_EL=()=>["floors","staffs","addStaff","autoAs","clrAs","btnReset"].map(id=>document.getElementById(id)); // メイクスタッフ用印刷は押せるまま
@@ -4182,7 +4368,7 @@ async function applyTms(t){ // 待つのは古い拡張機能のとき（日ご�
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.68";
+const APP_VER="1.69";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
