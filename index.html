@@ -23,6 +23,7 @@
   --danger:#A65E4E;
   --font:"Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP","Meiryo",system-ui,sans-serif;
   color-scheme:light;
+  --fb:calc(14px + env(safe-area-inset-bottom,0px)); --fr:max(14px,env(safe-area-inset-right,0px)); /* 右下のSPIアイコンの場所 */
   /* 動き：押した反応は .15s、出るときは .36s、消えるときは .22s。曲線は --e-ui。画面ごと大きく動くもの（小窓 .sht・タブ）はばね（--e-sp）：いきなり飛ばず、動き出しと止まりがなめらか */
   --e-ui:cubic-bezier(.3,.75,.1,1); --cw:clamp(420px,100vw - 300px,560px); --t-fb:.15s; --t-in:.36s; --t-out:.22s; --t-sin:.24s; --t-sout:.16s; --e-sp:var(--e-ui); --e-sx:cubic-bezier(.3,.15,.7,.65); /* 小窓が閉じるとき：余韻なしで画面の外へ。閉じ終わるまで後ろを押せないので短く */
 }
@@ -46,10 +47,28 @@ button{touch-action:manipulation;transition:transform var(--t-fb),background-col
 .app{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1280px;margin:0 auto}
 header.top{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header.top h1{font-size:var(--fs-t);margin:0;letter-spacing:.05em}
-/* 左上のSPIアイコン。5回続けて押すと、隠しているタブが出る・もう一度5回で隠れる */
-.logo{position:relative;flex:none;width:30px;height:30px;padding:0;border:0;background:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.logo img{display:block;width:100%;height:100%;border-radius:7px;pointer-events:none}
-.logo::before,nav.tabs .tb::before,nav.tabs .tmsw button::before{content:"";position:absolute;inset:-7px -4px} /* 見た目は低く、押せる広さは残す */
+/* 右下のSPIアイコン（v1.51、陳さんの希望）。押すとタブの一覧（.tabm）、10秒の長押しで隠している画面に入る・出る。
+   5秒から決まるまで、まわりの線が1周し、アイコンが震える（iPhone・iPad は本体を震わせられないので、見てわかるように） */
+.fab{position:fixed;right:var(--fr);bottom:var(--fb);z-index:15;width:56px;height:56px;padding:0;border:0;border-radius:15px;background:var(--accent);box-shadow:0 0 0 3px var(--paper),0 0 0 4px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.24);cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.fab img{display:block;width:100%;height:100%;border-radius:15px;pointer-events:none}
+.fab svg{position:absolute;inset:-7px;width:70px;height:70px;pointer-events:none;opacity:0;transition:opacity var(--t-fb)} .fab rect{fill:none;stroke:var(--paper);stroke-width:5} .fab .p{stroke:var(--accent);stroke-dasharray:1;stroke-dashoffset:1}
+.fab:is(.buzz,.ok) svg{opacity:1} .fab.buzz .p{stroke-dashoffset:0;transition:stroke-dashoffset 5s linear} .fab.ok .p{stroke-dashoffset:0}
+@media (prefers-reduced-motion:no-preference){.fab.buzz img{animation:fabz .11s linear infinite}}
+@keyframes fabz{25%{transform:translate(-1.5px,1px) rotate(-2deg)}75%{transform:translate(1.5px,-1px) rotate(2deg)}}
+/* タブの一覧：アイコンから広がって出る。いまのタブ＝黒の太字＋焦糖色の短い線 */
+.tabm{position:fixed;inset:auto var(--fr) calc(var(--fb) + 68px) auto;margin:0;padding:6px 0;border:0;min-width:196px;max-width:calc(100vw - 28px);max-height:calc(100dvh - var(--fb) - 84px);overflow:auto;border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px rgba(0,0,0,.08),0 12px 36px rgba(0,0,0,.24);
+  transform-origin:calc(100% - 28px) calc(100% + 40px);transform:scale(.3);opacity:0;transition:transform var(--t-sin) var(--e-sp),opacity .12s}
+.tabm[open]:not([data-closing]){transform:none;opacity:1}
+@starting-style{.tabm[open]:not([data-closing]){transform:scale(.3);opacity:0}}
+.tabm[data-closing]{transition-duration:var(--t-sout),var(--t-sout);transition-timing-function:var(--e-sx)}
+.tabm::backdrop{background:rgba(20,25,23,.14);opacity:0;transition:opacity var(--t-sout)} .tabm[open]:not([data-closing])::backdrop{opacity:1}
+@starting-style{.tabm[open]:not([data-closing])::backdrop{opacity:0}}
+.tabm .tb{position:relative;display:flex;align-items:center;width:100%;min-height:48px;padding:0 22px;border:0;background:none;color:var(--ink);font:inherit;font-size:var(--fs);font-weight:500;text-align:left;white-space:nowrap;cursor:pointer}
+.tabm .tb[aria-current]{font-weight:800} .tabm .tb[aria-current]::before{content:"";position:absolute;left:9px;top:50%;width:3px;height:20px;margin-top:-10px;border-radius:2px;background:var(--accent)}
+.tabm:focus{outline:none} .tabm .em{font-size:1.4em;line-height:1} .tabm .tb:focus-visible{outline-offset:-3px}
+@media (hover:hover){.tabm .tb:hover{background:var(--gray)}}
+@media (prefers-reduced-motion:no-preference){.tabm .tb:active{transform:none;background:var(--gray)}}
+.tops .tmsw button::before{content:"";position:absolute;inset:-7px -4px} /* 見た目は低く、押せる広さは残す */
 .date{display:flex;align-items:center;gap:6px;font-size:var(--fs)}
 .date input{font:inherit;font-size:max(16px,var(--fs));padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
 /* 使い方：「？」ボタン → 絵の説明（helpDlg） */
@@ -77,6 +96,7 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .help h4:first-of-type{margin-top:0}
 .help h4 i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-style:normal;font-size:var(--fs);display:grid;place-items:center}
 .help svg{display:block;width:100%;height:auto;background:var(--bg);border-radius:10px}
+.help .hs{margin:14px 0 8px;font-weight:700}
 .help .ver{margin-top:14px}
 /* いちばん上のまとめ：清掃する部屋数とBed数、状態ごとの部屋数（色の見本を兼ねる） */
 .sumv{display:flex;align-items:flex-end;gap:12px 36px;flex-wrap:wrap}
@@ -216,16 +236,12 @@ body.ro #btnReset,body.ro #addStaff,body.ro #autoAs,body.ro #clrAs{opacity:.4}
 .btns button:disabled{opacity:.4;cursor:default}
 .ver{max-width:1280px;margin:18px auto 0;font-size:var(--fs-s);color:var(--sub);text-align:right}
 .warn{font-size:var(--fs);line-height:1.6;margin:0;padding:10px 12px;border-radius:8px;background:#fdecea;color:#8a2a1f;border:1px solid #f1b5ab}
-/* ---------- タブ ---------- */
-/* タブ：いまのタブ＝黒の太字＋焦糖色の短い線（renga と同じ） */
-nav.tabs{max-width:1280px;margin:0 auto 10px;display:flex;align-items:center;gap:2px 18px;flex-wrap:wrap}
-nav.tabs .tb{position:relative;font:inherit;font-size:var(--fs);line-height:1.3;font-weight:600;white-space:nowrap;padding:5px 0 8px;border:0;background:none;color:var(--sub);cursor:pointer}
-nav.tabs .tb[aria-selected="true"]{color:var(--ink);font-weight:800}
-nav.tabs .tb[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:1px;width:20px;height:3px;margin-left:-10px;border-radius:2px;background:var(--accent);transform:translateX(var(--ux,0px))}
-nav.tabs .tmsw:not(:has(>:not([hidden],:empty))){display:none} /* 出すものがないときは場所を取らない */
-nav.tabs .tmsw{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-nav.tabs .tmsat,nav.tabs #btnDemo{font:inherit;position:relative;font-size:var(--fs-s);min-height:30px;padding:0 4px;border:0;border-radius:8px;background:none;color:var(--sub);font-variant-numeric:tabular-nums}
-nav.tabs button.tmsat:not(:disabled),nav.tabs #btnDemo{cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+/* ---------- いちばん上の行（同期・データ更新。隠している画面だけ） ---------- */
+.tops{max-width:1280px;margin:0 auto 10px;display:flex;align-items:center} html.lite .tops{display:none}
+.tops .tmsw:not(:has(>:not([hidden],:empty))){display:none} /* 出すものがないときは場所を取らない */
+.tops .tmsw{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tops .tmsat,.tops #btnDemo{font:inherit;position:relative;font-size:var(--fs-s);min-height:30px;padding:0 4px;border:0;border-radius:8px;background:none;color:var(--sub);font-variant-numeric:tabular-nums}
+.tops button.tmsat:not(:disabled),.tops #btnDemo{cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 /* 見本データ */
 .demobar{display:flex;align-items:center;gap:12px;background:var(--accent);color:#fff;border-radius:8px;padding:4px 6px 4px 14px;font-weight:700;margin-bottom:12px}
 .demobar button{margin-left:auto;font:inherit;font-weight:700;min-height:40px;padding:0 16px;border:0;border-radius:6px;background:#fff;color:var(--accent);cursor:pointer}
@@ -258,25 +274,25 @@ nav.tabs button.tmsat:not(:disabled),nav.tabs #btnDemo{cursor:pointer;text-decor
 .logs li.dh{display:block;border:0;padding-top:14px;min-height:0;font-weight:800}
 .logs .ok{color:var(--ok);font-weight:700} .logs .ng{color:var(--danger);font-weight:700} .logs .k{color:var(--sub);font-size:var(--fs)}
 .logn{font-size:var(--fs);margin:0 0 4px} .logn b{font-size:var(--fs-n);font-weight:800;margin-right:3px;font-variant-numeric:tabular-nums} .logn span{margin-left:16px}
-nav.tabs .tmsng{font-size:var(--fs-s);font-weight:700;color:var(--danger);font-variant-numeric:tabular-nums;white-space:nowrap}
-nav.tabs .cst{position:relative;font:inherit;font-size:var(--fs-s);padding:5px 10px;border-radius:14px;border:1px solid var(--line);background:var(--paper);color:var(--sub);cursor:pointer;white-space:nowrap}
-nav.tabs .cst.ok{color:var(--ok);border-color:#c5d3c9}
-nav.tabs .cst.bad{color:#fff;background:var(--danger);border-color:var(--danger);font-weight:700}
-nav.tabs .cst.wait{color:#8a6d1f;border-color:#e3cf8f;background:#fff8e6}
-nav.tabs #btnTms{font:inherit;font-size:var(--fs);font-weight:700;border-radius:8px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
-nav.tabs #btnTms.rq{font-size:var(--fs-s);min-height:28px;padding:0 10px;gap:4px} nav.tabs #btnTms.rq .n{font-size:inherit} nav.tabs #btnTms.rq svg{width:15px;height:15px}
-nav.tabs #btnTms:disabled{opacity:.6;cursor:default}
-nav.tabs #btnTms{display:inline-flex;align-items:center;gap:6px;padding:0 14px;position:relative;min-width:46px;min-height:32px;justify-content:center}
-nav.tabs #btnTms svg{width:22px;height:22px;display:block}
-nav.tabs #btnTms .n{font-size:var(--fs);font-variant-numeric:tabular-nums;white-space:nowrap}
-nav.tabs #btnTms svg{width:18px;height:18px}
-nav.tabs #btnTms.busy svg{animation:spin 1s linear infinite}
+.tops .tmsng{font-size:var(--fs-s);font-weight:700;color:var(--danger);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tops .cst{position:relative;font:inherit;font-size:var(--fs-s);padding:5px 10px;border-radius:14px;border:1px solid var(--line);background:var(--paper);color:var(--sub);cursor:pointer;white-space:nowrap}
+.tops .cst.ok{color:var(--ok);border-color:#c5d3c9}
+.tops .cst.bad{color:#fff;background:var(--danger);border-color:var(--danger);font-weight:700}
+.tops .cst.wait{color:#8a6d1f;border-color:#e3cf8f;background:#fff8e6}
+.tops #btnTms{font:inherit;font-size:var(--fs);font-weight:700;border-radius:8px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
+.tops #btnTms.rq{font-size:var(--fs-s);min-height:28px;padding:0 10px;gap:4px} .tops #btnTms.rq .n{font-size:inherit} .tops #btnTms.rq svg{width:15px;height:15px}
+.tops #btnTms:disabled{opacity:.6;cursor:default}
+.tops #btnTms{display:inline-flex;align-items:center;gap:6px;padding:0 14px;position:relative;min-width:46px;min-height:32px;justify-content:center}
+.tops #btnTms svg{width:22px;height:22px;display:block}
+.tops #btnTms .n{font-size:var(--fs);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tops #btnTms svg{width:18px;height:18px}
+.tops #btnTms.busy svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){nav.tabs #btnTms.busy svg{animation:none}}
+@media (prefers-reduced-motion:reduce){.tops #btnTms.busy svg{animation:none}}
 .tmsbar{max-width:1280px;margin:0 auto 12px}
 /* タブのページは横に並べて、ブラウザ自身の横スクロールで動かす（指の動きを JS で追わない。iPhone は JS で追うとコマ落ちする） */
 .pager{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
-  margin:-8px calc(-1*var(--pr)) 0 calc(-1*var(--pl));padding:8px 0 24px;min-height:calc(100vh - var(--pt,0px));min-height:calc(100svh - var(--pt,0px))} /* 中身が短くても下まで広げ、空いた所でもスワイプできる */
+  margin:-8px calc(-1*var(--pr)) 0 calc(-1*var(--pl));padding:8px 0 calc(var(--fb) + 74px);min-height:calc(100vh - var(--pt,0px));min-height:calc(100svh - var(--pt,0px))} /* 中身が短くても下まで広げ、空いた所でもスワイプできる */
 .pager::-webkit-scrollbar{display:none}
 @media (hover:hover) and (pointer:fine){.pager{overflow-x:hidden}} /* マウスのときはタブを押して切り替える */
 .panel{flex:0 0 100%;min-width:0;padding:0 var(--pr) 0 var(--pl);scroll-snap-align:start;scroll-snap-stop:always;contain:layout style}
@@ -428,7 +444,6 @@ body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset
 .fgrid .room.o{background:var(--gray);border-color:var(--gray)}
 .fgrid .room.o .no{color:var(--sub);font-weight:500}
 /* 🗓：上に今日、左に月のカレンダー（OUT数・連泊清掃・メイク）、右にこれからの連泊清掃と1日1行。色は連泊表と同じ（濃い色＝OUT、水色＝連泊清掃） */
-nav.tabs .em{display:block;font-size:max(15px,1em);line-height:1.3;margin-block:-3px;transform:scale(1.2)} nav.tabs .tb[aria-selected=false] .em{filter:grayscale(1);opacity:.7} nav.tabs #t-full::before{inset-inline:-10px}
 #p-full .row{gap:8px;flex-wrap:nowrap} #p-full .row h2{letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums} #p-full .row .btns{flex:none} #p-full .row .primary{min-width:0;min-height:44px;padding:0 clamp(14px,3vw,36px)} #p-full .row .helpb{margin-left:0}
 .k{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs);font-weight:700;color:var(--sub);white-space:nowrap} .k i{flex:none;width:13px;height:13px;border-radius:4px;background:var(--out)} .k.s i{background:var(--sc);box-shadow:inset 0 0 0 1px #7fabcf}
 .cday{display:grid;grid-template-columns:auto minmax(0,1fr) 90px 292px;gap:10px 18px;align-items:start}
@@ -599,6 +614,7 @@ table.om .sh{display:none}
 /* 取り消せる知らせ（6秒） */
 .hktoast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:20;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100% - 24px);padding:6px 8px 6px 18px;border-radius:12px;background:var(--ink);color:#fff;font-size:var(--fs);box-shadow:0 4px 18px rgba(0,0,0,.22)}
 .hktoast button{font:inherit;font-weight:700;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:none;color:#f0c9a8;cursor:pointer;white-space:nowrap}
+@media (max-width:760px){.hktoast{bottom:calc(var(--fb) + 72px)}} /* 右下のSPIアイコンにかからない高さ */
 @media print{.hktoast{display:none!important}}
 /* ---------- 店舗スタッフ ---------- */
 .tsw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start;max-width:900px} @media (min-width:700px){.tsw{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -657,16 +673,11 @@ table.om .sh{display:none}
 /* ---------- スマホ（幅600px以下） ---------- */
 @media (max-width:600px){
   body{--pl:max(12px,env(safe-area-inset-left,0px));--pr:max(12px,env(safe-area-inset-right,0px))}
-  /* タブ：1行に並べる。Log だけ短い（長い名前は2行に） */
   body{padding-top:8px}
-  nav.tabs{justify-content:space-between;gap:0 4px;margin-bottom:8px}
-  nav.tabs .logo{width:28px;height:28px}
-  nav.tabs .tb{font-size:clamp(7.4px,2.7vw,13.5px)}
-  html.lite nav.tabs{justify-content:flex-start;gap:0 clamp(14px,5vw,22px)}
-  html.lite nav.tabs .tb{font-size:var(--fs)}
-  nav.tabs .tmsw{flex:1 0 100%;margin-left:0;justify-content:flex-end;gap:4px 12px}
-  nav.tabs .cst{padding:0;border:0;background:none;border-radius:4px} nav.tabs .cst:is(.bad,.wait){padding:2px 8px}
-  nav.tabs .tmsat,nav.tabs #btnDemo{min-height:24px;padding:0}
+  .tops{margin-bottom:8px}
+  .tops .tmsw{flex:1;margin-left:0;justify-content:flex-end;gap:4px 12px}
+  .tops .cst{padding:0;border:0;background:none;border-radius:4px} .tops .cst:is(.bad,.wait){padding:2px 8px}
+  .tops .tmsat,.tops #btnDemo{min-height:24px;padding:0}
   header.top{gap:8px}
   header.top .date{flex:1 1 0;min-width:112px}
   header.top .date span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* 場所がないので読み上げだけに残す */
@@ -702,7 +713,7 @@ table.om .sh{display:none}
   .stf .sum .cps{display:inline}
   .stf:not(.open) .del{display:none}
   .pnl .box{padding:14px 12px}
-  nav.tabs:not([hidden]) .tmsw{padding:0}
+  .tops:not([hidden]) .tmsw{padding:0}
   .pnl .row label .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .pnl .row label{flex:1 1 0;min-width:0} .pnl .row input[type=date]{min-width:0;max-width:100%}
   .pnl .btns{align-self:flex-end}
@@ -859,7 +870,7 @@ table.om .sh{display:none}
   table.pbd th{font-weight:600}
   table.pbd td:first-child,table.pbd th:first-child{text-align:left}
   /* 印刷するもの：main/staff=メイク表、order=発注書、out=1か月のOUT数 */
-  nav.tabs,.tmsbar,.pager,.panel,.ver{display:none!important}
+  .tops,.fab,.tabm,.tmsbar,.pager,.panel,.ver{display:none!important}
   .print[data-demo]::before{content:"見本";display:block;font-size:13pt;font-weight:700;border:1pt solid #000;width:max-content;padding:0 3mm;margin-bottom:2mm}
   body:not([data-pm="staff"]) #print[data-demo]{position:relative}
   body:not([data-pm="staff"]) #print[data-demo]::before{position:absolute;top:134mm;left:85mm;margin:0} /* 上下の表のあいだに出して、1ページに収める */
@@ -899,17 +910,9 @@ table.om .sh{display:none}
 </style>
 </head>
 <body>
-<nav class="tabs" role="tablist">
-  <button type="button" class="logo" aria-label="SPI"><img src="icons/icon.svg" alt="" width="30" height="30"></button>
-  <button class="tb" type="button" role="tab" id="t-make" aria-controls="p-make" data-tab="make">連泊表</button>
-  <button class="tb" type="button" role="tab" id="t-linen" aria-controls="p-linen" data-tab="linen" hidden>リネン発注</button>
-  <button class="tb" type="button" role="tab" id="t-full" aria-controls="p-full" data-tab="full" aria-label="カレンダー"><span class="em">🗓️</span></button>
-  <button class="tb" type="button" role="tab" id="t-hk" aria-controls="p-hk" data-tab="hk">引継</button>
-  <button class="tb" type="button" role="tab" id="t-ck" aria-controls="p-ck" data-tab="ck" lang="en">Check List</button>
-  <button class="tb" type="button" role="tab" id="t-stf" aria-controls="p-stf" data-tab="stf">店舗スタッフ</button>
-  <button class="tb" type="button" role="tab" id="t-log" aria-controls="p-log" data-tab="log" lang="en">Log</button>
+<div class="tops">
   <div class="tmsw"><button id="cloudSt" class="cst" type="button" aria-haspopup="dialog"></button><button type="button" id="btnDemo" hidden>見本データ</button><button type="button" class="tmsat" id="tmsAt" disabled></button><span class="tmsng" id="tmsNg" role="status"></span><button id="btnTms" type="button"></button></div>
-</nav>
+</div>
 <!-- ボタンの記号（v1.43）。HTML は <use href="#i-…">、JS は ic() -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></symbol><symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z M14 6.5l3.5 3.5"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.1 5.3L10.4 2.5L13.6 2.5L13.9 5.3L15.5 5.9L17.5 4.2L19.8 6.5L18.1 8.5L18.7 10.1L21.5 10.4L21.5 13.6L18.7 13.9L18.1 15.5L19.8 17.5L17.5 19.8L15.5 18.1L13.9 18.7L13.6 21.5L10.4 21.5L10.1 18.7L8.5 18.1L6.5 19.8L4.2 17.5L5.9 15.5L5.3 13.9L2.5 13.6L2.5 10.4L5.3 10.1L5.9 8.5L4.2 6.5L6.5 4.2L8.5 5.9z M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></symbol></svg>
 <dialog class="sht" id="pdfDlg" aria-labelledby="pdfH"><div class="fbox pwa">
@@ -1017,6 +1020,16 @@ table.om .sh{display:none}
   <p class="err" id="phErr" role="alert" hidden></p><button type="button" class="act" id="phDone">公開したので写真を送る</button>
 </div></dialog>
 <div class="hktoast" id="hkToast" hidden><span role="status" id="hkToastT"></span><button type="button" id="hkToastB">元に戻す</button></div>
+<button type="button" class="fab" id="fab" aria-label="メニュー" aria-haspopup="dialog" aria-controls="tabM"><img src="icons/icon.svg" alt="" width="56" height="56" draggable="false"><svg viewBox="0 0 70 70" aria-hidden="true"><rect x="3" y="3" width="64" height="64" rx="19"/><rect class="p" x="3" y="3" width="64" height="64" rx="19" pathLength="1"/></svg></button>
+<dialog class="tabm" id="tabM" tabindex="-1" aria-label="メニュー">
+  <button class="tb" type="button" id="t-make" data-tab="make">連泊表</button>
+  <button class="tb" type="button" id="t-linen" data-tab="linen">リネン発注</button>
+  <button class="tb" type="button" id="t-full" data-tab="full" aria-label="カレンダー"><span class="em">🗓️</span></button>
+  <button class="tb" type="button" id="t-hk" data-tab="hk">引継</button>
+  <button class="tb" type="button" id="t-ck" data-tab="ck" lang="en">Check List</button>
+  <button class="tb" type="button" id="t-stf" data-tab="stf">店舗スタッフ</button>
+  <button class="tb" type="button" id="t-log" data-tab="log" lang="en">Log</button>
+</dialog>
 <div class="tmsbar"><div class="demobar" id="demoBar" hidden>見本データ<button type="button" class="ib" id="demoEnd" aria-label="見本データを終わる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="tmsr" id="tmsr" hidden></div></div>
 
 <div class="pager" id="pager">
@@ -1703,31 +1716,46 @@ function dayView(d){const st=staysOn(d);
 // 2026-11-24 リネン発注は一時的に隠す（直すまで同僚がさわらないように）。
 // v3.25：リネン発注は全員に表示（v3.12.1〜v3.24 は隠していた。v3.19〜は ?linen を付けたタブだけ）。また隠すときは true にする
 const HIDE_LINEN=false;
-document.getElementById("t-linen").hidden=HIDE_LINEN;
-// v3.30：連泊表だけにする（LITE。v1.16 から連泊清掃記録（v1.33 で OUT数と合わせて🗓）も出す）。ほかのタブ・拡張機能（TMS）のデータ更新を止める（同期は動く）。コードは残してあるので、左上のSPIアイコンを5回続けて押すと、全部出る（もう一度5回か、ページの更新で隠れる）
+// v3.30：連泊表だけにする（LITE。v1.16 から連泊清掃記録（v1.33 で OUT数と合わせて🗓）も出す）。ほかのタブ・拡張機能（TMS）のデータ更新を止める（同期は動く）。コードは残してあるので、右下のSPIアイコンを10秒長押しすると、全部出る（もう一度10秒か、ページの更新で隠れる。v1.50 までは左上を5回）
 const LITE=!FULLNOW;
-let logoN=0,logoT=0;
-document.querySelectorAll(".logo").forEach(b=>b.addEventListener("click",()=>{
-  const t=Date.now();logoN=t-logoT<1500?logoN+1:1;logoT=t; // 1.5秒あいたら数え直し
-  if(logoN<5)return;logoN=0;
-  if(LITE)try{sessionStorage.setItem(FULLKEY,"1");}catch(e){return;}
-  history.scrollRestoration="manual"; // 読み込み直したら一番上から。出てきたタブが見えるように
-  location.reload();})); // 入力はそのつど保存しているので、読み込み直しても消えない
 // ふだん見えるのは連泊表・🗓・引継・Check List（印をつけるだけ）。ほかのタブ・同期の表示・データ更新のボタンは隠す
 document.documentElement.classList.toggle("lite",LITE);
-if(LITE){document.querySelector("nav.tabs .tmsw").hidden=true;for(const k of ["linen","stf"])document.getElementById("t-"+k).hidden=true;}
 const TABS=LITE?["make","full","hk","ck"]:["make",...(HIDE_LINEN?[]:["linen"]),"full","hk","ck","stf","log"];
-document.getElementById("t-log").hidden=!TABS.includes("log");
-const paneOf=k=>document.getElementById("p-"+k),tabOf=k=>document.getElementById("t-"+k);
+document.querySelectorAll("#tabM .tb").forEach(b=>{b.hidden=!TABS.includes(b.dataset.tab);});
+const paneOf=k=>document.getElementById("p-"+k);
 const bodyOf=k=>paneOf(k).firstElementChild; // 動かすのは中身だけ。ページ自体を動かすと、吸いつく位置（scroll-snap）までずれる
 const pager=document.getElementById("pager"),pageW=()=>pager.clientWidth;
-const midOf=k=>{const r=tabOf(k).getBoundingClientRect();return r.left+r.width/2;};
 const paneTop=()=>Math.max(0,pager.getBoundingClientRect().top+scrollY);
-const lineX=k=>{const t=getComputedStyle(tabOf(k),"::after").transform;return !t||t==="none"?0:new DOMMatrixReadOnly(t).m41;};
+// ---- 前に見ていたタブ（v1.51、陳さんの希望）。端末ごとに1つ、サーバーの d/ui/<端末の番号> = JSON{t:タブ, n:端末の名前, a:時刻} に残す
+//   すぐ開けるように同じものを localStorage にも置く。端末に何も残っていなければ（Safari の保存が消えた・ホーム画面のアイコンでつなぎ直した）、同じ名前の端末のいちばん新しいものを使う
+//   FB_SECS には入れない（そろえる対象でも Log の対象でもない）
+const TABK="makehyo-nijojo-tab-v1",TAB0=(()=>{try{const x=JSON.parse(localStorage.getItem(TABK));return x&&x.id?x:null;}catch(e){return null;}})();
+const tabMe={id:TAB0?TAB0.id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),t:TAB0?TAB0.t:""};
+let tabMoved=false,tabSent="",tabT=0,tabBoot=true; // tabMoved＝開いてから自分でタブを替えた
+function tabKeep(){
+  if(DEMO||tabMe.t===X2.tab)return;
+  if(!tabBoot)tabMoved=true;
+  tabMe.t=X2.tab;
+  if(tabBoot&&!TAB0)return; // 初めての端末で、はじめのタブを出しただけ
+  try{localStorage.setItem(TABK,JSON.stringify(tabMe));}catch(e){}
+  clearTimeout(tabT);tabT=setTimeout(tabPush,800);}
+async function tabPush(){
+  clearTimeout(tabT);if(!FB||DEMO||!tabMe.t||tabSent===tabMe.t)return;
+  const t=tabMe.t,was=tabSent;tabSent=t;
+  try{const r=await fetch(fbUrl("d/ui/"+tabMe.id)+"?print=silent",{method:"PUT",body:JSON.stringify(JSON.stringify({t,n:devName(),a:Date.now()})),keepalive:true});if(!r.ok)throw 0;}
+  catch(e){if(tabSent===t)tabSent=was;}} // 送れなければ、次につながったときにもう一度
+function tabSync(){ // つながって、サーバーの中身が届いたとき
+  const get=v=>{try{const x=JSON.parse(v);return x&&x.t?x:null;}catch(e){return null;}},me=get(fbSrv.get("ui/"+tabMe.id));tabSent=me?me.t:"";
+  if(!TAB0&&!tabMoved&&!document.querySelector("dialog[open]")){
+    const n=devName(),l=[...fbSrv].filter(([p])=>p.startsWith("ui/")).map(([,v])=>get(v)).filter(x=>x&&x.n===n&&TABS.includes(x.t)).sort((a,b)=>b.a-a.a);
+    if(l[0]&&l[0].t!==X2.tab)showTab(l[0].t);}
+  tabMoved=true;
+  try{localStorage.setItem(TABK,JSON.stringify(tabMe));}catch(e){}
+  tabPush();}
 let shown=null,sw=null; // shown＝落ち着いて表示しているタブ。sw＝指で横に動いている間だけ
-function markTab(k){ // 見出しの選択と、押せるページ
+function markTab(k){ // 一覧の「いまのタブ」と、押せるページ
   X2.tab=k;
-  document.querySelectorAll("nav.tabs .tb").forEach(b=>{const on=b.dataset.tab===k;b.setAttribute("aria-selected",on?"true":"false");b.tabIndex=on?0:-1;b.style.removeProperty("--ux");});
+  document.querySelectorAll("#tabM .tb").forEach(b=>{const on=b.dataset.tab===k;b.toggleAttribute("autofocus",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   for(const t of TABS)bodyOf(t).inert=t!==k;} // .panel に付けると、何度も切り替えたとき Chrome で中身が押せないまま残ることがある（v1.49）
 function layPanes(){ // X2.tab のページに合わせて並べる
   shown=X2.tab;
@@ -1737,25 +1765,23 @@ function layPanes(){ // X2.tab のページに合わせて並べる
   warmSoon();}
 function toHead(y0){ // 下まで見ていたときは、次のタブの頭から
   const t=paneTop();if(y0<=t)return;
-  scrollTo(0,t);
-  if(!calm())document.querySelector("nav.tabs").animate([{opacity:0},{opacity:1}],{duration:200});}
-function commitTab(){saveX();if(typeof fov!=="undefined"){closeFov();}renderTabs();logTab(X2.tab==="log");}
+  scrollTo(0,t);}
+function commitTab(){saveX();tabKeep();if(typeof fov!=="undefined"){closeFov();}renderTabs();logTab(X2.tab==="log");}
 // タブを押したとき。先に中身を切り替えてから、見た目だけ動かす
 function showTab(k){
   if(k==="out")k="full"; // v1.32 まで別だった OUT数 のタブ（印が残っていたとき）
   if(!TABS.includes(k))k="make";
   const prev=X2.tab,same=prev===k||!TABS.includes(prev),mv=!same&&!calm(),old=mv?bodyOf(prev):null,neu=bodyOf(k);
-  const a=mv?old.getBoundingClientRect():null,l=mv?midOf(prev)+lineX(prev):0,y0=scrollY;
+  const a=mv?old.getBoundingClientRect():null,y0=scrollY;
   for(const x of paneAn)x.cancel();paneAn=[];clearTimeout(swT);sw=null;
   markTab(k);commitTab();layPanes();
   if(same||!LIVE)return;
   toHead(y0);
   if(!mv)return;
-  const b=old.getBoundingClientRect(),n=neu.getBoundingClientRect(),W=pageW(),dir=TABS.indexOf(k)>TABS.indexOf(prev)?1:-1,wide=W>900,u=l-midOf(k);
-  if(wide){paneAn=[neu.animate([{transform:`translateX(${dir*40}px)`,opacity:0},{transform:"none",opacity:1}],{duration:T_TAB,easing:EUI})];lineRun(tabOf(k),u,null,T_TAB);return;}
+  const b=old.getBoundingClientRect(),n=neu.getBoundingClientRect(),W=pageW(),dir=TABS.indexOf(k)>TABS.indexOf(prev)?1:-1,wide=W>900;
+  if(wide){paneAn=[neu.animate([{transform:`translateX(${dir*40}px)`,opacity:0},{transform:"none",opacity:1}],{duration:T_TAB,easing:EUI})];return;}
   const sp=springs(a.left+dir*W-n.left),o={duration:sp.t,easing:"linear"};
   paneAn=[neu.animate(slide(sp,0,0),o),old.animate(slide(sp,n.left-dir*W-b.left,a.top-b.top),o)];
-  lineRun(tabOf(k),u,sp,sp.t);
 }
 // ---- タブの切り替えの動き
 const T_TAB=280;
@@ -1766,21 +1792,19 @@ function springs(d){
   const k=[];let t=0;for(;t<600;t+=1000/60){const x=d*(1+SPRING*t)*Math.exp(-SPRING*t);k.push(x);if(t&&Math.abs(x)<.5)break;}
   k[k.length-1]=0;return {k,t,d};}
 const slide=(sp,x0,y)=>sp.k.map(x=>({transform:`translate(${x0+x}px,${y}px)`}));
-function lineRun(b,u,sp,t){ // タブの下の短い線も同じ動き
-  paneAn.push(b.animate(sp&&sp.d?sp.k.map(x=>({transform:`translateX(${u*x/sp.d}px)`})):[{transform:`translateX(${u}px)`},{transform:"none"}],{duration:t,easing:sp?"linear":EUI,pseudoElement:"::after"}));}
 // となりのタブは、手があいたときに中身を作っておく
 let warmT=0;const drawn={};
 function warmSoon(){clearTimeout(warmT);warmT=setTimeout(()=>{
   if(!LIVE)return;
   if(sw||document.querySelector("dialog[open]")){warmSoon();return;}
   for(const t of TABS)if(t!==X2.tab&&t!=="log"&&Math.abs(TABS.indexOf(t)-TABS.indexOf(X2.tab))===1&&(t==="full"||!drawn[t]))drawTab(t);},250);}
-// ---- スワイプ：動かすのはブラウザ。ここでは見出しの線を合わせ、止まったら切り替えを確定する
+// ---- スワイプ：動かすのはブラウザ。ここでは半分を過ぎたら印を移し、止まったら切り替えを確定する
 let swT=0,touching=false;
 const swSoon=()=>{clearTimeout(swT);swT=setTimeout(swEnd,90);};
 function swEnd(){
   if(!sw||touching)return;
   const f=pager.scrollLeft/pageW();if(Math.abs(f-Math.round(f))>.01){swSoon();return;} // まだ止まっていない
-  sw=null;tabOf(X2.tab).style.removeProperty("--ux");
+  sw=null;
   if(X2.tab===shown){for(const t of TABS)bodyOf(t).style.transform="";return;}
   const y0=scrollY;commitTab();layPanes();toHead(y0);}
 pager.addEventListener("scroll",()=>{
@@ -1788,11 +1812,9 @@ pager.addEventListener("scroll",()=>{
   const W=pageW(),n=TABS.length-1,f=Math.max(0,Math.min(n,pager.scrollLeft/W));
   if(!sw){
     if(Math.abs(f-TABS.indexOf(shown))*W<1)return;
-    sw={c:TABS.map(midOf)};
+    sw=true;
     const y=scrollY-paneTop();if(y>0)for(const t of TABS)if(t!==shown)bodyOf(t).style.transform=`translateY(${y}px)`;} // となりは頭から見せる
-  const k=TABS[Math.round(f)];if(k!==X2.tab){markTab(k);sw.c=TABS.map(midOf);} // 半分を過ぎたら、見出しは先に切り替える
-  const i=Math.min(n,Math.floor(f)),c=sw.c[i]+((sw.c[i+1]??sw.c[i])-sw.c[i])*(f-i);
-  tabOf(k).style.setProperty("--ux",c-sw.c[TABS.indexOf(k)]+"px");
+  const k=TABS[Math.round(f)];if(k!==X2.tab)markTab(k);
   swSoon();},{passive:true});
 for(const e of ["touchstart","touchend","touchcancel"])document.addEventListener(e,ev=>{touching=ev.touches.length>0;if(!touching&&sw)swSoon();},{passive:true});
 new ResizeObserver(()=>{if(!shown)return;const w=pageW();if(pager._w!==w){pager._w=w;clearTimeout(swT);sw=null;markTab(X2.tab);layPanes();}
@@ -2293,13 +2315,31 @@ for(const id of ["outPrFrom","outPrTo"])document.getElementById(id).addEventList
   if(fe.value&&te.value&&te.value<fe.value){if(id==="outPrFrom")te.value=fe.value;else fe.value=te.value;} // 終了日が開始日より前にならないように
   X2.outPr=outPrRange();saveX();});
 
-document.querySelectorAll("nav.tabs .tb").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
-for(const t of TABS){const p=document.getElementById("p-"+t);p.setAttribute("role","tabpanel");p.setAttribute("aria-labelledby","t-"+t);}
-document.querySelector("nav.tabs").addEventListener("keydown",e=>{ // ←→・Home・End でタブを切り替え
-  if(!e.target.classList.contains("tb"))return;
-  const i=TABS.indexOf(X2.tab),n=TABS.length;
-  const j={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1}[e.key];if(j==null)return;
-  e.preventDefault();showTab(TABS[j]);document.getElementById("t-"+TABS[j]).focus();});
+// ---- 右下のSPIアイコン：押すとタブの一覧、10秒の長押しで隠している画面に入る・出る（v1.51、陳さんの希望）
+const fab=document.getElementById("fab"),tabM=document.getElementById("tabM"),FAB_BUZZ=5000,FAB_HOLD=10000; // 線が1周する時間（CSS の .fab.buzz .p）＝FAB_HOLD-FAB_BUZZ
+let fabH=null,fabUp=0;
+const fabIn=e=>{const r=fab.getBoundingClientRect();return e.clientX>r.left-14&&e.clientX<r.right+14&&e.clientY>r.top-14&&e.clientY<r.bottom+14;};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}; // Android だけ。iPhone・iPad の Safari には振動の命令がない
+const BUZZ=Array.from({length:50},(_,i)=>{const on=30+(i>>1)*5;return i%2?200-on:on;}); // 5秒ぶん。だんだん強く感じるように、震える時間を長くしていく
+function fabDown(){fabOff();const h=fabH={on:false,a:setTimeout(()=>{h.on=true;fab.classList.add("buzz");buzz(BUZZ);},FAB_BUZZ),b:setTimeout(fabGo,FAB_HOLD)};}
+function fabOff(){const h=fabH;if(!h)return "";fabH=null;clearTimeout(h.a);clearTimeout(h.b);fab.classList.remove("buzz");if(h.on)buzz(0);return h.on?"hold":"tap";}
+function fabGo(){
+  if(LITE)try{sessionStorage.setItem(FULLKEY,"1");}catch(e){fabOff();return;}
+  fabH=null;fab.classList.add("ok");fab.classList.remove("buzz");buzz(150);
+  history.scrollRestoration="manual"; // 読み込み直したら一番上から
+  setTimeout(()=>location.reload(),200);} // 入力はそのつど保存しているので、読み込み直しても消えない
+fab.addEventListener("pointerdown",e=>{if(e.button||!e.isPrimary)return;try{fab.setPointerCapture(e.pointerId);}catch(x){}fabDown();});
+fab.addEventListener("pointerup",()=>{fabUp=Date.now();if(fabOff()==="tap")openSheet(tabM);}); // 長めに押すと click が来ない端末があるので、離したときに開く
+fab.addEventListener("click",()=>{if(Date.now()-fabUp>800)openSheet(tabM);}); // 読み上げソフトの「押す」
+tabM.addEventListener("pointerdown",e=>{if(!e.button&&e.isPrimary&&e.target===tabM&&fabIn(e))fabDown();}); // 一覧を出したままでも長押しできる
+tabM.addEventListener("pointerup",()=>fabOff());
+for(const el of [fab,tabM]){el.addEventListener("pointermove",e=>{if(fabH&&!fabIn(e))fabOff();});el.addEventListener("pointercancel",()=>fabOff());}
+fab.addEventListener("contextmenu",e=>e.preventDefault());tabM.addEventListener("contextmenu",e=>e.preventDefault());
+fab.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;e.preventDefault();if(!e.repeat)fabDown();});
+fab.addEventListener("keyup",e=>{if(e.key!=="Enter"&&e.key!==" ")return;e.preventDefault();if(fabOff()==="tap")openSheet(tabM);});
+addEventListener("blur",()=>fabOff());document.addEventListener("visibilitychange",()=>{if(document.hidden)fabOff();});
+tabM.addEventListener("click",e=>{const b=e.target.closest(".tb");if(!b)return;closeSheet(tabM);if(b.dataset.tab!==X2.tab)showTab(b.dataset.tab);});
+for(const t of TABS){const p=document.getElementById("p-"+t);p.setAttribute("role","region");p.setAttribute("aria-labelledby","t-"+t);}
 document.getElementById("btnPrintOrder").addEventListener("click",async()=>{
   // 古いデータで発注しないように、印刷の前に必ずデータ更新。読めなかったら印刷しない
   if(tmsBusy)return;
@@ -2337,7 +2377,8 @@ document.getElementById("btnPrintOut").addEventListener("click",()=>{if(!outPrRo
 //   log/…   操作ログ（足すだけ）
 // ・マス1つ・欄1つを別々に送るので、2台で同時に別の部屋を変えても両方残る。同じマスなら後の方
 // ・base＝前回そろえたときのサーバーの中身。base と違うものだけが「この端末で変えたもの」
-// ・見ている日付・開いているタブは端末ごと（送らない）。お客様の名前・TMSのアカウントは初めから持っていない
+//   d/ui/<端末>   その端末で前に見ていたタブ（形は「前に見ていたタブ」。FB_SECS には入れない）
+// ・見ている日付は端末ごと（送らない）。お客様の名前・TMSのアカウントは初めから持っていない
 // =====================================================================
 const KEY3="makehyo-nijojo-sync-v1";
 // {db, code, src:"ext"|"link", base:{道:値}|null（まだ一度もそろえていない）}
@@ -2498,7 +2539,7 @@ function fbOpen(){
   fbClose();if(!FB)return;
   const es=fbEs=new EventSource(fbUrl("d")),live=()=>{fbSeen=Date.now();};
   live();
-  es.addEventListener("put",e=>{live();const x=JSON.parse(e.data);if(x.path==="/")fbReady=true;fbPut(x.path,x.data);fbErr="";fbTry=0;rqShow();if(!/^\/rq(\/|$)/.test(x.path))fbKick(60);});
+  es.addEventListener("put",e=>{live();const x=JSON.parse(e.data);if(x.path==="/")fbReady=true;fbPut(x.path,x.data);fbErr="";fbTry=0;rqShow();if(x.path==="/")tabSync();if(!/^\/(rq|ui)(\/|$)/.test(x.path))fbKick(60);});
   es.addEventListener("patch",e=>{live();const x=JSON.parse(e.data);for(const k in x.data)fbPut(x.path+"/"+k,x.data[k]);rqShow();fbKick(60);});
   es.addEventListener("keep-alive",live);
   es.addEventListener("cancel",()=>{fbFail("bad");}); // 安全ルールが変わって読めなくなった
@@ -2511,7 +2552,7 @@ function fbFail(k){fbClose();fbErr=k;fbShow();clearTimeout(fbRe);fbRe=setTimeout
 function fbClose(){clearTimeout(fbRe);if(fbEs)fbEs.close();fbEs=null;fbReady=fbSync=false;}
 // 見えなくなったら：残りを送って切る。戻ったら：ほかのタブが書いていれば読み直し、なければつなぎ直す
 document.addEventListener("visibilitychange",()=>{if(!FB)return;
-  if(document.hidden){fbStep(true);logBye();fbClose();}
+  if(document.hidden){fbStep(true);tabPush();logBye();fbClose();}
   else if(lsOk()){fbTry=0;fbOpen();}});
 addEventListener("online",()=>{if(FB&&!document.hidden){fbTry=0;fbOpen();}});
 setInterval(()=>{if(FB&&fbEs&&!document.hidden&&Date.now()-fbSeen>75000)fbOpen();},15000); // 30秒ごとの合図が来ない＝切れている
@@ -3768,10 +3809,13 @@ function applyTms(t){
    H(8,"期間を選んで印刷する")+svg(96,"印刷を押し、期間を選んで、もう一度印刷を押す",pill(14,26,90,"印刷",1)+hand(90,54)+ar(118,46,24)+box(156,24,110,44)+tx(211,53,"12/22",20,MB)+tx(283,53,"〜",20,MB)+box(300,24,110,44)+tx(355,53,"1/21",20,MB)+ar(420,46,20)+pill(450,26,80,"印刷",1)+hand(516,54))+
    (LITE?"":H(9,"読み取りの記録を見る")+svg(110,"右上の最終取込を押すと、何時に読んだか、成功か失敗かが出る",tx(110,56,"最終取込 12/22 10:50",18,MB)+`<path d="M22 64h176" stroke="#a9a69f"/>`+hand(176,58)+ar(222,50,34)+box(276,8,230,94)+tx(292,42,"10:50",18,B)+tx(364,42,"成功",18,B+" fill=\"var(--ok)\"")+tx(292,82,"9:50",18,B)+tx(364,82,"失敗",18,B+" fill=\"var(--danger)\"")))+upd(LITE?9:10);
   // タブの切り替え（ふだん見えるタブの使い方に入れる）
-  const swp=n=>H(n,"左右にスワイプしてタブを切り替える")+svg(150,"画面を左右にスワイプすると、連泊表とカレンダーが切り替わる",
-    box(60,8,150,134)+tx(135,34,"連泊表",17,MB)+`<rect x="123" y="42" width="24" height="4" rx="2" ${A}/>`+[0,1,2,3].map(i=>`<rect x="${76+i%2*62}" y="${58+(i>>1)*38}" width="56" height="30" rx="5" fill="${i===1?"var(--sc)":i===2?"var(--out)":"#fff"}" stroke="#a9a69f"/>`).join("")+
+  const swp=n=>H(n,"右下のアイコンを押して、タブを選ぶ")+svg(150,"右下のSPIのアイコンを押すと、タブの一覧が出る。見たいものを押すと、その画面になる",
+    box(60,8,150,134)+`<image href="icons/icon.svg" x="166" y="86" width="36" height="36" style="clip-path:inset(0 round 9px)"/>`+hand(192,102)+ar(236,74,40)+
+    box(310,8,170,134)+["連泊表","🗓️","引継","Check List"].map((t,i)=>tx(334,38+i*29,t,17,i?'font-weight="500"':B)).join("")+`<rect x="321" y="24" width="4" height="18" rx="2" ${A}/>`+hand(430,68))+
+    `<p class="hs">左右のスワイプでも切り替わる</p>`+svg(150,"画面を左右にスワイプすると、連泊表とカレンダーが切り替わる",
+    box(60,8,150,134)+tx(135,34,"連泊表",17,MB)+[0,1,2,3].map(i=>`<rect x="${76+i%2*62}" y="${58+(i>>1)*38}" width="56" height="30" rx="5" fill="${i===1?"var(--sc)":i===2?"var(--out)":"#fff"}" stroke="#a9a69f"/>`).join("")+
     `<path d="M236 60h68m-7-6l7 6-7 6M243 54l-7 6 7 6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+hand(264,88)+
-    box(330,8,150,134)+tx(405,35,"🗓️",22,MB)+`<rect x="393" y="42" width="24" height="4" rx="2" ${A}/>`+Array.from({length:15},(_,i)=>`<rect x="${342+i%5*26}" y="${58+(i/5|0)*26}" width="22" height="22" rx="4" fill="${i===7?"var(--sc)":"#fff"}" stroke="#a9a69f"/>`).join(""));
+    box(330,8,150,134)+tx(405,35,"🗓️",22,MB)+Array.from({length:15},(_,i)=>`<rect x="${342+i%5*26}" y="${58+(i/5|0)*26}" width="22" height="22" rx="4" fill="${i===7?"var(--sc)":"#fff"}" stroke="#a9a69f"/>`).join(""));
   HELP.make+=swp(9);
   if(!LITE)HELP.make+=H(10,"ほかの端末をつなぐ")+svg(104,"つないである端末で同期済みを押し、リンクを共有を押して送る。受けた端末で開くとつながる。QRコードでもよい",pill(8,30,120,"同期済み")+hand(110,58)+ar(144,50,30)+pill(190,30,140,"リンクを共有",1)+hand(312,58)+ar(350,50,30)+box(400,8,126,84)+tx(463,57,"つながる",17,MB))+
     H(11,"つなぐ端末でQRコードを読み取る")+svg(104,"つないである端末でQRコードを出し、つなぐ端末で同期なしを押して、QRコードを読み取るを押す",pill(4,30,150,"QRコードを出す")+ar(168,50,26)+pill(206,30,100,"同期なし")+ar(320,50,26)+pill(358,30,170,"QRコードを読み取る",1)+hand(516,62))+
@@ -3816,15 +3860,14 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.49";
+const APP_VER="1.51";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
-render();showTab(KEEPTAB||(!LITE&&!DEMO&&(X2.tms||hasExt())?"full":"make"));if(!LITE){if(DEMO)demoFill();else importTms();}fbStart();
+render();showTab(KEEPTAB||(TAB0&&TAB0.t)||(!LITE&&!DEMO&&(X2.tms||hasExt())?"full":"make"));tabBoot=false;if(!LITE){if(DEMO)demoFill();else importTms();}fbStart();
 setTimeout(()=>{if(!LITE)autoDaily();},0); // 下の関数ができてから
-// アイコンでタブを出した直後だけ、タブがアイコンの横からすべって出る
-if(FULLNOW==="1"){addEventListener("load",()=>setTimeout(()=>{history.scrollRestoration="auto";},500));
-  if(!LITE&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.querySelectorAll("nav.tabs .tb").forEach(b=>b.animate([{opacity:0,transform:"translateX(-16px)"},{opacity:1,transform:"none"}],{duration:T_IN,easing:EUI}));}
+// 長押しで入った直後だけ、一覧を開いて、出てきたタブを見せる
+if(FULLNOW==="1")addEventListener("load",()=>setTimeout(()=>{history.scrollRestoration="auto";if(!document.querySelector("dialog[open]")){openSheet(tabM);tabM.focus();}},500));
 function demoFill(){
   document.getElementById("demoBar").hidden=false;
   document.querySelectorAll(".print").forEach(e=>e.dataset.demo="1"); // 印刷にも「見本」と出す
@@ -4048,7 +4091,7 @@ window.addEventListener("message",e=>{if(LITE||DEMO||e.source!==window||!e.data)
   if(e.data.type==="MAKEHYO_TMS_NEW")storePull();
   if(e.data.type==="MAKEHYO_TMS_STORE")storeTake(e.data);});
 const bt2=()=>document.getElementById("btnTms");
-function autoDone(jump){renderTabs();if(jump)showTab("full");
+function autoDone(jump){renderTabs();if(jump&&!TAB0)showTab("full");
   const el=document.getElementById("tmsr");
   el.innerHTML=`${IB_X}<b>読み込みました</b><br>新しく入った連泊清掃があれば、カレンダーに入れてください。`;
   el.hidden=false;el.querySelector(".x").addEventListener("click",()=>{el.hidden=true;});}
