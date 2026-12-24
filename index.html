@@ -21,7 +21,8 @@
   --accent-bg:#F3E7DC; --gray:#E8E6E1; --ok:#4F7560; --ring:0 0 0 1px rgba(0,0,0,.06);
   --out:#6b665f; --sc:#cfe3f3; --sc-ink:#1f5c8a; --vac-ink:#75716a; /* 清掃する部屋を濃く、空室は点線だけ */
   --tA:#2f6fb0; --tB:#c4416e; --dbl:#b8741a; --twn:#23845f; --q4:#7a4bb0; --ev:#4b5560;
-  --danger:#A65E4E;
+  --danger:#A05949; /* 会話の地色（--bg）の上でも読める濃さ */
+  --hair:#eceae6; --note:#fff8e6; --note-l:#e3cf8f; /* 細い区切り線、黄色い知らせの地と枠 */
   --font:"Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP","Meiryo",system-ui,sans-serif;
   color-scheme:light;
   /* 動き：押した反応は .15s、出るときは .36s、消えるときは .22s。曲線は --e-ui。画面ごと大きく動くもの（小窓 .sht・タブ）はばね（--e-sp）：いきなり飛ばず、動き出しと止まりがなめらか */
@@ -116,13 +117,13 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .floor h2{margin:0;padding-top:6px;font-size:var(--fs);font-weight:800;line-height:1.3;display:flex;flex-direction:column}
 .floor h2 small{font-size:var(--fs-s);font-weight:500;color:var(--sub);white-space:nowrap}
 .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:54px;gap:6px}
-.tmsr{border:1px solid #c9b27a;background:#fff8e6;border-radius:8px;padding:8px 10px;font-size:var(--fs);line-height:1.5}
+.tmsr{border:1px solid var(--note-l);background:var(--note);border-radius:8px;padding:8px 10px;font-size:var(--fs);line-height:1.5}
 .tmsr .cp{display:block;font:inherit;font-weight:700;min-height:44px;margin-top:14px;padding:0 16px;border-radius:8px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
 .tmsr b{font-size:var(--fs)} .tmsr a{color:var(--accent);font-size:var(--fs);font-weight:700;display:inline-block;padding:8px 4px} .tmsr .x{float:right;margin:-8px -10px -6px 6px;border:0;background:none;color:var(--ink);cursor:pointer}
 /* TMSで変わった部屋：黄色はここだけで使う（部屋の札・お知らせ・スタッフの表） */
 .chg{display:inline-block;min-width:20px;height:20px;padding:0 4px;border-radius:6px;background:#ffd84a;color:#262626;font-size:var(--fs-s);font-weight:800;line-height:20px;text-align:center;font-style:normal}
 .floors .room{position:relative;overflow:visible} .floors .room .chg{position:absolute;top:-12px;left:-9px;box-shadow:0 0 0 2px #fff}
-.chbar{border:1px solid #c9b27a;background:#fff8e6;border-radius:8px;padding:12px 14px;font-size:var(--fs);line-height:1.5}
+.chbar{border:1px solid var(--note-l);background:var(--note);border-radius:8px;padding:12px 14px;font-size:var(--fs);line-height:1.5}
 .chbar h3{margin:0 0 6px;font-size:var(--fs)}
 .chbar p{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;align-items:start;margin:0} .chbar p .chg{margin-top:2px}
 .chbar p b{font-variant-numeric:tabular-nums}
@@ -167,7 +168,7 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .mc.nc{border-style:dashed;color:#a9a69f;background:transparent;pointer-events:none}
 .mc.oth{background:var(--gray);color:var(--sub);border-color:var(--gray);pointer-events:none}
 .mc.oth.au{pointer-events:auto;cursor:pointer}
-.mc.free{border-color:#7d8582;font-weight:700}
+.mc.free{border-color:var(--vac-ink);font-weight:700}
 .mc.me{color:#fff;font-weight:700;border-color:transparent}
 .stf .sum{font-size:var(--fs);color:var(--sub);line-height:1.4}
 .stf .ed{padding-bottom:10px}
@@ -196,7 +197,7 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .big span{font-size:var(--fs);color:var(--sub)} .big b{font-size:var(--fs-t);font-variant-numeric:tabular-nums;text-align:right}
 .box h3{margin:0 0 8px;font-size:var(--fs);color:var(--ink);font-weight:700}
 table.bd{width:100%;border-collapse:collapse;font-size:var(--fs-s);font-variant-numeric:tabular-nums}
-table.bd th,table.bd td{padding:3px 2px;border-bottom:1px solid #eceeed;text-align:right}
+table.bd th,table.bd td{padding:3px 2px;border-bottom:1px solid var(--hair);text-align:right}
 table.bd th:first-child,table.bd td:first-child{text-align:left}
 table.bd thead th{color:var(--sub);font-weight:600;font-size:var(--fs-s)}
 .btns{margin-left:auto;display:flex;gap:6px}
@@ -206,15 +207,15 @@ table.bd thead th{color:var(--sub);font-weight:600;font-size:var(--fs-s)}
 .linen{min-width:0}
 .linen .scroll{overflow-x:auto}
 table.ln{width:100%;border-collapse:collapse;font-size:var(--fs);font-variant-numeric:tabular-nums;min-width:560px}
-table.ln th,table.ln td{padding:6px 6px;border-bottom:1px solid #eceeed;text-align:right;white-space:nowrap}
+table.ln th,table.ln td{padding:6px 6px;border-bottom:1px solid var(--hair);text-align:right;white-space:nowrap}
 table.ln th:first-child,table.ln td:first-child{text-align:left}
 table.ln thead th{color:var(--sub);font-weight:600;font-size:var(--fs)}
 table.ln tr.sum td{font-weight:800;border-top:2px solid var(--line)}
-table.ln td.z{color:#c3c8c5}
+table.ln td.z{color:var(--vac-ink)}
 .hint{font-size:var(--fs-s);color:var(--sub);line-height:1.6;margin:0}
 /* 過去の日付の連泊表（見るだけ） */
-.pastbar{flex-basis:100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accent-bg);color:var(--ink);border-radius:10px;padding:8px 12px;font-size:var(--fs);line-height:1.5}
-.syncbar{flex-basis:100%;display:flex;align-items:center;gap:10px;background:#fff8e6;border:1px solid #e3cf8f;border-radius:10px;padding:6px 6px 6px 12px;font-size:var(--fs)}
+.pastbar{flex-basis:100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accent-bg);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:var(--fs);line-height:1.5}
+.syncbar{display:flex;align-items:center;gap:10px;background:var(--note);border:1px solid var(--note-l);border-radius:8px;padding:6px 6px 6px 12px;font-size:var(--fs)}
 .syncbar button{margin-left:auto;font:inherit;font-weight:700;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
 .fbox .syncnow{font-size:var(--fs-t);font-weight:700;margin:6px 0 16px;font-variant-numeric:tabular-nums}
 #syncForm #syncPaste{margin-bottom:20px} #syncCamErr{margin:12px 0 4px!important}
@@ -264,7 +265,7 @@ nav.tabs button.tmsat:not(:disabled),nav.tabs #btnDemo{cursor:pointer;text-decor
 .lgf .ib{min-height:0;margin:0 -4px;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:none;color:var(--sub);cursor:pointer}
 .lgn{margin-left:auto;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
 .hist,.lgc{list-style:none;margin:0;padding:0;font-size:var(--fs-l);line-height:1.45;font-variant-numeric:tabular-nums}
-.hist li,.lgh{border-top:1px solid #eceae6}
+.hist li,.lgh{border-top:1px solid var(--hair)}
 .hist .hr{display:grid;grid-template:"tm ct dt dv" "tx tx tx tx"/auto auto 1fr auto;gap:1px 10px;align-items:baseline;width:100%;min-height:44px;align-content:center;padding:6px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .hr .tm{grid-area:tm} .hr .ct{grid-area:ct} .hr .dt{grid-area:dt} .hr .dv{grid-area:dv} .hr .tx{grid-area:tx}
 .hist .hr>:not(.tx){color:var(--sub);white-space:nowrap} .hist .dv{overflow:hidden;text-overflow:ellipsis;max-width:11em}
@@ -284,9 +285,9 @@ nav.tabs button.tmsat:not(:disabled),nav.tabs #btnDemo{cursor:pointer;text-decor
 .hist dt{color:var(--sub)} .hist dd{margin:0;overflow-wrap:anywhere} .hist dd .lgc li{border:0;padding:0}
 .hist .go{display:flex;gap:8px;margin-top:8px}
 .fbox.pwa .hist .go .act.act{flex:1;max-width:16em;margin:0;min-height:40px;padding:8px 6px;font-size:var(--fs-l)}
-.lgc li{padding:5px 0;border-top:1px solid #eceae6}
+.lgc li{padding:5px 0;border-top:1px solid var(--hair)}
 #histBody .dh{margin:14px 0 4px}
-#histBody .warn{background:#fff8e6;border:1px solid #e3cf8f;border-radius:8px;padding:10px 12px}
+#histBody .warn{background:var(--note);border:1px solid var(--note-l);border-radius:8px;padding:10px 12px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--gray);border-radius:10px;padding:4px;margin:10px 0 14px}
 .seg button{font:inherit;font-size:var(--fs);min-height:44px;border:0;border-radius:7px;background:none;color:var(--ink);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--paper);font-weight:700;box-shadow:0 0 0 1px var(--line)}
@@ -294,7 +295,7 @@ nav.tabs button.tmsat:not(:disabled),nav.tabs #btnDemo{cursor:pointer;text-decor
 .pin{width:100%;margin-bottom:12px;letter-spacing:.3em;-webkit-text-security:disc}
 /* 読み取りの記録 */
 .logs{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}
-.logs li{display:grid;grid-template-columns:4.2em 3.4em 1fr auto;gap:10px;align-items:center;min-height:44px;border-top:1px solid #eceae6;font-size:var(--fs)}
+.logs li{display:grid;grid-template-columns:4.2em 3.4em 1fr auto;gap:10px;align-items:center;min-height:44px;border-top:1px solid var(--hair);font-size:var(--fs)}
 .logs li.dh{display:block;border:0;padding-top:14px;min-height:0;font-weight:800}
 .logs .ok{color:var(--ok);font-weight:700} .logs .ng{color:var(--danger);font-weight:700} .logs .k{color:var(--sub);font-size:var(--fs)}
 .logn{font-size:var(--fs);margin:0 0 4px} .logn b{font-size:var(--fs-n);font-weight:800;margin-right:3px;font-variant-numeric:tabular-nums} .logn span{margin-left:16px}
@@ -302,7 +303,7 @@ nav.tabs .tmsng{font-size:var(--fs-s);font-weight:700;color:var(--danger);font-v
 nav.tabs .cst{position:relative;font:inherit;font-size:var(--fs-s);padding:5px 10px;border-radius:14px;border:1px solid var(--line);background:var(--paper);color:var(--sub);cursor:pointer;white-space:nowrap}
 nav.tabs .cst.ok{color:var(--ok);border-color:#c5d3c9}
 nav.tabs .cst.bad{color:#fff;background:var(--danger);border-color:var(--danger);font-weight:700}
-nav.tabs .cst.wait{color:#8a6d1f;border-color:#e3cf8f;background:#fff8e6}
+nav.tabs .cst.wait{color:#8a6d1f;border-color:var(--note-l);background:var(--note)}
 nav.tabs #btnTms{font:inherit;font-size:var(--fs);font-weight:700;border-radius:8px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
 nav.tabs #btnTms.rq{font-size:var(--fs-s);min-height:28px;padding:0 10px;gap:4px} nav.tabs #btnTms.rq .n{font-size:inherit} nav.tabs #btnTms.rq svg{width:15px;height:15px}
 nav.tabs #btnTms:disabled{opacity:.6;cursor:default}
@@ -313,7 +314,7 @@ nav.tabs #btnTms svg{width:18px;height:18px}
 nav.tabs #btnTms.busy svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){nav.tabs #btnTms.busy svg{animation:none}}
-.tmsbar{max-width:1280px;margin:0 auto 12px}
+.tmsbar{max-width:1280px;margin:0 auto 12px} .tmsbar>:not([hidden])~:not([hidden]){margin-top:8px}
 /* タブのページは横に並べて、ブラウザ自身の横スクロールで動かす（指の動きを JS で追わない。iPhone は JS で追うとコマ落ちする） */
 .pager{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
   margin:-8px calc(-1*var(--pr)) 0 calc(-1*var(--pl));padding:8px 0 24px;min-height:calc(100vh - var(--pt,0px));min-height:calc(100svh - var(--pt,0px))} /* 中身が短くても下まで広げ、空いた所でもスワイプできる */
@@ -346,7 +347,7 @@ nav.tabs #btnTms.busy svg{animation:spin 1s linear infinite}
 #lnHist table.hist td.ord{font-size:var(--fs);font-weight:800}
 #lnHist .act{margin-top:12px;width:100%;border:1px solid var(--accent);color:var(--accent);background:var(--paper);font-weight:700}
 table.lt{width:100%;border-collapse:collapse;font-size:var(--fs);font-variant-numeric:tabular-nums}
-table.lt th,table.lt td{padding:5px 6px;border-bottom:1px solid #eceeed;text-align:right;white-space:nowrap}
+table.lt th,table.lt td{padding:5px 6px;border-bottom:1px solid var(--hair);text-align:right;white-space:nowrap}
 table.lt th:first-child,table.lt td:first-child{text-align:left}
 table.lt thead th{color:var(--sub);font-weight:600;font-size:var(--fs-s)}
 table.lt tr.sum td{font-weight:800;border-top:2px solid var(--line)}
@@ -360,7 +361,7 @@ table.lt td.ord.o0{color:var(--sub);font-weight:500} /* 発注数0は薄く：�
 .lnh,.lnr{display:grid;grid-template-columns:minmax(0,1fr) var(--cs) var(--co);column-gap:20px;align-items:center}
 .lnh{font-size:var(--fs-s);font-weight:600;color:var(--sub);padding-bottom:6px} .lnh>span:nth-child(2){text-align:center} .lnh>span:last-child{text-align:right;padding-right:22px}
 .lnm,.lnh .a{display:grid;grid-template-columns:minmax(0,1fr) var(--cn) var(--cn);align-items:center;text-align:right}
-#lnTable li{border-top:1px solid #eceae6}
+#lnTable li{border-top:1px solid var(--hair)}
 .lnr{min-height:56px;cursor:pointer} .fx .lnr{cursor:default}
 .lnm{font:inherit;color:inherit;border:0;background:none;padding:0;min-height:56px;cursor:pointer;border-radius:8px} .fx .lnm{cursor:default}
 .lnm b{text-align:left;overflow-wrap:anywhere} .lnm small{display:none;font-size:var(--fs-s);margin-right:3px}
@@ -387,7 +388,7 @@ li.on .lno::after{transform:translateY(4px) rotate(225deg)} .fx .lno::after{disp
 .lnw .rs{font:inherit;width:44px;height:44px;border:1px solid var(--line);background:var(--paper);border-radius:8px;cursor:pointer;color:var(--ink)}
 table.lt small.sub{display:block;font-size:var(--fs-s);color:var(--sub);font-weight:400}
 table.lt thead th{line-height:1.25}
-table.lt td.z{color:#c3c8c5}
+table.lt td.z{color:var(--vac-ink)}
 /* 在庫の − ＋（1単位ずつ） */
 .stp{display:inline-flex;align-items:stretch}
 .stp input{border-radius:0!important;margin:0 -1px;position:relative}
@@ -424,7 +425,7 @@ table.lt td.z{color:#c3c8c5}
 #lcI li{display:flex;align-items:center;gap:4px;padding:3px 0} #lcI .nm{flex:1 1 0;padding:4px 8px} #lcI .u{width:3em;padding:4px 8px;text-align:right} #lcI span{font-size:var(--fs);color:var(--sub);white-space:nowrap}
 .lcb{flex:none;width:32px;height:44px;padding:0;border:0;background:none;color:var(--sub);font:inherit;font-size:var(--fs-t);cursor:pointer} .lcb:disabled{opacity:.25;cursor:default}
 .lcm{margin-top:22px;font-size:var(--fs)}
-#lcK li{padding:12px 0;border-top:1px solid #eceae6}
+#lcK li{padding:12px 0;border-top:1px solid var(--hair)}
 .lck{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .lck b{font-size:var(--fs)} .lck select{margin-left:auto;padding:4px 6px}
 .lcg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px} .lcg .lci{font-size:var(--fs-s)} .lcg input{text-align:right}
 .lco{margin:8px 0 0!important;font-variant-numeric:tabular-nums;color:var(--sub)} .lco b{color:var(--ink);font-size:var(--fs)} .lco.ch b{color:var(--accent)} .lco s{text-decoration-color:var(--sub)}
@@ -449,7 +450,7 @@ body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset
 /* これからの連泊清掃：日付順 */
 .calw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:12px;align-items:start} .cside{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 @media (max-width:900px){.calw{grid-template-columns:minmax(0,1fr)}}
-.upl button{appearance:none;font:inherit;text-align:left;width:100%;min-height:48px;border:0;border-top:1px solid #eceae6;background:none;color:var(--ink);padding:8px 0;cursor:pointer;display:grid;grid-template-columns:6.9em minmax(0,1fr) auto;gap:8px;align-items:baseline;font-variant-numeric:tabular-nums}
+.upl button{appearance:none;font:inherit;text-align:left;width:100%;min-height:48px;border:0;border-top:1px solid var(--hair);background:none;color:var(--ink);padding:8px 0;cursor:pointer;display:grid;grid-template-columns:6.9em minmax(0,1fr) auto;gap:8px;align-items:baseline;font-variant-numeric:tabular-nums}
 .upl button:first-child{border-top:0} .upl b{font-size:var(--fs);white-space:nowrap} .upl .rs{display:flex;flex-wrap:wrap;gap:2px 9px;font-weight:700;color:var(--sc-ink)} .upl .c{color:var(--sub);font-size:var(--fs)}
 .upl p{margin:0;color:var(--sub);font-size:var(--fs)}
 /* 部屋表は小窓（.sht）：後ろの日历は押せない・Escで閉じる */
@@ -459,8 +460,10 @@ body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset
 .fbox.pwa p{margin:0 0 14px;font-size:var(--fs);line-height:1.7}
 .fbox.pwa .act{width:100%;font:inherit;font-size:var(--fs);font-weight:700;padding:11px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
 .fbox.pwa .act.sub{margin-top:8px;background:var(--paper);color:var(--ink);border-color:var(--line);font-weight:400}
-.busyDlg{border:0;padding:0;background:transparent;margin:auto;width:min(360px,calc(100% - 32px))}
-.busyDlg::backdrop{background:rgba(20,25,23,.35)}
+.busyDlg{border:0;padding:0;background:transparent;margin:auto;width:min(360px,calc(100% - 32px));opacity:0;transition:opacity var(--t-fb)}
+.busyDlg::backdrop{background:rgba(20,25,23,.35);opacity:0;transition:opacity var(--t-fb)}
+.busyDlg[open]:not([data-closing]),.busyDlg[open]:not([data-closing])::backdrop{opacity:1}
+@starting-style{.busyDlg[open]:not([data-closing]),.busyDlg[open]:not([data-closing])::backdrop{opacity:0}}
 .fbox.busy{padding:22px 20px;text-align:center}
 .fbox.busy h3{margin:12px 0 6px;font-size:var(--fs);color:var(--ink)}
 .fbox.busy p{margin:4px 0;font-size:var(--fs);font-variant-numeric:tabular-nums}
@@ -532,7 +535,7 @@ table.om tr.mon td{border-top:1px solid var(--line)}
 table.om td.tot{width:2em;font-weight:800;font-size:var(--fs)}
 table.om .bc{width:45%;padding-left:4px}
 table.om .bar{display:flex;gap:2px;width:calc(100%*var(--w));height:14px} table.om .bar span{flex:var(--n) 1 0;border-radius:3px;background:var(--out)} table.om .bar .f{background:#7fabcf}
-table.om td.z{color:#8a867e} table.om td.unk{color:var(--danger);font-weight:700} table.om td.miss{color:var(--sub)}
+table.om td.unk{color:var(--danger);font-weight:700} table.om td.miss{color:var(--sub)}
 table.om .sh{display:none}
 /* せまい所（右の列・スマホ）は短い見出しにする */
 .omw{container-type:inline-size}
@@ -575,7 +578,7 @@ table.om .sh{display:none}
 .hkd textarea{display:block;height:auto;min-height:5em;max-height:38dvh;field-sizing:content;resize:vertical} .hkd textarea.s{min-height:3.4em}
 .hkd [aria-invalid=true]{border-color:var(--danger)} .hkd .err{margin:6px 0 0!important}
 .hkd fieldset{border:0;margin:16px 0 0;padding:0;min-width:0}
-.hkd legend{padding:0;font-size:var(--fs);font-weight:700} .hkd .seg{margin:6px 0 10px}
+.hkd legend{padding:0;font-size:var(--fs);font-weight:700} .hkd .seg{margin:6px 0 10px} .hkd .seg.s3{grid-template-columns:repeat(3,1fr)}
 .hkd .seg label{position:relative;display:grid;place-items:center;min-height:44px;border-radius:7px;cursor:pointer;transition:background-color var(--t-fb)}
 .hkd .seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer} .hkd .seg label:has(:checked){background:var(--paper);font-weight:700;box-shadow:0 0 0 1px var(--line)} .hkd .seg label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
 .hkd .qd{display:grid;grid-template-columns:.7fr .8fr 1fr 1fr;gap:6px;margin:6px 0} .hkd .qd .hkb{padding:0 2px;font-weight:500;font-size:var(--fs)} .hkd .qd .hkb[aria-pressed=true]{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:700}
@@ -632,7 +635,8 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .sht.hkq::backdrop{background:rgba(242,242,239,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .hkq>div{padding:24px 20px 20px} .hkq h3{margin:0;font-size:var(--fs-t);line-height:1.45;text-align:center;text-wrap:balance;word-break:auto-phrase}
 .hkq p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:14px 0 20px;padding:10px 14px;border-radius:8px;background:var(--gray);font-size:var(--fs);line-height:1.5;overflow-wrap:anywhere}
-.hkq .bs{display:grid;gap:8px} .hkq .bs button{min-height:50px;font:inherit;font-size:var(--fs);font-weight:700;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer} .hkq .bs .ok{border-color:var(--accent);background:var(--accent);color:#fff}
+.hkq .tx{width:fit-content;margin:12px auto 20px;font-size:var(--fs);line-height:1.7;white-space:pre-line;text-wrap:pretty;word-break:auto-phrase} .hkq .tx:empty{margin:0 0 20px}
+.hkq .bs{display:grid;gap:8px} .hkq .bs button{min-height:50px;font:inherit;font-size:var(--fs);font-weight:700;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer} .hkq .bs .ok{border-color:var(--accent);background:var(--accent);color:#fff}
 .chl .m0{margin-top:10px} .chl .hkps{margin:0} .chl .hkps .ph{width:112px;height:112px;border-radius:14px} .chl .hkps .ph:only-child{width:184px;height:138px}
 .rd fieldset{margin:0}
 /* 書くところ：1つの枠の中に、上＝文、下＝名前・写真・@・送る */
@@ -663,7 +667,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .phb .hkb input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0} .phb .hkb:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px} .phb .hkb:has(:disabled){opacity:.45}
 @media (hover:hover) and (pointer:fine){.phb .cam{display:none}} /* パソコンは「撮る」を出さない（ファイルを選ぶ画面になるだけ） */
 .phb .rm{position:absolute;top:0;right:0;width:34px;height:34px;padding:0;border:0;border-radius:0 0 0 10px;background:rgba(38,38,38,.78);color:#fff;font:inherit;font-size:var(--fs-t);line-height:1;cursor:pointer}
-.phn{display:flex;align-items:center;gap:10px;background:#fff8e6;border:1px solid #e3cf8f;border-radius:8px;padding:6px 6px 6px 14px;font-size:var(--fs);font-weight:700} .phn .hkb{margin-left:auto}
+.phn{display:flex;align-items:center;gap:10px;background:var(--note);border:1px solid var(--note-l);border-radius:8px;padding:6px 6px 6px 14px;font-size:var(--fs);font-weight:700} .phn .hkb{margin-left:auto}
 .phsteps{margin:0;padding-left:1.5em;font-size:var(--fs);line-height:1.6} .phsteps li{padding:6px 0} #phDone{margin-top:14px} .phsteps .hkb{display:inline-flex;align-items:center;text-decoration:none}
 .phv{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:#000;color:#fff;overflow:hidden;opacity:0;transition:opacity var(--t-fb)}
 .phv[open]:not([data-closing]){opacity:1} @starting-style{.phv[open]:not([data-closing]){opacity:0}} .phv::backdrop{background:#000}
@@ -680,7 +684,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 /* ---------- 店舗スタッフ ---------- */
 .tsw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start;max-width:900px} @media (min-width:700px){.tsw{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tsw h3 .c{margin-left:8px;color:var(--sub);font-weight:500;font-variant-numeric:tabular-nums}
-.tsl{list-style:none;margin:0;padding:0} .tsl li{border-bottom:1px solid #eceae6;background:var(--paper)}
+.tsl{list-style:none;margin:0;padding:0} .tsl li{border-bottom:1px solid var(--hair);background:var(--paper)}
 .tsl button{display:flex;align-items:center;width:100%;min-height:48px;padding:6px 2px;border:0;background:none;color:inherit;font:inherit;font-size:var(--fs);font-weight:600;text-align:left;cursor:pointer;overflow-wrap:anywhere}
 .tsl button::after{content:"";flex:none;width:7px;height:7px;margin:0 4px 0 auto;border:solid var(--sub);border-width:2px 2px 0 0;transform:rotate(45deg)}
 .tsa{display:flex;gap:8px;margin-top:12px;background:var(--paper)} .tsa .hkb{flex:none;padding:0 20px}
@@ -693,7 +697,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 @media (min-width:601px){#p-ck,#ckM{--ckr:54px}}
 #p-ck .row{gap:10px;flex-wrap:nowrap} #p-ck .hkme,#p-ck .helpb{font-size:var(--fs)}
 .ckw{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-.cks{--c:var(--accent);min-width:0;display:flex;flex-direction:column;background:var(--paper);border-radius:16px;box-shadow:var(--ring);padding:16px 16px 6px}
+.cks{--c:var(--accent);min-width:0;display:flex;flex-direction:column;background:var(--paper);border-radius:12px;box-shadow:var(--ring);padding:16px 16px 6px}
 .cks[data-s="0"]{--c:#b06a1c} .cks[data-s="2"]{--c:#434a72}
 .ckh{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;margin:0 0 6px;font-size:var(--fs-t);font-weight:800;line-height:1.2}
 .ckh .em{width:36px;height:36px;border-radius:11px;background:var(--c);color:#fff;display:grid;place-items:center} .ckh .em svg{width:22px;height:22px}
@@ -710,7 +714,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .ckr{background:var(--paper)}
 /* 線は文の下から。四角の下には引かない */
 .ckb{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:var(--ckr);padding:8px 0;border:0;background:none;color:var(--ink);font:inherit;font-size:var(--fs);line-height:1.45;text-align:left;cursor:pointer}
-.ckl>.ckr+.ckr .ckb::before{content:"";position:absolute;top:0;left:38px;right:0;height:1px;background:#eceae6} .ckw.ed .ckl>.ckr+.ckr .ckb::before{left:0}
+.ckl>.ckr+.ckr .ckb::before{content:"";position:absolute;top:0;left:38px;right:0;height:1px;background:var(--hair)} .ckw.ed .ckl>.ckr+.ckr .ckb::before{left:0}
 .ckb:disabled{cursor:default}
 .ckb .bx{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #b3b0a8;display:grid;place-items:center;transition:background-color var(--t-fb),border-color var(--t-fb)}
 .ckb .bx svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset var(--t-out) var(--e-ui)}
@@ -720,12 +724,12 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .ckb .mo{flex:none;color:#a9a69f;line-height:0} .ckb .mo svg{width:22px;height:22px}
 .ckb:hover:not(:disabled) .bx{border-color:var(--c)}
 @media (prefers-reduced-motion:no-preference){button.ckb:active:not(:disabled){transform:none} .ckb .bx{transition:background-color var(--t-fb),border-color var(--t-fb),transform var(--t-out) var(--e-ui)} .ckb:active:not(:disabled) .bx{border-color:var(--c);transform:scale(.86)}}
-.ckn{margin:0;padding:18px 16px;border-radius:16px;background:var(--paper);box-shadow:var(--ring);color:var(--sub);font-size:var(--fs);line-height:1.7}
+.ckn{margin:0;padding:18px 16px;border-radius:12px;background:var(--paper);box-shadow:var(--ring);color:var(--sub);font-size:var(--fs);line-height:1.7}
 /* 昨日｜今日：1本の切りかえ。白い札がすべる */
-.ckdays{position:relative;flex:0 1 320px;min-width:0;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:12px;background:var(--gray)}
-.ckdays::before{content:"";position:absolute;inset:3px 50% 3px 3px;border-radius:9px;background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.14);transition:transform var(--t-in) var(--e-ui)}
+.ckdays{position:relative;flex:0 1 320px;min-width:0;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:10px;background:var(--gray)}
+.ckdays::before{content:"";position:absolute;inset:3px 50% 3px 3px;border-radius:7px;background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.14);transition:transform var(--t-in) var(--e-ui)}
 .ckdays:has([data-b="0"][aria-pressed=true])::before{transform:translateX(100%)}
-.ckdays button{position:relative;font:inherit;font-size:var(--fs);min-width:0;min-height:44px;padding:0 4px;white-space:nowrap;border:0;border-radius:9px;background:none;color:var(--sub);cursor:pointer;font-variant-numeric:tabular-nums;transition:color var(--t-fb)}
+.ckdays button{position:relative;font:inherit;font-size:var(--fs);min-width:0;min-height:44px;padding:0 4px;white-space:nowrap;border:0;border-radius:7px;background:none;color:var(--sub);cursor:pointer;font-variant-numeric:tabular-nums;transition:color var(--t-fb)}
 .ckdays button[aria-pressed=true]{color:var(--ink);font-weight:700}
 @media (max-width:360px){#p-ck .row{gap:6px} .ckdays button{letter-spacing:-.02em}}
 /* 直すとき */
@@ -734,9 +738,9 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .ckset select{font:inherit;font-size:max(16px,var(--fs));font-weight:700;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
 .ckw.ed .ckr,.ckw.ed .ckb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .ckw.ed .ckl{min-height:8px}
-.cka{font:inherit;font-size:var(--fs);font-weight:700;min-height:var(--ckr);padding:0;border:0;background:none;color:var(--c);text-align:left;cursor:pointer} .cka.ib.ib.ib{min-height:var(--ckr)} .cka svg{margin:0} .ckl:not(:empty)~.cka,.ckin+.cka{border-top:1px solid #eceae6}
+.cka{font:inherit;font-size:var(--fs);font-weight:700;min-height:var(--ckr);padding:0;border:0;background:none;color:var(--c);text-align:left;cursor:pointer} .cka.ib.ib.ib{min-height:var(--ckr)} .cka svg{margin:0} .ckl:not(:empty)~.cka,.ckin+.cka{border-top:1px solid var(--hair)}
 /* 書く行：小窓を出さず、一覧の線の上にそのまま書く */
-.ckl:not(:empty)+.ckin{border-top:1px solid #eceae6} .ckr.ing .ckb{display:none}
+.ckl:not(:empty)+.ckin{border-top:1px solid var(--hair)} .ckr.ing .ckb{display:none}
 .ckin textarea{display:block;width:100%;margin:0;border:0;border-radius:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:max(16px,var(--fs));line-height:1.45;padding:calc((var(--ckr) - 1.45em)/2) 0;resize:none;overflow:hidden;box-shadow:inset 0 -2px var(--c);-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .ckph{list-style:none;border-radius:10px;background:var(--gray)}
 .ckr.lift{position:relative;z-index:3;border-color:transparent;border-radius:10px;scale:1.03;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 26px rgba(0,0,0,.2)}
@@ -745,7 +749,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .ckr.lift::before{content:"";position:absolute;inset:0 -10px;border-radius:10px;background:var(--paper);box-shadow:inherit;z-index:-1} .ckr.lift{box-shadow:none;background:none} .ckr.lift::before{box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 26px rgba(0,0,0,.2)}
 .ckm{position:fixed;z-index:21;width:200px;padding:6px 0;border-radius:14px;background:var(--paper);box-shadow:0 0 0 1px rgba(0,0,0,.08),0 12px 36px rgba(0,0,0,.24);overflow:hidden}
 .ckm button{display:block;width:100%;min-height:46px;padding:0 18px;border:0;background:none;color:var(--ink);font:inherit;font-size:var(--fs);text-align:left;cursor:pointer}
-.ckm button:disabled{color:#a9a69f;cursor:default} .ckm button:focus-visible{outline-offset:-3px} .ckm .dl{color:var(--danger);border-top:1px solid #eceae6}
+.ckm button:disabled{color:#a9a69f;cursor:default} .ckm button:focus-visible{outline-offset:-3px} .ckm .dl{color:var(--danger);border-top:1px solid var(--hair)}
 @media (hover:hover){.ckm button:hover:not(:disabled){background:var(--gray)}}
 @media (prefers-reduced-motion:no-preference){.ckm button:active:not(:disabled){transform:none;background:var(--gray)}}
 @media print{.ckm{display:none!important}}
@@ -1047,6 +1051,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   </form>
 </div></dialog>
 <dialog class="sht hkq" id="hkQ" aria-labelledby="hkQh" aria-describedby="hkQx"><div><h3 id="hkQh"></h3><p id="hkQx"></p><div class="bs"><button type="button" class="ok" id="hkQy"></button><button type="button" data-x>キャンセル</button></div></div></dialog>
+<dialog class="sht hkq" id="msgDlg" aria-labelledby="msgH" aria-describedby="msgX"><div><h3 id="msgH"></h3><div class="tx" id="msgX"></div><div class="bs"><button type="button" class="ok" id="msgOk"></button><button type="button" id="msgNo">やめる</button></div></div></dialog>
 <dialog class="sht hkd" id="hkRem" aria-label="リマインド"><div class="fbox pwa">
   <div class="fhd"><button type="button" class="x ib" data-x aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <form id="hkRf" novalidate><div class="rd" id="hkRd"></div><button class="act" aria-label="決める"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></form>
@@ -1096,7 +1101,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <p class="err" id="phErr" role="alert" hidden></p><button type="button" class="act" id="phDone">公開したので写真を送る</button>
 </div></dialog>
 <div class="hktoast" id="hkToast" hidden><span role="status" id="hkToastT"></span><button type="button" id="hkToastB">元に戻す</button></div>
-<div class="tmsbar"><div class="demobar" id="demoBar" hidden>見本データ<button type="button" class="ib" id="demoEnd" aria-label="見本データを終わる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="tmsr" id="tmsr" hidden></div></div>
+<div class="tmsbar"><div class="demobar" id="demoBar" hidden>見本データ<button type="button" class="ib" id="demoEnd" aria-label="見本データを終わる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="tmsr" id="tmsr" hidden></div><div class="syncbar" id="syncBar" role="status" hidden><b></b><button type="button" id="syncRetry">つなぎ直す</button></div></div>
 
 <div class="pager" id="pager">
 <!-- ② カレンダー（🗓）：OUT数と連泊清掃 -->
@@ -1136,7 +1141,6 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
     <label class="date"><span>日付</span> <input type="date" id="date"></label>
     <button type="button" class="helpb" id="btnHelp" aria-label="使い方" aria-haspopup="dialog">？</button>
     <div class="pastbar" id="pastBar" hidden></div>
-    <div class="syncbar" id="syncBar" role="status" hidden><b></b><button type="button" id="syncRetry">つなぎ直す</button></div>
   </header>
 
   <div class="sumv">
@@ -1293,6 +1297,12 @@ function reveal(el,show){
   const at=(k,o)=>Object.assign({height:k*H+"px",opacity:o},Object.fromEntries(P.map(p=>[p,k*parseFloat(c[p])+"px"])));
   const a=el.animate([at(H?Math.min(1,h0/H):0,o0),at(show?1:0,show?1:0)],{duration:show?T_IN:T_OUT+60,easing:EUI,fill:"forwards"});
   el._rv=a;a.onfinish=()=>{if(el._rv!==a)return;el._rv=null;el.hidden=!show;el.style.overflow="";a.cancel();};}
+// いちばん上の黄色い知らせ（#tmsr）。ms＝その時間で自分から消える
+let tmsrT=0;
+function tmsrShow(h,ms){const el=document.getElementById("tmsr");clearTimeout(tmsrT);delete el.dataset.login;el.innerHTML=h;
+  const x=el.querySelector(".x");if(x)x.addEventListener("click",tmsrHide);
+  reveal(el,true);if(ms)tmsrT=setTimeout(tmsrHide,ms);return el;}
+function tmsrHide(){clearTimeout(tmsrT);reveal(document.getElementById("tmsr"),false);}
 // 記号だけのボタン（v1.43、陳さんの希望：字より＋×などの記号）。aria-label を必ず付ける
 const ic=n=>`<svg aria-hidden="true"><use href="#i-${n}"/></svg>`,ib=(n,t,at)=>`<button type="button" ${at} aria-label="${t}">${ic(n)}</button>`,IB_X=ib("x","閉じる",'class="x ib"');
 // 小窓：閉じるボタン・Esc・外側を押す のどれでも closeSheet。Safari は closedby がないので、押した場所で外側かどうかを見る
@@ -1309,6 +1319,16 @@ async function closeSheet(d){
   d.setAttribute("data-closing","");if(d._bye)d._bye();
   await Promise.race([Promise.allSettled(d.getAnimations().map(a=>a.finished)),new Promise(r=>setTimeout(r,600))]);
   if(d.hasAttribute("data-closing")){d.close();d.removeAttribute("data-closing");}}
+// 知らせ popSay・確認 popAsk：ブラウザの alert・confirm は使わない（ページの住所が出て、ほかの小窓と形も動きも違うため）。
+//   1行目が見出し、2行目からが説明。popAsk は「やめる」・Esc・外側を押すと false。待たずに次へ進むので、そのあとの処理は return か await で分ける
+let msgRes=null,msgYes=false;
+const popSay=t=>msgOpen(t,""),popAsk=(t,ok)=>msgOpen(t,ok);
+function msgOpen(t,ok){const $=i=>document.getElementById(i),d=$("msgDlg"),[h,...x]=t.split("\n");
+  if(!d._msg){d._msg=true;$("msgOk").addEventListener("click",()=>{msgYes=true;closeSheet(d);});$("msgNo").addEventListener("click",()=>closeSheet(d));
+    d.addEventListener("close",()=>{const f=msgRes;msgRes=null;if(f)f(msgYes);});}
+  if(msgRes)msgRes(false);
+  msgYes=false;$("msgH").textContent=h;$("msgX").textContent=x.join("\n");$("msgOk").textContent=ok||"閉じる";$("msgNo").hidden=!ok;
+  return new Promise(f=>{msgRes=f;openSheet(d);(ok?$("msgNo"):$("msgOk")).focus();});}
 // スタッフの表の追加・削除：消えた表はその場で薄くなり、残りは新しい場所へすべる。新しい表は薄く出る
 function flipStaffs(mutate){
   const w=document.getElementById("staffs");
@@ -2364,7 +2384,7 @@ function renderFull(){
 const fRO=d=>d<bizToday(); // 今日（夜勤の日）より前は見るだけ
 function renderFday(){
   const d=selDay,ro=fRO(d),fs=new Set(X2.fullc[d]||[]),v=dayView(d),st=v?v.st:null,oset=new Set(v?v.o:[]),q=outsAny(d);
-  let h=`<div class="fhd"><h3 id="fdayH">${mdw(d)}</h3>`+(ro?`<span class="rob">閲覧のみ</span>`:"")+
+  let h=`<div class="fhd"><h3 id="fdayH">${mdw(d)}</h3>`+(ro?`<span class="rob">見るだけ</span>`:"")+
     `${ib("x","閉じる",'class="x ib" id="fClose"')}</div>`+
     `<div class="dsum"><span class="k o"><i></i>OUT <b>${q?q.n+"室":"データなし"}</b></span><span class="k s"><i></i>連泊清掃 <b>${fs.size}室</b></span>${q?`<span class="otyp">${outTypes([q])}</span>`:""}</div>`;
   h+=dsHtml(d)+`<div class="floors fgrid${ro?" ro":""}">`;
@@ -2490,24 +2510,24 @@ document.querySelector("nav.tabs").addEventListener("keydown",e=>{ // ←→・H
 document.getElementById("btnPrintOrder").addEventListener("click",async()=>{
   // 古いデータで発注しないように、印刷の前に必ずデータ更新。読めなかったら印刷しない
   if(tmsBusy)return;
-  if(!fbOn()&&!hasExt()){alert("発注書は、TMS拡張を入れたホテルのパソコンで印刷してください。");return;} // 端末の間の同期がないので、ここには新しいデータが来ない
+  if(!fbOn()&&!hasExt()){popSay("この端末では発注書を印刷できません\nTMS拡張を入れたホテルのパソコンで印刷してください。");return;} // 端末の間の同期がないので、ここには新しいデータが来ない
   const X=lnDateVal||lnDefaultDate();if(lnCalc(X).none){buildLinen();return;} // 押したときの発注日。更新のあともこの日の発注書を印刷する
   if(!hasExt()){ // スマホなど：自分では読めない。パソコンが1時間以内に読んだデータなら印刷する
     tmsBusy=true;tmsBtn(true,"同期中");const got=await fbSettle();tmsBusy=false;tmsBtn(false);lnDateVal=X;buildLinen();
-    if(!got){alert("ほかの端末とつながらないので、印刷しません。\nインターネットを確かめて、もう一度「発注書を印刷」を押してください。");return;}
+    if(!got){popSay("ほかの端末とつながらないので印刷しません\nインターネットを確かめて、もう一度「発注書を印刷」を押してください。");return;}
     const at=X2.tms&&X2.tms.at;
     if(!at||Date.now()-at>70*60e3){const d=at?new Date(at):null;
-      alert(`データが古いので印刷しません（最終取込 ${d?`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`:"なし"}）。\nホテルのパソコンでメイク表を開くと自動でデータ更新されます。そのあと、もう一度「発注書を印刷」を押してください。`);return;}
+      popSay(`データが古いので印刷しません\n最終取込 ${d?`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`:"なし"}。\nホテルのパソコンでメイク表を開くと自動でデータ更新されます。そのあと、もう一度「発注書を印刷」を押してください。`);return;}
     logOrder(X);buildLinen();doPrint("order");return;}
   const ok=await tmsStart(true);lnDateVal=X;buildLinen();
-  if(!ok){alert("データを更新できなかったので、印刷しません。\nTMSにログインしているか確かめて、もう一度「発注書を印刷」を押してください。");return;}
+  if(!ok){popSay("データを更新できないので印刷しません\nTMSにログインしているか確かめて、もう一度「発注書を印刷」を押してください。");return;}
   logOrder(X);buildLinen();doPrint("order");}); // 印刷したときの発注数を保存（次の日の「届く数」になる）。発注書は発注履歴にも残る
 document.getElementById("lnHist").addEventListener("change",e=>{if(e.target.id==="lnHistSel"){lnHistSel=e.target.value;renderLnHist();}});
 document.getElementById("lnHist").addEventListener("click",e=>{if(e.target.id!=="lnHistPrint"||!X2.lin[lnHistSel])return;
   renderOrderPrint(lnHistSel);doPrint("order");renderOrderPrint();}); // 保存した版をそのまま印刷（保存し直さない）
 document.getElementById("btnOutPr").addEventListener("click",()=>openSheet(document.getElementById("outPr")));
 document.getElementById("outPrClose").addEventListener("click",()=>closeSheet(document.getElementById("outPr")));
-document.getElementById("btnPrintOut").addEventListener("click",()=>{if(!outPrRows().some(r=>r.o)){alert("この期間のOUT数はまだありません。");return;}document.getElementById("outPr").close();renderOutPrint();doPrint("out");});
+document.getElementById("btnPrintOut").addEventListener("click",()=>{if(!outPrRows().some(r=>r.o)){popSay("この期間のOUT数はまだありません");return;}document.getElementById("outPr").close();renderOutPrint();doPrint("out");});
 
 // =====================================================================
 // 端末の間の同期（Firebase Realtime Database。SDK は使わず REST と EventSource だけ）
@@ -2718,17 +2738,15 @@ const qrLoad=()=>window.qrcode?Promise.resolve():qrLib||(qrLib=new Promise((ok,n
 function qrSvg(text){const q=window.qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount();let d="";
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;
   return `<svg viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M0 0h${n+8}v${n+8}H0z"/><path d="${d}"/></svg>`;}
-function fbHello(){if(!fbGreet)return;fbGreet=false;const el=document.getElementById("tmsr");
-  el.innerHTML=IB_X+'<b>ほかの端末とつながりました</b>';el.hidden=false;
+function fbHello(){if(!fbGreet)return;fbGreet=false;
   // iPhone・iPad：ホーム画面のアイコンは Safari と保存場所が別（QR から開いた内蔵の画面も別）なので、そちらにもつなげるようにリンクを渡す。急に消さない
-  const ios=navigator.standalone===false;
-  if(ios){const c=document.createElement("button");c.type="button";c.className="cp";c.textContent="アイコン用にリンクをコピー";el.append(c);c.addEventListener("click",()=>fbCopy(c));}
-  const t=setTimeout(()=>{el.hidden=true;},ios?60000:5000);el.querySelector(".x").addEventListener("click",()=>{clearTimeout(t);el.hidden=true;});}
-function fbHash(){const m=location.hash.match(/^#join=(.+)$/);if(!m)return;
+  const ios=navigator.standalone===false,el=tmsrShow(IB_X+"<b>ほかの端末とつながりました</b>"+(ios?'<button type="button" class="cp">アイコン用にリンクをコピー</button>':""),ios?60000:5000),c=el.querySelector(".cp");
+  if(c)c.addEventListener("click",()=>fbCopy(c));}
+async function fbHash(){const m=location.hash.match(/^#join=(.+)$/);if(!m)return;
   history.replaceState(null,"",location.pathname+location.search); // コードをアドレスバー・履歴に残さない
-  const c=fbParse(decodeURIComponent(m[1]));if(!c){alert("連携リンクが正しくありません。もう一度読み取ってください。");return;}
+  const c=fbParse(decodeURIComponent(m[1]));if(!c){popSay("連携リンクが正しくありません\nもう一度読み取ってください。");return;}
   if(DEMO)return;
-  if(FB&&(FB.db!==c.db||FB.code!==c.code)&&!confirm("いまの連携先を切って、新しい連携先につなぎますか？"))return;
+  if(FB&&(FB.db!==c.db||FB.code!==c.code)&&!await popAsk("新しい連携先につなぎますか？\nいまの連携は切れます。","つなぐ"))return;
   fbGreet=true;if(FB&&FB.db===c.db&&FB.code===c.code)fbHello();else fbJoin(c,"link");}
 addEventListener("hashchange",fbHash);
 addEventListener("message",e=>{if(DEMO||e.source!==window||!e.data||e.data.type!=="MAKEHYO_SYNC")return; // 拡張機能の設定に合わせる
@@ -2742,11 +2760,19 @@ function fbText(){
   if(fbErr)return ["つながりません","wait"];
   if(fbBusy||!fbReady)return ["同期中",""];
   return [fbLast?"同期済み "+fbHm(fbLast):"同期中","ok"];}
+// 上の黄色い知らせ。どのタブでも見える。一瞬切れただけでは出さず、10秒続いたら出す
+//   none＝ふだんの画面で、どこともつながっていない端末。ここに書いたものはほかの人に見えないのに、画面はふつうに見えてしまうため
+//   （Safari は7日使わないサイトの保存を消すので、前につないだ端末でも起きる）。拡張機能のあるパソコンは、拡張機能からつながるので出さない
+const FB_NG={bad:"連携が切れています",none:"この端末はつながっていません"};
+const fbNg=()=>FB?(document.hidden?"":fbErr):LITE&&!DEMO&&!hasExt()?"none":"";
+function fbBar(){const bar=document.getElementById("syncBar");
+  const put=()=>{const k=fbNg();if(!k)return false;bar.querySelector("b").textContent=FB_NG[k]||"同期できていません";document.getElementById("syncRetry").textContent=k==="none"?"つなぐ":"つなぎ直す";return true;};
+  if(!fbNg()){clearTimeout(fbBarT);fbBarT=0;if(!bar.hidden)reveal(bar,false);}
+  else if(!bar.hidden)put();
+  else if(!fbBarT)fbBarT=setTimeout(()=>{fbBarT=0;if(put())reveal(bar,true);},10000);}
 function fbShow(){
   const [tx,cl]=fbText(),b=document.getElementById("cloudSt");b.textContent=tx;b.className="cst "+cl;
-  const bar=document.getElementById("syncBar"),ng=FB&&fbErr&&!document.hidden;
-  if(!ng){clearTimeout(fbBarT);fbBarT=0;if(!bar.hidden)reveal(bar,false);}
-  else if(!fbBarT)fbBarT=setTimeout(()=>{bar.querySelector("b").textContent=fbErr==="bad"?"連携が切れています":"同期できていません";if(bar.hidden)reveal(bar,true);},10000); // 一瞬切れただけでは出さない
+  fbBar();
   const d=document.getElementById("syncDlg");if(d.open)fbDlg();
   rqShow();}
 function fbDlg(){
@@ -2794,7 +2820,8 @@ function fbDlg(){
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&stm)camReset();});
   $("syncGo").classList.add("sub");
   const calmOff=()=>{clearTimeout(t);off.classList.remove("armed");off.textContent="この端末の連携を切る";};
-  $("cloudSt").addEventListener("click",()=>{calmOff();qrHide();camReset();err("");$("syncIn").removeAttribute("aria-invalid");$("syncIn").value="";fbDlg();openSheet(d);if(FB)qrLoad().catch(()=>{});});
+  const sync=()=>{calmOff();qrHide();camReset();err("");$("syncIn").removeAttribute("aria-invalid");$("syncIn").value="";fbDlg();openSheet(d);if(FB)qrLoad().catch(()=>{});};
+  $("cloudSt").addEventListener("click",sync);
   $("syncClose").addEventListener("click",()=>{camReset();closeSheet(d);});
   $("syncForm").addEventListener("submit",e=>{e.preventDefault();const c=fbParse($("syncIn").value);
     err(c?"":"連携リンクが正しくありません");$("syncIn").setAttribute("aria-invalid",String(!c));if(c)fbJoin(c,"link");});
@@ -2811,7 +2838,7 @@ function fbDlg(){
     if(!FB||!d.open)return;qr.innerHTML=qrSvg(fbLink());qb.textContent="QRコードを隠す";qb.setAttribute("aria-expanded","true");reveal(qr,true);});
   off.addEventListener("click",()=>{if(!off.classList.contains("armed")){off.classList.add("armed");off.textContent="もう一度押すと切ります";t=setTimeout(calmOff,4000);return;}
     calmOff();qrHide();fbLeave();fbDlg();});
-  $("syncRetry").addEventListener("click",()=>{fbTry=0;fbOpen();});})();
+  $("syncRetry").addEventListener("click",()=>{if(!FB){sync();return;}fbTry=0;fbOpen();});})();
 const verGt=(a,b)=>{const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);
   for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
 function newerReload(v){ // 新しい版のページを読み直す（同じ版で何度も読み直さない）
@@ -3182,7 +3209,7 @@ const hkWait=h=>!!h.b.d&&(h.b.d>today()||h.b.d===today()&&hkHm(h.b)>hkNow()); //
 // 日の札：リマインドのあるものだけ。まだならベルと日時、その日は「今日」、過ぎたら赤で何日過ぎたか
 function hkDue(h){const d=h.b.d,td=today(),n=d?hkDays(d,bizToday()):0;
   return !d?"":hkWait(h)?`<span class="due">${PH_BEL}${d===td?"今日"+hkHmS(h.b):hkWn(h.b)}<span class="vh">にリマインド</span></span>`:n>0?`<span class="due ng">${n}日過ぎ</span>`:`<span class="due td">今日${hkHmS(h.b)}</span>`;}
-const hkDt=t=>{const d=ymd(new Date(t));return (d.slice(0,4)===today().slice(0,4)?"":d.slice(0,4)+"/")+mdS(d);};
+const hkDt=t=>{const d=ymd(new Date(t));return (d.slice(0,4)===today().slice(0,4)||Date.now()-t<300*864e5?"":d.slice(0,4)+"/")+mdS(d);}; // 年は300日より前だけ
 const hkAt=t=>hkDt(t)+" "+hmS(t);
 // 2回押して決める（t＝1回目のあとの文字）。同じ場所を続けて2度たたいただけでは決まらない。やめたときは then で描き直す（押しているあいだ、会話は描き直さない）
 function hkArm(b,then,t="もう一度で削除"){const l=b.firstElementChild;
@@ -3196,7 +3223,9 @@ function hkAv(n){const c=[...(n||"？").split(/[\s　]/)[0]].slice(0,4),t=c.leng
   return `<span class="av${c.length>2?" l3":""}" style="background:${n?hkCol(n):"#a9a69f"}" aria-hidden="true"><b>${esc(t)}</b></span>`;}
 // @名前＝その人にしてほしいこと（v1.42）。文の中にそのまま書いてある。名前と見なすのは、フロントと、これまでに書いた人
 const hkNames=()=>[...new Set([...stfOf("f").map(([,s])=>s.n),...Object.values(X2.hk).flatMap(h=>hkMs(h).map(m=>hkBy(m.w)))])].filter(Boolean);
-const hkMnRe=()=>{const l=hkNames().sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));return l.length?new RegExp(`[@＠](${l.join("|")})`,"g"):null;};
+let hkReC; // 名前の一覧は1回の描画のあいだ使い回す（1マスごとに集め直すと、件数の2乗で重くなる）
+const hkMnRe=()=>{if(hkReC!==undefined)return hkReC;queueMicrotask(()=>{hkReC=undefined;});
+  const l=hkNames().sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));return hkReC=l.length?new RegExp(`[@＠](${l.join("|")})`,"g"):null;};
 const hkTo=x=>{const e=hkMnRe();return e?[...new Set([...x.matchAll(e)].map(m=>m[1]))]:[];};
 const hkMark=x=>{const e=hkMnRe();if(!e)return esc(x);let o="",i=0;for(const m of x.matchAll(e)){o+=esc(x.slice(i,m.index))+`<span class="at">@${esc(m[1])}</span>`;i=m.index+m[0].length;}return o+esc(x.slice(i));};
 const hkMeta=h=>h.e?`<span class="end">${hkDt(h.e.t)} 完了</span>`:hkDue(h);
@@ -3219,7 +3248,7 @@ function hkRow(h,on){const b=h.b,to=hkMs(h).map(m=>hkTo(hkTx(m))).filter(l=>l.le
 const hkWide=()=>innerWidth>=760;
 const hkEls=new Map();let hkMax=20,hkOn=false,hkIn=null; // hkOn＝会話が開いている　hkIn＝その場で開いている li（スマホ）
 let hkTd="";const hkKey=()=>today()+bizToday()+Object.keys(X2.hk).filter(id=>hkWait(X2.hk[id]));
-function renderHk(){hkTd=hkKey();
+function renderHk(){hkTd=hkKey();hkReC=undefined;
   const all=Object.entries(X2.hk),at=h=>h.b.d+hkHm(h.b),day=(a,b)=>at(a)<at(b)?-1:at(a)>at(b)?1:0;
   const now=all.filter(([,h])=>!h.e&&!hkWait(h)).sort(([,a],[,b])=>!a.b.d-!b.b.d||(a.b.d&&day(a,b))||hkLast(b)-hkLast(a)); // 日の決まったものが先、あとは新しく書かれた順
   const wait=all.filter(([,h])=>!h.e&&hkWait(h)).sort(([,a],[,b])=>day(a,b)||a.b.t-b.b.t),end=all.filter(([,h])=>h.e).sort(([,a],[,b])=>b.e.t-a.e.t);
@@ -3243,11 +3272,15 @@ function hkFlip(mutate){
     else if(Math.abs(dx)>=1||Math.abs(dy)>=1)e.animate([{transform:`translate(${dx}px,${Math.max(-innerHeight,Math.min(innerHeight,dy))}px)`},{transform:"none"}],{duration:T_IN,easing:EUI});}}
 
 // ---- 知らせ（元に戻せる）。act＝[ボタンの字, 押したとき]：元に戻すのではないボタンを出す
-let hkTt=0,hkUndo=null,hkAct=null;
-function hkToast(t,undo,act){clearTimeout(hkTt);hkUndo=undo;hkAct=act||null;const el=$h("hkToast"),was=el.hidden;$h("hkToastB").hidden=!undo&&!act;$h("hkToastB").textContent=act?act[0]:"元に戻す";el.hidden=false;$h("hkToastT").textContent=t;
+let hkTt=0,hkUndo=null,hkAct=null,hkTa=null; // hkTa＝消えていく途中の動き
+function hkToast(t,undo,act){clearTimeout(hkTt);hkUndo=undo;hkAct=act||null;const el=$h("hkToast"),was=el.hidden||!!hkTa;if(hkTa){hkTa.cancel();hkTa=null;}
+  $h("hkToastB").hidden=!undo&&!act;$h("hkToastB").textContent=act?act[0]:"元に戻す";el.hidden=false;$h("hkToastT").textContent=t;
   if(was&&!calm())el.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:T_OUT,easing:EUI});
-  hkTt=setTimeout(()=>{el.hidden=true;hkUndo=hkAct=null;},6000);}
-$h("hkToastB").addEventListener("click",()=>{const f=hkUndo,a=hkAct;clearTimeout(hkTt);$h("hkToast").hidden=true;hkUndo=hkAct=null;if(a)a[1]();else if(f)hkWrite(f);});
+  hkTt=setTimeout(hkToastOff,6000);}
+function hkToastOff(){clearTimeout(hkTt);hkUndo=hkAct=null;const el=$h("hkToast");if(el.hidden||hkTa)return;if(calm()){el.hidden=true;return;}
+  const a=hkTa=el.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(12px)"}],{duration:T_OUT,easing:EUI,fill:"forwards"});
+  a.onfinish=()=>{if(hkTa!==a)return;hkTa=null;el.hidden=true;a.cancel();};}
+$h("hkToastB").addEventListener("click",()=>{const f=hkUndo,a=hkAct;hkToastOff();if(a)a[1]();else if(f)hkWrite(f);});
 
 // ---- すること
 const hkDo={
@@ -3625,7 +3658,7 @@ $h("ckDays").addEventListener("click",e=>{const b=e.target.closest("[data-b]");i
 // ---- 編集
 $h("ckH").innerHTML=Array.from({length:48},(_,i)=>{const t=`${String(i>>1).padStart(2,"0")}:${i%2?"30":"00"}`;return `<option value="${t}">${i>>1}:${t.slice(3)}</option>`;}).join("");
 $h("ckH").addEventListener("change",()=>{const v=$h("ckH").value;ckWrite(()=>{X2.ckc={t:v};});});
-$h("ckEd").addEventListener("click",()=>{if(!ckInEnd(true))return;ckEdit=!ckEdit;renderCk();});
+$h("ckEd").addEventListener("click",()=>{if(!ckInEnd(true))return;ckFlip(()=>{ckEdit=!ckEdit;renderCk();});});
 const ckLines=v=>v.split(/\r?\n/).map(s=>s.replace(/\t+/g," ").trim()).filter(Boolean); // Excel の列を貼ると1行ずつになる
 // 書く行（v1.62、陳さんの希望で小窓をやめた）。足す：＋の上に空の行を出す。直す：その行がそのまま入力になる
 //   Enter で決めて、足すときは次の行へ続く。空のまま Enter・Esc で終わり。ほかの所を押したら、書いた分を残して閉じる
@@ -3799,7 +3832,7 @@ $h("tsX").addEventListener("click",()=>closeSheet($h("tsDlg")));
 $h("tsN").addEventListener("input",()=>tsErr($h("tsE"),$h("tsN"),""));
 const tsDays=(id,from)=>Object.keys(X2.dst).filter(d=>d>=from&&id in X2.dst[d]);
 $h("tsF").addEventListener("submit",e=>{e.preventDefault();const id=tsId,s=X2.stf[id],n=tsNorm($h("tsN").value),r=$h("tsF").elements.r.value;
-  if(!s){alert("ほかの端末で削除されました。");closeSheet($h("tsDlg"));return;}
+  if(!s){popSay("ほかの端末で削除されました");closeSheet($h("tsDlg"));return;}
   const ng=tsBad(n,r,id);tsErr($h("tsE"),$h("tsN"),ng);if(ng){$h("tsN").focus();return;}
   if(!tsWrite(()=>{X2.stf[id]={...s,n,r};const bt=bizToday();
     if(r!=="m")for(const d of tsDays(id,addD(bt,1)))dsPut(d,id,"");
@@ -3912,9 +3945,7 @@ function gotoDate(v){
   else{const ts=useTms()?tmsFill(v):null;sheets=sheets.map(s=>({name:s.name}));assign={};auto={};
     if(ts)state=ts;else{state={};if(!LITE&&hasExt())note=`${mdw(v)}　TMSのデータなし`;}}
   dateVal=v;dEl.value=v;syncSc();save(true);buildStaffs();render();renderTabs();
-  const el=document.getElementById("tmsr");
-  if(note){el.innerHTML=`${IB_X}<b>${note}</b>`;el.hidden=false;el.querySelector(".x").addEventListener("click",()=>{el.hidden=true;});}
-  else el.hidden=true;}
+  if(note)tmsrShow(`${IB_X}<b>${note}</b>`);else tmsrHide();}
 dEl.addEventListener("change",()=>{const v=dEl.value;if(!v)return;
   if(v<today()){enterPast(v);return;} // 今日より前＝残した表を見るだけ
   gotoDate(v);});
@@ -3947,7 +3978,7 @@ function snapMake(){if(pastView)return;const st={};for(const k in state)if(state
 buildScreen();buildStaffs();
 // ---- TMS取込（ブックマークから #tms=... で渡される）
 function showTms(t,applied){
-  const el=document.getElementById("tmsr");if(!t){el.hidden=true;return;}
+  if(!t){tmsrHide();return;}
   const md=md2;
   // ふだんは「読み込みました」だけ。直す必要があるときだけ赤で1行足す
   let h=`${IB_X}<b>読み込みました</b>`;
@@ -3956,15 +3987,15 @@ function showTms(t,applied){
   if(t.days){const miss=t.days.filter(x=>!x.ok).map(x=>md(x.d));
     if(miss.length)h+=`<br><span style="color:var(--danger)">読めなかった日：${miss.join("、")}（もう一度読み込んでください）</span>`;}
   else h+=`<br><span style="color:var(--danger)">拡張機能が古いので、1か月分（リネン発注・OUT数）は読めませんでした。拡張機能を新しくして、chrome://extensions で「再読み込み」してください。</span>`;
-  el.innerHTML=h;el.hidden=false;el.querySelector(".x").addEventListener("click",()=>{el.hidden=true;});
+  tmsrShow(h);
 }
 function importTms(){
   const m=location.hash.match(/^#tms=(.+)$/);if(!m)return;
   history.replaceState(null,"",location.pathname+location.search);
-  let t;try{t=JSON.parse(decodeURIComponent(m[1]));}catch(e){alert("TMSのデータを読めませんでした。");return;}
+  let t;try{t=JSON.parse(decodeURIComponent(m[1]));}catch(e){popSay("TMSのデータを読めませんでした");return;}
   applyTms(t);
 }
-function applyTms(t){
+async function applyTms(t){ // 待つのは古い拡張機能のとき（日ごとの一覧がない）の確認だけ
   if(pastView)leavePast(); // 過去の表を見ていたら、今の表に戻してから
   if(t.days)saveTmsDays(t);
   // 連泊表のタブで読んだときだけ連泊表を入れ替える。ほかのタブはデータを入れるだけ
@@ -3977,7 +4008,7 @@ function applyTms(t){
   const pd=dateVal&&t.days?t.days.find(x=>x.d===addD(dateVal,-1)&&x.ok):null;
   const nd=pd?dateVal:addD(t.d,1);
   if(pd){t.o=[];t.s=[];for(const x of pd.rows){const q=(x.n||"").split("/").map(Number);if(!x.r||!q[0]||!q[1])continue;(q[0]===q[1]?t.o:t.s).push(x.r);}}
-  if(!confirm(`${mdw(nd)}の連泊表をTMSのデータで上書きしますか？\n（OUT清掃・連泊・空室を入れ直します。連泊清掃は 🗓️ のカレンダーから入ります）`)){renderTabs();showTms(t,false);return;}
+  if(!await popAsk(`${mdw(nd)}の連泊表を上書きしますか？\nTMSのデータで、OUT清掃・連泊・空室を入れ直します。連泊清掃は 🗓️ のカレンダーから入ります。`,"上書きする")){renderTabs();showTms(t,false);return;}
   logCap("","now");
   if(nd!==dateVal){ // 別の日の表：今の表を残して、その日の表（スタッフ・割当）に切り替えてから入れ直す
     if(dateVal)save(true);const dr=X2.dr[nd];
@@ -4089,7 +4120,7 @@ function applyTms(t){
    H(5,"発注書を印刷する")+svg(96,"発注書を印刷を押すと、データを読み直してから印刷する",pill(100,26,150,"発注書を印刷",1)+hand(234,52)+ar(274,46,40)+box(348,8,62,80)+tx(379,30,"発注書",14,MB)+`<path d="M358 42h42M358 54h42M358 66h42M358 78h26" stroke="#a9a69f" stroke-width="2"/>`)+
    (LITE?"":H(6,"納品日と会社を変える")+svg(112,"歯車を押して、納品の曜日を選ぶ。カレンダーの納品日を押すと、その日だけ休みになる",
     icn(26,34,"gear")+hand(62,64)+ar(104,54,30)+["月","火","水","木","金","土"].map((t,i)=>dvc(146+i*44,34,t,[0,2,5].includes(i))).join("")+ar(420,54,24)+dvc(456,8,"30",1)+hand(484,34)+`<rect x="456" y="64" width="40" height="40" rx="7" fill="none" stroke="#a9a69f" stroke-dasharray="4 3"/>`+tx(476,90,"休み",15,MB))+
-   H(7,"計算の数を変える")+svg(96,"歯車の中の計算を開き、1部屋の枚数や倍率を直すと、必要数がその場で変わる。使い始める納品日を選んで保存する",
+   H(7,"計算の数を変える")+svg(112,"歯車の中の計算を開き、1部屋の枚数や倍率を直すと、必要数がその場で変わる。使い始める納品日を選んで保存する",
     tx(10,30,"バスタオル",18,B)+tx(10,72,"ツイン",16,B)+box(66,48,56,38)+tx(94,74,"3",20,MB)+hand(116,72)+ar(142,64,24)+tx(240,72,"必要 52 → 78",17,MB)+ar(312,64,26)+box(350,46,84,40)+tx(392,72,"12/30",18,MB)+pill(446,46,86,"保存する",1)))+upd(LITE?6:8);
   const orow=(y,d,n,o,f)=>`<path d="M100 ${y+12}h340" stroke="#ddd"/>`+tx(120,y,d,18,B)+tx(260,y,n,20,MB)+tx(330,y,o,18,'text-anchor="middle"')+tx(405,y,f,18,'text-anchor="middle"');
   HELP.full+=
@@ -4118,23 +4149,23 @@ function applyTms(t){
    H(3,"する日があれば、＋からリマインドを選ぶ")+svg(234,"日を選ばないと、ずっと上に出る。日と時刻を選ぶと予定に入り、その日時になると上に出る。時刻は選ばなくてもよい",
     pill(14,32,130,"なし",1)+ar(158,52,30)+hcell(206,"12/15 9:00","配達は裏口へ","o","","田中")+
     `<path d="M14 108h512" stroke="#ccc"/>`+pill(14,142,130,"12/29 9:00",1)+ar(158,162,30)+hcell(206,"12/20 9:00","部品が届く","w","12/29 9:00","林",122)+tx(286,226,"その日時になると",15,MB)+ar(376,162,20)+hcell(408,"12/20 9:00","部品が届く","o","今日 9:00","林",122,124))+
-   H(4,"押すと会話が開く")+svg(104,"一覧のマスを押すと会話が開く",hcell(60,"12/20 9:00","部品が届く","o","今日","林",10,150)+hand(190,76)+ar(226,52,40)+`<rect x="286" y="8" width="190" height="88" rx="8" fill="#EBE9E3"/><circle cx="312" cy="52" r="15" fill="#47607E"/>`+tx(312,57,"林",14,MB+' fill="#fff"')+`<rect x="336" y="34" width="126" height="36" rx="10" fill="#fff"/>`+tx(348,58,"取り付けた",16,B))+
+   H(4,"押すと会話が開く")+svg(116,"一覧のマスを押すと会話が開く",hcell(60,"12/20 9:00","部品が届く","o","今日","林",10,150)+hand(190,76)+ar(226,52,40)+`<rect x="286" y="8" width="190" height="88" rx="8" fill="#EBE9E3"/><circle cx="312" cy="52" r="15" fill="#47607E"/>`+tx(312,57,"林",14,MB+' fill="#fff"')+`<rect x="336" y="34" width="126" height="36" rx="10" fill="#fff"/>`+tx(348,58,"取り付けた",16,B))+
    H(5,"終わったら、マスを3秒長押し")+svg(124,"マスを、まわりの線が1周するまで3秒押し続けると、完了にするか聞かれる。完了にするを押すと、点線のマスになる",hcell(12,"12/20 9:00","部品が届く","o","今日","林",20,142)+`<rect x="8" y="16" width="150" height="92" rx="11" fill="none" stroke="#D6D3CC" stroke-width="5"/><path d="M19 16h128a11 11 0 0 1 11 11v70a11 11 0 0 1-11 11h-50" fill="none" stroke="var(--accent)" stroke-width="5"/>`+hand(104,72)+ar(170,62,18)+`<rect x="204" y="14" width="150" height="96" rx="12" fill="#fff" stroke="#D6D3CC"/>`+tx(279,42,"完了にしますか？",14,MB)+pill(219,56,120,"完了にする",1)+hand(326,82)+ar(366,62,18)+hcell(400,"12/20 9:00","部品が届く","e","12/24 完了","林",20,136))+
    H(6,"@ でする人を決める")+svg(108,"＠を押して名前を選ぶ。マスの右上にその名前が出る",`<circle cx="38" cy="50" r="22" fill="var(--gray)"/>`+tx(38,57,"@",20,MB)+hand(46,60)+ar(82,50,26)+pill(122,30,100,"@佐藤")+hand(206,58)+ar(246,50,30)+hcell(300,"12/24","合鍵を返送する","o","","田中",10,190)+`<rect x="418" y="16" width="62" height="24" rx="6" fill="#fff"/>`+tx(449,34,"@佐藤",15,MB+" "+A))+
    H(7,"送ったものは消せない。まちがえたら、もう一度送る")+svg(84,"送ったあとは直せない。まちがえたら正しい内容をもう一度送る",box(14,20,190,46)+tx(30,49,"25日に届く",17,B)+ar(222,43,34)+box(276,20,250,46)+tx(292,49,"訂正：26日に届く",17,B))+
    H(8,"＋から写真を付ける")+svg(104,"下のプラスを押して、カメラを押す。写真を押すと大きく見られる",`<circle cx="38" cy="50" r="22" fill="var(--gray)"/><path d="M38 40v20M28 50h20" stroke="#262626" stroke-width="3" stroke-linecap="round"/>`+hand(46,60)+ar(82,50,26)+icb(122,30,124,"M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM8.4 13a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0")+hand(226,58)+ar(262,50,26)+box(306,8,220,88)+`<path d="M316 88l54-50 38 33 28-22 80 39z" fill="#a9a69f"/><circle cx="480" cy="28" r="9" fill="#a9a69f"/>`)+
    H(9,"お客様の名前は書かない・写さない")+svg(84,"お客様の名前は書かず、部屋番号で書く。名前やパスポートの写真も付けない",tx(20,50,"山田様　忘れ物",19,B+' fill="var(--sub)"')+`<path d="M14 60L160 28" stroke="var(--danger)" stroke-width="4" stroke-linecap="round"/>`+ar(190,43,40)+box(256,14,240,58)+tx(376,50,"302　忘れ物",20,MB))+
-   (LITE?"":H(9,"削除はこの隠している画面だけ")+svg(76,"隠している画面で会話を開くと、1つずつ、または全部を削除できる。ふだんの画面には出ない",tx(14,46,"12/24 9:00",18,B)+tx(140,46,"削除",18,MB+' fill="var(--danger)"')+hand(156,54)+ar(200,40,34)+pill(254,20,170,"もう一度で削除")+hand(404,48)));
+   (LITE?"":H(10,"削除はこの隠している画面だけ")+svg(94,"隠している画面で会話を開くと、1つずつ、または全部を削除できる。ふだんの画面には出ない",tx(14,46,"12/24 9:00",18,B)+tx(140,46,"削除",18,MB+' fill="var(--danger)"')+hand(156,54)+ar(200,40,34)+pill(254,20,170,"もう一度で削除")+hand(404,48)));
   const cbox=(x,y,on)=>`<circle cx="${x+13}" cy="${y+13}" r="12" fill="${on?"var(--accent)":"#fff"}" stroke="${on?"var(--accent)":"#a9a69f"}" stroke-width="2"/>`+(on?`<path d="M${x+7} ${y+14}l4.5 4.5 8-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`:"");
   HELP.ck=
    H(1,"終わったら押す")+svg(84,"行を押すと印がつき、時刻が残る。もう一度押すと外れる",box(10,12,214,58)+cbox(24,28,0)+tx(64,48,"ロビーの掃除",18,B)+hand(196,48)+ar(238,42,34)+box(286,12,244,58)+cbox(300,28,1)+tx(340,48,"ロビーの掃除",18,B+' fill="var(--sub)"')+tx(518,47,"9:12",16,'text-anchor="end" fill="#66635E"'))+
-   H(2,"昨日の分も見られる")+svg(76,"左の昨日を押すと、昨日の表が見られる",`<rect x="14" y="12" width="288" height="50" rx="11" fill="var(--gray)"/><rect x="158" y="16" width="140" height="42" rx="8" fill="#fff"/>`+tx(86,44,"昨日 12/23",18,MB+' fill="var(--sub)"')+tx(228,44,"今日 12/24",18,MB)+hand(112,46))+
-   (LITE?"":H(3,"鉛筆を押してから、＋を押して書く")+svg(132,"鉛筆を押してからプラスを押すと、空の行が出る。そのまま書いて改行すると、続けて足せる",box(14,14,214,104)+tx(30,46,"鍵の確認",18,B)+`<path d="M30 64h182" stroke="#dcd9d3"/>`+icg(30,80,"plus")+hand(52,102)+ar(250,64,34)+box(310,14,214,104)+tx(326,46,"鍵の確認",18,B)+`<path d="M326 64h182" stroke="#dcd9d3"/>`+tx(326,94,"ロビーの掃除",18,B)+`<path d="M326 106h182" stroke="var(--accent)" stroke-width="2.5"/><path d="M440 78v20" stroke="var(--ink)" stroke-width="1.8"/>`)+
+   H(2,"昨日の分も見られる")+svg(86,"左の昨日を押すと、昨日の表が見られる",`<rect x="14" y="12" width="288" height="50" rx="11" fill="var(--gray)"/><rect x="158" y="16" width="140" height="42" rx="8" fill="#fff"/>`+tx(86,44,"昨日 12/23",18,MB+' fill="var(--sub)"')+tx(228,44,"今日 12/24",18,MB)+hand(112,46))+
+   (LITE?"":H(3,"鉛筆を押してから、＋を押して書く")+svg(142,"鉛筆を押してからプラスを押すと、空の行が出る。そのまま書いて改行すると、続けて足せる",box(14,14,214,104)+tx(30,46,"鍵の確認",18,B)+`<path d="M30 64h182" stroke="#dcd9d3"/>`+icg(30,80,"plus")+hand(52,102)+ar(250,64,34)+box(310,14,214,104)+tx(326,46,"鍵の確認",18,B)+`<path d="M326 64h182" stroke="#dcd9d3"/>`+tx(326,94,"ロビーの掃除",18,B)+`<path d="M326 106h182" stroke="var(--accent)" stroke-width="2.5"/><path d="M440 78v20" stroke="var(--ink)" stroke-width="1.8"/>`)+
    H(4,"鉛筆を押してから、長押しして動かす")+svg(150,"鉛筆を押してから、行を長押しして、浮いたらそのまま動かす",box(14,10,220,130)+tx(30,40,"鍵の確認",18,B)+tx(30,84,"ロビーの掃除",18,B)+tx(30,128,"レジの確認",18,B)+hand(190,84)+ar(250,74,34)+box(300,10,226,130)+tx(316,40,"鍵の確認",18,B)+`<rect x="308" y="54" width="210" height="42" rx="8" fill="var(--gray)"/>`+tx(316,128,"レジの確認",18,B)+`<rect x="316" y="68" width="204" height="44" rx="9" fill="#fff" stroke="#a9a69f"/>`+tx(330,97,"ロビーの掃除",18,B)+hand(494,94))+
    H(5,"鉛筆を押してから、長押ししたまま待つ")+svg(132,"長押しして動かさずに待つと、編集、上へ、下へ、削除のメニューが出る",box(14,36,214,54)+tx(30,70,"ロビーの掃除",18,B)+hand(190,70)+ar(250,64,34)+box(310,6,150,120)+["編集","上へ","下へ","削除"].map((t,i)=>tx(328,32+i*28,t,18,B+(i===3?' fill="var(--danger)"':""))).join(""))+
    H(6,"Excel からまとめて足す")+svg(112,"エクセルの列をコピーして、プラスで出した行に貼ると、1行が1つの項目になる",[0,1,2].map(i=>`<rect x="20" y="${8+i*32}" width="150" height="32" fill="#fff" stroke="#23845f"/>`+tx(30,30+i*32,["鍵の確認","ロビーの掃除","レジの確認"][i],16,B)).join("")+ar(190,56,34)+icn(270,36,"plus")+ar(358,56,34)+[0,1,2].map(i=>cbox(414,6+i*34,0)+`<path d="M452 ${19+i*34}h70" stroke="#a9a69f" stroke-width="5" stroke-linecap="round"/>`).join("")));
   HELP.stf=
-   H(1,"名前を入れて追加する")+svg(76,"フロントかメイクの欄に名前を入れて、プラスを押す",box(60,16,220,44)+tx(76,45,"田中",18,B)+icn(296,18,"plus")+hand(332,48))+
+   H(1,"名前を入れて追加する")+svg(88,"フロントかメイクの欄に名前を入れて、プラスを押す",box(60,16,220,44)+tx(76,45,"田中",18,B)+icn(296,18,"plus")+hand(332,48))+
    H(2,"名前を押して、直す・削除する")+svg(92,"名前を押すと、名前と仕事を直せる。やめた人は削除する。過ぎた日の名前は残る",box(14,20,190,50)+tx(30,52,"田中",18,B)+hand(170,52)+ar(222,46,34)+pill(276,26,120,"保存する",1)+icn(410,26,"trash"))+
    H(3,"フロントは引継の名前に出る")+svg(110,"引継を書くとき、フロントの名前から選ぶ",tx(14,58,"引継",19,B)+ar(66,52,30)+box(114,30,170,44)+tx(130,58,"名前",16)+hand(256,60)+ar(302,52,30)+box(350,6,160,98)+["田中","佐藤","林"].map((t,i)=>tx(368,34+i*28,t,18,B)).join(""))+
    H(4,"メイクは日付を押して選ぶ")+dsPic;
@@ -4144,14 +4175,14 @@ function applyTms(t){
    H(3,"押すと明細が出る")+svg(130,"記録を押すと、対象日、全部の変更、操作した時刻が出る",box(14,6,512,118)+tx(30,34,"自動割当　18室",18,B)+hand(170,36)+[["対象日","12/23（水）"],["変更 18件","301・303 担当 なし → 1"],["操作した時刻","12/22（火） 20:33:05"]].map(([a,b],i)=>tx(30,64+i*24,a,15,'fill="#66635E"')+tx(170,64+i*24,b,15)).join(""))+
    H(4,"1つだけ取り消す")+svg(150,"記録を押して、これだけ取り消すを押すと、その部屋だけ前にもどる",box(8,10,250,40)+tx(22,36,"301　OUT清掃 → 空室",17,B)+hand(230,34)+pill(8,84,170,"これだけ取り消す",1)+hand(160,112)+ar(268,82,30)+room(320,18,"301","OUT清掃","out")+room(428,18,"302","連泊","")+tx(369,108,"もどる",16,MB)+tx(477,108,"そのまま",16,MB))+
    H(5,"その時点にまとめて戻す")+svg(112,"この時点に戻すを押し、その日だけか、すべての日かを選ぶ",pill(8,30,160,"この時点に戻す")+hand(150,58)+ar(196,50,30)+pill(246,30,130,"12/23 だけ",1)+pill(386,30,130,"すべての日"))+
-   H(6,"PINを入れて決める")+svg(70,"PINを入れてから戻すを押す",box(110,14,150,40)+tx(185,42,"● ● ● ●",17,MB)+ar(276,34,30)+pill(326,14,100,"戻す",1)+hand(410,40));
+   H(6,"PINを入れて決める")+svg(80,"PINを入れてから戻すを押す",box(110,14,150,40)+tx(185,42,"● ● ● ●",17,MB)+ar(276,34,30)+pill(326,14,100,"戻す",1)+hand(410,40));
   const d=document.getElementById("helpDlg"),hb=document.getElementById("helpBody");
   document.querySelectorAll(".helpb").forEach(b=>b.addEventListener("click",()=>{setHtml(hb,HELP[X2.tab]||HELP.make);openSheet(d);d.scrollTop=0;}));
   // 初めて開くときに図の文字の準備で引っかからないよう、手があいたときに一度だけ見えないまま並べておく
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.67";
+const APP_VER="1.68";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
@@ -4246,7 +4277,7 @@ setInterval(autoTick,60000);document.addEventListener("visibilitychange",()=>{if
 const bt=document.getElementById("btnTms");
 bt.hidden=LITE||!hasExt(); // 拡張機能のない端末（スマホなど）では rqShow が、同期しているときだけ出す
 let tmsBusy=false,tmsTimer=null;
-const TMS_FAIL="TMSから読み込めませんでした。\nChromeでTMSにログインしてから、もう一度右上の「データ更新」を押してください。";
+const TMS_FAIL="TMSから読み込めませんでした\nChromeでTMSにログインしてから、もう一度右上の「データ更新」を押してください。";
 // 読む日数：ふだんは今日（夜勤の日）の一覧から7日。月末（readEnd）まで最後に読んでから1時間たっていたら、月末まで。
 // 今見ている日（連泊表の日付・リネンは納品日の次の日の分まで）がその先なら、そこまで読む
 let tmsMode="make";
@@ -4264,13 +4295,13 @@ const TMS_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 // 読み込み中は画面全体をふさぐ（終わるまでほかの操作をさせない）。Escでも閉じない
 const busyDlg=document.getElementById("busyDlg");
 busyDlg.addEventListener("cancel",e=>e.preventDefault());
-function busyShow(on,txt){
-  if(on){document.getElementById("busyMsg").textContent=txt||"";if(!busyDlg.open)busyDlg.showModal();}
-  else if(busyDlg.open)busyDlg.close();}
+function busyShow(on,txt,h){
+  if(on){document.getElementById("busyH").textContent=h||"データを読み込んでいます";document.getElementById("busyMsg").textContent=txt||"";busyDlg.removeAttribute("data-closing");if(!busyDlg.open)busyDlg.showModal();}
+  else closeSheet(busyDlg);}
 function tmsBtn(busy,txt){busyShow(!!busy,txt?(/^\d+\/\d+$/.test(txt)?`${txt.split("/")[0]} / ${txt.split("/")[1]} 日`:txt):"TMSにつないでいます…");bt.classList.toggle("busy",!!busy);bt.innerHTML=TMS_ICON+`<span class="n">${txt||(busy?"読込中":"データ更新")}</span>`;}
 function tmsDone(){tmsBusy=false;clearTimeout(tmsTimer);bt.disabled=false;tmsBtn(false);}
 tmsBtn(false);
-function tmsArm(){clearTimeout(tmsTimer);tmsTimer=setTimeout(()=>{if(!tmsBusy)return;tmsDone();if(!tmsQuiet)alert(TMS_FAIL);tmsFinish(false);},90000);} // 90秒なにも来なければ失敗
+function tmsArm(){clearTimeout(tmsTimer);tmsTimer=setTimeout(()=>{if(!tmsBusy)return;tmsDone();if(!tmsQuiet)popSay(TMS_FAIL);tmsFinish(false);},90000);} // 90秒なにも来なければ失敗
 window.addEventListener("message",e=>{
   if(e.source!==window||!e.data)return;
   if(e.data.type==="MAKEHYO_TMS_PROG"){if(tmsBusy){tmsBtn(true,`${e.data.i}/${e.data.n}`);tmsArm();}return;}
@@ -4280,16 +4311,16 @@ window.addEventListener("message",e=>{
   logEvt("read","",r.ok?`成功 ${((r.data||{}).days||[]).length}日分`:r.error==="login"?"失敗（ログイン切れ）":"失敗");
   if(r.ok){const am=tmsMode;r.data.mode=am;applyTms(r.data);if(am==="auto"||am==="auto2")autoDone(am==="auto");}
   else if(tmsMode==="auto"||tmsMode==="auto2")tmsNote(TMS_FAIL);
-  else if(!tmsQuiet)alert(TMS_FAIL);
+  else if(!tmsQuiet)popSay(TMS_FAIL);
   tmsFinish(!!r.ok);
 });
-// データ更新を始める。終わったら true（読めた）／false を返す。quiet＝失敗しても alert を出さない（呼んだ側が出す）
+// データ更新を始める。終わったら true（読めた）／false を返す。quiet＝失敗しても知らせを出さない（呼んだ側が出す）
 let tmsCb=null,tmsQuiet=false;
 function tmsStart(quiet){return new Promise(res=>{
   if(tmsBusy){res(false);return;}
   if(!hasExt()){res(false);return;} // 拡張機能がない（スマホなど）：読めない（データ更新はパソコンだけ）
   const p=tmsPlan(),ev=document.documentElement.dataset.tmsExtVer||"0"; // "2.10" を 2.1 と読まないよう、版は verGt で比べる
-  if(p.days>40&&verGt("2.6",ev)){alert("拡張機能が古いので、1か月分は読めません。\nchrome://extensions で「メイク表 TMS取込」の「再読み込み」を押してください（v2.6以上）。");res(false);return;}
+  if(p.days>40&&verGt("2.6",ev)){popSay("拡張機能が古いので、1か月分は読めません\nchrome://extensions で「メイク表 TMS取込」の「再読み込み」を押してください（v2.6以上）。");res(false);return;}
   tmsCb=res;tmsQuiet=!!quiet;tmsMode=p.mode;tmsBusy=true;bt.disabled=true;tmsBtn(true);
   window.postMessage({type:"MAKEHYO_TMS_REQ",days:p.days,start:p.start},"*");
   tmsArm();});}
@@ -4326,10 +4357,10 @@ function rqShow(){
   if(rqMine&&!busy&&x.k&&fbReady){rqMine=0; // この端末で頼んだ結果
     if(x.k==="ok"){rqNgT=Date.now()+2500;rqShow();setTimeout(rqShow,2600);}
     else tmsNote({login:"TMSのログインが切れています。\nパソコンでTMSにログインしてください。",fail:"パソコンがTMSを読めませんでした。\n少し待って、もう一度押してください。",none:"パソコンが応答しません。\nパソコンの電源と、Chromeが動いているかを確かめてください。"}[x.k]),rqBad=true;}
-  if(rqBad&&x.k==="ok"){rqBad=false;document.getElementById("tmsr").hidden=true;}} // あとで読めたら、失敗の知らせを片づける
+  if(rqBad&&x.k==="ok"){rqBad=false;tmsrHide();}} // あとで読めたら、失敗の知らせを片づける
 async function rqAsk(){
   if(!FB||!fbReady||rqSend)return;
-  rqSend=true;document.getElementById("tmsr").hidden=true;rqShow();
+  rqSend=true;tmsrHide();rqShow();
   try{const r=await fetch(fbUrl("d/rq/ask"),{method:"PUT",body:'{".sv":"timestamp"}',signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined});
     if(!r.ok)throw 0;fbSrv.set("rq/ask",await r.json());rqMine=1;logEvt("read","","パソコンに頼んだ");
   }catch(e){tmsNote("つながりません。\n通信を確かめて、もう一度押してください。");}
@@ -4339,9 +4370,7 @@ if(!LITE)window.addEventListener("hashchange",importTms);
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // 上の黄色い欄に1行だけ出す（自動の更新でうまくいかなかったとき。alert で止めない）
-function tmsNote(m){const el=document.getElementById("tmsr");
-  el.innerHTML=`${IB_X}<span style="color:var(--danger)">${esc(m).replace(/\n/g,"<br>")}</span>`;
-  el.hidden=false;el.querySelector(".x").addEventListener("click",()=>{el.hidden=true;});}
+function tmsNote(m){tmsrShow(`${IB_X}<span style="color:var(--danger)">${esc(m).replace(/\n/g,"<br>")}</span>`);}
 // パソコン（拡張機能あり）で開いたとき：毎回データ更新（ふだん7日、月末まで読んでから1時間たっていれば月末まで）。
 // 開いたままのときは1時間ごとに月末まで読む（入力中・部屋表などを開いている間は待つ）。スマホなどでは読まない
 function autoRun(jump){
@@ -4387,8 +4416,8 @@ function storeTake(m){
     saveTmsDays({days:[],mode:"out",at:st.okAt,a60:st.fullAt}); // 過ぎた日は hist に移る
     freshNew();render();renderTabs();}
   const el=document.getElementById("tmsr");
-  if(st.state==="login"){el.innerHTML='<b>TMSにログインしてください</b>　<a href="https://v4.tms.ninehours.co.jp/" target="_blank" rel="noopener">TMSを開く</a>';el.hidden=false;el.dataset.login="1";}
-  else if(el.dataset.login){delete el.dataset.login;el.hidden=true;}
+  if(st.state==="login")tmsrShow('<b>TMSにログインしてください</b>　<a href="https://v4.tms.ninehours.co.jp/" target="_blank" rel="noopener">TMSを開く</a>').dataset.login="1";
+  else if(el.dataset.login){delete el.dataset.login;tmsrHide();}
   if(autoAsk){autoAsk=false;if(st.state!=="login"&&Date.now()-(st.okAt||0)>70*60e3)window.postMessage({type:"MAKEHYO_TMS_AUTO"},"*");} // 古ければ裏で読んでもらう
 }
 window.addEventListener("message",e=>{if(LITE||DEMO||e.source!==window||!e.data)return;
@@ -4396,11 +4425,9 @@ window.addEventListener("message",e=>{if(LITE||DEMO||e.source!==window||!e.data)
   if(e.data.type==="MAKEHYO_TMS_STORE")storeTake(e.data);});
 const bt2=()=>document.getElementById("btnTms");
 function autoDone(jump){renderTabs();if(jump&&!TAB0)showTab("full");
-  const el=document.getElementById("tmsr");
-  el.innerHTML=`${IB_X}<b>読み込みました</b><br>新しく入った連泊清掃があれば、カレンダーに入れてください。`;
-  el.hidden=false;el.querySelector(".x").addEventListener("click",()=>{el.hidden=true;});}
+  tmsrShow(`${IB_X}<b>読み込みました</b><br>新しく入った連泊清掃があれば、カレンダーに入れてください。`);}
 document.getElementById("autoAs").addEventListener("click",()=>{
-  if(!sheets.length){alert("先に「メイクスタッフ用」の「＋」で表を作ってください。");return;}
+  if(!sheets.length){popSay("スタッフの表がありません\n先に「メイクスタッフ用」の「＋」で表を作ってください。");return;}
   logAs("auto",()=>{autoAssign();save();});render();});
 const ca=document.getElementById("clrAs");let caT=null;
 ca.addEventListener("click",()=>{
@@ -4432,7 +4459,8 @@ function pdfCss(){let a="",b="";
 const A4W=794,A4H=1123,A4M=37.8; // A4 を 96dpi の px で。余白 10mm（@page と同じ）
 let pdfFile=null;
 // 「印刷」を押したらすぐ共有メニューを出す。Safari は押した操作の直後（数秒以内）でないと開けないので、
-// 表が変わって1秒ほど止まったら、裏で PDF を作っておく（pdfWarm）。中身（html）が同じときだけ使う＝古い PDF は出さない
+// 表が変わって2秒ほど止まったら、裏で PDF を作っておく（pdfWarm）。中身（html）が同じときだけ使う＝古い PDF は出さない。
+// 作るあいだ（0.3秒ほど）は画面が止まる。1秒だと、部屋を続けて押している途中に始まって次の反応が遅れた（v1.68 で2秒に）
 const pdfCache={main:null,staff:null}; // {html, job:Promise<File>, file}
 function pdfGet(pm,html,stale,onPage){
   const c=pdfCache[pm];if(c&&c.html===html)return c;
@@ -4449,20 +4477,21 @@ function pdfWarm(){ // renderPrint() のたびに呼ばれる
     if(document.hidden||(a&&a.tagName==="INPUT"&&a.type!=="date")||pdfWait){pdfT=setTimeout(run,1000);return;} // 名前の入力中・印刷の準備中は待つ
     const html=document.getElementById("print").outerHTML;
     for(const pm of document.querySelector(".p3")?["main","staff"]:["main"]){
+      if(pm==="staff")await sleep(100); // 2つ目の前に、たまっている操作を先に通す
       if(g!==pdfGen)return;
       try{await pdfGet(pm,html,()=>g!==pdfGen&&!pdfWait).job;}catch(e){} // 失敗しても、押したときに作り直す
-    }},1000);}
+    }},2000);}
 let pdfWait=false; // 押してから PDF ができるのを待っている間
 async function pdfPrint(pm,html){
   if(pdfWait)return;
   const c=pdfCache[pm];
   if(c&&c.html===html&&c.file){pdfShare(c.file);return;}
   pdfWait=true;
-  busyShow(true,"PDFを作っています…");document.getElementById("busyH").textContent="印刷の準備をしています";
+  const h="印刷の準備をしています";busyShow(true,"PDFを作っています…",h);
   let f=null;
-  try{f=await pdfGet(pm,html,null,(k,n)=>busyShow(true,`${k} / ${n} ページ`)).job;}
-  catch(e){busyShow(false);alert("PDFを作れませんでした。もう一度押してください。\n（"+(e&&e.message||e)+"）");}
-  finally{pdfWait=false;busyShow(false);document.getElementById("busyH").textContent="データを読み込んでいます";}
+  try{f=await pdfGet(pm,html,null,(k,n)=>busyShow(true,`${k} / ${n} ページ`,h)).job;}
+  catch(e){popSay("PDFを作れませんでした\nもう一度押してください。（"+(e&&e.message||e)+"）");}
+  finally{pdfWait=false;busyShow(false);}
   if(f)pdfShare(f);}
 // 共有メニューを出す。押してから時間がたって出せなかったときだけ「PDFができました」を出して、もう一度押してもらう
 async function pdfShare(f){
@@ -4488,6 +4517,7 @@ async function pdfMake(pm,html,stale,onPage){
     const imgs=[];let k=0;
     for(const pg of pages){k++;if(onPage)onPage(k,pages.length);
       const cv=await w.html2canvas(pg,{scale:3,backgroundColor:"#ffffff",logging:false,width:A4W,height:A4H,windowWidth:A4W,windowHeight:A4H,scrollX:0,scrollY:0});
+      if(stale&&stale())throw new Error("stale");
       imgs.push({w:cv.width,h:cv.height,jpg:b64bytes(cv.toDataURL("image/jpeg",0.92).split(",")[1])});
       cv.width=cv.height=0;}
     const nm={main:"メイク表",staff:"メイクスタッフ用",order:"リネン発注書",out:"OUT数"}[pm]||"印刷";
@@ -4551,7 +4581,7 @@ document.getElementById("pdfGo").addEventListener("click",async()=>{if(!pdfFile)
 document.getElementById("pdfClose").addEventListener("click",()=>closeSheet(document.getElementById("pdfDlg")));
 document.getElementById("btnPrint").addEventListener("click",()=>doPrint("main")); // メイク表＋集計
 document.getElementById("btnPrintSt").addEventListener("click",()=>{ // メイクスタッフ用だけ
-  printNow();if(!document.querySelector(".p3")){alert("割り当てられた部屋がありません。「メイクスタッフ用」で部屋を割り当ててください。");return;}
+  printNow();if(!document.querySelector(".p3")){popSay("割り当てた部屋がありません\n「メイクスタッフ用」で部屋を割り当ててください。");return;}
   doPrint("staff");});
 
 motionReady();
