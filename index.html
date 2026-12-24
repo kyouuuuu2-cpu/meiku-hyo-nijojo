@@ -628,7 +628,7 @@ table.om .sh{display:none}
 /* 紙のチェック表と同じ：1枚の紙に早番・中番・夜番。広い画面は横に3つ。直すときも同じ紙のまま、四角が消えて行を動かせるようになる */
 #p-ck,#ckForm,#ckM{--ckr:46px}
 @media (min-width:601px){#p-ck,#ckForm,#ckM{--ckr:52px}}
-#p-ck h2,#p-ck .ckc{font-size:var(--fs-t)} #p-ck .row{gap:10px} #p-ck h2{letter-spacing:.01em} #p-ck .hkme,#p-ck .helpb,#ckForm :is(h3,.x,label,.act,.err){font-size:var(--fs)} #ckForm textarea{font-size:max(16px,var(--fs))}
+#p-ck h2,#p-ck .ckc{font-size:var(--fs-t)} #p-ck .row{gap:10px} #p-ck h2{letter-spacing:.01em} @media (max-width:360px){#p-ck .row{gap:5px} #p-ck h2{letter-spacing:-.04em}} #p-ck .hkme,#p-ck .helpb,#ckForm :is(h3,.x,label,.act,.err){font-size:var(--fs)} #ckForm textarea{font-size:max(16px,var(--fs))}
 #p-ck .ckc{font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap} #p-ck .ckc b{display:inline-block;color:var(--ink)}
 .ckw{position:relative;display:grid;grid-template-columns:minmax(0,1fr);padding:4px 16px 12px}
 .cks{min-width:0;display:flex;flex-direction:column}
@@ -1025,9 +1025,9 @@ table.om .sh{display:none}
   <button class="tb" type="button" id="t-linen" data-tab="linen">リネン発注<i aria-hidden="true"><svg><use href="#i-t-linen"/></svg></i></button>
   <button class="tb" type="button" id="t-full" data-tab="full">カレンダー<i aria-hidden="true"><svg><use href="#i-t-full"/></svg></i></button>
   <button class="tb" type="button" id="t-hk" data-tab="hk">引継<i aria-hidden="true"><svg><use href="#i-t-hk"/></svg></i></button>
-  <button class="tb" type="button" id="t-ck" data-tab="ck" lang="en">Check List<i aria-hidden="true"><svg><use href="#i-t-ck"/></svg></i></button>
+  <button class="tb" type="button" id="t-ck" data-tab="ck">チェックリスト<i aria-hidden="true"><svg><use href="#i-t-ck"/></svg></i></button>
   <button class="tb" type="button" id="t-stf" data-tab="stf">店舗スタッフ<i aria-hidden="true"><svg><use href="#i-t-stf"/></svg></i></button>
-  <button class="tb" type="button" id="t-log" data-tab="log" lang="en">Log<i aria-hidden="true"><svg><use href="#i-t-log"/></svg></i></button>
+  <button class="tb" type="button" id="t-log" data-tab="log">操作ログ<i aria-hidden="true"><svg><use href="#i-t-log"/></svg></i></button>
 </dialog>
 <div class="tmsbar"><div class="demobar" id="demoBar" hidden>見本データ<button type="button" class="ib" id="demoEnd" aria-label="見本データを終わる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="tmsr" id="tmsr" hidden></div></div>
 
@@ -1145,7 +1145,7 @@ table.om .sh{display:none}
 
 <!-- Check List -->
 <div class="panel" id="p-ck" hidden><div class="pnl">
-  <div class="row"><h2 lang="en">Check List</h2><span class="ckc" id="ckC"><span class="vh">終わった数</span><b id="ckN">0</b><span id="ckT"></span></span>
+  <div class="row"><h2>チェックリスト</h2><span class="ckc" id="ckC"><span class="vh">終わった数</span><b id="ckN">0</b><span id="ckT"></span></span>
     <button type="button" class="hkme" id="ckEd"></button>
     <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
   <div class="sumv">
@@ -1181,7 +1181,7 @@ table.om .sh{display:none}
 
 <!-- ⑤ 操作ログ -->
 <div class="panel" id="p-log" hidden><div class="pnl logp">
-  <div class="row"><h2 lang="en">Log</h2>
+  <div class="row"><h2>操作ログ</h2>
     <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
   <label class="dev">この端末の名前<input id="devName" type="text" maxlength="20" autocomplete="off"></label>
   <div class="fbox pwa" id="histBody"></div>
@@ -2760,7 +2760,7 @@ function logBye(){if(!FB||!logBase)return;logCap("","now");logSend(true);}
 addEventListener("pagehide",logBye);
 
 // ---- 言葉にする
-const L_KIND={reset:"リセット",auto:"自動割当",clear:"割当クリア",del:"スタッフを削除",floor:"階をまとめて割当",tms:"TMSで上書き",add:"TMSの変化を反映",addas:"追加分を割当",print:"印刷",order:"発注書を印刷",undo:"取り消し",back:"この時点に戻した",join:"端末をつないだ",read:"TMSを読んだ",hkdel:"引継を削除",ckdel:"Check List の項目を削除",stfdel:"店舗スタッフを削除"};
+const L_KIND={reset:"リセット",auto:"自動割当",clear:"割当クリア",del:"スタッフを削除",floor:"階をまとめて割当",tms:"TMSで上書き",add:"TMSの変化を反映",addas:"追加分を割当",print:"印刷",order:"発注書を印刷",undo:"取り消し",back:"この時点に戻した",join:"端末をつないだ",read:"TMSを読んだ",hkdel:"引継を削除",ckdel:"チェックリストの項目を削除",stfdel:"店舗スタッフを削除"};
 const LN_NAME=k=>([...Object.keys(X2.lcf).sort().reverse().flatMap(d=>X2.lcf[d].it),...LN_OLD].find(i=>i.k===k)||{nm:"消した品目"}).nm.replace(/　/g,"");
 const stName=v=>LABEL[v||""]||"連泊";
 // 変更 {道:[前,後]} → [{d, x:見出し, a:前, b:後}]。部屋の状態と連泊清掃は同じことなので1行にする
@@ -3815,7 +3815,7 @@ function applyTms(t){
   // タブの切り替え（ふだん見えるタブの使い方に入れる）
   const swp=n=>H(n,"右下のアイコンを押して、タブを選ぶ")+svg(150,"右下のSPIのアイコンを押すと、タブの一覧が出る。見たいものを押すと、その画面になる",
     box(60,8,150,134)+`<image href="icons/icon.svg" x="166" y="86" width="36" height="36" style="clip-path:inset(0 round 9px)"/>`+hand(192,102)+ar(236,74,40)+
-    box(310,8,170,134)+["連泊表","カレンダー","引継","Check List"].map((t,i)=>tx(430,39+i*31,t,16,'text-anchor="end" '+(i?'font-weight="500"':B))+(i?"":`<rect x="440" y="19" width="29" height="29" rx="8" ${A}/>`)+`<svg x="445" y="${24+i*31}" width="19" height="19" color="${i?"var(--sub)":"#fff"}" style="background:none;border-radius:0"><use href="#i-t-${["make","full","hk","ck"][i]}"/></svg>`).join("")+hand(338,72))+
+    box(310,8,170,134)+["連泊表","カレンダー","引継","チェックリスト"].map((t,i)=>tx(430,39+i*31,t,16,'text-anchor="end" '+(i?'font-weight="500"':B))+(i?"":`<rect x="440" y="19" width="29" height="29" rx="8" ${A}/>`)+`<svg x="445" y="${24+i*31}" width="19" height="19" color="${i?"var(--sub)":"#fff"}" style="background:none;border-radius:0"><use href="#i-t-${["make","full","hk","ck"][i]}"/></svg>`).join("")+hand(326,72))+
     `<p class="hs">左右のスワイプでも切り替わる</p>`+svg(150,"画面を左右にスワイプすると、連泊表とカレンダーが切り替わる",
     box(60,8,150,134)+tx(135,34,"連泊表",17,MB)+[0,1,2,3].map(i=>`<rect x="${76+i%2*62}" y="${58+(i>>1)*38}" width="56" height="30" rx="5" fill="${i===1?"var(--sc)":i===2?"var(--out)":"#fff"}" stroke="#a9a69f"/>`).join("")+
     `<path d="M236 60h68m-7-6l7 6-7 6M243 54l-7 6 7 6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+hand(264,88)+
