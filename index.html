@@ -537,7 +537,7 @@ table.om .sh{display:none}
   .hkf{flex-wrap:nowrap;align-items:flex-end;gap:12px;margin:0;padding:0} .hkf .hkx{flex:1;min-width:0;-webkit-line-clamp:2} .hkf .n{flex:none}
   .hki.in .hkt{border-radius:8px 8px 0 0} .hki.in .hkx{display:block;-webkit-line-clamp:none}}
 .hkin{min-width:0;background:var(--bg);border-radius:0 0 8px 8px;overflow:hidden} .hkin.gone{position:absolute;top:100%;left:0;right:0;pointer-events:none}
-.hkin .chw{height:auto} .hkin .chb{overflow:visible;padding:4px 10px 0} .hkin .chl .fin{margin-top:16px} .hkin form .chr .act{min-height:0}
+.hkin .chw{height:auto} .hkin .chb{overflow:visible;padding:4px 10px 10px} .hkin form .chr .act{min-height:0}
 .hkin .chh{padding:8px 10px 0;background:none!important;box-shadow:none;border:0} .hkin .chh>:not(.cha){display:none} .hkin .chh:has(.cha:empty){display:none} .hkin .cha{margin-left:auto}
 .chw[data-s=n] .chh{background:var(--out);color:#fff} .chw[data-s=w] .chh{background:var(--sc)} .chw[data-s=e] .chh{box-shadow:none;border-bottom:1px dashed #b5b1a8}
 .chw{display:flex;flex-direction:column;height:100%}
@@ -556,17 +556,17 @@ table.om .sh{display:none}
 .chl .bb{max-width:100%;padding:9px 14px;border-radius:18px;background:var(--paper);box-shadow:var(--ring);font-size:var(--fs);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere} .chl .m:not(.g) .bb{border-top-left-radius:5px}
 .chl .bb:has(.at){background:var(--accent-bg);box-shadow:none} .chl .at{color:var(--accent);font-weight:700}
 .chl .dt,.chl .sy{align-self:center;margin-top:18px;font-size:var(--fs-f);line-height:1.5;color:var(--sub);text-align:center;font-variant-numeric:tabular-nums} .chl .dt{padding:2px 12px;border-radius:99px;background:var(--gray);font-weight:700} .chl .dt:first-child{margin-top:0} .chl .sy{margin-top:12px} .chl .dt+.m{margin-top:12px}
-.chl .fin{align-self:center;display:grid;justify-items:center;gap:6px;margin-top:22px}
-/* 長押しで決まるボタン（完了・取り消し）。押しているあいだ、まわりの輪が1周する。離すと戻る。時間は JS の HK_HOLD と同じ */
-.hold{position:relative;display:grid;place-items:center;width:84px;height:84px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;transition:none}
-.hold:active{transform:none} .hold:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
-.hold::before{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--paper);box-shadow:var(--ring);transition:background-color var(--t-fb),transform var(--t-fb)}
-.hold .ic{position:relative;width:30px;height:30px;transition:color var(--t-fb)}
-.hold .rg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--line);stroke-width:3;transform:rotate(-90deg);transition:transform var(--t-fb)}
-.hold .rg .p{stroke:var(--accent);stroke-width:6;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .22s ease-out}
-.hold.on .rg{transform:rotate(-90deg) scale(1.12)} .hold.on .rg .p{stroke-dashoffset:0;transition:stroke-dashoffset .9s linear}
-.hold.on::before{transform:scale(.94)} .hold.ok{color:#fff} .hold.ok::before{background:var(--accent);transform:none}
-.hh{min-height:1.5em;font-size:var(--fs);line-height:1.5;font-weight:700;color:var(--accent)}
+/* マスの長押し（完了・未完了に戻す）。押しているあいだ、マスのまわりを線が1周する。離すと戻る。時間は hkHold が --hk で渡す */
+.hkt{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.hkg{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);overflow:visible;pointer-events:none;z-index:1;fill:none;stroke:var(--line);stroke-width:5;opacity:0;transition:opacity var(--t-fb)} .hkg .p{stroke:var(--accent);stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .22s ease-out}
+.hkg.on{opacity:1} .hkg.on .p{stroke-dashoffset:0;transition:stroke-dashoffset var(--hk) linear} .hki:has(>.hkg)::after{opacity:0;transition:none}
+/* 完了にするかの確認：どの画面でも真ん中に出して、後ろをぼかす */
+.sht.hkq{--from:scale(.94);inset:0;margin:auto;width:min(360px,100vw - 40px);height:fit-content;border-radius:18px;opacity:0;transition-property:transform,opacity;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 18px 60px rgba(20,25,23,.28)} .sht.hkq[open]:not([data-closing]){opacity:1}
+@starting-style{.sht.hkq[open]:not([data-closing]){opacity:0}}
+.sht.hkq::backdrop{background:rgba(242,242,239,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.hkq>div{padding:24px 20px 20px} .hkq h3{margin:0;font-size:var(--fs-t);line-height:1.45;text-align:center;text-wrap:balance;word-break:auto-phrase}
+.hkq p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:14px 0 20px;padding:10px 14px;border-radius:8px;background:var(--gray);font-size:var(--fs);line-height:1.5;overflow-wrap:anywhere}
+.hkq .bs{display:grid;gap:8px} .hkq .bs button{min-height:50px;font:inherit;font-size:var(--fs);font-weight:700;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer} .hkq .bs .ok{border-color:var(--accent);background:var(--accent);color:#fff}
 .chl .m0{margin-top:10px} .chl .hkps{margin:0} .chl .hkps .ph{width:112px;height:112px;border-radius:14px} .chl .hkps .ph:only-child{width:184px;height:138px}
 .chb .rd{background:var(--paper);box-shadow:var(--ring);border-radius:16px;padding:12px 14px 14px} .rd fieldset{margin:0}
 /* 書くところ：1つの枠の中に、上＝文、下＝名前・写真・@・送る */
@@ -971,6 +971,7 @@ table.om .sh{display:none}
       <div class="chr"><span class="who"><span id="hkCa"></span><label class="vh" for="hkCn">名前</label><input type="text" id="hkCn" maxlength="10" list="hkNl" placeholder="名前" autocomplete="off" required aria-describedby="hkCne"></span><button type="button" class="pl" id="hkPl" aria-label="写真・リマインド" aria-expanded="false" aria-controls="hkTr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="pl a" id="hkMb" aria-label="する人を選ぶ" aria-expanded="false" aria-controls="hkMn">@</button><button class="act" aria-label="送る"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>
   </form>
 </div></dialog>
+<dialog class="sht hkq" id="hkQ" aria-labelledby="hkQh" aria-describedby="hkQx"><div><h3 id="hkQh"></h3><p id="hkQx"></p><div class="bs"><button type="button" class="ok" id="hkQy"></button><button type="button" data-x>キャンセル</button></div></div></dialog>
 <dialog class="sht hkd" id="hkRem" aria-label="リマインドの日"><div class="fbox pwa">
   <div class="fhd"><button type="button" class="x ib" data-x aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <form id="hkRf" novalidate><div class="rd" id="hkRd"></div><button class="act" aria-label="決める"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></form>
@@ -3034,12 +3035,9 @@ $h("hkToastB").addEventListener("click",()=>{const f=hkUndo,a=hkAct;clearTimeout
 // ---- すること
 const hkDo={
   open(id){if(hkIn&&hkCur===id)hkShut();else hkOpen(id);},
-  // done・back は長押しが終わったら呼ばれる（hkHold）
-  async done(id,b){const h=X2.hk[id];if(!h||h.e)return;
-    if(!hkWrite(()=>{h.e={t:Math.max(Date.now(),hkLast(h)+1)};}))return;
-    hkToast("完了にしました",()=>{const x=X2.hk[id];if(x)delete x.e;});
-    if(!calm())await sleep(320);if(hkOn&&hkCur===id)await hkShut();}, // ✓ が付いたのを見せてから閉じる
-  back(id,b){const h=X2.hk[id];b.classList.remove("on","ok");if(h&&h.e)hkWrite(()=>{const t=h.e.t;h.c[hkId()]={k:"e",t};h.c[hkId()]={k:"b",t:Math.max(Date.now(),t+1)};delete h.e;});},
+  // done・back は確認（hkAsk）で押したら呼ばれる
+  done(id){const h=X2.hk[id];if(h&&!h.e&&hkWrite(()=>{h.e={t:Math.max(Date.now(),hkLast(h)+1)};}))hkToast("完了にしました",()=>{const x=X2.hk[id];if(x)delete x.e;});},
+  back(id){const h=X2.hk[id];if(h&&h.e)hkWrite(()=>{const t=h.e.t;h.c[hkId()]={k:"e",t};h.c[hkId()]={k:"b",t:Math.max(Date.now(),t+1)};delete h.e;});},
   // ここから下は隠している画面だけ
   del(id,b){if(!LITE&&hkArm(b,hkDetail))hkWipe(id);},
   cut(id,b){if(LITE||!hkArm(b,hkDetail))return;hkCut(id,b.closest("li").dataset.c);}};
@@ -3226,21 +3224,29 @@ async function hkShut(){if(!hkIn){await closeSheet($h("hkDet"));return;}
 matchMedia("(min-width:760px)").addEventListener("change",()=>{const on=hkOn,id=hkCur,d=$h("hkDet");
   if(on){hkOn=false;hkHoldOff();if(hkIn){const x=hkIn.lastChild;hkIn=null;d.append(hkW);x.remove();}else{d.close();d.style.cssText="";}}
   renderHk();if(on)hkOpen(id);});
-// 長押し：HK_HOLD のあいだ押し続けたら決まる。離す・指がボタンの外へ出る・Esc でやめる。短く押しただけなら、長押しだと知らせる
-const HK_HOLD=900;let hkHd=null,hkTt2=0;
-const hkTip=t=>{clearTimeout(hkTt2);const e=document.querySelector("#hkDetB .hh");if(!e)return;e.textContent=t;if(t&&!calm())e.animate([{opacity:0},{opacity:1}],{duration:T_OUT,easing:EUI});if(t)hkTt2=setTimeout(()=>hkTip(""),2500);};
-function hkHold(b){if(hkHd||b.classList.contains("on"))return;hkTip("");b.classList.add("on");hkHd={b,t:setTimeout(()=>hkHoldGo(b),HK_HOLD)};}
-async function hkHoldGo(b){clearTimeout(hkHd&&hkHd.t);hkHd=null;b.classList.add("on","ok");try{navigator.vibrate&&navigator.vibrate(40);}catch(e){} // iPhone・iPad の Safari には振動の命令がない
-  await hkDo[b.dataset.hold](hkCur,b);b.classList.remove("on","ok");if(hkOn)hkDetail();}
-function hkHoldOff(tip){const p=hkHd;if(!p)return;hkHd=null;clearTimeout(p.t);p.b.classList.remove("on");hkDetail();if(tip)hkTip(p.b.dataset.hold==="done"?"長押しで完了":"長押しで取り消す");}
-{const o=$h("hkDetB"),at=e=>e.target.closest(".hold"),key=e=>(e.key==="Enter"||e.key===" ")&&at(e);let own=0;
-  o.addEventListener("pointerdown",e=>{const b=at(e);if(!b||e.button||!e.isPrimary)return;own=Date.now();try{b.setPointerCapture(e.pointerId);}catch(x){}hkHold(b);});
-  o.addEventListener("pointermove",e=>{if(!hkHd)return;const b=hkHd.b.getBoundingClientRect();if(e.clientX<b.left-14||e.clientX>b.right+14||e.clientY<b.top-14||e.clientY>b.bottom+14)hkHoldOff(true);});
-  o.addEventListener("pointerup",()=>{own=Date.now();hkHoldOff(true);});o.addEventListener("pointercancel",()=>hkHoldOff());
-  o.addEventListener("contextmenu",e=>{if(at(e))e.preventDefault();});
-  o.addEventListener("keydown",e=>{const b=key(e);if(b){e.preventDefault();if(!e.repeat)hkHold(b);}});
-  o.addEventListener("keyup",e=>{if(key(e)){e.preventDefault();hkHoldOff(true);}});o.addEventListener("focusout",()=>hkHoldOff());
-  o.addEventListener("click",e=>{const b=at(e);if(b&&!e.detail&&Date.now()-own>1000&&!hkHd&&!b.classList.contains("on"))hkHoldGo(b);});} // 読み上げソフトの「押す」は長押しできないので、そのまま決める
+// マスの長押し：HK_HOLD 押し続けたら、完了にするか（完了のものは戻すか）を聞く。HK_WAIT までは何も出さない（ただ押した・スクロールしたとき、線がちらつかないように）
+const HK_HOLD=3000,HK_WAIT=250;let hkHd=null,hkNoC=0; // hkNoC＝この時刻までの click は、長押しの指を離しただけなので開かない
+function hkHold(b,x,y){hkHoldOff();const li=b.closest(".hki"),p=hkHd={li,x,y,on:false,g:null};
+  p.t=setTimeout(()=>{p.on=true;const g=p.g=document.createElementNS("http://www.w3.org/2000/svg","svg");g.setAttribute("class","hkg");g.setAttribute("aria-hidden","true");g.style.setProperty("--hk",HK_HOLD-HK_WAIT+"ms");
+    g.innerHTML='<rect width="100%" height="100%" rx="11"/><rect class="p" width="100%" height="100%" rx="11" pathLength="1"/>';li.insertBefore(g,li.children[1]||null);g.getBoundingClientRect();g.classList.add("on");
+    p.t=setTimeout(()=>{const id=li.dataset.id;hkHoldOff();try{navigator.vibrate&&navigator.vibrate(40);}catch(e){}hkAsk(id);},HK_HOLD-HK_WAIT);},HK_WAIT);} // iPhone・iPad の Safari には振動の命令がない
+function hkHoldOff(){const p=hkHd;if(!p)return;hkHd=null;clearTimeout(p.t);if(p.on){hkNoC=Date.now()+400;p.g.classList.remove("on");setTimeout(()=>p.g.remove(),240);}}
+{const o=$h("hkL"),at=e=>e.target.closest(".hkt");let last=0;
+  o.addEventListener("pointerdown",e=>{last=Date.now();const b=at(e);if(b&&!e.button&&e.isPrimary)hkHold(b,e.clientX,e.clientY);else hkHoldOff();});
+  addEventListener("pointerdown",()=>{hkNoC=0;},true);
+  addEventListener("pointermove",e=>{const p=hkHd;if(p&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>(p.on?30:10))hkHoldOff();},{passive:true});
+  for(const k of ["pointerup","pointercancel"])addEventListener(k,()=>{last=Date.now();if(hkHd)hkHoldOff();else if(hkNoC)hkNoC=Date.now()+400;});
+  o.addEventListener("touchmove",e=>{if(hkHd&&hkHd.on&&e.cancelable)e.preventDefault();},{passive:false}); // 線が出たあとは、指が少しずれてもスクロールに取られないようにする
+  o.addEventListener("click",e=>{if(at(e)&&e.detail&&Date.now()<hkNoC){e.stopPropagation();e.preventDefault();}hkNoC=0;},true);
+  $h("hkQ").addEventListener("click",e=>{if(e.detail&&Date.now()<hkNoC){e.stopPropagation();e.preventDefault();}},true); // 確認は指の下に出るので、離しただけでボタンが押されないようにする
+  o.addEventListener("contextmenu",e=>{const b=at(e);if(!b)return;e.preventDefault();if(e.pointerType!=="touch"&&!hkHd&&(e.button===2||Date.now()-last>1000))hkAsk(b.closest(".hki").dataset.id);});} // 右クリックとメニューキー（キーボードでは長押しできないため）
+let hkQi="";
+function hkAsk(id){const h=X2.hk[id],d=$h("hkQ");if(!h||document.querySelector("dialog[open]"))return;hkQi=id;
+  $h("hkQh").textContent=h.e?"この件を未完了に戻しますか？":"この件を完了にしますか？";$h("hkQy").textContent=h.e?"未完了に戻す":"完了にする";$h("hkQy").dataset.go=h.e?"back":"done";$h("hkQx").textContent=hkTx(h.b)||"写真";openSheet(d);}
+$h("hkQy").addEventListener("click",async()=>{const id=hkQi,g=$h("hkQy").dataset.go,d=$h("hkQ");if(d.hasAttribute("data-closing"))return;await closeSheet(d);
+  if(hkIn&&hkCur===id)hkShut();hkDo[g](id); // 閉じてから動かす：マスが移るところが見えるように
+  const li=hkEls.get(id);if(li&&!hkOn){li.classList.add("cur");setTimeout(hkLit,500);}});
+$h("hkQ").querySelector("[data-x]").addEventListener("click",()=>closeSheet($h("hkQ")));
 function hkOpen(id){const d=$h("hkDet"),li=!hkWide()&&hkEls.get(id);hkHoldOff();
   for(const b of hkW.querySelectorAll(".hkb.armed")){clearTimeout(b._at);b.classList.remove("armed");b.firstElementChild.textContent=b._tx;}
   hkCur=id;hkEnd=true;$h("hkCx").value=hkDraft["c"+id]||"";hkNmSet("hkCn",hkDraft["n"+id]||hkNm0());hkFace();hkMnShow();$h("hkMb").hidden=!hkNames().length;
@@ -3250,26 +3256,25 @@ function hkOpen(id){const d=$h("hkDet"),li=!hkWide()&&hkEls.get(id);hkHoldOff();
   else{if(hkIn)hkFlip(()=>{hkFold(false);hkOn=false;renderHk();});d.append(hkW);hkZoom();hkOn=true;hkLit();openSheet(d);hkFit();hkDetail();}
   if(matchMedia("(pointer:fine)").matches)$h("hkCx").focus();} // スマホは、開いただけではキーボードを出さない
 function hkDetail(){
-  const inl=!!hkIn,skip=inl&&LITE,h=X2.hk[hkCur],sc=$h("hkDetS"),act=(g,t,c)=>`<button type="button" class="hkb${c||""}" data-go="${g}"><span>${t}</span></button>`,
-    hold=(g,t,p)=>`<button type="button" class="hold" data-hold="${g}" aria-label="${t}（長押し）"><svg class="rg" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="37"/><circle class="p" cx="42" cy="42" r="37" pathLength="1"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg></button>`;
+  const inl=!!hkIn,skip=inl&&LITE,h=X2.hk[hkCur],sc=$h("hkDetS"),act=(g,t,c)=>`<button type="button" class="hkb${c||""}" data-go="${g}"><span>${t}</span></button>`;
   if(hkCur&&!h){hkShut();return;}
-  if(hkW.querySelector(".hkb.armed,.hold.on"))return; // 消すか確かめているあいだ・長押ししているあいだは動かさない
+  if(hkW.querySelector(".hkb.armed"))return; // 消すか確かめているあいだは動かさない
   if(h)hkW.dataset.s=h.e?"e":hkWait(h)?"w":"n";else delete hkW.dataset.s;
   $h("hkRn").hidden=!!h;$h("hkRb").hidden=!h;
   const near=hkEnd||sc.scrollHeight-sc.scrollTop-sc.clientHeight<80;hkEnd=false;
   $h("hkDetH").textContent=h?hkTx(h.b).replace(/\s+/g," ")||"写真":"引継";setHtml($h("hkDetM"),h?hkMeta(h):"");
   setHtml($h("hkDetA"),!h||LITE?"":act("del","全部削除"," dl"));
-  const ol=$h("hkDetB"),same=hkSeen===hkCur&&!!h&&ol.children.length>0,key=()=>[...ol.querySelectorAll(".m,.sy")],had=same?new Set(key().map(e=>e.dataset.k)):null,y0=same?ol.lastElementChild.getBoundingClientRect().top:0;
+  const ol=$h("hkDetB"),same=hkSeen===hkCur&&!!h&&ol.children.length>0,key=()=>[...ol.querySelectorAll(".m,.sy")],had=same?new Set(key().map(e=>e.dataset.k)):null,y0=same?ol.lastElementChild.getBoundingClientRect().bottom:0;
   let day="",who="";
   setHtml(ol,!h?"":hkTl(h).map(m=>{const d=ymd(new Date(m.t)),k=m.k?m.k+m.t:"m"+m.c;let o="";
     if(skip&&m.c===""){day=d;const p=phBtns(m.ph);return p?`<li class="m0" data-k="m">${p}</li>`:"";} // その場で開いたときは、はじめの文は上のマスに全部出ているので写真だけ
     if(d!==day){day=d;who="";o=`<li class="dt">${hkDt(m.t)}（${WD[wdOf(d)]}）</li>`;}
     if(m.k){const t=hkSys(m);if(t)who="";return t?o+`<li class="sy" data-k="${k}">${t}</li>`:o;}
     const n=hkBy(m.w),x=hkTx(m),bb=hkMark(x),pb=phBtns(m.ph),g=n===who;who=n;
-    return o+`<li class="m${g?" g":""}" data-k="${esc(k)}" data-c="${esc(m.c)}">${g?"":hkAv(n)}<div>${g?`<span class="vh">${esc(n)}</span>`:`<div class="w">${esc(n)}</div>`}${x&&pb?`<div class="rw"><div class="bb">${bb}</div></div>`:""}<div class="rw">${pb||`<div class="bb">${bb}</div>`}<div class="tm">${LITE?"":act("cut","削除"," dl")}<span>${hmS(m.t)}</span></div></div></div></li>`;}).join("")+`<li class="fin">${h.e?hold("back","完了を取り消す",'<path d="M9 14L4 9l5-5M4 9h10a5.5 5.5 0 0 1 0 11h-3"/>'):hold("done","完了にする",'<path d="M5 12.5l4.5 4.5L19 7.5"/>')}<span class="hh" role="status"></span></li>`); // 完了は会話の終わりに。右上だと、閉じるときにまちがえて押す
+    return o+`<li class="m${g?" g":""}" data-k="${esc(k)}" data-c="${esc(m.c)}">${g?"":hkAv(n)}<div>${g?`<span class="vh">${esc(n)}</span>`:`<div class="w">${esc(n)}</div>`}${x&&pb?`<div class="rw"><div class="bb">${bb}</div></div>`:""}<div class="rw">${pb||`<div class="bb">${bb}</div>`}<div class="tm">${LITE?"":act("cut","削除"," dl")}<span>${hmS(m.t)}</span></div></div></div></li>`;}).join(""));
   if(near)sc.scrollTop=h?sc.scrollHeight:0;hkSeen=h?hkCur:"";
   // 足したものは下から入り、前からあるものは同じだけ上へすべる
-  if(same&&!calm()){const add=key().filter(e=>!had.has(e.dataset.k)),dy=add.length&&near&&!inl?Math.min(160,Math.max(0,add[add.length-1].getBoundingClientRect().bottom+24-y0)):0;
+  if(same&&!calm()){const add=key().filter(e=>!had.has(e.dataset.k)),dy=add.length&&near&&!inl?Math.min(160,Math.max(0,add[add.length-1].getBoundingClientRect().bottom-y0)):0;
     if(dy)ol.animate([{transform:`translateY(${dy}px)`},{transform:"none"}],{duration:T_IN,easing:EUI});
     for(const e of add)e.animate([{opacity:0},{opacity:1}],{duration:T_OUT,easing:EUI});}}
 // スマホ：キーボードが出ても、書くところがその上に来るように高さを合わせる
@@ -3875,11 +3880,12 @@ function applyTms(t){
    H(3,"する日があればリマインドの日を選ぶ")+svg(234,"日を選ばないと、ずっと上に出る。日を選ぶと予定に入り、その日になると上に出る",
     pill(14,32,130,"なし",1)+ar(158,52,30)+hcell(206,"12/15 9:00","配達は裏口へ","o","","田中")+
     `<path d="M14 108h512" stroke="#ccc"/>`+pill(14,142,130,"12/29",1)+ar(158,162,30)+hcell(206,"12/20 9:00","部品が届く","w","12/29に表示","林",122)+tx(286,226,"12/29 になると",15,MB)+ar(376,162,20)+hcell(408,"12/20 9:00","部品が届く","o","今日","林",122,124))+
-   H(4,"押すと会話が開く。終わったら、いちばん下の ✓ を長押しする")+svg(150,"一覧のマスを押すと会話が開く。会話の終わりにある✓を、まわりの輪が1周するまで押し続けると完了になる",hcell(10,"12/20 9:00","部品が届く","o","今日","林",30,130)+hand(124,96)+ar(158,72,24)+`<rect x="194" y="6" width="180" height="138" rx="8" fill="#EBE9E3"/><circle cx="218" cy="42" r="15" fill="#47607E"/>`+tx(218,47,"林",14,MB+' fill="#fff"')+`<rect x="242" y="24" width="120" height="36" rx="10" fill="#fff"/>`+tx(254,48,"取り付けた",16,B)+[[284,24],[424,75],[510,151]].map(([x,n])=>`<circle cx="${x}" cy="104" r="18" fill="${n>150?"var(--accent)":"#fff"}" stroke="#D6D3CC"/><circle cx="${x}" cy="104" r="24" fill="none" stroke="#D6D3CC" stroke-width="2"/><circle cx="${x}" cy="104" r="24" fill="none" stroke="var(--accent)" stroke-width="5" stroke-dasharray="${n} 151" transform="rotate(-90 ${x} 104)"/><path d="M${x-8} 105l5.5 5.5L${x+8} 99" fill="none" stroke="${n>150?"#fff":"#262626"}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`).join("")+hand(298,112)+ar(376,104,12)+hand(438,112)+ar(452,104,20))+
-   H(5,"@ でする人を決める")+svg(108,"＠を押して名前を選ぶ。マスの右上にその名前が出る",`<circle cx="38" cy="50" r="22" fill="var(--gray)"/>`+tx(38,57,"@",20,MB)+hand(46,60)+ar(82,50,26)+pill(122,30,100,"@佐藤")+hand(206,58)+ar(246,50,30)+hcell(300,"12/24","合鍵を返送する","o","","田中",10,190)+`<rect x="418" y="16" width="62" height="24" rx="6" fill="#fff"/>`+tx(449,34,"@佐藤",15,MB+" "+A))+
-   H(6,"送ったものは消せない。まちがえたら、もう一度送る")+svg(84,"送ったあとは直せない。まちがえたら正しい内容をもう一度送る",box(14,20,190,46)+tx(30,49,"25日に届く",17,B)+ar(222,43,34)+box(276,20,250,46)+tx(292,49,"訂正：26日に届く",17,B))+
-   H(7,"＋から写真を付ける")+svg(104,"下のプラスを押して、カメラを押す。写真を押すと大きく見られる",`<circle cx="38" cy="50" r="22" fill="var(--gray)"/><path d="M38 40v20M28 50h20" stroke="#262626" stroke-width="3" stroke-linecap="round"/>`+hand(46,60)+ar(82,50,26)+icb(122,30,124,"M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM8.4 13a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0")+hand(226,58)+ar(262,50,26)+box(306,8,220,88)+`<path d="M316 88l54-50 38 33 28-22 80 39z" fill="#a9a69f"/><circle cx="480" cy="28" r="9" fill="#a9a69f"/>`)+
-   H(8,"お客様の名前は書かない・写さない")+svg(84,"お客様の名前は書かず、部屋番号で書く。名前やパスポートの写真も付けない",tx(20,50,"山田様　忘れ物",19,B+' fill="var(--sub)"')+`<path d="M14 60L160 28" stroke="var(--danger)" stroke-width="4" stroke-linecap="round"/>`+ar(190,43,40)+box(256,14,240,58)+tx(376,50,"302　忘れ物",20,MB))+
+   H(4,"押すと会話が開く")+svg(104,"一覧のマスを押すと会話が開く",hcell(60,"12/20 9:00","部品が届く","o","今日","林",10,150)+hand(190,76)+ar(226,52,40)+`<rect x="286" y="8" width="190" height="88" rx="8" fill="#EBE9E3"/><circle cx="312" cy="52" r="15" fill="#47607E"/>`+tx(312,57,"林",14,MB+' fill="#fff"')+`<rect x="336" y="34" width="126" height="36" rx="10" fill="#fff"/>`+tx(348,58,"取り付けた",16,B))+
+   H(5,"終わったら、マスを3秒長押し")+svg(124,"マスを、まわりの線が1周するまで3秒押し続けると、完了にするか聞かれる。完了にするを押すと、点線のマスになる",hcell(12,"12/20 9:00","部品が届く","o","今日","林",20,142)+`<rect x="8" y="16" width="150" height="92" rx="11" fill="none" stroke="#D6D3CC" stroke-width="5"/><path d="M19 16h128a11 11 0 0 1 11 11v70a11 11 0 0 1-11 11h-50" fill="none" stroke="var(--accent)" stroke-width="5"/>`+hand(104,72)+ar(170,62,18)+`<rect x="204" y="14" width="150" height="96" rx="12" fill="#fff" stroke="#D6D3CC"/>`+tx(279,42,"完了にしますか？",14,MB)+pill(219,56,120,"完了にする",1)+hand(326,82)+ar(366,62,18)+hcell(400,"12/20 9:00","部品が届く","e","12/24 完了","林",20,136))+
+   H(6,"@ でする人を決める")+svg(108,"＠を押して名前を選ぶ。マスの右上にその名前が出る",`<circle cx="38" cy="50" r="22" fill="var(--gray)"/>`+tx(38,57,"@",20,MB)+hand(46,60)+ar(82,50,26)+pill(122,30,100,"@佐藤")+hand(206,58)+ar(246,50,30)+hcell(300,"12/24","合鍵を返送する","o","","田中",10,190)+`<rect x="418" y="16" width="62" height="24" rx="6" fill="#fff"/>`+tx(449,34,"@佐藤",15,MB+" "+A))+
+   H(7,"送ったものは消せない。まちがえたら、もう一度送る")+svg(84,"送ったあとは直せない。まちがえたら正しい内容をもう一度送る",box(14,20,190,46)+tx(30,49,"25日に届く",17,B)+ar(222,43,34)+box(276,20,250,46)+tx(292,49,"訂正：26日に届く",17,B))+
+   H(8,"＋から写真を付ける")+svg(104,"下のプラスを押して、カメラを押す。写真を押すと大きく見られる",`<circle cx="38" cy="50" r="22" fill="var(--gray)"/><path d="M38 40v20M28 50h20" stroke="#262626" stroke-width="3" stroke-linecap="round"/>`+hand(46,60)+ar(82,50,26)+icb(122,30,124,"M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM8.4 13a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0")+hand(226,58)+ar(262,50,26)+box(306,8,220,88)+`<path d="M316 88l54-50 38 33 28-22 80 39z" fill="#a9a69f"/><circle cx="480" cy="28" r="9" fill="#a9a69f"/>`)+
+   H(9,"お客様の名前は書かない・写さない")+svg(84,"お客様の名前は書かず、部屋番号で書く。名前やパスポートの写真も付けない",tx(20,50,"山田様　忘れ物",19,B+' fill="var(--sub)"')+`<path d="M14 60L160 28" stroke="var(--danger)" stroke-width="4" stroke-linecap="round"/>`+ar(190,43,40)+box(256,14,240,58)+tx(376,50,"302　忘れ物",20,MB))+
    (LITE?"":H(9,"削除はこの隠している画面だけ")+svg(76,"隠している画面で会話を開くと、1つずつ、または全部を削除できる。ふだんの画面には出ない",tx(14,46,"12/24 9:00",18,B)+tx(140,46,"削除",18,MB+' fill="var(--danger)"')+hand(156,54)+ar(200,40,34)+pill(254,20,170,"もう一度で削除")+hand(404,48)));
   const cbox=(x,y,on)=>`<rect x="${x}" y="${y}" width="26" height="26" rx="6" fill="${on?"var(--accent)":"#fff"}" stroke="${on?"var(--accent)":"#a9a69f"}" stroke-width="2"/>`+(on?`<path d="M${x+6} ${y+14}l5 5 9-11" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`:"");
   HELP.ck=
@@ -3904,7 +3910,7 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.55";
+const APP_VER="1.56";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
