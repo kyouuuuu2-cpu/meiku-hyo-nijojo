@@ -469,10 +469,10 @@ table.om .sh{display:none}
 /* ---------- 引継 ---------- */
 /* 一覧：連泊表のマスと同じ見分け方。濃い＝いま、水色＝予定、点線＝完了。1件＝1マスで、押すと会話（.chat）が開く */
 .hkme{font:inherit;font-size:var(--fs);font-weight:700;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
-.hkw{background:var(--paper);box-shadow:var(--ring);border-radius:12px;padding:12px 10px 14px}
+.hkw{background:var(--paper);box-shadow:var(--ring);border-radius:12px;padding:18px 10px 14px}
 #p-hk .lgd{order:0;width:auto;flex:1 1 auto;justify-content:flex-start;gap:6px 16px;padding:0} #p-hk .btns{flex:0 0 auto} #p-hk .btns .primary{padding:0 18px} #p-hk .sumv{align-items:center}
 .hkl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:14px 10px} .hkl:empty{display:none}
-@media (min-width:760px){.hkw{padding:16px 18px 18px} .hkl{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:16px 12px}}
+@media (min-width:760px){.hkw{padding:22px 18px 18px} .hkl{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:16px 12px}}
 .hki{position:relative;min-width:0;display:grid}
 .hkt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;min-width:0;min-height:104px;padding:9px 11px;border-radius:8px;border:1px solid var(--out);background:var(--out);color:#fff;font:inherit;text-align:left;cursor:pointer}
 .hkt:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
@@ -496,7 +496,6 @@ table.om .sh{display:none}
 .hkmore{font:inherit;font-size:var(--fs);font-weight:700;display:block;width:100%;min-height:44px;border:0;background:none;color:var(--ink);cursor:pointer;text-align:left;padding:0;font-variant-numeric:tabular-nums}
 .hkmore::before{content:"";display:inline-block;width:7px;height:7px;margin:0 10px 3px 2px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform var(--t-fb)} .hkmore[aria-expanded=true]::before{transform:rotate(45deg)}
 .hkn{margin:4px 0 0;color:var(--sub);font-size:var(--fs);line-height:1.7}
-.hkq{display:flex;gap:8px;margin:0 0 18px} .hkq input{min-width:0;min-height:44px;font:inherit;font-size:max(16px,var(--fs));padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)} .hkq input[type=search]{flex:1 1 0} .hkq input[type=date]{flex:0 1 150px}
 /* 小窓：書く・くわしく・名前 */
 .hkd label.t,.hkd .t{display:block;font-size:var(--fs);font-weight:700;margin:14px 0 6px}
 .hkd textarea,.hkd input[type=date],.hkd input[type=text],#hkCn{width:100%;min-width:0;min-height:44px;font:inherit;font-size:max(16px,var(--fs));line-height:1.6;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
@@ -1077,8 +1076,7 @@ table.om .sh{display:none}
     <div class="btns"><button class="primary" type="button" id="hkNew" aria-haspopup="dialog">新しく書く</button></div>
   </div>
   <div class="phn" id="phNote" role="status" hidden>写真を送れていません<button type="button" class="hkb">準備する</button></div>
-  <div class="hkw"><search class="hkq"><input type="search" id="hkQ" placeholder="言葉・部屋番号" aria-label="言葉・部屋番号でさがす" autocomplete="off" enterkeyhint="search"><input type="date" id="hkQd" aria-label="日付でさがす"></search>
-    <ul class="hkl" id="hkL"></ul><p class="hkn" id="hkL0" hidden></p><button type="button" class="act more" id="hkM" hidden>もっと見る</button></div>
+  <div class="hkw"><ul class="hkl" id="hkL"></ul><p class="hkn" id="hkL0" hidden>まだ何もありません</p><button type="button" class="act more" id="hkM" hidden>もっと見る</button></div>
 </div></div>
 
 <!-- Check List -->
@@ -2815,21 +2813,17 @@ function hkRow(h){const n=hkMs(h).length,ph=phOf(h).length;
 
 // ---- 並べる。行は id ごとに使い回す（作り直すと、押した感じ・焦点・動きがなくなる）
 const hkEls=new Map();let hkMax=20;
-const hkNorm=s=>String(s).normalize("NFKC").toLowerCase();
 function renderHk(){
   const all=Object.entries(X2.hk),day=(a,b)=>a.b.d<b.b.d?-1:a.b.d>b.b.d?1:0;
   const now=all.filter(([,h])=>!h.e&&!hkWait(h)).sort(([,a],[,b])=>!a.b.d-!b.b.d||(a.b.d&&day(a,b))||hkLast(b)-hkLast(a)); // 日の決まったものが先、あとは新しく書かれた順
   const wait=all.filter(([,h])=>!h.e&&hkWait(h)).sort(([,a],[,b])=>day(a,b)||a.b.t-b.b.t),end=all.filter(([,h])=>h.e).sort(([,a],[,b])=>b.e.t-a.e.t);
   rollTo($h("hkN"),now.length);rollTo($h("hkNw"),wait.length);rollTo($h("hkNe"),end.length);
-  const q=hkNorm($h("hkQ").value).split(/\s+/).filter(Boolean),qd=$h("hkQd").value;
-  const hit=([,h])=>{if(q.length){const s=hkNorm(hkMs(h).flatMap(m=>[hkTx(m),hkBy(m.w)]).join("\n"));if(!q.every(w=>s.includes(w)))return false;}
-    return !qd||h.b.d===qd||[h.b.t,h.e&&h.e.t,...hkCs(h).map(c=>c.t)].some(t=>t&&ymd(new Date(t))===qd);};
-  const done=end.filter(hit),l=[...now.filter(hit),...wait.filter(hit),...done.slice(0,hkMax)],ul=$h("hkL"),ids=new Set(l.map(([id])=>id));
+  const l=[...now,...wait,...end.slice(0,hkMax)],ul=$h("hkL"),ids=new Set(l.map(([id])=>id));
   for(const [id,li] of hkEls)if(!ids.has(id)){li.remove();hkEls.delete(id);} // 先に抜くと、残りのマスを動かさずにすむ
   l.forEach(([id,h],i)=>{let li=hkEls.get(id);if(!li){li=document.createElement("li");li.dataset.id=id;hkEls.set(id,li);}
     li.className="hki"+(h.e?" e":hkWait(h)?" w":"");setHtml(li,hkRow(h));if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);});
-  $h("hkM").hidden=done.length<=hkMax;
-  $h("hkL0").hidden=!!l.length;$h("hkL0").textContent=q.length||qd?"見つかりません":"まだ何もありません";
+  $h("hkM").hidden=end.length<=hkMax;
+  $h("hkL0").hidden=!!l.length;
   if($h("hkDet").open)hkDetail();}
 // マスが動いたことが見えるように：残るマスは新しい場所へすべり、新しいマスは薄く出る
 function hkFlip(mutate){
@@ -3044,7 +3038,6 @@ $h("hkCf").addEventListener("submit",e=>{e.preventDefault();const x=$h("hkCx").v
   hkNmSave(n);for(const k of ["c","pc","n"])hkKeep(k+old,null);if(!old)hkKeep("d",null);$h("hkCx").value="";hkTray(false);phDraw();phAdd(ph);});
 
 for(const d of ["hkDet","hkRem"])$h(d).querySelector("[data-x]").addEventListener("click",()=>closeSheet($h(d)));
-for(const i of ["hkQ","hkQd"])$h(i).addEventListener("input",()=>{hkMax=20;renderHk();});
 $h("hkM").addEventListener("click",()=>{hkMax+=50;renderHk();});
 let hkTd="";setInterval(()=>{const k=today()+bizToday();if(k!==hkTd){hkTd=k;if(X2.tab==="hk")renderHk();}},60000); // 日が変わったら、期限の来たものを上へ
 
@@ -3639,7 +3632,7 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.37";
+const APP_VER="1.38";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
