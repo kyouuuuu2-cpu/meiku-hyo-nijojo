@@ -137,9 +137,10 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   // start＝最初に読む一覧の日（ページが指定。なければ今の夜勤の日）。今日より前は読まない
   const base = (typeof msg.start === "string" && /^\d{4}-\d{2}-\d{2}$/.test(msg.start) && msg.start > bizToday()) ? msg.start : bizToday();
   oneAtATime(() => readTms(base, n, { prog }), true).then(async (res) => {
-    if (!res.ok) { const s = res.error === "login" ? "login" : "fail"; await addLog({ s, n, a: 0 }); await setState(s); reply(res); return; }
+    if (!res.ok) { const s = res.error === "login" ? "login" : "fail"; await addLog({ s, n, a: 0 }); await setState(s); reply(res); Sync.tell(s); return; }
     await addLog({ s: "ok", n, a: 0 });
     const days = await saveDays(res.days, n);
+    Sync.tell("ok");
     // 互換用（旧メイク表）：初日の o / s / u
     const o = [], st = [], u = [];
     for (const x of days[0].rows) {
@@ -367,6 +368,7 @@ async function autoRead(re) {
       const again = s === "fail" && tries < RETRY_MAX; // ログイン切れは、本人がログインしたら読む
       await chrome.storage.local.set({ tries: again ? tries + 1 : 0 });
       if (!res.ok) await upload(); // 前に送れなかった分
+      await Sync.tell(s);
       if (again) chrome.alarms.create("retry", { delayInMinutes: retryMin(Date.now()) }); else await chrome.alarms.clear("retry");
     });
     // 古い日を消す
@@ -374,6 +376,36 @@ async function autoRead(re) {
     await chrome.storage.local.remove(all.filter((k) => k.startsWith("d:") && k < lim));
   } catch (e) {} finally { autoRead.on = false; }
 }
+// スマホから頼まれた読み取り（v3.6）：30秒ごとに見に行き、新しい頼みがあれば静かに読む。自動の読み取りの途中なら、そちらを止めて先に読む
+//   "rqAt" = 最後に受けた頼みの時刻（サーバーの時刻）。受けたらすぐ残す（途中で止まっても、同じ頼みで何度もログインを試さない）
+const ASK_OLD = 10 * 60e3; // これより古い頼みは、パソコンが止まっていた間のものなので読まない
+async function checkAsk() {
+  if (checkAsk.on) return;
+  checkAsk.on = true;
+  try {
+    const x = await Sync.asked(), ask = x && +x.ask || 0;
+    if (!ask || ask <= ((await chrome.storage.local.get("rqAt")).rqAt || 0)) return;
+    await chrome.storage.local.set({ rqAt: ask });
+    if (x.now - ask > ASK_OLD) return;
+    await Sync.tell("run");
+    let s = "fail";
+    try {
+      s = await oneAtATime(async () => {
+        const n = 5, res = await readTms(bizToday(), n, { auto: true });
+        const s = res.ok ? (res.days.some((x) => !x.ok) ? "fail" : "ok") : /login$/.test(res.error) ? "login" : "fail";
+        await addLog({ s, n: res.ok ? res.days.length : n, a: 1, q: 1 });
+        if (res.ok) await saveDays(res.days, n); else { await setState(s); await upload(); }
+        return s;
+      }, true);
+    } finally { await Sync.tell(s); }
+  } catch (e) {} finally { checkAsk.on = false; }
+}
+async function ensureAsk() { // つないでいるときだけ見に行く
+  const { fb } = await chrome.storage.local.get("fb");
+  if (!fb) await chrome.alarms.clear("ask");
+  else if (!await chrome.alarms.get("ask")) await chrome.alarms.create("ask", { delayInMinutes: 0.5, periodInMinutes: 0.5 });
+}
+chrome.storage.onChanged.addListener((c, area) => { if (area === "local" && c.fb && !c.fb.oldValue !== !c.fb.newValue) ensureAsk(); });
 async function ensureAuto() {
   if (!await chrome.alarms.get("auto")) {
     const t = new Date(); t.setMinutes(50, 0, 0); if (t <= new Date()) t.setHours(t.getHours() + 1); // 夜勤の日が変わる6時の直前（5:50）にも読む
@@ -382,13 +414,15 @@ async function ensureAuto() {
 }
 async function autoSoon() { // Chromeを開いたとき・拡張を入れたとき：1時間以上読んでいなければ30秒後に読む
   await ensureAuto();
+  await ensureAsk();
   const st = (await chrome.storage.local.get("st")).st || {};
   if (Date.now() - (st.okAt || 0) > 3600e3) chrome.alarms.create("autoNow", { delayInMinutes: 0.5 });
 }
 chrome.runtime.onInstalled.addListener(autoSoon);
 chrome.runtime.onStartup.addListener(autoSoon);
 ensureAuto();
-chrome.alarms.onAlarm.addListener((a) => { if (a.name === "auto" || a.name === "autoNow") autoRead(); if (a.name === "retry") autoRead(true); });
+ensureAsk();
+chrome.alarms.onAlarm.addListener((a) => { if (a.name === "auto" || a.name === "autoNow") autoRead(); if (a.name === "retry") autoRead(true); if (a.name === "ask") checkAsk(); });
 chrome.runtime.onMessage.addListener((msg) => { if (msg && msg.type === "AUTO_NOW") autoRead(); });
 // 自分でログインし直したら、すぐ読む（開いているページのURLを見るだけ）
 chrome.tabs.onUpdated.addListener(async (id, info, tab) => {

@@ -30,6 +30,21 @@ const Sync = (() => {
         return r.ok ? "ok" : r.status === 401 || r.status === 403 ? "bad" : "net";
       } catch (e) { return "net"; }
     },
+    // スマホからの読み取りの頼み（形は index.html の「スマホから読み取りを頼む」）。{ask, st, now:サーバーの時刻} か null
+    async asked() {
+      const { fb } = await chrome.storage.local.get("fb");
+      if (!fb) return null;
+      try {
+        const r = await fetch(url(fb, "d/rq"), { cache: "no-store", signal: AbortSignal.timeout(15000) });
+        return r.ok ? { ...await r.json(), now: Date.parse(r.headers.get("date")) || Date.now() } : null;
+      } catch (e) { return null; }
+    },
+    // 読み取りの様子を知らせる。s＝"run"|"ok"|"login"|"fail"、q＝最後に受けた頼みの時刻
+    async tell(s) {
+      const { fb, rqAt } = await chrome.storage.local.get(["fb", "rqAt"]);
+      if (!fb) return;
+      await fetch(url(fb, "d/rq/st") + "?print=silent", { method: "PUT", body: JSON.stringify(JSON.stringify({ s, q: rqAt || 0, t: Date.now() })), signal: AbortSignal.timeout(15000) }).catch(() => {});
+    },
     // ためてある TMS の一覧のうち、まだ送っていない分を送る。過ぎた日は送らない（ページが記録に移したあとなので）
     async upload(from) {
       const all = await chrome.storage.local.get(null), fb = all.fb;
