@@ -3665,7 +3665,7 @@ function applyTms(t){
     box(330,8,150,134)+tx(405,35,"🗓️",22,MB)+`<rect x="393" y="42" width="24" height="4" rx="2" ${A}/>`+Array.from({length:15},(_,i)=>`<rect x="${342+i%5*26}" y="${58+(i/5|0)*26}" width="22" height="22" rx="4" fill="${i===7?"var(--sc)":"#fff"}" stroke="#a9a69f"/>`).join(""));
   HELP.make+=swp(8);
   if(!LITE)HELP.make+=H(9,"ほかの端末をつなぐ")+svg(104,"つないである端末で同期済みを押し、リンクを共有を押して送る。受けた端末で開くとつながる。QRコードでもよい",pill(8,30,120,"同期済み")+hand(110,58)+ar(144,50,30)+pill(190,30,140,"リンクを共有",1)+hand(312,58)+ar(350,50,30)+box(400,8,126,84)+tx(463,57,"つながる",17,MB))+
-    H(10,"つなぐ端末でQRコードを読み取る")+svg(104,"つないである端末でQRコードを出し、つなぐ端末で同期なしを押して、QRコードを読み取るを押す",pill(4,30,150,"QRコードを出す")+ar(168,50,26)+pill(206,30,100,"同期なし")+ar(320,50,26)+pill(358,30,170,"QRコードを読み取る",1)+hand(516,70));
+    H(10,"つなぐ端末でQRコードを読み取る")+svg(104,"つないである端末でQRコードを出し、つなぐ端末で同期なしを押して、QRコードを読み取るを押す",pill(4,30,150,"QRコードを出す")+ar(168,50,26)+pill(206,30,100,"同期なし")+ar(320,50,26)+pill(358,30,170,"QRコードを読み取る",1)+hand(516,62));
   HELP.full+=swp(LITE?10:11);
   const chip=(x,y,w,t,f,c)=>`<rect x="${x}" y="${y}" width="${w}" height="26" rx="6" fill="${f}"/>`+tx(x+w/2,y+19,t,15,MB+` fill="${c}"`);
   const hcell=(x,d,t,k,y=10,w=160)=>`<rect x="${x}" y="${y}" width="${w}" height="70" rx="8" fill="${k==="o"?"var(--out)":k==="w"?"var(--sc)":"none"}" stroke="${k==="o"?"var(--out)":k==="w"?"#7fabcf":"#a9a69f"}"${k==="e"?' stroke-dasharray="5 4"':""}/>`+tx(x+12,y+28,d,15,B+` fill="${k==="o"?"#fff":k==="w"?"var(--sc-ink)":"var(--vac-ink)"}"`)+tx(x+12,y+54,t,17,B+` fill="${k==="o"?"#fff":k==="w"?"#262626":"var(--vac-ink)"}"`);
