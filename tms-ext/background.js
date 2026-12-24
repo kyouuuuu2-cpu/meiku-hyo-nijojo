@@ -1,6 +1,6 @@
 // TMSの予約検索ページを開き、画面に出ているRESV・C/INの一覧を読む（客の名前は読まない）
 // 今日から n 日分、日付を1日ずつ変えて読む（メイク表・リネン発注・フル清掃・1か月のOUT数で使う）
-importScripts("config.js", "account.js", "sync.js");
+importScripts("config.js", "account.js", "sync.js", "page.js", "hidden.js");
 const TMS = "https://v4.tms.ninehours.co.jp";
 const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const addDays = (s, n) => { const d = new Date(s + "T00:00:00"); d.setDate(d.getDate() + n); return ymd(d); };
@@ -21,54 +21,21 @@ function waitComplete(tabId) {
   return p;
 }
 async function go(tabId, url) {
+  if (Hidden.is(tabId)) return Hidden.go(tabId, url);
   const w = waitComplete(tabId);
   try { await chrome.tabs.update(tabId, { url }); } catch (e) { w.stop(); throw e; } // タブが閉じられた
   await w;
 }
 
-// TMSのページの中で動く関数（画面の表を読むだけ）。部屋番号・何泊目/何泊・部屋タイプだけ
-// 最小化したウィンドウでは setTimeout が1秒に1回まで遅くされるので、時間で待たずに
-// 「TMSの通信が終わった（jQuery の ajaxStop）」「画面が変わった（MutationObserver）」で次へ進む。setTimeout は保険だけ
-async function readInPage(want) {
-  const $ = window.jQuery;
-  const tick = () => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
-  const busy = () => !!($ && $.active > 0);
-  const ajaxDone = (ms) => new Promise((r) => {
-    if (!busy()) return r();
-    let t; const f = () => { clearTimeout(t); $(document).off("ajaxStop", f); r(); };
-    $(document).on("ajaxStop", f); t = setTimeout(f, ms);
-  });
-  const changed = (ms) => { let mo, t, f; const p = new Promise((r) => { f = r; }); const fin = () => { mo.disconnect(); clearTimeout(t); f(); };
-    mo = new MutationObserver(fin); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); t = setTimeout(fin, ms); return p; };
-  const wt = async () => { await tick(); await ajaxDone(20000); await tick(); };
-  const clickWait = async (b) => { const ch = changed(1500); b.click(); await tick(); if (busy()) await ajaxDone(20000); else await ch; await tick(); };
-  const waitEl = (sel, ms) => new Promise((r) => {
-    if (document.querySelector(sel)) return r();
-    let t; const mo = new MutationObserver(() => { if (document.querySelector(sel)) { mo.disconnect(); clearTimeout(t); r(); } });
-    mo.observe(document.documentElement, { childList: true, subtree: true }); t = setTimeout(() => { mo.disconnect(); r(); }, ms);
-  });
-  const rd = () => [...document.querySelectorAll("tr.search_res_list")].map((tr) => {
-    const c = [...tr.children].map((x) => x.textContent.trim());
-    return {
-      r: c.find((x) => /^\d{3}$/.test(x)) || "",
-      n: c.find((x) => /^\d+\/\d+$/.test(x)) || "",
-      t: ((c.find((x) => /\[.+?\]/.test(x)) || "").match(/\[(.+?)\]/) || [])[1] || ""
-    };
-  });
-  if (location.pathname.indexOf("/lgn") === 0) return { ok: false, error: "login" };
-  await waitEl("#status_resv", 10000);
-  const b1 = document.querySelector("#status_resv"), b2 = document.querySelector("#status_cin");
-  if (!b1 || !b2) return { ok: false, error: "RESV / C/IN が見つかりません（TMSの画面が変わったかもしれません）" };
-  await wt();
-  await clickWait(b1); const A = rd();
-  await clickWait(b2); const B = rd().map((x) => Object.assign(x, { c: 1 })); // c＝チェックイン済み
-  const d = ($ && $("input[name='current_date']").val()) || want || "";
-  return { ok: true, d, rows: A.concat(B).filter((x) => x.n) };
+// tabId は、タブの番号か、見えないページの中の枠（"h0" など。hidden.js）。どちらでも同じように使う
+async function runIn(tabId, name, args = []) {
+  if (Hidden.is(tabId)) return Hidden.run(tabId, name, args);
+  const [r] = await chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", func: TMS_PAGE[name], args });
+  return r && r.result;
 }
-
+const pageInfo = (tabId) => (Hidden.is(tabId) ? Hidden.info(tabId) : chrome.tabs.get(tabId)); // {url, status}
 async function readDay(tabId, d) {
-  const [r] = await chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", func: readInPage, args: [d] });
-  return r && r.result ? r.result : { ok: false, error: "読み取れませんでした" };
+  return await runIn(tabId, "readInPage", [d]) || { ok: false, error: "読み取れませんでした" };
 }
 
 // 夜勤の日（営業日）：0時〜6時に押したときは前の日の夜勤として扱う
@@ -114,36 +81,6 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const isLogin = (url) => !!url && url.startsWith(TMS + "/lgn");
 const within = (p, ms) => Promise.race([p, sleep(ms).then(() => null)]); // ページの alert などで返ってこないとき
 
-// ログイン画面の中で動く関数。形がはっきりしないとき（欄が多い・見つからない）は何も送らない
-async function fillLogin(id, pw, tms) {
-  const vis = (e) => e.getClientRects().length > 0 && !e.disabled;
-  const pws = () => [...document.querySelectorAll("input[type=password]")].filter(vis);
-  if (!pws().length) await new Promise((r) => {
-    const mo = new MutationObserver(() => { if (pws().length) fin(); }), t = setTimeout(() => fin(), 10000);
-    const fin = () => { mo.disconnect(); clearTimeout(t); r(); };
-    mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
-  });
-  if (location.origin !== tms || pws().length !== 1) return "form";
-  const p = pws()[0], box = p.form || document;
-  if (p.form && new URL(p.form.getAttribute("action") || "", location.href).origin !== tms) return "form"; // ほかの住所には送らない
-  const texts = [...box.querySelectorAll("input")].filter((e) => vis(e) && !e.readOnly && ["text", "email", "tel", "number"].includes(e.type));
-  const named = texts.filter((e) => /user|usr|login|lgn|account|mail|(^|[_-])id$/i.test(e.name + " " + e.id));
-  const u = texts.length === 1 ? texts[0] : named.length === 1 ? named[0] : null;
-  if (!u || texts.some((e) => e !== u && !e.value)) return "form"; // 店コードなど、ほかにも入れる欄がある
-  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
-  for (const [e, v] of [[u, id], [p, pw]]) {
-    set.call(e, v);
-    e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true }));
-  }
-  const say = (e) => (e.value || e.textContent || e.alt || "").replace(/\s+/g, "").toUpperCase();
-  const btn = [...box.querySelectorAll("button,input[type=submit],input[type=image]")].find((e) => vis(e) && e.type !== "button" && e.type !== "reset") ||
-    [...box.querySelectorAll("button,input[type=button],a,[role=button],[onclick]")].find((e) => vis(e) && /^(LOGIN|SIGNIN|ログイン|ログインする)$/.test(say(e)));
-  if (!btn && !p.form) return "form";
-  window.alert = () => {}; window.confirm = () => false; // 裏のタブで止まらないように
-  setTimeout(() => (btn ? btn.click() : p.form.requestSubmit()), 0); // 先にこの関数を返してから押す
-  return "sent";
-}
-
 // 開いているタブがログイン画面のとき、保存したアカウントで入る。
 // "ok" / "none"（保存していない・止めている） / "form"（画面の形が分からず送っていない） / "reject"（入れなかった）
 async function autoLogin(tabId) {
@@ -155,12 +92,12 @@ async function autoLogin(tabId) {
     if ((await chrome.storage.local.get("acct")).acct) await chrome.storage.local.set({ acct: x });
   };
   await note({ ...m, fails: m.fails + 1, err: "reject", now: 0 }); // 送る前に数える（途中で止まっても、数え忘れて何度も送らない）
-  const res = await within(chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", func: fillLogin, args: [a.id, a.pw, TMS] }).catch(() => null), 15000);
-  if (res && res[0] && res[0].result === "form") { await note({ ...m, err: "form", now: 0 }); return "form"; }
+  const res = await within(runIn(tabId, "fillLogin", [a.id, a.pw, TMS]).catch(() => null), 15000);
+  if (res === "form") { await note(Hidden.is(tabId) ? m : { ...m, err: "form", now: 0 }); return "form"; } // 見えないページだけの事情かもしれないので、そこでは止めない
   let loaded = false, same = 0; // ログイン画面が読み込み直されて、そのまま3秒たったら断られたとみなす
   for (let i = 0; i < 60; i++) {
     await sleep(500);
-    const t = await chrome.tabs.get(tabId).catch(() => null);
+    const t = await pageInfo(tabId).catch(() => null);
     if (!t) break;
     if (t.status === "loading") { loaded = true; same = 0; continue; }
     if (t.url && t.url.startsWith(TMS + "/") && !isLogin(t.url)) { await note({ fails: 0, okAt: Date.now() }); return "ok"; }
@@ -173,19 +110,11 @@ async function autoLogin(tabId) {
 // 人と同じように「BOOKING SEARCH」を押して予約検索に入ってから、もう一度その日を開く
 async function openList(tabId, d) {
   await go(tabId, listUrl(d));
-  const u = ((await chrome.tabs.get(tabId)).url || "");
+  const u = ((await pageInfo(tabId)).url || "");
   if (!u.startsWith(TMS + "/") || isLogin(u) || u.startsWith(TMS + "/rsv/sch")) return;
-  const w = waitComplete(tabId);
-  const res = await within(chrome.scripting.executeScript({ target: { tabId }, world: "MAIN", func: () => {
-    const say = (e) => (e.value || e.textContent || "").replace(/\s+/g, " ").trim().toUpperCase();
-    const b = [...document.querySelectorAll("a,button,input[type=button],input[type=submit],div,span,li,p")].filter((e) => say(e) === "BOOKING SEARCH").pop(); // いちばん内側
-    if (!b) return false;
-    window.open = (url) => { if (url) location.href = url; return window; }; // 新しいタブを出さない
-    const link = b.closest("a[target],form[target]"); if (link) link.removeAttribute("target");
-    setTimeout(() => b.click(), 0);
-    return true;
-  } }).catch(() => null), 5000);
-  if (!res || !res[0] || !res[0].result) { w.stop(); return; }
+  const w = Hidden.is(tabId) ? Hidden.next(tabId, 15000) : waitComplete(tabId);
+  const res = await within(runIn(tabId, "pressBooking").catch(() => null), 5000);
+  if (!res) { w.stop(); return; }
   await within(w, 15000); w.stop();
   await go(tabId, listUrl(d));
 }
@@ -236,9 +165,74 @@ const own = new Set(); // この拡張が読むために開いたタブ
 const loginStopped = async () => { const m = (await chrome.storage.local.get("acct")).acct; return !!m && (m.fails >= MAX_LOGIN || m.err === "form"); };
 
 // base の一覧から n 日分を読む。{ok, days:[{d,ok,rows}]} か {ok:false, error}
+// まず見えないページで読む（ウィンドウもタブも出ない）。だめなら、今までどおりタブで読む（readTabs）
+//   "hid" = {okAt:見えないページで最後に読めた時刻, bad:続けてだめだった回数, at:最後に試した時刻, how:"hidden"|"tab" 最後に読めた方法, howAt}
+const HID_BAD = 3, HID_WAIT = 6 * 3600e3; // 続けて3回だめなら、しばらくは最初からタブで読む
+async function readTms(base, n, opt = {}) {
+  const getHid = async () => (await chrome.storage.local.get("hid")).hid || {};
+  const setHid = async (x) => chrome.storage.local.set({ hid: { ...await getHid(), ...x } });
+  const h = await getHid();
+  if (!((h.bad || 0) >= HID_BAD && Date.now() - (h.at || 0) < HID_WAIT)) {
+    const r = await readHidden(base, n, opt, !!h.okAt).catch((e) => ({ ok: false, error: String(e && e.message || e) }));
+    if (r.ok) { await setHid({ okAt: Date.now(), at: Date.now(), bad: 0, how: "hidden", howAt: Date.now() }); return r; }
+    if (r.final) return { ok: false, error: r.error };
+    if (!await fetch(TMS + "/", { method: "HEAD", credentials: "omit", redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(10000) }).then(() => true, () => false)) return { ok: false, error: "net" }; // つながらないときは、タブでも読めない
+    await setHid({ at: Date.now(), bad: r.error === "login" ? h.bad || 0 : (h.bad || 0) + 1 });
+  }
+  const r = await readTabs(base, n, opt);
+  if (r.ok) await setHid({ how: "tab", howAt: Date.now() });
+  return r;
+}
+
+// 見えないページ（offscreen）で読む。final＝タブで読み直しても同じなので、ここで終わる
+//   proven＝前に見えないページで読めたことがある。ないうちは、ログイン画面や0件は見えないページのせいかもしれないので、タブで確かめる
+async function readHidden(base, n, { prog = () => {}, auto = false }, proven) {
+  const want = auto ? (n > 10 ? 3 : 1) : Math.max(1, Math.min(WORKERS, n - 1));
+  try {
+    const pages = await Hidden.open(want);
+    await blockExtras([-1]); // タブではないページ
+    let first, tried = false;
+    for (;;) {
+      await openList(pages[0], base);
+      first = await readDay(pages[0], base);
+      if (first.ok || first.error !== "login") break;
+      if (tried || !proven) return first;
+      tried = true;
+      if (await loginStopped()) return { ...first, final: auto };
+      const m = (await chrome.storage.local.get("acct")).acct;
+      if (!m) return { ...first, final: auto };
+      if (m.fails) return first; // 1回断られたあとの、もう1回はタブで試す
+      const li = await autoLogin(pages[0]);
+      if (li === "ok") continue;
+      if (li === "reject") return { ok: false, error: auto ? "relogin" : "login", final: auto }; // 10分後にもう一度だけ試す
+      return first;
+    }
+    if (!first.ok) return first;
+    if (first.d && first.d !== base) return { ok: false, error: "date" };
+    if (!proven && !first.rows.length) return { ok: false, error: "empty" };
+    return { ok: true, days: await readRest(pages, base, n, first, prog, auto) };
+  } finally { await unblockExtras(); await Hidden.close(); }
+}
+
+// 残りの日を手分けして読む
+async function readRest(pages, base, n, first, prog, auto) {
+  const days = [{ d: base, ok: true, rows: first.rows }];
+  let done = 1, next = 1;
+  prog(done, n);
+  await Promise.all(pages.map(async (id) => {
+    while (next < n && !(auto && stopAuto)) {
+      const i = next++;
+      days[i] = await readOne(id, addDays(base, i));
+      prog(++done, n);
+    }
+  }));
+  return days.filter(Boolean);
+}
+
+// タブで読む（見えないページで読めなかったとき）
 //   手で押したとき：最小化したウィンドウ・5タブ。ログインが必要ならその画面を見せる
 //   自動（auto）　：今あるウィンドウの裏のタブ・少ないタブで静かに読む（ウィンドウを作ると一瞬前に出て、入力のじゃまになるため）
-async function readTms(base, n, { prog = () => {}, auto = false } = {}) {
+async function readTabs(base, n, { prog = () => {}, auto = false } = {}) {
   const old = (await chrome.storage.session.get("rdTabs")).rdTabs || []; // 前の読み取りが途中で切れて残ったタブ
   for (const id of old) await chrome.tabs.remove(id).catch(() => {});
   let winId = null, host = null, tab;
@@ -296,19 +290,9 @@ async function readTms(base, n, { prog = () => {}, auto = false } = {}) {
       return { ok: false, error: first.error || "fail" };
     }
     if (first.d && first.d !== base) { await closeAll(); return { ok: false, error: "date" }; }
-    const days = [{ d: base, ok: true, rows: first.rows }];
-    let done = 1, next = 1;
-    prog(done, n);
-    // 残りの日を手分けして読む
-    await Promise.all(tabs.map(async (id) => {
-      while (next < n && !(auto && stopAuto)) {
-        const i = next++;
-        days[i] = await readOne(id, addDays(base, i));
-        prog(++done, n);
-      }
-    }));
+    const days = await readRest(tabs, base, n, first, prog, auto);
     await closeAll();
-    return { ok: true, days: days.filter(Boolean) };
+    return { ok: true, days };
   } catch (e) {
     await closeAll();
     return { ok: false, error: String(e && e.message || e) };
