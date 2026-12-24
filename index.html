@@ -237,7 +237,7 @@ body.ro #btnReset,body.ro #addStaff,body.ro #autoAs,body.ro #clrAs{opacity:.4}
 .ver{max-width:1280px;margin:18px auto 0;font-size:var(--fs-s);color:var(--sub);text-align:right}
 .warn{font-size:var(--fs);line-height:1.6;margin:0;padding:10px 12px;border-radius:8px;background:#fdecea;color:#8a2a1f;border:1px solid #f1b5ab}
 /* ---------- いちばん上の行（同期・データ更新。隠している画面だけ） ---------- */
-.tops{max-width:1280px;min-height:32px;margin:0 auto 10px;display:flex;align-items:center} /* 高さを先に取る：あとから字が入ってページがずれないように */ html.lite .tops{display:none}
+.tops{max-width:1280px;margin:0 auto 10px;display:flex;align-items:center} html.lite .tops{display:none}
 .tops .tmsw:not(:has(>:not([hidden],:empty))){display:none} /* 出すものがないときは場所を取らない */
 .tops .tmsw{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .tops .tmsat{font:inherit;position:relative;font-size:var(--fs-s);min-height:30px;padding:0 4px;border:0;border-radius:8px;background:none;color:var(--sub);font-variant-numeric:tabular-nums}
@@ -674,7 +674,7 @@ table.om .sh{display:none}
 @media (max-width:600px){
   body{--pl:max(12px,env(safe-area-inset-left,0px));--pr:max(12px,env(safe-area-inset-right,0px))}
   body{padding-top:8px}
-  .tops{min-height:24px;margin-bottom:8px}
+  .tops{margin-bottom:8px}
   .tops .tmsw{flex:1;margin-left:0;justify-content:flex-end;gap:4px 12px}
   .tops .cst{padding:0;border:0;background:none;border-radius:4px} .tops .cst:is(.bad,.wait){padding:2px 8px}
   .tops .tmsat{min-height:24px;padding:0}
