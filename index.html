@@ -98,6 +98,7 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .floor h2 small{font-size:var(--fs-s);font-weight:500;color:var(--sub);white-space:nowrap}
 .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:54px;gap:6px}
 .tmsr{border:1px solid #c9b27a;background:#fff8e6;border-radius:8px;padding:8px 10px;font-size:var(--fs);line-height:1.5}
+.tmsr .cp{display:block;font:inherit;font-weight:700;min-height:44px;margin-top:14px;padding:0 16px;border-radius:8px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
 .tmsr b{font-size:var(--fs)} .tmsr a{color:var(--accent);font-size:var(--fs);font-weight:700;display:inline-block;padding:8px 4px} .tmsr .x{float:right;font:inherit;font-size:var(--fs);border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:2px 8px;cursor:pointer}
 /* TMSで変わった部屋：黄色はここだけで使う（部屋の札・お知らせ・スタッフの表） */
 .chg{display:inline-block;min-width:20px;height:20px;padding:0 4px;border-radius:6px;background:#ffd84a;color:#262626;font-size:var(--fs-s);font-weight:800;line-height:20px;text-align:center;font-style:normal}
@@ -197,6 +198,8 @@ table.ln td.z{color:#c3c8c5}
 .syncbar{flex-basis:100%;display:flex;align-items:center;gap:10px;background:#fff8e6;border:1px solid #e3cf8f;border-radius:10px;padding:6px 6px 6px 12px;font-size:var(--fs)}
 .syncbar button{margin-left:auto;font:inherit;font-weight:700;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
 .fbox .syncnow{font-size:var(--fs-t);font-weight:700;margin:6px 0 16px;font-variant-numeric:tabular-nums}
+#syncForm #syncPaste{margin-bottom:20px}
+#syncQr svg{display:block;width:min(100%,280px);margin:12px auto 4px;border-radius:8px} #syncOn #syncOff{margin-top:24px}
 .syncnow.ok{color:var(--ok)} .syncnow.bad,.fbox.pwa .err{color:var(--danger)}
 #syncForm label{display:block;font-weight:700;margin-bottom:6px}
 #syncForm input{width:100%;box-sizing:border-box;min-height:48px;font:inherit;font-size:max(16px,var(--fs));padding:8px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
@@ -886,12 +889,13 @@ table.om .sh{display:none}
   <div class="fhd"><h3 id="syncH">端末の同期</h3><button type="button" class="x" id="syncClose">閉じる</button></div>
   <p class="syncnow" id="syncNow" role="status"></p>
   <form id="syncForm" novalidate>
+    <button type="button" class="act" id="syncPaste">コピーしたリンクでつなぐ</button>
     <label for="syncIn">連携リンク</label>
     <input id="syncIn" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="syncErr">
     <p class="err" id="syncErr" role="alert" hidden>連携リンクが正しくありません</p>
-    <button class="act">つなぐ</button>
+    <button class="act" id="syncGo">つなぐ</button>
   </form>
-  <div id="syncOn"><button type="button" class="act" id="syncCopy">連携リンクをコピー</button><button type="button" class="act sub" id="syncOff">この端末の連携を切る</button></div>
+  <div id="syncOn"><button type="button" class="act" id="syncShare">リンクを共有</button><button type="button" class="act sub" id="syncQrB" aria-expanded="false" aria-controls="syncQr">QRコードを出す</button><div id="syncQr" role="img" aria-label="連携リンクのQRコード" hidden></div><button type="button" class="act sub" id="syncCopy">連携リンクをコピー</button><button type="button" class="act sub" id="syncOff">この端末の連携を切る</button></div>
 </div></dialog>
 <dialog class="sht" id="logDlg" aria-labelledby="logH"><div class="fbox pwa">
   <div class="fhd"><h3 id="logH">TMSの読み取り記録</h3><button type="button" class="x" id="logClose">閉じる</button></div>
@@ -2288,7 +2292,7 @@ const fbOn=()=>!!FB;
 const fbUrl=p=>`https://${FB.db}/s/${FB.code}/${p}.json`;
 const fbHostOk=h=>/^[a-z0-9-]+\.(firebaseio\.com|[a-z0-9-]+\.firebasedatabase\.app)$/.test(h);
 function fbParse(s){ // 連携リンク・コード（db/コード）→ {db,code}
-  const m=String(s||"").trim().replace(/^.*#join=/,"").replace(/^https:\/\//,"").match(/^([a-z0-9.-]+)\/([a-z0-9]{20,64})$/);
+  const m=String(s||"").trim().replace(/^[^]*#join=(\S*)[^]*$/,"$1").replace(/^https:\/\//,"").match(/^([a-z0-9.-]+)\/([a-z0-9]{20,64})$/);
   return m&&fbHostOk(m[1])?{db:m[1],code:m[2]}:null;}
 const fbLink=()=>location.origin+location.pathname+`#join=${FB.db}/${FB.code}`;
 function fbSave(){if(!lsOk())return;try{if(FB)localStorage.setItem(KEY3,JSON.stringify(FB));else localStorage.removeItem(KEY3);lsBump();}catch(e){}}
@@ -2462,9 +2466,21 @@ function fbJoin(c,src){
   FB={db:c.db,code:c.code,src,base:null};logBase=null;logQ(()=>[]);fbErr="";fbLast=0;fbTry=0;fbSrv.clear();fbSave();fbOpen();}
 function fbLeave(){logBye();fbClose();logBase=null;clearTimeout(fbT);FB=null;fbErr="";fbSrv.clear();fbSave();fbShow();}
 let fbGreet=false;
+async function fbCopy(b){if(!FB)return;const l=b._l||(b._l=b.textContent);
+  try{await navigator.clipboard.writeText(fbLink());b.textContent="コピーしました";}catch(e){prompt("連携リンク",fbLink());}
+  clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent=l;},2500);}
+// QRコード：拡張機能と同じ qrcode.js を、使うときだけ読む。コードは端末の中で描き、どこにも送らない
+let qrLib=null;
+const qrLoad=()=>window.qrcode?Promise.resolve():qrLib||(qrLib=new Promise((ok,ng)=>{const s=document.createElement("script");s.src="tms-ext/qrcode.js";s.onload=ok;s.onerror=()=>{s.remove();qrLib=null;ng();};document.head.append(s);}));
+function qrSvg(text){const q=window.qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount();let d="";
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M0 0h${n+8}v${n+8}H0z"/><path d="${d}"/></svg>`;}
 function fbHello(){if(!fbGreet)return;fbGreet=false;const el=document.getElementById("tmsr");
   el.innerHTML='<button class="x" type="button">閉じる</button><b>ほかの端末とつながりました</b>';el.hidden=false;
-  const t=setTimeout(()=>{el.hidden=true;},5000);el.querySelector(".x").addEventListener("click",()=>{clearTimeout(t);el.hidden=true;});}
+  // iPhone・iPad：ホーム画面のアイコンは Safari と保存場所が別（QR から開いた内蔵の画面も別）なので、そちらにもつなげるようにリンクを渡す。急に消さない
+  const ios=navigator.standalone===false;
+  if(ios){const c=document.createElement("button");c.type="button";c.className="cp";c.textContent="アイコン用にリンクをコピー";el.append(c);c.addEventListener("click",()=>fbCopy(c));}
+  const t=setTimeout(()=>{el.hidden=true;},ios?60000:5000);el.querySelector(".x").addEventListener("click",()=>{clearTimeout(t);el.hidden=true;});}
 function fbHash(){const m=location.hash.match(/^#join=(.+)$/);if(!m)return;
   history.replaceState(null,"",location.pathname+location.search); // コードをアドレスバー・履歴に残さない
   const c=fbParse(decodeURIComponent(m[1]));if(!c){alert("連携リンクが正しくありません。もう一度読み取ってください。");return;}
@@ -2493,17 +2509,30 @@ function fbDlg(){
   const [tx,cl]=fbText();const s=document.getElementById("syncNow");s.textContent=tx;s.className="syncnow "+cl;
   document.getElementById("syncForm").hidden=!!FB;document.getElementById("syncOn").hidden=!FB;
   document.getElementById("syncOff").hidden=!!FB&&FB.src==="ext";} // 拡張機能のあるパソコンは、拡張機能の設定で切る
-(function(){const $=i=>document.getElementById(i),d=$("syncDlg"),off=$("syncOff");let t=null;
+(function(){const $=i=>document.getElementById(i),d=$("syncDlg"),off=$("syncOff"),qb=$("syncQrB"),qr=$("syncQr");let t=null;
+  const qrHide=()=>{if(qr._rv){qr._rv.cancel();qr._rv=null;}qr.hidden=true;qr.style.overflow="";qr.replaceChildren();qb.textContent="QRコードを出す";qb.setAttribute("aria-expanded","false");};
+  const err=x=>{$("syncErr").textContent=x;$("syncErr").hidden=!x;};
+  // 使えないボタンは出さない
+  $("syncShare").hidden=!navigator.share;if(!navigator.share)$("syncCopy").classList.remove("sub");
+  const canPaste=!!(navigator.clipboard&&navigator.clipboard.readText);$("syncPaste").hidden=!canPaste;$("syncGo").classList.toggle("sub",canPaste);
   const calmOff=()=>{clearTimeout(t);off.classList.remove("armed");off.textContent="この端末の連携を切る";};
-  $("cloudSt").addEventListener("click",()=>{calmOff();$("syncErr").hidden=true;$("syncIn").value="";fbDlg();openSheet(d);});
+  $("cloudSt").addEventListener("click",()=>{calmOff();qrHide();err("");$("syncIn").removeAttribute("aria-invalid");$("syncIn").value="";fbDlg();openSheet(d);if(FB)qrLoad().catch(()=>{});});
   $("syncClose").addEventListener("click",()=>closeSheet(d));
   $("syncForm").addEventListener("submit",e=>{e.preventDefault();const c=fbParse($("syncIn").value);
-    $("syncErr").hidden=!!c;$("syncIn").setAttribute("aria-invalid",String(!c));if(c)fbJoin(c,"link");});
-  $("syncCopy").addEventListener("click",async()=>{const b=$("syncCopy");
-    try{await navigator.clipboard.writeText(fbLink());b.textContent="コピーしました";}catch(e){prompt("連携リンク",fbLink());}
-    setTimeout(()=>{b.textContent="連携リンクをコピー";},2500);});
+    err(c?"":"連携リンクが正しくありません");$("syncIn").setAttribute("aria-invalid",String(!c));if(c)fbJoin(c,"link");});
+  d.addEventListener("close",qrHide); // 開いたままのQRを次に見せない
+  $("syncPaste").addEventListener("click",async()=>{let x;err("");$("syncIn").removeAttribute("aria-invalid");
+    try{x=await navigator.clipboard.readText();}catch(e){$("syncIn").focus();return;} // 許可されなければ手で貼る
+    if(FB)return;const c=fbParse(x);if(c)fbJoin(c,"link");else err("コピーした内容が連携リンクではありません");});
+  $("syncCopy").addEventListener("click",()=>fbCopy($("syncCopy")));
+  $("syncShare").addEventListener("click",async()=>{if(!FB)return; // url だけ渡す：AirDrop で受けた端末がそのままページを開く
+    try{await navigator.share({url:fbLink()});}catch(e){if(e.name!=="AbortError"&&e.name!=="InvalidStateError")fbCopy($("syncCopy"));}});
+  qb.addEventListener("click",async()=>{
+    if(qb.getAttribute("aria-expanded")==="true"){qb.textContent="QRコードを出す";qb.setAttribute("aria-expanded","false");reveal(qr,false);return;}
+    try{await qrLoad();}catch(e){qb.textContent="QRコードを出せません";setTimeout(()=>{if(qr.hidden)qb.textContent="QRコードを出す";},2500);return;}
+    if(!FB||!d.open)return;qr.innerHTML=qrSvg(fbLink());qb.textContent="QRコードを隠す";qb.setAttribute("aria-expanded","true");reveal(qr,true);});
   off.addEventListener("click",()=>{if(!off.classList.contains("armed")){off.classList.add("armed");off.textContent="もう一度押すと切ります";t=setTimeout(calmOff,4000);return;}
-    calmOff();fbLeave();fbDlg();});
+    calmOff();qrHide();fbLeave();fbDlg();});
   $("syncRetry").addEventListener("click",()=>{fbTry=0;fbOpen();});})();
 const verGt=(a,b)=>{const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);
   for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0);}return false;};
@@ -3595,7 +3624,10 @@ function applyTms(t){
     box(60,8,150,134)+tx(135,34,"連泊表",17,MB)+`<rect x="123" y="42" width="24" height="4" rx="2" ${A}/>`+[0,1,2,3].map(i=>`<rect x="${76+i%2*62}" y="${58+(i>>1)*38}" width="56" height="30" rx="5" fill="${i===1?"var(--sc)":i===2?"var(--out)":"#fff"}" stroke="#a9a69f"/>`).join("")+
     `<path d="M236 60h68m-7-6l7 6-7 6M243 54l-7 6 7 6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+hand(264,88)+
     box(330,8,150,134)+tx(405,35,"🗓️",22,MB)+`<rect x="393" y="42" width="24" height="4" rx="2" ${A}/>`+Array.from({length:15},(_,i)=>`<rect x="${342+i%5*26}" y="${58+(i/5|0)*26}" width="22" height="22" rx="4" fill="${i===7?"var(--sc)":"#fff"}" stroke="#a9a69f"/>`).join(""));
-  HELP.make+=swp(8);HELP.full+=swp(LITE?10:11);
+  HELP.make+=swp(8);
+  if(!LITE)HELP.make+=H(9,"ほかの端末をつなぐ")+svg(104,"つないである端末で同期済みを押し、リンクを共有を押して送る。受けた端末で開くとつながる。QRコードでもよい",pill(8,30,120,"同期済み")+hand(110,58)+ar(144,50,30)+pill(190,30,140,"リンクを共有",1)+hand(312,58)+ar(350,50,30)+box(400,8,126,84)+tx(463,57,"つながる",17,MB))+
+    H(10,"ホーム画面のアイコンは別につなぐ")+svg(104,"リンクをコピーしてから、アイコンで開き、同期なしを押して、コピーしたリンクでつなぐを押す",pill(4,30,110,"コピー")+hand(96,58)+ar(126,50,26)+`<rect x="164" y="24" width="52" height="52" rx="12" fill="var(--accent)"/>`+tx(190,56,"SPI",17,MB+' fill="#fff"')+ar(228,50,26)+pill(266,30,250,"コピーしたリンクでつなぐ",1)+hand(498,58));
+  HELP.full+=swp(LITE?10:11);
   const chip=(x,y,w,t,f,c)=>`<rect x="${x}" y="${y}" width="${w}" height="26" rx="6" fill="${f}"/>`+tx(x+w/2,y+19,t,15,MB+` fill="${c}"`);
   const hcell=(x,d,t,k,y=10,w=160)=>`<rect x="${x}" y="${y}" width="${w}" height="70" rx="8" fill="${k==="o"?"var(--out)":k==="w"?"var(--sc)":"none"}" stroke="${k==="o"?"var(--out)":k==="w"?"#7fabcf":"#a9a69f"}"${k==="e"?' stroke-dasharray="5 4"':""}/>`+tx(x+12,y+28,d,15,B+` fill="${k==="o"?"#fff":k==="w"?"var(--sc-ink)":"var(--vac-ink)"}"`)+tx(x+12,y+54,t,17,B+` fill="${k==="o"?"#fff":k==="w"?"#262626":"var(--vac-ink)"}"`);
   HELP.hk=
@@ -3632,7 +3664,7 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.38";
+const APP_VER="1.39";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
