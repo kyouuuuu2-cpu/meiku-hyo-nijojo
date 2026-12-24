@@ -73,7 +73,6 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .help .fbox{padding-left:16px;padding-right:16px;padding-top:0}
 .help .fhd{position:sticky;top:0;background:var(--paper);padding:12px 0;margin:0;z-index:1}
 .help .fhd h3{font-size:var(--fs-t)}
-.help .fhd .x{font-size:var(--fs);min-height:44px;padding:4px 18px}
 .help h4{margin:18px 0 8px;font-size:var(--fs);display:flex;align-items:center;gap:8px}
 .help h4:first-of-type{margin-top:0}
 .help h4 i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-style:normal;font-size:var(--fs);display:grid;place-items:center}
@@ -85,6 +84,9 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .ftot b{display:inline-block;font-size:var(--fs-n);font-weight:800;line-height:1;letter-spacing:-.02em}
 .ftot small{font-size:var(--fs);font-weight:700;margin:0 16px 0 4px}
 .ftot small:last-child{margin-right:0}
+/* 記号だけのボタン。名前は aria-label に書く。display は決めない（元のクラスが出し入れに使う） */
+.ib.ib.ib{flex:none;min-width:44px;min-height:44px;padding:0} .ib.ib.ib.armed{padding:0 8px} .ib svg{display:block;width:22px;height:22px;margin:auto;pointer-events:none}
+.lgb{display:flex;align-items:center;gap:2px;margin-left:-12px} .lgb h4{margin:0!important} .lgb .ib{border:0;background:none;color:var(--ink);cursor:pointer}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ftot .pre{flex:1 0 100%;font-size:var(--fs);font-weight:700;color:var(--sub)} .ftot:has(.pre){flex-wrap:wrap}
 .lgd{list-style:none;margin:0;padding:0 0 4px;display:flex;gap:8px 22px;flex-wrap:wrap}
@@ -99,7 +101,7 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:54px;gap:6px}
 .tmsr{border:1px solid #c9b27a;background:#fff8e6;border-radius:8px;padding:8px 10px;font-size:var(--fs);line-height:1.5}
 .tmsr .cp{display:block;font:inherit;font-weight:700;min-height:44px;margin-top:14px;padding:0 16px;border-radius:8px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
-.tmsr b{font-size:var(--fs)} .tmsr a{color:var(--accent);font-size:var(--fs);font-weight:700;display:inline-block;padding:8px 4px} .tmsr .x{float:right;font:inherit;font-size:var(--fs);border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:2px 8px;cursor:pointer}
+.tmsr b{font-size:var(--fs)} .tmsr a{color:var(--accent);font-size:var(--fs);font-weight:700;display:inline-block;padding:8px 4px} .tmsr .x{float:right;margin:-8px -10px -6px 6px;border:0;background:none;color:var(--ink);cursor:pointer}
 /* TMSで変わった部屋：黄色はここだけで使う（部屋の札・お知らせ・スタッフの表） */
 .chg{display:inline-block;min-width:20px;height:20px;padding:0 4px;border-radius:6px;background:#ffd84a;color:#262626;font-size:var(--fs-s);font-weight:800;line-height:20px;text-align:center;font-style:normal}
 .floors .room{position:relative;overflow:visible} .floors .room .chg{position:absolute;top:-12px;left:-9px;box-shadow:0 0 0 2px #fff}
@@ -119,7 +121,7 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .staffhead button,.btns button,.stf .tog{font:inherit;font-size:var(--fs);min-height:44px;padding:0 16px;border-radius:8px;border:1px solid transparent;background:none;color:var(--ink);cursor:pointer}
 .staffhead #autoAs{background:var(--accent-bg);color:var(--accent);font-weight:700}
 .staffhead #btnPrintSt{border-color:var(--accent);background:var(--paper);color:var(--accent);font-weight:700}
-.staffhead #addStaff{margin-left:auto}
+.staffhead #addStaff{margin-left:auto;border-color:var(--line);background:var(--paper);color:var(--accent)}
 .staffhead button:disabled{opacity:.4;cursor:default}
 .staffhead #clrAs.armed{background:var(--danger);border-color:var(--danger);color:#fff}
 .staffhead .un{font-size:var(--fs);color:var(--sub)} .staffhead .un.bad{color:var(--danger);font-weight:700}
@@ -403,12 +405,11 @@ body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset
 @media (prefers-reduced-motion:reduce){.fbox.busy .spin{animation:none}}
 .fbox .fhd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .fbox .fhd h3{margin:0;font-size:var(--fs);color:var(--ink)}
-.fbox .fhd .x{margin-left:auto;font:inherit;font-size:var(--fs);border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:4px 12px;cursor:pointer;color:var(--ink)}
+.fbox .fhd .x{margin:0 -10px 0 auto;border:0;background:none;border-radius:8px;cursor:pointer;color:var(--ink)}
 .fbox .floors{padding:0;gap:14px;box-shadow:none;border-radius:0}
 .fbox .floor{grid-template-columns:36px minmax(0,1fr)}
 .fbox .floor h2{font-size:var(--fs)}
 .fbox .grid{gap:4px;grid-auto-rows:58px}
-.fbox .fhd .x{font-size:var(--fs);min-height:44px;padding:4px 18px}
 /* 番号・タイプ・状態を1行ずつ。iPhone の数字は幅が広く、番号とタイプを横に並べると重なる */
 .fbox .room{padding:4px 6px;grid-template-columns:minmax(0,1fr);grid-template-areas:"no" "tp" "st";align-content:start;gap:1px}
 .fbox .room .no{font-size:var(--fs)}
@@ -499,7 +500,7 @@ table.om .sh{display:none}
 .hkn{margin:4px 0 0;color:var(--sub);font-size:var(--fs);line-height:1.7}
 /* 文字のかわりの記号（v1.42、陳さん：なるべく「＋」のような記号に）。まちがえると困る「完了」「削除」は文字のまま */
 .ic{display:block;width:24px;height:24px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#p-hk .btns .primary{width:72px;padding:0} #hkRem .x,#phX{display:grid;place-items:center;width:48px;padding:0!important} #hkM{display:grid;place-items:center} #hkM[hidden]{display:none}
+#p-hk .btns .primary{width:72px;padding:0} #phX{display:grid;place-items:center;width:48px;padding:0!important} #hkM{display:grid;place-items:center} #hkM[hidden]{display:none}
 /* 小窓：書く・くわしく・名前 */
 .hkd label.t,.hkd .t{display:block;font-size:var(--fs);font-weight:700;margin:14px 0 6px}
 .hkd textarea,.hkd input[type=date],.hkd input[type=text],#hkCn{width:100%;min-width:0;min-height:44px;font:inherit;font-size:max(16px,var(--fs));line-height:1.6;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
@@ -657,8 +658,8 @@ table.om .sh{display:none}
   .floors .room{overflow:visible;position:relative}
   .floors .room .chg{min-width:17px;height:17px;line-height:17px;padding:0 3px;border-radius:5px;top:-9px;left:-5px;box-shadow:0 0 0 1.5px #fff}
   .floors .room .bd{grid-area:auto;position:absolute;top:-5px;right:-4px;min-width:17px;height:17px;line-height:17px;font-size:var(--fs-s);padding:0 3px;box-shadow:0 0 0 1.5px #fff}
-  /* スタッフ：自分の部屋だけ並べる。「変更」で全部の部屋の表が開く */
-  .staffhead h3{margin-right:4px} .staffhead #unas{flex:1 1 40%} .staffhead #addStaff{margin-left:-10px} .staffhead button{padding:0 10px}
+  /* スタッフ：自分の部屋だけ並べる。鉛筆で全部の部屋の表が開く */
+  .staffhead h3{margin-right:4px} .staffhead #unas{flex:1 1 40%} .staffhead #addStaff{margin-left:0} .staffhead button{padding:0 10px}
   .staffs{gap:8px} .stf{padding:10px 12px 12px}
   .stf .chips:not(:empty){display:flex}
   .stf .tog{display:block;flex:none;padding:0 10px;color:var(--accent);font-weight:700}
@@ -873,11 +874,12 @@ table.om .sh{display:none}
   <button class="tb" type="button" role="tab" id="t-log" aria-controls="p-log" data-tab="log" lang="en">Log</button>
   <div class="tmsw"><button id="cloudSt" class="cst" type="button" aria-haspopup="dialog"></button><button type="button" id="btnDemo" hidden>見本データ</button><button type="button" class="tmsat" id="tmsAt" disabled></button><button id="btnTms" type="button"></button></div>
 </nav>
+<!-- ボタンの記号（v1.43）。HTML は <use href="#i-…">、JS は ic() -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></symbol><symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z M14 6.5l3.5 3.5"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.1 5.3L10.4 2.5L13.6 2.5L13.9 5.3L15.5 5.9L17.5 4.2L19.8 6.5L18.1 8.5L18.7 10.1L21.5 10.4L21.5 13.6L18.7 13.9L18.1 15.5L19.8 17.5L17.5 19.8L15.5 18.1L13.9 18.7L13.6 21.5L10.4 21.5L10.1 18.7L8.5 18.1L6.5 19.8L4.2 17.5L5.9 15.5L5.3 13.9L2.5 13.6L2.5 10.4L5.3 10.1L5.9 8.5L4.2 6.5L6.5 4.2L8.5 5.9z M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></symbol></svg>
 <dialog class="sht" id="pdfDlg" aria-labelledby="pdfH"><div class="fbox pwa">
-  <h3 id="pdfH">PDFができました</h3>
+  <div class="fhd"><h3 id="pdfH">PDFができました</h3><button type="button" class="x ib" id="pdfClose" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <p id="pdfMsg">「印刷する」を押して、出てきたメニューから「プリント」を選んでください。</p>
-  <button type="button" class="act primary" id="pdfGo">印刷する</button>
-  <button type="button" class="act sub" id="pdfClose">閉じる</button>
+  <button type="button" class="act primary" id="pdfGo" autofocus>印刷する</button>
 </div></dialog>
 <dialog class="busyDlg" id="busyDlg" aria-labelledby="busyH"><div class="fbox busy">
   <div class="spin" aria-hidden="true"></div>
@@ -886,12 +888,12 @@ table.om .sh{display:none}
   <p class="note">終わるまでお待ちください。</p>
 </div></dialog>
 <dialog class="sht help" id="helpDlg" aria-labelledby="helpH"><div class="fbox">
-  <div class="fhd"><h3 id="helpH">使い方</h3><button type="button" class="x" id="helpClose">閉じる</button></div>
+  <div class="fhd"><h3 id="helpH">使い方</h3><button type="button" class="x ib" id="helpClose" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div id="helpBody"></div>
   <p class="ver" id="ver"></p>
 </div></dialog>
 <dialog class="sht" id="syncDlg" aria-labelledby="syncH"><div class="fbox pwa">
-  <div class="fhd"><h3 id="syncH">端末の同期</h3><button type="button" class="x" id="syncClose">閉じる</button></div>
+  <div class="fhd"><h3 id="syncH">端末の同期</h3><button type="button" class="x ib" id="syncClose" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <p class="syncnow" id="syncNow" role="status"></p>
   <form id="syncForm" novalidate>
     <button type="button" class="act" id="syncScan" aria-expanded="false" aria-controls="syncCam">QRコードを読み取る</button>
@@ -907,7 +909,7 @@ table.om .sh{display:none}
   <div id="syncOn"><button type="button" class="act" id="syncShare">リンクを共有</button><button type="button" class="act sub" id="syncQrB" aria-expanded="false" aria-controls="syncQr">QRコードを出す</button><div id="syncQr" role="img" aria-label="連携リンクのQRコード" hidden></div><button type="button" class="act sub" id="syncCopy">連携リンクをコピー</button><button type="button" class="act sub" id="syncOff">この端末の連携を切る</button></div>
 </div></dialog>
 <dialog class="sht" id="logDlg" aria-labelledby="logH"><div class="fbox pwa">
-  <div class="fhd"><h3 id="logH">TMSの読み取り記録</h3><button type="button" class="x" id="logClose">閉じる</button></div>
+  <div class="fhd"><h3 id="logH">TMSの読み取り記録</h3><button type="button" class="x ib" id="logClose" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div id="logBody"></div>
 </div></dialog>
 <dialog class="sht hkd chat" id="hkDet" aria-labelledby="hkDetH"><div class="chw">
@@ -922,12 +924,12 @@ table.om .sh{display:none}
   </form>
 </div></dialog>
 <dialog class="sht hkd" id="hkRem" aria-label="リマインドの日"><div class="fbox pwa">
-  <div class="fhd"><button type="button" class="x" data-x aria-label="閉じる"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="fhd"><button type="button" class="x ib" data-x aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <form id="hkRf" novalidate><div class="rd" id="hkRd"></div><button class="act" aria-label="決める"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></form>
 </div></dialog>
 <datalist id="hkNl"></datalist>
 <dialog class="sht hkd" id="ckForm" aria-labelledby="ckFormH"><div class="fbox pwa">
-  <div class="fhd"><h3 id="ckFormH"></h3><button type="button" class="x" id="ckFormX">閉じる</button></div>
+  <div class="fhd"><h3 id="ckFormH"></h3><button type="button" class="x ib" id="ckFormX" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <form id="ckF" novalidate>
     <fieldset><legend class="vh">時間帯</legend><div class="seg s3"><label><input type="radio" name="s" value="0">早番</label><label><input type="radio" name="s" value="1">中番</label><label><input type="radio" name="s" value="2">夜番</label></div></fieldset>
     <label class="t" for="ckFx" id="ckFl"></label><textarea id="ckFx" required aria-describedby="ckFe"></textarea>
@@ -936,7 +938,7 @@ table.om .sh{display:none}
   </form>
 </div></dialog>
 <dialog class="sht hkd lcd" id="lcDlg" aria-labelledby="lcH"><div class="fbox pwa">
-  <div class="fhd"><h3 id="lcH">リネン発注の設定</h3><button type="button" class="x" id="lcX">閉じる</button></div>
+  <div class="fhd"><h3 id="lcH">リネン発注の設定</h3><button type="button" class="x ib" id="lcX" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="seg" id="lcV" role="group" aria-label="どの設定を直すか" hidden></div>
   <form id="lcF" novalidate>
     <fieldset><legend>供給会社</legend>
@@ -953,7 +955,7 @@ table.om .sh{display:none}
     </fieldset>
     <fieldset><legend>種類</legend>
       <ul class="lcl" id="lcI"></ul>
-      <button type="button" class="hkb" id="lcAdd">＋ 種類を足す</button>
+      <button type="button" class="hkb ib" id="lcAdd" aria-label="種類を足す"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
     </fieldset>
     <button type="button" class="hkmore lcm" id="lcCb" aria-expanded="false" aria-controls="lcC">計算</button>
     <div id="lcC" hidden>
@@ -974,12 +976,12 @@ table.om .sh{display:none}
   <div class="bar tp"><span id="phNo"></span><button type="button" class="r" id="phX" aria-label="閉じる"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="bar bt"><span id="phCap"></span><button type="button" class="ar r" id="phPrev" aria-label="前の写真">‹</button><button type="button" class="ar" id="phNext" aria-label="次の写真">›</button><button type="button" id="phDel" hidden><span>削除</span></button></div></dialog>
 <dialog class="sht hkd" id="phDlg" aria-labelledby="phDlgH"><div class="fbox pwa">
-  <div class="fhd"><h3 id="phDlgH">写真の準備（最初の1回だけ）</h3><button type="button" class="x" data-x>閉じる</button></div>
+  <div class="fhd"><h3 id="phDlgH">写真の準備（最初の1回だけ）</h3><button type="button" class="x ib" data-x aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <ol class="phsteps"><li><button type="button" class="hkb sn" id="phCopy">ルールをコピー</button></li><li><a class="hkb" target="_blank" rel="noopener" href="https://console.firebase.google.com/project/_/database">Firebaseを開く</a><br>データベースの「ルール」へ</li><li>全部消して貼り付け、「公開」</li></ol>
   <p class="err" id="phErr" role="alert" hidden></p><button type="button" class="act" id="phDone">公開したので写真を送る</button>
 </div></dialog>
 <div class="hktoast" id="hkToast" hidden><span role="status" id="hkToastT"></span><button type="button" id="hkToastB">元に戻す</button></div>
-<div class="tmsbar"><div class="demobar" id="demoBar" hidden>見本データ<button type="button" id="demoEnd">終わる</button></div><div class="tmsr" id="tmsr" hidden></div></div>
+<div class="tmsbar"><div class="demobar" id="demoBar" hidden>見本データ<button type="button" class="ib" id="demoEnd" aria-label="見本データを終わる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="tmsr" id="tmsr" hidden></div></div>
 
 <div class="pager" id="pager">
 <div class="panel" id="p-make">
@@ -1003,7 +1005,7 @@ table.om .sh{display:none}
   <div class="chbar" id="chBar" role="status" hidden></div>
   <div class="floors" id="floors"></div>
   <div class="staffwrap">
-    <div class="staffhead"><h3>メイクスタッフ用</h3><span class="un" id="unas"></span><span class="un" id="cpTot"></span><button type="button" id="addStaff">＋スタッフ追加</button><button type="button" id="autoAs">自動割当</button><button type="button" id="clrAs">割当クリア</button><button type="button" id="btnPrintSt" class="pst">「メイクスタッフ用」印刷</button></div>
+    <div class="staffhead"><h3>メイクスタッフ用</h3><span class="un" id="unas"></span><span class="un" id="cpTot"></span><button type="button" class="ib" id="addStaff" aria-label="スタッフを追加"><svg aria-hidden="true"><use href="#i-plus"/></svg></button><button type="button" id="autoAs">自動割当</button><button type="button" id="clrAs">割当クリア</button><button type="button" id="btnPrintSt" class="pst">「メイクスタッフ用」印刷</button></div>
     <div class="staffs" id="staffs"></div>
   </div>
 
@@ -1033,7 +1035,7 @@ table.om .sh{display:none}
 <div class="panel" id="p-linen" hidden><div class="pnl">
   <div class="row"><h2>リネン発注</h2>
     <label><span class="lb">発注日</span><input type="date" id="lnDate"></label>
-    <button type="button" class="hkme" id="lcBtn" aria-haspopup="dialog">設定</button>
+    <button type="button" class="hkme ib" id="lcBtn" aria-label="リネン発注の設定" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
     <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
   <p class="note" id="lnInfo"></p>
   <div class="sumv">
@@ -1075,7 +1077,7 @@ table.om .sh{display:none}
   </div>
   <dialog class="sht" id="fov" aria-labelledby="fdayH"><div class="fbox" id="fday"></div></dialog>
   <dialog class="sht" id="outPr" aria-labelledby="outPrH"><div class="fbox pwa prrange">
-    <div class="fhd"><h3 id="outPrH">印刷する期間</h3><button type="button" class="x" id="outPrClose">閉じる</button></div>
+    <div class="fhd"><h3 id="outPrH">印刷する期間</h3><button type="button" class="x ib" id="outPrClose" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="dr"><input type="date" id="outPrFrom" aria-label="印刷の開始日"><span>〜</span><input type="date" id="outPrTo" aria-label="印刷の終了日"></div>
     <button class="act primary" type="button" id="btnPrintOut">印刷</button>
   </div></dialog>
@@ -1111,20 +1113,20 @@ table.om .sh{display:none}
     <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
   <div class="tsw" id="tsW">
     <section class="box" data-r="f" aria-label="フロント"><h3>フロント<span class="c"></span></h3><ul class="tsl"></ul>
-      <form class="tsa" data-k="add-f" novalidate><input type="text" maxlength="10" placeholder="名前" aria-label="フロントの名前" aria-describedby="tsEf" autocomplete="off" enterkeyhint="done"><button class="hkb sn">追加</button></form>
+      <form class="tsa" data-k="add-f" novalidate><input type="text" maxlength="10" placeholder="名前" aria-label="フロントの名前" aria-describedby="tsEf" autocomplete="off" enterkeyhint="done"><button class="hkb sn ib" aria-label="フロントに追加"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></form>
       <p class="err" id="tsEf" role="alert" hidden></p></section>
     <section class="box" data-r="m" aria-label="メイク"><h3>メイク<span class="c"></span></h3><ul class="tsl"></ul>
-      <form class="tsa" data-k="add-m" novalidate><input type="text" maxlength="10" placeholder="名前" aria-label="メイクの名前" aria-describedby="tsEm" autocomplete="off" enterkeyhint="done"><button class="hkb sn">追加</button></form>
+      <form class="tsa" data-k="add-m" novalidate><input type="text" maxlength="10" placeholder="名前" aria-label="メイクの名前" aria-describedby="tsEm" autocomplete="off" enterkeyhint="done"><button class="hkb sn ib" aria-label="メイクに追加"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></form>
       <p class="err" id="tsEm" role="alert" hidden></p></section>
   </div>
   <dialog class="sht hkd" id="tsDlg" aria-labelledby="tsH"><div class="fbox pwa">
-    <div class="fhd"><h3 id="tsH">スタッフを直す</h3><button type="button" class="x" id="tsX">閉じる</button></div>
+    <div class="fhd"><h3 id="tsH">スタッフを直す</h3><button type="button" class="x ib" id="tsX" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <form id="tsF" novalidate>
       <label class="t" for="tsN">名前</label><input type="text" id="tsN" maxlength="10" autocomplete="off" required aria-describedby="tsE">
       <p class="err" id="tsE" role="alert" hidden></p>
       <fieldset><legend>仕事</legend><div class="seg"><label><input type="radio" name="r" value="f">フロント</label><label><input type="radio" name="r" value="m">メイク</label></div></fieldset>
       <button class="act">保存する</button>
-      <button type="button" class="act sub" id="tsDel">削除</button>
+      <button type="button" class="act sub ib" id="tsDel" aria-label="このスタッフを削除"><svg aria-hidden="true"><use href="#i-trash"/></svg></button>
     </form>
   </div></dialog>
 </div></div>
@@ -1170,6 +1172,8 @@ function reveal(el,show){
   const at=(k,o)=>Object.assign({height:k*H+"px",opacity:o},Object.fromEntries(P.map(p=>[p,k*parseFloat(c[p])+"px"])));
   const a=el.animate([at(H?Math.min(1,h0/H):0,o0),at(show?1:0,show?1:0)],{duration:show?T_IN:T_OUT+60,easing:EUI,fill:"forwards"});
   el._rv=a;a.onfinish=()=>{if(el._rv!==a)return;el._rv=null;el.hidden=!show;el.style.overflow="";a.cancel();};}
+// 記号だけのボタン（v1.43、陳さんの希望：字より＋×などの記号）。aria-label を必ず付ける
+const ic=n=>`<svg aria-hidden="true"><use href="#i-${n}"/></svg>`,ib=(n,t,at)=>`<button type="button" ${at} aria-label="${t}">${ic(n)}</button>`,IB_X=ib("x","閉じる",'class="x ib"');
 // 小窓：閉じるボタン・Esc・外側を押す のどれでも closeSheet。Safari は closedby がないので、押した場所で外側かどうかを見る
 function openSheet(d){
   d.removeAttribute("data-closing");if(d.open)return;
@@ -1313,10 +1317,10 @@ function buildScreen(){
 }
 // ---- メイクスタッフ用の表（最大6人）
 const MAX_STAFF=6;
-// スマホでは、スタッフの部屋の表をたたんでおく（自分の部屋だけ並べて見せる）。「変更」で開く
+// スマホでは、スタッフの部屋の表をたたんでおく（自分の部屋だけ並べて見せる）。鉛筆で開く
 const PHONE=matchMedia("(max-width:600px)"),OPEN=new WeakSet();
 function staffFold(d,move){const open=OPEN.has(d._sh),ed=d.querySelector(".ed"),tg=d.querySelector(".tog"),show=!PHONE.matches||open;
-  d.classList.toggle("open",open);tg.setAttribute("aria-expanded",open);tg.textContent=open?"たたむ":"変更";
+  d.classList.toggle("open",open);tg.setAttribute("aria-expanded",open);tg.innerHTML=ic(open?"up":"pen");
   if(move)reveal(ed,show);else ed.hidden=!show;}
 PHONE.addEventListener("change",()=>document.querySelectorAll(".stf").forEach(d=>staffFold(d)));
 function staffStat(k){
@@ -1340,7 +1344,7 @@ function buildStaffs(){
   const w=document.getElementById("staffs");w.innerHTML="";
   sheets.forEach((sh,i)=>{const k=i+1;
     const d=document.createElement("div");d.className="stf";d._sh=sh;
-    d.innerHTML=`<div class="top"><span class="kn" style="background:${SHEETC[i]}">${k}</span><input class="nm"><button class="del" type="button">削除</button><button class="tog" type="button" aria-expanded="false" aria-controls="ed${k}">変更</button></div><div class="chips"></div><div class="ed" id="ed${k}"><div class="mg"></div><div class="cpr">印刷 <button class="cm" type="button" aria-label="減らす">−</button><b class="cv"></b>枚 <button class="cpp" type="button" aria-label="増やす">＋</button></div></div><div class="sum"></div>`;
+    d.innerHTML=`<div class="top"><span class="kn" style="background:${SHEETC[i]}">${k}</span><input class="nm"><button class="del ib" type="button" aria-label="スタッフを削除">${ic("trash")}</button><button class="tog ib" type="button" aria-label="担当の部屋を変更" aria-expanded="false" aria-controls="ed${k}">${ic("pen")}</button></div><div class="chips"></div><div class="ed" id="ed${k}"><div class="mg"></div><div class="cpr">印刷 <button class="cm" type="button" aria-label="減らす">−</button><b class="cv"></b>枚 <button class="cpp" type="button" aria-label="増やす">＋</button></div></div><div class="sum"></div>`;
     d.querySelector(".tog").addEventListener("click",()=>{if(OPEN.has(sh))OPEN.delete(sh);else OPEN.add(sh);staffFold(d,true);});staffFold(d);
     staffName(d,i);
     d.addEventListener("input",e=>{if(!e.target.matches(".nm"))return;sh.name=e.target.value;save();renderStaffs();renderPrint();});
@@ -1348,7 +1352,7 @@ function buildStaffs(){
     d.querySelector(".cpp").addEventListener("click",()=>{if(cpTotal()>=6)return;sh.cp=cpOf(sh)+1;save();render();});
     const del=d.querySelector(".del");let t=null;
     del.addEventListener("click",()=>{
-      if(!del.classList.contains("armed")){del.classList.add("armed");del.textContent="もう一度";t=setTimeout(()=>{del.classList.remove("armed");del.textContent="削除";},4000);return;}
+      if(!del.classList.contains("armed")){del.classList.add("armed");del.textContent="もう一度";del.setAttribute("aria-label","もう一度押すと削除");t=setTimeout(()=>{del.classList.remove("armed");del.innerHTML=ic("trash");del.setAttribute("aria-label","スタッフを削除");},4000);return;}
       clearTimeout(t);logAs("del",()=>{sheets.splice(i,1);
       for(const n in assign){if(assign[n]===k)delete assign[n];else if(assign[n]>k)assign[n]--;}
       save();},sh.name);flipStaffs(()=>{buildStaffs();render();});});
@@ -2142,7 +2146,7 @@ const fRO=d=>d<bizToday(); // 今日（夜勤の日）より前は見るだけ
 function renderFday(){
   const d=selDay,ro=fRO(d),fs=new Set(X2.fullc[d]||[]),v=dayView(d),st=v?v.st:null,oset=new Set(v?v.o:[]),q=outsAny(d);
   let h=`<div class="fhd"><h3 id="fdayH">${mdw(d)}</h3>`+(ro?`<span class="rob">閲覧のみ</span>`:"")+
-    `<button type="button" class="x" id="fClose">閉じる</button></div>`+
+    `${ib("x","閉じる",'class="x ib" id="fClose"')}</div>`+
     `<div class="dsum"><span class="k o"><i></i>OUT <b>${q?q.n+"室":"データなし"}</b></span><span class="k s"><i></i>連泊清掃 <b>${fs.size}室</b></span>${q?`<span class="otyp">${outTypes([q])}</span>`:""}</div>`;
   h+=dsHtml(d)+`<div class="floors fgrid${ro?" ro":""}">`;
   for(const f of FLOOR_SCREEN){
@@ -2174,7 +2178,7 @@ fov.addEventListener("click",e=>{
   const no=b.dataset.no,on=!(X2.fullc[selDay]||[]).includes(no);
   fcSet(selDay,no,on);
   if(selDay===dateVal){save(true);render();}
-  renderFull();const nb=fov.querySelector(`.room[data-no="${no}"]`);if(nb)nb.focus({preventScroll:true});}); // 何室も続けて入れられるように、自動では閉じない（「閉じる」・外側・Escで閉じる）
+  renderFull();const nb=fov.querySelector(`.room[data-no="${no}"]`);if(nb)nb.focus({preventScroll:true});}); // 何室も続けて入れられるように、自動では閉じない（×・外側・Escで閉じる）
 document.getElementById("calPrev").addEventListener("click",()=>{const [y,m]=calYM.split("-").map(Number);calYM=ymd(new Date(y,m-2,1)).slice(0,7);renderFull();});
 document.getElementById("calNext").addEventListener("click",()=>{const [y,m]=calYM.split("-").map(Number);calYM=ymd(new Date(y,m,1)).slice(0,7);renderFull();});
 
@@ -2490,7 +2494,7 @@ function qrSvg(text){const q=window.qrcode(0,"M");q.addData(text);q.make();const
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;
   return `<svg viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M0 0h${n+8}v${n+8}H0z"/><path d="${d}"/></svg>`;}
 function fbHello(){if(!fbGreet)return;fbGreet=false;const el=document.getElementById("tmsr");
-  el.innerHTML='<button class="x" type="button">閉じる</button><b>ほかの端末とつながりました</b>';el.hidden=false;
+  el.innerHTML=IB_X+'<b>ほかの端末とつながりました</b>';el.hidden=false;
   // iPhone・iPad：ホーム画面のアイコンは Safari と保存場所が別（QR から開いた内蔵の画面も別）なので、そちらにもつなげるようにリンクを渡す。急に消さない
   const ios=navigator.standalone===false;
   if(ios){const c=document.createElement("button");c.type="button";c.className="cp";c.textContent="アイコン用にリンクをコピー";el.append(c);c.addEventListener("click",()=>fbCopy(c));}
@@ -2717,7 +2721,7 @@ function logList(){
     const off=Math.abs(e.t-e.a)>120000?`<span class="k">${ymd(new Date(e.a))===day?"":mdS(ymd(new Date(e.a)))+" "}${hmS(e.a)} の操作</span>`:"",u=canUndo(e);
     const row=`<span class="tm">${hmS(e.t)}</span><span class="tx">${logText(e)}</span><span class="k">${esc(e.w)}${e.d&&e.d!==day?(e.k==="lcf"?"":`　${mdS(e.d)}の表`):""}</span>${off}`;
     h+=`<li data-id="${esc(e.id)}">${u?`<button type="button" class="hr" aria-expanded="${logOpen===e.id}">${row}</button><div class="hb"${logOpen===e.id?"":" hidden"}><button type="button" class="act" data-go="undo">これだけ取り消す</button><button type="button" class="act sub" data-go="back">この時点に戻す</button></div>`:`<div class="hr">${row}</div>`}</li>`;}
-  logBody2.innerHTML=(h?h+"</ul>":`<p>まだ記録はありません</p>`)+(logMore?`<button type="button" class="act sub" data-go="more">もっと見る</button>`:"");}
+  logBody2.innerHTML=(h?h+"</ul>":`<p>まだ記録はありません</p>`)+(logMore?`<button type="button" class="act sub ib" data-go="more" aria-label="もっと見る">${ic("down")}</button>`:"");}
 function logMsg(t){logPlan=null;logBody2.innerHTML=`<p role="status">${esc(t)}</p>`;}
 async function logTab(on){ // タブを開いたとき読む。離れたら戻す画面はやめる
   clearTimeout(logLiveT);logPlan=null;logOpen="";logY=0;if(!on)return;
@@ -2748,7 +2752,7 @@ function logAsk(pl){
   logPlan=pl;const e=pl.e,ls=logLines(pl.c),by={},has=Object.keys(pl.c).length;for(const l of ls)(by[l.d]=by[l.d]||[]).push(l);
   const lateRooms=new Set(logLines(Object.fromEntries(pl.late.map(p=>[p,pl.c[p]]))).map(l=>l.x));
   const at=`${mdS(ymd(new Date(e.t)))} ${hmS(e.t)}`;
-  let h=`<h4>${pl.mode==="undo"?"これだけ取り消す":`${at} の時点に戻す`}</h4>`;
+  let h=`<div class="lgb"><button type="button" class="ib" data-go="list" aria-label="一覧へもどる">${ic("back")}</button><h4>${pl.mode==="undo"?"これだけ取り消す":`${at} の時点に戻す`}</h4></div>`;
   if(pl.mode==="back")h+=`<div class="seg" role="group" aria-label="戻す範囲"><button type="button" data-all="0" aria-pressed="${!pl.all}">${mdS(e.d)} だけ</button><button type="button" data-all="1" aria-pressed="${!!pl.all}">すべての日</button></div>`;
   if(lateRooms.size)h+=`<p class="warn">そのあとにも変更があります。戻すと、あとの変更も消えます：${esc([...lateRooms].join("、"))}</p>`;
   if(!has)h+="<p>いまと同じなので、変わるところはありません。</p>";
@@ -2757,7 +2761,7 @@ function logAsk(pl){
     if(Date.now()>pinOk){const nw=!fbSrv.get("meta/pin");
       h+=`<form id="pinF" novalidate><label for="pin1">${nw?"新しいPIN（数字4〜8けた）":"PIN"}</label><input id="pin1" class="pin" type="text" inputmode="numeric" autocomplete="off" maxlength="8">${nw?`<label for="pin2">もう一度</label><input id="pin2" class="pin" type="text" inputmode="numeric" autocomplete="off" maxlength="8">`:""}<p class="err" id="pinE" role="alert" hidden></p><button class="act">${pl.mode==="undo"?"取り消す":"戻す"}</button></form>`;}
     else h+=`<form id="pinF"><p class="err" id="pinE" role="alert" hidden></p><button class="act">${pl.mode==="undo"?"取り消す":"戻す"}</button></form>`;}
-  logBody2.innerHTML=h+`<button type="button" class="act sub" data-go="list">一覧へもどる</button>`;scrollTo(0,0);}
+  logBody2.innerHTML=h;scrollTo(0,0);}
 const pinNorm=v=>String(v||"").replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).trim();
 const hexOf=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 async function pinHash(pin,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
@@ -3172,9 +3176,9 @@ function renderCk(){
   rollTo($h("ckN"),l.filter(r=>done[r[0]]).length);$h("ckT").textContent=` / ${l.length}`;$h("ckC").hidden=ckEdit;
   $h("ckDays").hidden=ckEdit;$h("ckSet").hidden=!ckEdit;$h("ckH").value=ckTime();
   setHtml($h("ckDays"),Array.from({length:CK_KEEP+1},(_,i)=>`<button type="button" data-b="${i}" aria-pressed="${i===ckBack}">${i?mdS(addD(td,-i))+`（${WD[wdOf(addD(td,-i))]}）`:"今日 "+mdS(td)}</button>`).join(""));
-  const eb=$h("ckEd");eb.hidden=LITE;eb.textContent=ckEdit?"編集を終わる":"編集";
+  const eb=$h("ckEd");eb.hidden=LITE;eb.classList.toggle("ib",!ckEdit);if(ckEdit){eb.textContent="編集を終わる";eb.removeAttribute("aria-label");}else{eb.innerHTML=ic("pen");eb.setAttribute("aria-label","編集");}
   w.classList.toggle("ed",ckEdit);
-  if(!w.firstChild)w.innerHTML=CK_S.map((n,s)=>`<section class="cks" data-s="${s}" aria-label="${n}"><h3 class="ckh">${n}<span class="c"></span></h3><ul class="ckl"></ul><button type="button" class="cka" hidden>＋ 追加</button></section>`).join("");
+  if(!w.firstChild)w.innerHTML=CK_S.map((n,s)=>`<section class="cks" data-s="${s}" aria-label="${n}"><h3 class="ckh">${n}<span class="c"></span></h3><ul class="ckl"></ul><button type="button" class="cka ib" aria-label="${n}に追加" hidden>${ic("plus")}</button></section>`).join("");
   const on=new Set(l.map(r=>r[0]));for(const [id,li] of ckEls)if(!on.has(id)){li.remove();ckEls.delete(id);}
   for(const sec of w.children){const s=+sec.dataset.s,ul=sec.children[1],rs=l.filter(r=>r[2]===s);
     sec.hidden=!ckEdit&&!rs.length;sec.children[2].hidden=!ckEdit;
@@ -3495,7 +3499,7 @@ function gotoDate(v){
     if(ts)state=ts;else{state={};if(!LITE&&hasExt())note=`${mdw(v)}　TMSのデータなし`;}}
   dateVal=v;dEl.value=v;syncSc();save(true);buildStaffs();render();renderTabs();
   const el=document.getElementById("tmsr");
-  if(note){el.innerHTML=`<button class="x" type="button">閉じる</button><b>${note}</b>`;el.hidden=false;el.querySelector(".x").addEventListener("click",()=>{el.hidden=true;});}
+  if(note){el.innerHTML=`${IB_X}<b>${note}</b>`;el.hidden=false;el.querySelector(".x").addEventListener("click",()=>{el.hidden=true;});}
   else el.hidden=true;}
 dEl.addEventListener("change",()=>{const v=dEl.value;if(!v)return;
   if(v<today()){enterPast(v);return;} // 今日より前＝残した表を見るだけ
@@ -3532,7 +3536,7 @@ function showTms(t,applied){
   const el=document.getElementById("tmsr");if(!t){el.hidden=true;return;}
   const md=md2;
   // ふだんは「読み込みました」だけ。直す必要があるときだけ赤で1行足す
-  let h=`<button class="x" type="button">閉じる</button><b>読み込みました</b>`;
+  let h=`${IB_X}<b>読み込みました</b>`;
   if(applied){if(t.cf&&t.cf.length)h+=`<br><span style="color:var(--danger)">連泊清掃の記録があるのにOUT・空室になった部屋：${esc(t.cf.join("、"))}（🗓️ で確認してください）</span>`;}
   else if(applied===false)h+="<br>連泊表は変えていません。";
   if(t.days){const miss=t.days.filter(x=>!x.ok).map(x=>md(x.d));
@@ -3587,6 +3591,7 @@ function applyTms(t){
   const ar=(x,y,l)=>`<path d="M${x} ${y}h${l}m-7-6l7 6-7 6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
   const hand=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="13" fill="var(--accent)" opacity=".25"/><path d="M-4 0a4 4 0 0 1 8 0v13l11 3q5 2 4 7l-3 13h-19l-10-14q2-5 7-1l2 2z" fill="#fff" stroke="#262626" stroke-width="2" stroke-linejoin="round"/></g>`;
   const pill=(x,y,w,t,on)=>`<rect x="${x}" y="${y}" width="${w}" height="40" rx="8" fill="${on?"var(--accent)":"#fff"}" stroke="${on?"var(--accent)":"#a9a69f"}"/>`+tx(x+w/2,y+26,t,17,MB+(on?' fill="#fff"':""));
+  const icg=(x,y,n)=>`<use href="#i-${n}" x="${x}" y="${y}" width="22" height="22" color="#262626"/>`,icn=(x,y,n)=>`<rect x="${x}" y="${y}" width="44" height="40" rx="8" fill="#fff" stroke="#a9a69f"/>`+icg(x+11,y+9,n);
   const cell=(x,y,no,g,mk,bold)=>`<rect x="${x}" y="${y}" width="92" height="36" fill="${g?"#d0d0d0":"#fff"}" ${mk==="v"?'rx="4" stroke="#333" stroke-width="1.4" stroke-dasharray="5 3.5"':`stroke="#000" stroke-width="${bold?4:1.2}"`}/>`+
     (mk==="o"?`<circle cx="${x+53}" cy="${y+18}" r="6.5" fill="none" stroke="#000" stroke-width="2"/>`:"")+tx(x+8,y+25,no,18,g?B:mk==="v"?'fill="#555"':"")+(bold?"":tx(x+86,y+24,"ツA",14,'text-anchor="end"'));
   const svg=(h,label,b)=>`<svg viewBox="0 0 540 ${h}" role="img" aria-label="${label}" fill="#262626">${b}</svg>`;
@@ -3599,10 +3604,10 @@ function applyTms(t){
    H(2,"連泊清掃は🗓️で入れる")+svg(104,"連泊清掃はカレンダーで日付を押して入れる。連泊表には自動で出て、押しても変わらない",
     tx(60,62,"🗓️",34,'text-anchor="middle"')+ar(96,52,34)+`<rect x="146" y="17" width="96" height="70" rx="8" fill="var(--sc)" stroke="var(--accent)" stroke-width="4"/>`+tx(156,42,"23",19,B)+tx(156,73,"301",19,B+' fill="var(--sc-ink)"')+hand(216,62)+ar(258,52,34)+
     room(308,20,"301","連泊清掃","sc")+tx(418,58,"自動で出る",18,B))+
-   H(3,"スタッフに割り当てる")+svg(226,"スタッフ追加を人数分押し、自動割当を押すと、部屋に担当の番号が付く。下の表で番号を押すと手で変えられる",
-    tx(94,50,"＋スタッフ追加",18,MB)+hand(150,54)+ar(184,44,30)+`<rect x="226" y="24" width="110" height="40" rx="8" fill="var(--accent-bg)"/>`+tx(281,50,"自動割当",18,MB+" fill=\"var(--accent)\"")+hand(316,54)+ar(348,44,30)+
+   H(3,"スタッフに割り当てる")+svg(226,"プラスを人数分押し、自動割当を押すと、部屋に担当の番号が付く。下の表で番号を押すと手で変えられる",
+    icn(72,24,"plus")+hand(112,56)+ar(184,44,30)+`<rect x="226" y="24" width="110" height="40" rx="8" fill="var(--accent-bg)"/>`+tx(281,50,"自動割当",18,MB+" fill=\"var(--accent)\"")+hand(316,54)+ar(348,44,30)+
     room(390,12,"301","OUT清掃","out",1)+room(430,84,"201","OUT清掃","out",2)+
-    `<path d="M14 112h366" stroke="#c9c6bf" stroke-dasharray="4 5"/>`+tx(14,140,"手で変えるとき（スマホは「変更」で開く）",17,B)+
+    `<path d="M14 112h366" stroke="#c9c6bf" stroke-dasharray="4 5"/>`+tx(14,140,"手で変えるとき（スマホは",17,B)+icg(220,123,"pen")+tx(244,140,"で開く）",17,B)+
     `<rect x="14" y="152" width="280" height="62" rx="10" fill="#fff" stroke="#d6d3cc"/>`+badge(36,185,1)+
     [["301",1],["303",1],["305",0]].map(([n,m],i)=>`<rect x="${60+i*74}" y="169" width="66" height="32" rx="5" fill="${m?SHEETC[0]:"#fff"}" stroke="${m?SHEETC[0]:"#7d8582"}"/>`+tx(93+i*74,191,n,18,MB+(m?' fill="#fff"':""))).join("")+hand(262,187))+
    H(4,"iPhone・iPad で印刷する")+svg(116,"印刷を押すとメニューが出るので、プリンターの絵のプリントを押す",
@@ -3665,9 +3670,9 @@ function applyTms(t){
     sum(14,206,"次の納品日まで","使う分")+op(240,58,"＋")+sum(260,110,"連泊","交換分")+op(390,58,"＋")+sum(410,116,"予備","設定の割合")+
     `<g transform="translate(0 92)">`+op(30,58,"−")+sum(50,130,"いまの","在庫")+op(198,58,"−")+sum(216,130,"まだ","届いていない分")+op(366,58,"＝")+`<rect x="388" y="20" width="138" height="58" rx="8" fill="var(--accent)"/>`+tx(457,56,"発注数",21,MB+' fill="#fff"')+"</g>")+
    H(4,"発注書を印刷する")+svg(96,"発注書を印刷を押すと、データを読み直してから印刷する",pill(100,26,150,"発注書を印刷",1)+hand(234,52)+ar(274,46,40)+box(348,8,62,80)+tx(379,30,"発注書",14,MB)+`<path d="M358 42h42M358 54h42M358 66h42M358 78h26" stroke="#a9a69f" stroke-width="2"/>`)+
-   H(5,"納品日と会社を変える")+svg(112,"設定を押して、納品の曜日を選ぶ。カレンダーの納品日を押すと、その日だけ休みになる",
-    pill(10,34,76,"設定",1)+hand(72,62)+ar(104,54,30)+["月","火","水","木","金","土"].map((t,i)=>dvc(146+i*44,34,t,[0,2,5].includes(i))).join("")+ar(420,54,24)+dvc(456,8,"30",1)+hand(484,34)+`<rect x="456" y="64" width="40" height="40" rx="7" fill="none" stroke="#a9a69f" stroke-dasharray="4 3"/>`+tx(476,90,"休み",15,MB))+
-   H(6,"計算の数を変える")+svg(96,"設定の計算を開き、1部屋の枚数や倍率を直すと、必要数がその場で変わる。使い始める納品日を選んで保存する",
+   H(5,"納品日と会社を変える")+svg(112,"歯車を押して、納品の曜日を選ぶ。カレンダーの納品日を押すと、その日だけ休みになる",
+    icn(26,34,"gear")+hand(62,64)+ar(104,54,30)+["月","火","水","木","金","土"].map((t,i)=>dvc(146+i*44,34,t,[0,2,5].includes(i))).join("")+ar(420,54,24)+dvc(456,8,"30",1)+hand(484,34)+`<rect x="456" y="64" width="40" height="40" rx="7" fill="none" stroke="#a9a69f" stroke-dasharray="4 3"/>`+tx(476,90,"休み",15,MB))+
+   H(6,"計算の数を変える")+svg(96,"歯車の中の計算を開き、1部屋の枚数や倍率を直すと、必要数がその場で変わる。使い始める納品日を選んで保存する",
     tx(10,30,"バスタオル",18,B)+tx(10,72,"ツイン",16,B)+box(66,48,56,38)+tx(94,74,"3",20,MB)+hand(116,72)+ar(142,64,24)+tx(240,72,"必要 52 → 78",17,MB)+ar(312,64,26)+box(350,46,84,40)+tx(392,72,"12/30",18,MB)+pill(446,46,86,"保存する",1))+upd(7);
   const orow=(y,d,n,o,f)=>`<path d="M100 ${y+12}h340" stroke="#ddd"/>`+tx(120,y,d,18,B)+tx(260,y,n,20,MB)+tx(330,y,o,18,'text-anchor="middle"')+tx(405,y,f,18,'text-anchor="middle"');
   HELP.full+=
@@ -3681,9 +3686,9 @@ function applyTms(t){
     box(60,8,150,134)+tx(135,34,"連泊表",17,MB)+`<rect x="123" y="42" width="24" height="4" rx="2" ${A}/>`+[0,1,2,3].map(i=>`<rect x="${76+i%2*62}" y="${58+(i>>1)*38}" width="56" height="30" rx="5" fill="${i===1?"var(--sc)":i===2?"var(--out)":"#fff"}" stroke="#a9a69f"/>`).join("")+
     `<path d="M236 60h68m-7-6l7 6-7 6M243 54l-7 6 7 6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+hand(264,88)+
     box(330,8,150,134)+tx(405,35,"🗓️",22,MB)+`<rect x="393" y="42" width="24" height="4" rx="2" ${A}/>`+Array.from({length:15},(_,i)=>`<rect x="${342+i%5*26}" y="${58+(i/5|0)*26}" width="22" height="22" rx="4" fill="${i===7?"var(--sc)":"#fff"}" stroke="#a9a69f"/>`).join(""));
-  HELP.make+=swp(8);
-  if(!LITE)HELP.make+=H(9,"ほかの端末をつなぐ")+svg(104,"つないである端末で同期済みを押し、リンクを共有を押して送る。受けた端末で開くとつながる。QRコードでもよい",pill(8,30,120,"同期済み")+hand(110,58)+ar(144,50,30)+pill(190,30,140,"リンクを共有",1)+hand(312,58)+ar(350,50,30)+box(400,8,126,84)+tx(463,57,"つながる",17,MB))+
-    H(10,"つなぐ端末でQRコードを読み取る")+svg(104,"つないである端末でQRコードを出し、つなぐ端末で同期なしを押して、QRコードを読み取るを押す",pill(4,30,150,"QRコードを出す")+ar(168,50,26)+pill(206,30,100,"同期なし")+ar(320,50,26)+pill(358,30,170,"QRコードを読み取る",1)+hand(516,62));
+  HELP.make+=swp(9);
+  if(!LITE)HELP.make+=H(10,"ほかの端末をつなぐ")+svg(104,"つないである端末で同期済みを押し、リンクを共有を押して送る。受けた端末で開くとつながる。QRコードでもよい",pill(8,30,120,"同期済み")+hand(110,58)+ar(144,50,30)+pill(190,30,140,"リンクを共有",1)+hand(312,58)+ar(350,50,30)+box(400,8,126,84)+tx(463,57,"つながる",17,MB))+
+    H(11,"つなぐ端末でQRコードを読み取る")+svg(104,"つないである端末でQRコードを出し、つなぐ端末で同期なしを押して、QRコードを読み取るを押す",pill(4,30,150,"QRコードを出す")+ar(168,50,26)+pill(206,30,100,"同期なし")+ar(320,50,26)+pill(358,30,170,"QRコードを読み取る",1)+hand(516,62));
   HELP.full+=swp(LITE?10:11);
   const chip=(x,y,w,t,f,c)=>`<rect x="${x}" y="${y}" width="${w}" height="26" rx="6" fill="${f}"/>`+tx(x+w/2,y+19,t,15,MB+` fill="${c}"`);
   const hcell=(x,d,t,k,f,n,y=10,w=160)=>{const c=k==="o"?"#fff":k==="w"?"#262626":"var(--vac-ink)";return `<rect x="${x}" y="${y}" width="${w}" height="84" rx="8" fill="${k==="o"?"var(--out)":k==="w"?"var(--sc)":"none"}" stroke="${k==="o"?"var(--out)":k==="w"?"#7fabcf":"#a9a69f"}"${k==="e"?' stroke-dasharray="5 4"':""}/>`+
@@ -3706,12 +3711,12 @@ function applyTms(t){
   HELP.ck=
    H(1,"終わったら押す")+svg(84,"行を押すと印がつき、時刻が残る。もう一度押すと外れる",box(10,12,214,58)+cbox(24,28,0)+tx(64,48,"ロビーの掃除",18,B)+hand(196,48)+ar(238,42,34)+box(286,12,244,58)+cbox(300,28,1)+tx(340,48,"ロビーの掃除",18,B+' fill="var(--sub)"')+tx(518,47,"9:12",16,'text-anchor="end" fill="#66635E"'))+
    H(2,"前の2日も見られる")+svg(76,"今日のとなりの日付を押すと、その日の表が見られる",`<rect x="14" y="16" width="130" height="44" rx="8" fill="var(--gray)"/>`+tx(79,45,"今日 12/23",18,MB)+tx(216,45,"12/22（火）",18,MB+' fill="var(--sub)"')+tx(346,45,"12/21（月）",18,MB+' fill="var(--sub)"')+hand(250,46))+
-   (LITE?"":H(3,"編集：長押しして動かす")+svg(150,"編集を押してから、行を長押しして、浮いたらそのまま動かす",box(14,10,220,130)+tx(30,40,"鍵の確認",18,B)+tx(30,84,"ロビーの掃除",18,B)+tx(30,128,"レジの確認",18,B)+hand(190,84)+ar(250,74,34)+box(300,10,226,130)+tx(316,40,"鍵の確認",18,B)+`<rect x="308" y="54" width="210" height="42" rx="8" fill="var(--gray)"/>`+tx(316,128,"レジの確認",18,B)+`<rect x="316" y="68" width="204" height="44" rx="9" fill="#fff" stroke="#a9a69f"/>`+tx(330,97,"ロビーの掃除",18,B)+hand(494,94))+
-   H(4,"編集：長押ししたまま待つ")+svg(132,"長押しして動かさずに待つと、編集、上へ、下へ、削除のメニューが出る",box(14,36,214,54)+tx(30,70,"ロビーの掃除",18,B)+hand(190,70)+ar(250,64,34)+box(310,6,150,120)+["編集","上へ","下へ","削除"].map((t,i)=>tx(328,32+i*28,t,18,B+(i===3?' fill="var(--danger)"':""))).join(""))+
-   H(5,"Excel からまとめて足す")+svg(112,"エクセルの列をコピーして、追加の欄に貼ると、1行が1つの項目になる",[0,1,2].map(i=>`<rect x="20" y="${8+i*32}" width="150" height="32" fill="#fff" stroke="#23845f"/>`+tx(30,30+i*32,["鍵の確認","ロビーの掃除","レジの確認"][i],16,B)).join("")+ar(190,56,34)+pill(244,36,96,"＋ 追加")+ar(358,56,34)+[0,1,2].map(i=>cbox(414,6+i*34,0)+`<path d="M452 ${19+i*34}h70" stroke="#a9a69f" stroke-width="5" stroke-linecap="round"/>`).join("")));
+   (LITE?"":H(3,"鉛筆を押してから、長押しして動かす")+svg(150,"鉛筆を押してから、行を長押しして、浮いたらそのまま動かす",box(14,10,220,130)+tx(30,40,"鍵の確認",18,B)+tx(30,84,"ロビーの掃除",18,B)+tx(30,128,"レジの確認",18,B)+hand(190,84)+ar(250,74,34)+box(300,10,226,130)+tx(316,40,"鍵の確認",18,B)+`<rect x="308" y="54" width="210" height="42" rx="8" fill="var(--gray)"/>`+tx(316,128,"レジの確認",18,B)+`<rect x="316" y="68" width="204" height="44" rx="9" fill="#fff" stroke="#a9a69f"/>`+tx(330,97,"ロビーの掃除",18,B)+hand(494,94))+
+   H(4,"鉛筆を押してから、長押ししたまま待つ")+svg(132,"長押しして動かさずに待つと、編集、上へ、下へ、削除のメニューが出る",box(14,36,214,54)+tx(30,70,"ロビーの掃除",18,B)+hand(190,70)+ar(250,64,34)+box(310,6,150,120)+["編集","上へ","下へ","削除"].map((t,i)=>tx(328,32+i*28,t,18,B+(i===3?' fill="var(--danger)"':""))).join(""))+
+   H(5,"Excel からまとめて足す")+svg(112,"エクセルの列をコピーして、プラスの欄に貼ると、1行が1つの項目になる",[0,1,2].map(i=>`<rect x="20" y="${8+i*32}" width="150" height="32" fill="#fff" stroke="#23845f"/>`+tx(30,30+i*32,["鍵の確認","ロビーの掃除","レジの確認"][i],16,B)).join("")+ar(190,56,34)+icn(270,36,"plus")+ar(358,56,34)+[0,1,2].map(i=>cbox(414,6+i*34,0)+`<path d="M452 ${19+i*34}h70" stroke="#a9a69f" stroke-width="5" stroke-linecap="round"/>`).join("")));
   HELP.stf=
-   H(1,"名前を入れて追加する")+svg(76,"フロントかメイクの欄に名前を入れて、追加を押す",box(60,16,220,44)+tx(76,45,"田中",18,B)+pill(292,18,90,"追加",1)+hand(366,46))+
-   H(2,"名前を押して、直す・削除する")+svg(92,"名前を押すと、名前と仕事を直せる。やめた人は削除する。過ぎた日の名前は残る",box(14,20,190,50)+tx(30,52,"田中",18,B)+hand(170,52)+ar(222,46,34)+pill(276,26,120,"保存する",1)+pill(406,26,90,"削除"))+
+   H(1,"名前を入れて追加する")+svg(76,"フロントかメイクの欄に名前を入れて、プラスを押す",box(60,16,220,44)+tx(76,45,"田中",18,B)+icn(296,18,"plus")+hand(332,48))+
+   H(2,"名前を押して、直す・削除する")+svg(92,"名前を押すと、名前と仕事を直せる。やめた人は削除する。過ぎた日の名前は残る",box(14,20,190,50)+tx(30,52,"田中",18,B)+hand(170,52)+ar(222,46,34)+pill(276,26,120,"保存する",1)+icn(410,26,"trash"))+
    H(3,"フロントは引継の名前に出る")+svg(110,"引継を書くとき、フロントの名前から選ぶ",tx(14,58,"引継",19,B)+ar(66,52,30)+box(114,30,170,44)+tx(130,58,"名前",16)+hand(256,60)+ar(302,52,30)+box(350,6,160,98)+["田中","佐藤","林"].map((t,i)=>tx(368,34+i*28,t,18,B)).join(""))+
    H(4,"メイクは日付を押して選ぶ")+dsPic;
   HELP.log=
@@ -3725,7 +3730,7 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.42";
+const APP_VER="1.43";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
@@ -3841,7 +3846,7 @@ if(!LITE)window.addEventListener("hashchange",importTms);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // 上の黄色い欄に1行だけ出す（自動の更新でうまくいかなかったとき。alert で止めない）
 function tmsNote(m){const el=document.getElementById("tmsr");
-  el.innerHTML=`<button class="x" type="button">閉じる</button><span style="color:var(--danger)">${esc(m).replace(/\n/g,"<br>")}</span>`;
+  el.innerHTML=`${IB_X}<span style="color:var(--danger)">${esc(m).replace(/\n/g,"<br>")}</span>`;
   el.hidden=false;el.querySelector(".x").addEventListener("click",()=>{el.hidden=true;});}
 // パソコン（拡張機能あり）で開いたとき：毎回データ更新（ふだん5日、60日を読んでから1時間たっていれば60日）。
 // 開いたままのときは1時間ごとに60日を読む（入力中・部屋表などを開いている間は待つ）。スマホなどでは読まない
@@ -3896,10 +3901,10 @@ window.addEventListener("message",e=>{if(LITE||DEMO||e.source!==window||!e.data)
 const bt2=()=>document.getElementById("btnTms");
 function autoDone(jump){renderTabs();if(jump)showTab("full");
   const el=document.getElementById("tmsr");
-  el.innerHTML=`<button class="x" type="button">閉じる</button><b>読み込みました</b><br>新しく入った連泊清掃があれば、カレンダーに入れてください。`;
+  el.innerHTML=`${IB_X}<b>読み込みました</b><br>新しく入った連泊清掃があれば、カレンダーに入れてください。`;
   el.hidden=false;el.querySelector(".x").addEventListener("click",()=>{el.hidden=true;});}
 document.getElementById("autoAs").addEventListener("click",()=>{
-  if(!sheets.length){alert("先に「＋スタッフ追加」で表を作ってください。");return;}
+  if(!sheets.length){alert("先に「メイクスタッフ用」の「＋」で表を作ってください。");return;}
   logAs("auto",()=>{autoAssign();save();});render();});
 const ca=document.getElementById("clrAs");let caT=null;
 ca.addEventListener("click",()=>{
