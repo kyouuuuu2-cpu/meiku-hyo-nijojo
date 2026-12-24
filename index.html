@@ -24,7 +24,7 @@
   --font:"Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP","Meiryo",system-ui,sans-serif;
   color-scheme:light;
   /* 動き：押した反応は .15s、出るときは .36s、消えるときは .22s。曲線は --e-ui。画面ごと大きく動くもの（小窓 .sht・タブ）はばね（--e-sp）：いきなり飛ばず、動き出しと止まりがなめらか */
-  --e-ui:cubic-bezier(.3,.75,.1,1); --cw:clamp(420px,100vw - 300px,560px); --t-fb:.15s; --t-in:.36s; --t-out:.22s; --t-sin:.24s; --t-sout:.16s; --e-sp:var(--e-ui); --e-sx:cubic-bezier(.3,.15,.7,.65); /* 小窓が閉じるとき：余韻なしで画面の外へ。閉じ終わるまで後ろを押せないので短く */
+  --e-ui:cubic-bezier(.3,.75,.1,1); --t-fb:.15s; --t-in:.36s; --t-out:.22s; --t-sin:.24s; --t-sout:.16s; --e-sp:var(--e-ui); --e-sx:cubic-bezier(.3,.15,.7,.65); /* 小窓が閉じるとき：余韻なしで画面の外へ。閉じ終わるまで後ろを押せないので短く */
 }
 @media (min-width:601px){:root{--fs:17px;--fs-t:22px;--fs-n:40px;--fs-s:13px;--fs-f:17px}}
 /* ばね：1-(1+9x)e^(-9x)（スクリプトの springs() と同じ形）。9割まで .15 秒 */
@@ -484,8 +484,8 @@ table.om .sh{display:none}
 .hkw{background:var(--paper);box-shadow:var(--ring);border-radius:12px;padding:12px 10px}
 #p-hk .lgd{order:0;width:auto;flex:1 1 auto;justify-content:flex-start;gap:6px 16px;padding:0} #p-hk .btns{flex:0 0 auto} #p-hk .btns .primary{padding:0 18px} #p-hk .sumv{align-items:center}
 .hkl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:8px} .hkl:empty{display:none}
-@media (min-width:760px){.hkw{padding:18px} .hkl{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}}
-.hki{position:relative;min-width:0;display:grid}
+@media (min-width:760px){.sht.chat .chh{padding-top:8px} .hkw{padding:18px} .hkl{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}}
+.hki{position:relative;min-width:0;display:grid} .hkr{display:grid;min-width:0}
 .hkt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;min-width:0;min-height:104px;padding:9px 11px;border-radius:8px;border:1px solid var(--out);background:var(--out);color:#fff;font:inherit;text-align:left;cursor:pointer}
 .hkt:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
 .hki.w .hkt{background:var(--sc);border-color:#7fabcf;color:var(--ink)} .hki.e .hkt{background:none;border:1px dashed #b5b1a8;color:var(--vac-ink)}
@@ -524,17 +524,24 @@ table.om .sh{display:none}
 .hkd form .act{margin-top:14px}
 /* 会話（1件を開いたところ）。スマホは画面いっぱい、広い画面は右から。上＝件名、中＝会話（終わりに完了）、下＝書くところ */
 .sht.chat{height:100dvh;max-height:none;border-radius:0;overflow:hidden}
-/* どの件を開いたかがわかるように：会話の上の帯は、そのマスと同じ色（data-s）。スマホはマスのところから大きくなって、閉じるとマスへ戻る（.zm。--from は hkZoom）。
-   広い画面は、一覧を左の空いたところに並べ直して（.op）、開いたマスだけ濃いまま枠で囲み、ほかを薄くする（.dim・.cur） */
-.sht.chat.zm{opacity:0;transform-origin:0 0;transition-property:transform,opacity} .sht.chat.zm[open]:not([data-closing]){opacity:1}
-@starting-style{.sht.chat.zm[open]:not([data-closing]){opacity:0}}
-.hki::after{content:"";position:absolute;inset:-5px;border:3px solid var(--accent);border-radius:12px;pointer-events:none;opacity:0;transition:opacity .7s .5s} .hkl.dim .hki::after{transition:opacity var(--t-fb)} .hki.cur::after{opacity:1;transition:opacity var(--t-fb)}
-@media (min-width:760px){.sht.chat{--from:translateX(100%);inset:0 0 0 auto;width:var(--cw);margin:0;border-radius:18px 0 0 18px;box-shadow:0 0 0 1px rgba(0,0,0,.1),-6px 0 24px rgba(0,0,0,.12)} .sht.chat::backdrop{background:none}
-  #p-hk.op .pnl{padding-right:max(0px,calc(var(--cw) + 14px - max(var(--pr),(100vw - 1280px)/2)))}
-  .hkt{transition:opacity var(--t-in)} .hkl.dim .hki:not(.cur) .hkt{opacity:.42}}
-.chat[data-s=n] .chh{background:var(--out);color:#fff} .chat[data-s=w] .chh{background:var(--sc)} .chat[data-s=e] .chh{box-shadow:none;border-bottom:1px dashed #b5b1a8}
+/* 広い画面：真ん中に、押したマスのところから大きくなって出る（--from は hkZoom）。後ろはぼかす。会話の上の帯はマスと同じ色（data-s） */
+@media (min-width:760px){.sht.chat{--ch:min(820px,100dvh - 48px);inset:0;margin:auto;width:min(640px,100vw - 48px);height:fit-content;border-radius:18px;opacity:0;transition-property:transform,opacity;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 18px 60px rgba(20,25,23,.28)}
+  .sht.chat[open]:not([data-closing]){opacity:1} .sht.chat .chw{height:auto;min-height:min(440px,var(--ch));max-height:var(--ch)}
+  .sht.chat::backdrop{background:rgba(242,242,239,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:stable}}
+@starting-style{.sht.chat[open]:not([data-closing]){opacity:0}}
+.hki::after{content:"";position:absolute;inset:-4px;border:3px solid var(--accent);border-radius:12px;pointer-events:none;opacity:0;transition:opacity .7s .5s} .hki.cur::after{opacity:1;transition:opacity var(--t-fb)}
+/* スマホ：1件＝1本の横長（内容は2行まで、右下に名前）。押すとその場で下に開き、ほかの件を下へ押す。中に入るのは小窓と同じ .chw（hkUnfold・hkFold） */
+@media (max-width:759.98px){.hkl{grid-template-columns:minmax(0,1fr)} .hkt{min-height:64px;gap:2px;padding:9px 12px 10px}
+  .hka{flex-wrap:nowrap} .hka>:not(.at){flex:none} .hka .at{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .hka .due,.hka .end{border-radius:6px;font-weight:700} .hka .due.td,.hka .due.ng{padding:0 7px;background:var(--accent-bg);color:var(--accent)} .hka .due.ng{background:var(--danger);color:#fff;box-shadow:0 0 0 1.5px #fff} .hki.w .hka .due{color:var(--sc-ink)} .hka .end{font-weight:400}
+  .hkf{flex-wrap:nowrap;align-items:flex-end;gap:12px;margin:0;padding:0} .hkf .hkx{flex:1;min-width:0;-webkit-line-clamp:2} .hkf .n{flex:none}
+  .hki.in .hkt{border-radius:8px 8px 0 0} .hki.in .hkx{display:block;-webkit-line-clamp:none}}
+.hkin{min-width:0;background:var(--bg);border-radius:0 0 8px 8px;overflow:hidden} .hkin.gone{position:absolute;top:100%;left:0;right:0;pointer-events:none}
+.hkin .chw{height:auto} .hkin .chb{overflow:visible;padding:4px 10px 0} .hkin .chl .fin{margin-top:16px} .hkin form .chr .act{min-height:0}
+.hkin .chh{padding:8px 10px 0;background:none!important;box-shadow:none;border:0} .hkin .chh>:not(.cha){display:none} .hkin .chh:has(.cha:empty){display:none} .hkin .cha{margin-left:auto}
+.chw[data-s=n] .chh{background:var(--out);color:#fff} .chw[data-s=w] .chh{background:var(--sc)} .chw[data-s=e] .chh{box-shadow:none;border-bottom:1px dashed #b5b1a8}
 .chw{display:flex;flex-direction:column;height:100%}
-.chh{flex:none;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px 4px;background:var(--paper);box-shadow:0 1px 0 rgba(0,0,0,.07);z-index:1} .chh>div:first-of-type{flex:1;min-width:0}
+.chh{flex:none;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 6px 8px 18px;background:var(--paper);box-shadow:0 1px 0 rgba(0,0,0,.07);z-index:1} .chh>div:first-of-type{flex:1;min-width:0}
 .chh h3{margin:0;font-size:var(--fs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .chh .hkm{margin-top:3px} .chh .hkm:empty{display:none} .chh .hkb{padding:0 12px}
 .chh .due.ng{box-shadow:0 0 0 1.5px #fff}
 .chh .bk{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer;display:grid;place-items:center} .chh .bk svg{width:24px;height:24px}
@@ -560,7 +567,7 @@ table.om .sh{display:none}
 .hold.on .rg{transform:rotate(-90deg) scale(1.12)} .hold.on .rg .p{stroke-dashoffset:0;transition:stroke-dashoffset .9s linear}
 .hold.on::before{transform:scale(.94)} .hold.ok{color:#fff} .hold.ok::before{background:var(--accent);transform:none}
 .hh{min-height:1.5em;font-size:var(--fs);line-height:1.5;font-weight:700;color:var(--accent)}
-.chl .hkps{margin:0} .chl .hkps .ph{width:112px;height:112px;border-radius:14px} .chl .hkps .ph:only-child{width:184px;height:138px}
+.chl .m0{margin-top:10px} .chl .hkps{margin:0} .chl .hkps .ph{width:112px;height:112px;border-radius:14px} .chl .hkps .ph:only-child{width:184px;height:138px}
 .chb .rd{background:var(--paper);box-shadow:var(--ring);border-radius:16px;padding:12px 14px 14px} .rd fieldset{margin:0}
 /* 書くところ：1つの枠の中に、上＝文、下＝名前・写真・@・送る */
 #hkCf{flex:none;padding:0 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg)} #hkCf .err{margin:0 6px 6px!important;font-size:var(--fs);color:var(--danger)}
@@ -953,8 +960,8 @@ table.om .sh{display:none}
   <div class="fhd"><h3 id="logH">TMSの読み取り記録</h3><button type="button" class="x ib" id="logClose" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div id="logBody"></div>
 </div></dialog>
-<dialog class="sht hkd chat" id="hkDet" aria-labelledby="hkDetH"><div class="chw">
-  <div class="chh"><button type="button" class="bk" data-x aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div><h3 id="hkDetH"></h3><div class="hkm" id="hkDetM"></div></div><div class="cha" id="hkDetA"></div></div>
+<dialog class="sht hkd chat" id="hkDet" aria-labelledby="hkDetH"><div class="chw hkd">
+  <div class="chh"><div><h3 id="hkDetH"></h3><div class="hkm" id="hkDetM"></div></div><div class="cha" id="hkDetA"></div><button type="button" class="bk" data-x aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="chb" id="hkDetS" tabindex="0" role="region" aria-label="会話"><div class="rd" id="hkRn"></div><ol class="chl" id="hkDetB"></ol></div>
   <form id="hkCf" novalidate>
     <p class="err" id="hkCne" role="alert" hidden>名前を入れてください</p>
@@ -1222,7 +1229,7 @@ function openSheet(d){
     const off=e=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;};
     d.addEventListener("cancel",e=>{if(e.target!==d)return;e.preventDefault();closeSheet(d);});
     d.addEventListener("pointerdown",e=>{out=e.target===d&&off(e);});
-    d.addEventListener("click",e=>{if(out&&e.target===d&&off(e)&&!(d._out&&d._out(e)))closeSheet(d);out=false;});} // _out＝外を押したときに、閉じるかわりにすること
+    d.addEventListener("click",e=>{if(out&&e.target===d&&off(e))closeSheet(d);out=false;});}
   d.showModal();}
 async function closeSheet(d){
   if(!d.open||d.hasAttribute("data-closing"))return;
@@ -2985,25 +2992,28 @@ function hkTl(h){const l=[...hkMs(h).slice(0,1),...hkCs(h)];
   return l.map((m,i)=>[m,i]).sort(([a,i],[b,j])=>(b.c==="")-(a.c==="")||a.t-b.t||i-j).map(([m])=>m);}
 const hkSys=m=>m.k==="d"?`リマインドの日 ${m.d?mdS(m.d):"なし"}`:m.k==="e"?`${hmS(m.t)} 完了`:m.k==="b"?`${hmS(m.t)} 完了を取り消した`:m.k==="u"?`${hmS(m.t)} 内容を直した`:"";
 // 1マス：はじめに書いたものだけ。1行目に時刻、つぎに内容、右下に名前。@ はいちばん新しく書いた相手（頼む人が変わることがあるため）
-function hkRow(h){const b=h.b,to=hkMs(h).map(m=>hkTo(hkTx(m))).filter(l=>l.length).pop()||[],own=hkTo(hkTx(b)),e=hkMnRe();
+function hkRow(h,on){const b=h.b,to=hkMs(h).map(m=>hkTo(hkTx(m))).filter(l=>l.length).pop()||[],own=hkTo(hkTx(b)),e=hkMnRe();
   const x=own.length&&own.every(n=>to.includes(n))?hkTx(b).replace(e,"").replace(/^[\s　]+/,""):hkTx(b); // 上に出した @ は、文からは省く
-  return `<button type="button" class="hkt" data-go="open" aria-haspopup="dialog"><span class="hka"><span>${hkAt(b.t)}</span>${phIds(b.ph).length?PH_CAM+'<span class="vh">写真あり</span>':""}${to.length?`<span class="at">${to.map(n=>"@"+esc(n)).join(" ")}</span>`:""}</span>`+
-    `<span class="hkx">${esc(x||(to.length?"":"写真"))}</span><span class="hkf">${hkMeta(h)}<span class="n">${esc(hkBy(b.w))}</span></span></button>`;}
+  const wide=hkWide(),nm=`<span class="n">${esc(hkBy(b.w))}</span>`,tx=`<span class="hkx">${esc(x||(to.length?"":"写真"))}</span>`; // スマホは横長：日の札を時刻の横に、名前を文の右下に置く
+  return `<button type="button" class="hkt" data-go="open" ${wide?'aria-haspopup="dialog"':`aria-expanded="${on}"`}><span class="hka"><span>${hkAt(b.t)}</span>${phIds(b.ph).length?PH_CAM+'<span class="vh">写真あり</span>':""}${wide?"":hkMeta(h)}${to.length?`<span class="at">${to.map(n=>"@"+esc(n)).join(" ")}</span>`:""}</span>`+
+    (wide?tx+`<span class="hkf">${hkMeta(h)}${nm}</span>`:`<span class="hkf">${tx}${nm}</span>`)+"</button>";}
 
 // ---- 並べる。行は id ごとに使い回す（作り直すと、押した感じ・焦点・動きがなくなる）
-const hkEls=new Map();let hkMax=20,hkOn=false; // hkOn＝会話が開いている
+const hkWide=()=>innerWidth>=760;
+const hkEls=new Map();let hkMax=20,hkOn=false,hkIn=null; // hkOn＝会話が開いている　hkIn＝その場で開いている li（スマホ）
 function renderHk(){
   const all=Object.entries(X2.hk),day=(a,b)=>a.b.d<b.b.d?-1:a.b.d>b.b.d?1:0;
   const now=all.filter(([,h])=>!h.e&&!hkWait(h)).sort(([,a],[,b])=>!a.b.d-!b.b.d||(a.b.d&&day(a,b))||hkLast(b)-hkLast(a)); // 日の決まったものが先、あとは新しく書かれた順
   const wait=all.filter(([,h])=>!h.e&&hkWait(h)).sort(([,a],[,b])=>day(a,b)||a.b.t-b.b.t),end=all.filter(([,h])=>h.e).sort(([,a],[,b])=>b.e.t-a.e.t);
   rollTo($h("hkN"),now.length);rollTo($h("hkNw"),wait.length);rollTo($h("hkNe"),end.length);
   const l=[...now,...wait,...end.slice(0,hkMax)],ul=$h("hkL"),ids=new Set(l.map(([id])=>id));
-  for(const [id,li] of hkEls)if(!ids.has(id)){li.remove();hkEls.delete(id);} // 先に抜くと、残りのマスを動かさずにすむ
-  l.forEach(([id,h],i)=>{let li=hkEls.get(id);if(!li){li=document.createElement("li");li.dataset.id=id;hkEls.set(id,li);}
-    li.className="hki"+(h.e?" e":hkWait(h)?" w":"")+(hkOn&&id===hkCur?" cur":"");setHtml(li,hkRow(h));if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);});
+  if(hkIn){const p=new Map([...ul.children].map((e,i)=>[e.dataset.id,i])),m=l.filter(([id])=>p.has(id)).sort(([a],[b])=>p.get(a)-p.get(b));let j=0;l.forEach((e,i)=>{if(p.has(e[0]))l[i]=m[j++];});} // その場で開いているあいだは並べ替えない（書いているところが動くと、キーボードも閉じる）
+  for(const [id,li] of hkEls)if(!ids.has(id)){if(li===hkIn){$h("hkDet").append(hkW);hkIn=null;hkOn=false;}li.remove();hkEls.delete(id);} // 先に抜くと、残りのマスを動かさずにすむ
+  l.forEach(([id,h],i)=>{let li=hkEls.get(id);if(!li){li=document.createElement("li");li.dataset.id=id;li.innerHTML='<div class="hkr"></div>';hkEls.set(id,li);}
+    li.className="hki"+(h.e?" e":hkWait(h)?" w":"")+(hkOn&&id===hkCur?" cur":"")+(li===hkIn?" in":"");setHtml(li.firstChild,hkRow(h,li===hkIn));if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);});
   $h("hkM").hidden=end.length<=hkMax;
   $h("hkL0").hidden=!!l.length;
-  if($h("hkDet").open)hkDetail();}
+  if(hkOn)hkDetail();}
 // マスが動いたことが見えるように：残るマスは新しい場所へすべり、新しいマスは薄く出る
 function hkFlip(mutate){
   if(calm()||X2.tab!=="hk"){mutate();return;}
@@ -3023,19 +3033,19 @@ $h("hkToastB").addEventListener("click",()=>{const f=hkUndo,a=hkAct;clearTimeout
 
 // ---- すること
 const hkDo={
-  open(id){hkOpen(id);},
+  open(id){if(hkIn&&hkCur===id)hkShut();else hkOpen(id);},
   // done・back は長押しが終わったら呼ばれる（hkHold）
   async done(id,b){const h=X2.hk[id];if(!h||h.e)return;
     if(!hkWrite(()=>{h.e={t:Math.max(Date.now(),hkLast(h)+1)};}))return;
     hkToast("完了にしました",()=>{const x=X2.hk[id];if(x)delete x.e;});
-    if(!calm())await sleep(320);if(hkCur===id)await closeSheet($h("hkDet"));}, // ✓ が付いたのを見せてから閉じる
+    if(!calm())await sleep(320);if(hkOn&&hkCur===id)await hkShut();}, // ✓ が付いたのを見せてから閉じる
   back(id,b){const h=X2.hk[id];b.classList.remove("on","ok");if(h&&h.e)hkWrite(()=>{const t=h.e.t;h.c[hkId()]={k:"e",t};h.c[hkId()]={k:"b",t:Math.max(Date.now(),t+1)};delete h.e;});},
   // ここから下は隠している画面だけ
   del(id,b){if(!LITE&&hkArm(b,hkDetail))hkWipe(id);},
   cut(id,b){if(LITE||!hkArm(b,hkDetail))return;hkCut(id,b.closest("li").dataset.c);}};
 const hkLogDel=x=>logEvt("hkdel","",x.replace(/\s+/g," ").slice(0,120));
 function hkWipe(id){const h=X2.hk[id];if(!h||!hkWrite(()=>{delete X2.hk[id];}))return; // 件をまるごと
-  hkLogDel(hkTx(h.b)||"写真");closeSheet($h("hkDet"));hkToast("削除しました",()=>{X2.hk[id]=h;});
+  hkLogDel(hkTx(h.b)||"写真");hkShut();hkToast("削除しました",()=>{X2.hk[id]=h;});
   const ph=phOf(h).map(p=>p.id);if(ph.length)setTimeout(()=>{const u=phUsed();phDrop(ph.filter(x=>!u.has(x)));},6500);}
 // 1つだけ消す（pid があればその写真だけ）。最初のものを消したら、次のものを先頭にする。最後の1つなら件ごと
 function hkCut(id,c,pid){const h=X2.hk[id],m=h&&(c?h.c[c]:h.b);if(!m)return;
@@ -3046,7 +3056,7 @@ function hkCut(id,c,pid){const h=X2.hk[id],m=h&&(c?h.c[c]:h.b);if(!m)return;
     else if(c)delete h.c[c];
     else{h.b={x:nx.x||"",d:h.b.d||"",w:nx.w,t:nx.t,...(phIds(nx.ph).length?{ph:nx.ph}:{})};delete h.c[nx.c];}}))return;
   hkLogDel(pid?`写真（${hkTx(h.b).slice(0,60)}）`:hkTx(m)||"写真");phDrop(pid?[pid]:phIds(m.ph));}
-$h("p-hk").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)hkDo[b.dataset.go](b.closest(".hki").dataset.id,b);});
+$h("p-hk").addEventListener("click",e=>{const b=e.target.closest(".hkt");if(b)hkDo[b.dataset.go](b.closest(".hki").dataset.id,b);});
 
 // ---- 書きかけ：ページが読み直されても消えない（この窓だけ）
 let hkDraft={};try{hkDraft=JSON.parse(sessionStorage.getItem(HKDR)||"{}")||{};}catch(e){}
@@ -3189,21 +3199,39 @@ let hkEnd=false; // 次に描いたら、いちばん下まで送る
 const hkFace=()=>{const c=$h("hkCn"),n=c.value.trim();c.parentElement.classList.toggle("no",!n);
   setHtml($h("hkCa"),hkAv(n)+(c.tagName==="SELECT"?`<span class="nm">${esc(n||"名前")}</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>`:""));};
 function hkTray(on){$h("hkPl").setAttribute("aria-expanded",on);reveal($h("hkTr"),on);}
-// 開いた件のマスに印を付ける
-const hkWide=()=>innerWidth>=760;
-function hkLit(){for(const [id,li] of hkEls)li.classList.toggle("cur",hkOn&&id===hkCur);$h("hkL").classList.toggle("dim",hkOn&&hkEls.has(hkCur));$h("p-hk").classList.toggle("op",hkOn);
-  const li=hkOn&&hkWide()&&hkEls.get(hkCur);if(li){const b=li.getBoundingClientRect(),y=b.top<90?b.top-90:b.bottom>innerHeight-16?b.bottom-innerHeight+16:0;if(y)scrollBy({top:y,behavior:"instant"});}}
-const hkLitGo=()=>hkWide()?hkFlip(hkLit):hkLit();
-function hkZoom(){const d=$h("hkDet"),li=!hkWide()&&hkEls.get(hkCur),b=li&&li.getBoundingClientRect(),on=!!b&&b.width>0&&b.bottom>0&&b.top<innerHeight;
-  d.classList.toggle("zm",on);if(on)d.style.setProperty("--from",`translate(${b.left}px,${b.top}px) scale(${b.width/innerWidth})`);else d.style.removeProperty("--from");}
-$h("hkDet")._bye=()=>{hkHoldOff();hkZoom();hkOn=false;hkLitGo();};
-$h("hkDet")._out=e=>{const x=hkWide()&&[...hkEls].find(([,li])=>{const b=li.getBoundingClientRect();return e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom;});if(!x)return false;if(x[0]!==hkCur)hkOpen(x[0]);return true;}; // 広い画面：開いたまま別のマスへ移れる
+// 会話の中身（.chw）は1つだけ。広い画面と「新しく書く」では小窓 #hkDet に、スマホで件を開いたときはその li の中に入れる
+const hkW=$h("hkDet").querySelector(".chw");
+function hkLit(){for(const [id,li] of hkEls)li.classList.toggle("cur",hkOn&&id===hkCur);}
+// 広い画面：マスのところから真ん中へ。マスがない（新しく書く・見えない）ときは、その場で少しだけ大きくなる。スマホの小窓は下から
+function hkZoom(){const d=$h("hkDet"),li=hkEls.get(hkCur),b=li&&li.getBoundingClientRect();if(!hkWide()){d.style.removeProperty("--from");return;}
+  d.style.setProperty("--from",b&&b.width&&b.bottom>0&&b.top<innerHeight?`translate(${b.left+b.width/2-innerWidth/2}px,${b.top+b.height/2-innerHeight/2}px) scale(${b.width/Math.min(640,innerWidth-48)})`:"scale(.95)");}
+$h("hkDet")._bye=()=>{hkHoldOff();hkZoom();hkOn=false;hkLit();};
+// スマホ：その場で開く。ほかの件は hkFlip で下へすべり、開いた件は同じ速さで上から見えてくる
+const HK_CL=b=>`inset(-5px -5px ${b}px -5px)`;
+function hkUnfold(li){const h0=li.offsetHeight;
+  hkFlip(()=>{const y=hkBox(li).top;if(hkIn)hkFold(false);
+    const x=document.createElement("div");x.className="hkin";x.append(hkW);li.append(x);hkIn=li;hkOn=true;renderHk();
+    const d=hkBox(li).top-y;if(Math.abs(d)>=1)scrollBy({top:d,behavior:"instant"});}); // 上で開いていた件が閉じても、押した件は動かさない
+  const b=hkBox(li),dy=Math.min(b.bottom+14-innerHeight,b.top-12);if(dy>0)scrollBy({top:dy,behavior:calm()?"auto":"smooth"});
+  if(!calm())li.animate([{clipPath:HK_CL(li.offsetHeight-h0)},{clipPath:HK_CL(-5)}],{duration:T_IN,easing:EUI});}
+const hkBox=li=>{let y=-scrollY;for(let e=li;e;e=e.offsetParent)y+=e.offsetTop;return {top:y,bottom:y+li.offsetHeight};}; // 動きの途中の transform を数えない場所
+// keep＝閉じきるまで中身を見せておく。別の件へ移るときは、中身がもう移るので地の色だけ残す
+function hkFold(keep){const li=hkIn,x=li.lastChild,h=x.offsetHeight;hkIn=null;x.classList.add("gone");x.inert=true;if(!keep)x.style.height=h+"px";
+  const end=()=>{if(x.contains(hkW))$h("hkDet").append(hkW);x.remove();};
+  if(calm()){end();return;}
+  x.animate([{clipPath:"inset(0)"},{clipPath:`inset(0 0 ${h}px 0)`}],{duration:T_IN,easing:EUI,fill:"forwards"}).finished.then(end,end);}
+async function hkShut(){if(!hkIn){await closeSheet($h("hkDet"));return;}
+  hkHoldOff();const li=hkIn,f=li.contains(document.activeElement);hkFlip(()=>{hkFold(true);hkOn=false;renderHk();});if(f)li.querySelector(".hkt").focus({preventScroll:true});}
+// 開いたまま画面の幅が変わったら（横向きなど）、その幅の開き方に直す
+matchMedia("(min-width:760px)").addEventListener("change",()=>{const on=hkOn,id=hkCur,d=$h("hkDet");
+  if(on){hkOn=false;hkHoldOff();if(hkIn){const x=hkIn.lastChild;hkIn=null;d.append(hkW);x.remove();}else{d.close();d.style.cssText="";}}
+  renderHk();if(on)hkOpen(id);});
 // 長押し：HK_HOLD のあいだ押し続けたら決まる。離す・指がボタンの外へ出る・Esc でやめる。短く押しただけなら、長押しだと知らせる
 const HK_HOLD=900;let hkHd=null,hkTt2=0;
 const hkTip=t=>{clearTimeout(hkTt2);const e=document.querySelector("#hkDetB .hh");if(!e)return;e.textContent=t;if(t&&!calm())e.animate([{opacity:0},{opacity:1}],{duration:T_OUT,easing:EUI});if(t)hkTt2=setTimeout(()=>hkTip(""),2500);};
 function hkHold(b){if(hkHd||b.classList.contains("on"))return;hkTip("");b.classList.add("on");hkHd={b,t:setTimeout(()=>hkHoldGo(b),HK_HOLD)};}
 async function hkHoldGo(b){clearTimeout(hkHd&&hkHd.t);hkHd=null;b.classList.add("on","ok");try{navigator.vibrate&&navigator.vibrate(40);}catch(e){} // iPhone・iPad の Safari には振動の命令がない
-  await hkDo[b.dataset.hold](hkCur,b);b.classList.remove("on","ok");if($h("hkDet").open)hkDetail();}
+  await hkDo[b.dataset.hold](hkCur,b);b.classList.remove("on","ok");if(hkOn)hkDetail();}
 function hkHoldOff(tip){const p=hkHd;if(!p)return;hkHd=null;clearTimeout(p.t);p.b.classList.remove("on");hkDetail();if(tip)hkTip(p.b.dataset.hold==="done"?"長押しで完了":"長押しで取り消す");}
 {const o=$h("hkDetB"),at=e=>e.target.closest(".hold"),key=e=>(e.key==="Enter"||e.key===" ")&&at(e);let own=0;
   o.addEventListener("pointerdown",e=>{const b=at(e);if(!b||e.button||!e.isPrimary)return;own=Date.now();try{b.setPointerCapture(e.pointerId);}catch(x){}hkHold(b);});
@@ -3213,18 +3241,20 @@ function hkHoldOff(tip){const p=hkHd;if(!p)return;hkHd=null;clearTimeout(p.t);p.
   o.addEventListener("keydown",e=>{const b=key(e);if(b){e.preventDefault();if(!e.repeat)hkHold(b);}});
   o.addEventListener("keyup",e=>{if(key(e)){e.preventDefault();hkHoldOff(true);}});o.addEventListener("focusout",()=>hkHoldOff());
   o.addEventListener("click",e=>{const b=at(e);if(b&&!e.detail&&Date.now()-own>1000&&!hkHd&&!b.classList.contains("on"))hkHoldGo(b);});} // 読み上げソフトの「押す」は長押しできないので、そのまま決める
-function hkOpen(id){const d=$h("hkDet"),sw=d.open&&!d.hasAttribute("data-closing")&&hkCur!==id;hkHoldOff();
-  for(const b of d.querySelectorAll(".hkb.armed")){clearTimeout(b._at);b.classList.remove("armed");b.firstElementChild.textContent=b._tx;}
+function hkOpen(id){const d=$h("hkDet"),li=!hkWide()&&hkEls.get(id);hkHoldOff();
+  for(const b of hkW.querySelectorAll(".hkb.armed")){clearTimeout(b._at);b.classList.remove("armed");b.firstElementChild.textContent=b._tx;}
   hkCur=id;hkEnd=true;$h("hkCx").value=hkDraft["c"+id]||"";hkNmSet("hkCn",hkDraft["n"+id]||hkNm0());hkFace();hkMnShow();$h("hkMb").hidden=!hkNames().length;
   $h("hkPl").setAttribute("aria-expanded",false);$h("hkTr").hidden=true;$h("hkRb").hidden=!id;document.querySelector(".phb .err").hidden=true;
   if(!id)rdSet($h("hkRn"),hkDraft.d||"");phDraw();
-  if(!sw)hkZoom();hkOn=true;hkLitGo();openSheet(d);hkFit();hkDetail();if(sw&&!calm())d.firstElementChild.animate([{opacity:.2},{opacity:1}],{duration:T_OUT,easing:EUI});if(matchMedia("(pointer:fine)").matches)$h("hkCx").focus();} // スマホは、開いただけではキーボードを出さない
+  if(li)hkUnfold(li);
+  else{if(hkIn)hkFlip(()=>{hkFold(false);hkOn=false;renderHk();});d.append(hkW);hkZoom();hkOn=true;hkLit();openSheet(d);hkFit();hkDetail();}
+  if(matchMedia("(pointer:fine)").matches)$h("hkCx").focus();} // スマホは、開いただけではキーボードを出さない
 function hkDetail(){
-  const d=$h("hkDet"),h=X2.hk[hkCur],sc=$h("hkDetS"),act=(g,t,c)=>`<button type="button" class="hkb${c||""}" data-go="${g}"><span>${t}</span></button>`,
+  const inl=!!hkIn,skip=inl&&LITE,h=X2.hk[hkCur],sc=$h("hkDetS"),act=(g,t,c)=>`<button type="button" class="hkb${c||""}" data-go="${g}"><span>${t}</span></button>`,
     hold=(g,t,p)=>`<button type="button" class="hold" data-hold="${g}" aria-label="${t}（長押し）"><svg class="rg" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="37"/><circle class="p" cx="42" cy="42" r="37" pathLength="1"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg></button>`;
-  if(hkCur&&!h){closeSheet(d);return;}
-  if(d.querySelector(".hkb.armed,.hold.on"))return; // 消すか確かめているあいだ・長押ししているあいだは動かさない
-  if(h)d.dataset.s=h.e?"e":hkWait(h)?"w":"n";else delete d.dataset.s;
+  if(hkCur&&!h){hkShut();return;}
+  if(hkW.querySelector(".hkb.armed,.hold.on"))return; // 消すか確かめているあいだ・長押ししているあいだは動かさない
+  if(h)hkW.dataset.s=h.e?"e":hkWait(h)?"w":"n";else delete hkW.dataset.s;
   $h("hkRn").hidden=!!h;$h("hkRb").hidden=!h;
   const near=hkEnd||sc.scrollHeight-sc.scrollTop-sc.clientHeight<80;hkEnd=false;
   $h("hkDetH").textContent=h?hkTx(h.b).replace(/\s+/g," ")||"写真":"引継";setHtml($h("hkDetM"),h?hkMeta(h):"");
@@ -3232,13 +3262,14 @@ function hkDetail(){
   const ol=$h("hkDetB"),same=hkSeen===hkCur&&!!h&&ol.children.length>0,key=()=>[...ol.querySelectorAll(".m,.sy")],had=same?new Set(key().map(e=>e.dataset.k)):null,y0=same?ol.lastElementChild.getBoundingClientRect().top:0;
   let day="",who="";
   setHtml(ol,!h?"":hkTl(h).map(m=>{const d=ymd(new Date(m.t)),k=m.k?m.k+m.t:"m"+m.c;let o="";
+    if(skip&&m.c===""){day=d;const p=phBtns(m.ph);return p?`<li class="m0" data-k="m">${p}</li>`:"";} // その場で開いたときは、はじめの文は上のマスに全部出ているので写真だけ
     if(d!==day){day=d;who="";o=`<li class="dt">${hkDt(m.t)}（${WD[wdOf(d)]}）</li>`;}
     if(m.k){const t=hkSys(m);if(t)who="";return t?o+`<li class="sy" data-k="${k}">${t}</li>`:o;}
     const n=hkBy(m.w),x=hkTx(m),bb=hkMark(x),pb=phBtns(m.ph),g=n===who;who=n;
     return o+`<li class="m${g?" g":""}" data-k="${esc(k)}" data-c="${esc(m.c)}">${g?"":hkAv(n)}<div>${g?`<span class="vh">${esc(n)}</span>`:`<div class="w">${esc(n)}</div>`}${x&&pb?`<div class="rw"><div class="bb">${bb}</div></div>`:""}<div class="rw">${pb||`<div class="bb">${bb}</div>`}<div class="tm">${LITE?"":act("cut","削除"," dl")}<span>${hmS(m.t)}</span></div></div></div></li>`;}).join("")+`<li class="fin">${h.e?hold("back","完了を取り消す",'<path d="M9 14L4 9l5-5M4 9h10a5.5 5.5 0 0 1 0 11h-3"/>'):hold("done","完了にする",'<path d="M5 12.5l4.5 4.5L19 7.5"/>')}<span class="hh" role="status"></span></li>`); // 完了は会話の終わりに。右上だと、閉じるときにまちがえて押す
   if(near)sc.scrollTop=h?sc.scrollHeight:0;hkSeen=h?hkCur:"";
   // 足したものは下から入り、前からあるものは同じだけ上へすべる
-  if(same&&!calm()){const add=key().filter(e=>!had.has(e.dataset.k)),dy=add.length&&near?Math.min(160,Math.max(0,add[add.length-1].getBoundingClientRect().bottom+24-y0)):0;
+  if(same&&!calm()){const add=key().filter(e=>!had.has(e.dataset.k)),dy=add.length&&near&&!inl?Math.min(160,Math.max(0,add[add.length-1].getBoundingClientRect().bottom+24-y0)):0;
     if(dy)ol.animate([{transform:`translateY(${dy}px)`},{transform:"none"}],{duration:T_IN,easing:EUI});
     for(const e of add)e.animate([{opacity:0},{opacity:1}],{duration:T_OUT,easing:EUI});}}
 // スマホ：キーボードが出ても、書くところがその上に来るように高さを合わせる
@@ -3264,8 +3295,10 @@ $h("hkCf").addEventListener("submit",e=>{e.preventDefault();const x=$h("hkCx").v
   if(!x&&!ph.length){$h("hkCx").focus();return;}hkErr("hkCne","hkCn",!n);if(!n){$h("hkCn").focus();return;}
   const m={x,w:"="+n,...(ph.length?{ph}:{})},id=old||hkId();hkCur=id;hkEnd=true;
   if(!hkWrite(()=>{if(h)h.c[hkId()]={...m,t:Math.max(Date.now(),hkLast(h)+1)};else X2.hk[id]={b:{...m,d:rdIn($h("hkRn")).value,t:Date.now()},s:{},c:{}};})){hkCur=old;return;} // 端末の時計がずれていても、続きは最後に並ぶ
-  hkNmSave(n);for(const k of ["c","pc","n"])hkKeep(k+old,null);if(!old)hkKeep("d",null);$h("hkCx").value="";hkMnShow();hkTray(false);phDraw();phAdd(ph);});
+  hkNmSave(n);for(const k of ["c","pc","n"])hkKeep(k+old,null);if(!old)hkKeep("d",null);$h("hkCx").value="";hkMnShow();hkTray(false);phDraw();phAdd(ph);
+  if(hkIn){const y=hkBox(hkIn).bottom+14-(window.visualViewport?visualViewport.height:innerHeight);if(y>0)scrollBy({top:y,behavior:calm()?"auto":"smooth"});}else if(!old&&!hkWide())hkShut();}); // スマホで新しく書いたら、一覧に戻って足した件を見せる
 
+$h("hkL").addEventListener("keydown",e=>{if(e.key==="Escape"&&hkIn&&!e.isComposing)hkShut();});
 for(const d of ["hkDet","hkRem"])$h(d).querySelector("[data-x]").addEventListener("click",()=>closeSheet($h(d)));
 $h("hkM").addEventListener("click",()=>{hkMax+=50;renderHk();});
 let hkTd="";setInterval(()=>{const k=today()+bizToday();if(k!==hkTd){hkTd=k;if(X2.tab==="hk")renderHk();}},60000); // 日が変わったら、期限の来たものを上へ
@@ -3871,7 +3904,7 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.54";
+const APP_VER="1.55";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
