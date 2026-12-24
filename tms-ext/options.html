@@ -3,13 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>メイク表の設定</title>
+<title>SPI</title>
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="options.css">
 </head>
 <body>
 <main>
-  <header><img src="icon.png" alt="" width="44" height="44"><h1>メイク表の設定</h1></header>
+  <header><img src="icon.png" alt="" width="44" height="44"><h1>SPI</h1></header>
+  <form id="lock" autocomplete="off">
+    <label for="pin">PIN</label>
+    <input id="pin" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="pinNg" autofocus>
+    <p class="state ng" id="pinNg" role="alert" hidden>PINが違います</p>
+  </form>
+  <div id="all" hidden>
   <h2>TMSアカウント</h2>
   <p class="state" id="state" role="status" hidden></p>
   <form id="form" autocomplete="off" hidden>
@@ -52,12 +58,9 @@
     <div class="row"><button type="button" id="syCopy">リンクをコピー</button><button type="button" id="syOff">連携を切る</button></div>
     <button type="button" class="wide" id="syShow">ルールを見る</button>
   </section>
+  </div>
 </main>
 <script src="config.js"></script>
-<script src="qrcode.js"></script>
-<script src="sync.js"></script>
-<script src="account.js"></script>
-<script src="options.js"></script>
-<script src="options-sync.js"></script>
+<script src="lock.js"></script>
 </body>
 </html>

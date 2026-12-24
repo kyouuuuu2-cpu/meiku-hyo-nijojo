@@ -36,3 +36,6 @@ a{color:var(--acc);font-weight:700}
 pre{max-height:180px;overflow:auto;margin:0 0 18px;padding:12px;border-radius:8px;background:var(--bg);font:13px/1.5 Consolas,monospace}
 .qr{width:min(280px,100%);margin:4px auto 20px}
 .qr svg{display:block;width:100%;height:auto}
+/* 番号は●で見せる。type=password にすると、Chrome が保存をすすめることがある */
+#pin{-webkit-text-security:disc;text-align:center;font-size:28px;letter-spacing:.4em;padding-left:calc(12px + .4em);margin-bottom:0}
+#pinNg{margin:14px 0 0}

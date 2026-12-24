@@ -366,7 +366,7 @@ async function setState(state, full) {
   await chrome.action.setBadgeBackgroundColor({ color: "#C0392B" });
   await chrome.action.setBadgeText({ text: bad ? "!" : "" });
   const stop = state === "login" && await loginStopped(); // 保存したアカウントで入れない
-  await chrome.action.setTitle({ title: stop ? "TMSに自動でログインできません（押すと設定を開きます）" : state === "login" ? "TMSにログインしてください（押すとTMSを開きます）" : bad ? "TMSを読めていません（押すとTMSを開きます）" : "メイク表を開く" });
+  await chrome.action.setTitle({ title: stop ? "TMSに自動でログインできません" : state === "login" ? "TMSにログインしてください" : bad ? "TMSを読めていません" : "SPI" });
   if (state === "login" && was !== "login") // ログインが切れたときに1回だけ知らせる
     chrome.notifications.create("login", { type: "basic", iconUrl: "icon.png", title: stop ? "TMSに自動でログインできません" : "TMSにログインしてください", message: stop ? "設定で、IDとパスワードを入れ直してください。" : "ログインすると、OUT数の自動更新が続きます。", requireInteraction: true }, () => void chrome.runtime.lastError);
   if (state === "ok") chrome.notifications.clear("login", () => void chrome.runtime.lastError);
@@ -474,12 +474,17 @@ chrome.tabs.onUpdated.addListener(async (id, info, tab) => {
   const st = (await chrome.storage.local.get("st")).st;
   if (st && st.state === "login") autoRead();
 });
-const openTmsOrPage = async () => {
-  const st = (await chrome.storage.local.get("st")).st || {};
-  if (st.state === "login" && await loginStopped()) return chrome.runtime.openOptionsPage();
-  chrome.tabs.create({ url: st.state === "login" || st.state === "fail" ? TMS + "/" : PAGE });
-};
-chrome.action.onClicked.addListener(openTmsOrPage);
+// アイコンを押したとき：いつも設定画面（PIN の後ろ）。右クリックに「オプション」を出さないため、manifest に options_ui は書かない（v3.9、陳さんの希望）
+async function openSettings() {
+  const url = chrome.runtime.getURL("options.html");
+  const [c] = (await chrome.runtime.getContexts({ contextTypes: ["TAB"] })).filter((x) => x.documentUrl === url);
+  if (!c) return chrome.tabs.create({ url });
+  await chrome.tabs.update(c.tabId, { active: true });
+  await chrome.windows.update(c.windowId, { focused: true });
+}
+// ログインが切れた知らせを押したとき：自分でログインする TMS か、入れ直しがいるなら設定画面
+const openLogin = async () => (await loginStopped() ? openSettings() : chrome.tabs.create({ url: TMS + "/" }));
+chrome.action.onClicked.addListener(openSettings);
 // 設定画面で保存したとき：すぐログインを試し、入れたらそのまま読む。もうログイン中なら試せないので、次に切れたときに使う
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (!msg || msg.type !== "LOGIN_TEST" || !(sender.url || "").startsWith(chrome.runtime.getURL(""))) return; // 設定画面からだけ
@@ -501,9 +506,9 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
 // 入れたとき・新しい版にしたとき、アカウントか同期がまだなら設定画面を出す
 chrome.runtime.onInstalled.addListener(async (e) => {
   if (e.reason !== "install" && e.previousVersion === chrome.runtime.getManifest().version) return;
-  if ((e.reason === "install" || e.reason === "update") && !(({ acct, fb }) => acct && fb)(await chrome.storage.local.get(["acct", "fb"]))) chrome.runtime.openOptionsPage();
+  if ((e.reason === "install" || e.reason === "update") && !(({ acct, fb }) => acct && fb)(await chrome.storage.local.get(["acct", "fb"]))) openSettings();
 });
-chrome.notifications.onClicked.addListener((id) => { if (id === "login") { chrome.notifications.clear(id); openTmsOrPage(); } });
+chrome.notifications.onClicked.addListener((id) => { if (id === "login") { chrome.notifications.clear(id); openLogin(); } });
 
 // =====================================================================
 // 端末の同期：読めた一覧をスマホ・iPad へ送る（ページを開いていなくても届く）。送れなかった分は sent より新しいまま残り、次の回に送る
