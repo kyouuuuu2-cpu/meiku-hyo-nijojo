@@ -48,26 +48,25 @@ button{touch-action:manipulation;transition:transform var(--t-fb),background-col
 header.top{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header.top h1{font-size:var(--fs-t);margin:0;letter-spacing:.05em}
 /* 右下のSPIアイコン（v1.51、陳さんの希望）。押すとタブの一覧（.tabm）、10秒の長押しで隠している画面に入る・出る。
-   5秒から決まるまで、まわりの線が1周し、アイコンが震える（iPhone・iPad は本体を震わせられないので、見てわかるように） */
-.fab{position:fixed;right:var(--fr);bottom:var(--fb);z-index:15;width:56px;height:56px;padding:0;border:0;border-radius:15px;background:var(--accent);box-shadow:0 0 0 3px var(--paper),0 0 0 4px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.24);cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.fab img{display:block;width:100%;height:100%;border-radius:15px;pointer-events:none}
-.fab svg{position:absolute;inset:-7px;width:70px;height:70px;pointer-events:none;opacity:0;transition:opacity var(--t-fb)} .fab rect{fill:none;stroke:var(--paper);stroke-width:5} .fab .p{stroke:var(--accent);stroke-dasharray:1;stroke-dashoffset:1}
-.fab:is(.buzz,.ok) svg{opacity:1} .fab.buzz .p{stroke-dashoffset:0;transition:stroke-dashoffset 5s linear} .fab.ok .p{stroke-dashoffset:0}
+   5秒から決まるまで震えるだけ（v1.52、陳さんの希望で輪をやめた）。iPhone・iPad は本体を震わせられないので、アイコンが震える */
+.fab{position:fixed;right:var(--fr);bottom:var(--fb);z-index:15;width:56px;height:56px;padding:0;border:0;border-radius:16px;background:none;box-shadow:0 0 0 2px var(--paper),0 2px 5px rgba(43,24,13,.2),0 8px 20px rgba(43,24,13,.24);cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.fab img{display:block;width:100%;height:100%;border-radius:16px;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){.fab.buzz img{animation:fabz .11s linear infinite}}
 @keyframes fabz{25%{transform:translate(-1.5px,1px) rotate(-2deg)}75%{transform:translate(1.5px,-1px) rotate(2deg)}}
-/* タブの一覧：アイコンから広がって出る。いまのタブ＝黒の太字＋焦糖色の短い線 */
-.tabm{position:fixed;inset:auto var(--fr) calc(var(--fb) + 68px) auto;margin:0;padding:6px 0;border:0;min-width:196px;max-width:calc(100vw - 28px);max-height:calc(100dvh - var(--fb) - 84px);overflow:auto;border-radius:16px;background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px rgba(0,0,0,.08),0 12px 36px rgba(0,0,0,.24);
-  transform-origin:calc(100% - 28px) calc(100% + 40px);transform:scale(.3);opacity:0;transition:transform var(--t-sin) var(--e-sp),opacity .12s}
-.tabm[open]:not([data-closing]){transform:none;opacity:1}
-@starting-style{.tabm[open]:not([data-closing]){transform:scale(.3);opacity:0}}
-.tabm[data-closing]{transition-duration:var(--t-sout),var(--t-sout);transition-timing-function:var(--e-sx)}
-.tabm::backdrop{background:rgba(20,25,23,.14);opacity:0;transition:opacity var(--t-sout)} .tabm[open]:not([data-closing])::backdrop{opacity:1}
+/* タブの一覧（v1.52）：記号の列をSPIアイコンの真上にそろえ、字はその左。いまのタブは、SPIアイコンと同じ焦糖色の四角。アイコンの上から広がって出る */
+.tabm{position:fixed;inset:auto var(--fr) calc(var(--fb) + 66px) auto;margin:0;padding:6px 0;border:0;max-width:calc(100vw - 28px);max-height:calc(100dvh - var(--fb) - 80px);overflow:auto;border-radius:20px;background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px rgba(43,24,13,.07),0 14px 40px rgba(43,24,13,.22);
+  clip-path:inset(calc(100% - 56px) 0 0 calc(100% - 56px) round 20px);transform:translateY(12px);opacity:0;transition:clip-path var(--t-sin) var(--e-sp),transform var(--t-sin) var(--e-sp),opacity .1s}
+.tabm[open]:not([data-closing]){clip-path:inset(-60px round 20px);transform:none;opacity:1}
+@starting-style{.tabm[open]:not([data-closing]){clip-path:inset(calc(100% - 56px) 0 0 calc(100% - 56px) round 20px);transform:translateY(12px);opacity:0}}
+.tabm[data-closing]{transition-duration:var(--t-sout);transition-timing-function:var(--e-sx)}
+.tabm::backdrop{background:rgba(43,24,13,.2);opacity:0;transition:opacity var(--t-sout)} .tabm[open]:not([data-closing])::backdrop{opacity:1}
 @starting-style{.tabm[open]:not([data-closing])::backdrop{opacity:0}}
-.tabm .tb{position:relative;display:flex;align-items:center;width:100%;min-height:48px;padding:0 22px;border:0;background:none;color:var(--ink);font:inherit;font-size:var(--fs);font-weight:500;text-align:left;white-space:nowrap;cursor:pointer}
-.tabm .tb[aria-current]{font-weight:800} .tabm .tb[aria-current]::before{content:"";position:absolute;left:9px;top:50%;width:3px;height:20px;margin-top:-10px;border-radius:2px;background:var(--accent)}
-.tabm:focus{outline:none} .tabm .em{font-size:1.4em;line-height:1} .tabm .tb:focus-visible{outline-offset:-3px}
-@media (hover:hover){.tabm .tb:hover{background:var(--gray)}}
-@media (prefers-reduced-motion:no-preference){.tabm .tb:active{transform:none;background:var(--gray)}}
+.tabm .tb{display:flex;align-items:center;justify-content:flex-end;gap:12px;width:100%;min-height:52px;padding:0 8px 0 24px;border:0;background:none;color:var(--ink);font:inherit;font-size:var(--fs);font-weight:500;white-space:nowrap;cursor:pointer}
+.tabm .tb i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:var(--sub);transition:background-color var(--t-fb),color var(--t-fb)} .tabm .tb svg{display:block;width:24px;height:24px}
+.tabm .tb[aria-current]{font-weight:800} .tabm .tb[aria-current] i{background:var(--accent);color:#fff}
+.tabm:focus{outline:none} .tabm .tb:focus-visible{outline-offset:-3px;border-radius:16px}
+@media (hover:hover){.tabm .tb:not([aria-current]):hover i{background:var(--gray);color:var(--ink)}}
+.tabm .tb:not([aria-current]):active i{background:var(--accent-bg);color:var(--accent)}
 .tops .tmsw button::before{content:"";position:absolute;inset:-7px -4px} /* 見た目は低く、押せる広さは残す */
 .date{display:flex;align-items:center;gap:6px;font-size:var(--fs)}
 .date input{font:inherit;font-size:max(16px,var(--fs));padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
@@ -914,7 +913,7 @@ table.om .sh{display:none}
   <div class="tmsw"><button id="cloudSt" class="cst" type="button" aria-haspopup="dialog"></button><button type="button" id="btnDemo" hidden>見本データ</button><button type="button" class="tmsat" id="tmsAt" disabled></button><span class="tmsng" id="tmsNg" role="status"></span><button id="btnTms" type="button"></button></div>
 </div>
 <!-- ボタンの記号（v1.43）。HTML は <use href="#i-…">、JS は ic() -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></symbol><symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z M14 6.5l3.5 3.5"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.1 5.3L10.4 2.5L13.6 2.5L13.9 5.3L15.5 5.9L17.5 4.2L19.8 6.5L18.1 8.5L18.7 10.1L21.5 10.4L21.5 13.6L18.7 13.9L18.1 15.5L19.8 17.5L17.5 19.8L15.5 18.1L13.9 18.7L13.6 21.5L10.4 21.5L10.1 18.7L8.5 18.1L6.5 19.8L4.2 17.5L5.9 15.5L5.3 13.9L2.5 13.6L2.5 10.4L5.3 10.1L5.9 8.5L4.2 6.5L6.5 4.2L8.5 5.9z M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-t-make" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="7" height="6" rx="1.6"/><rect x="13.5" y="4.5" width="7" height="6" rx="1.6" fill="currentColor"/><rect x="3.5" y="13.5" width="7" height="6" rx="1.6" fill="currentColor"/><rect x="13.5" y="13.5" width="7" height="6" rx="1.6"/></symbol><symbol id="i-t-linen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 19.5H6a2.5 2.5 0 0 1 0-5h14.5M20.5 14.5H6a2.5 2.5 0 0 1 0-5h14.5M20.5 9.5H9a2.5 2.5 0 0 1 0-5h11.5"/></symbol><symbol id="i-t-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.6"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14.5h3"/></symbol><symbol id="i-t-hk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a7.5 7 0 0 1-7.5 7 8.6 8.6 0 0 1-3-.5l-4.5 2 1-3.8a6.7 6.7 0 0 1-2-4.7 7.5 7 0 0 1 7.5-7h1a7.5 7 0 0 1 7.5 7z"/><path d="M9 10h7M9 13.5h4"/></symbol><symbol id="i-t-ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.4"/><path d="M8.2 12.3l2.7 2.7 5-5.6"/></symbol><symbol id="i-t-stf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20a7.5 6.2 0 0 1 15 0"/></symbol><symbol id="i-t-log" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5"/><path d="M4 4v4.5h4.5M12 7.8V12l3 2"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></symbol><symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z M14 6.5l3.5 3.5"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.1 5.3L10.4 2.5L13.6 2.5L13.9 5.3L15.5 5.9L17.5 4.2L19.8 6.5L18.1 8.5L18.7 10.1L21.5 10.4L21.5 13.6L18.7 13.9L18.1 15.5L19.8 17.5L17.5 19.8L15.5 18.1L13.9 18.7L13.6 21.5L10.4 21.5L10.1 18.7L8.5 18.1L6.5 19.8L4.2 17.5L5.9 15.5L5.3 13.9L2.5 13.6L2.5 10.4L5.3 10.1L5.9 8.5L4.2 6.5L6.5 4.2L8.5 5.9z M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></symbol></svg>
 <dialog class="sht" id="pdfDlg" aria-labelledby="pdfH"><div class="fbox pwa">
   <div class="fhd"><h3 id="pdfH">PDFができました</h3><button type="button" class="x ib" id="pdfClose" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <p id="pdfMsg">「印刷する」を押して、出てきたメニューから「プリント」を選んでください。</p>
@@ -1020,15 +1019,15 @@ table.om .sh{display:none}
   <p class="err" id="phErr" role="alert" hidden></p><button type="button" class="act" id="phDone">公開したので写真を送る</button>
 </div></dialog>
 <div class="hktoast" id="hkToast" hidden><span role="status" id="hkToastT"></span><button type="button" id="hkToastB">元に戻す</button></div>
-<button type="button" class="fab" id="fab" aria-label="メニュー" aria-haspopup="dialog" aria-controls="tabM"><img src="icons/icon.svg" alt="" width="56" height="56" draggable="false"><svg viewBox="0 0 70 70" aria-hidden="true"><rect x="3" y="3" width="64" height="64" rx="19"/><rect class="p" x="3" y="3" width="64" height="64" rx="19" pathLength="1"/></svg></button>
+<button type="button" class="fab" id="fab" aria-label="メニュー" aria-haspopup="dialog" aria-controls="tabM"><img src="icons/icon.svg" alt="" width="56" height="56" draggable="false"></button>
 <dialog class="tabm" id="tabM" tabindex="-1" aria-label="メニュー">
-  <button class="tb" type="button" id="t-make" data-tab="make">連泊表</button>
-  <button class="tb" type="button" id="t-linen" data-tab="linen">リネン発注</button>
-  <button class="tb" type="button" id="t-full" data-tab="full" aria-label="カレンダー"><span class="em">🗓️</span></button>
-  <button class="tb" type="button" id="t-hk" data-tab="hk">引継</button>
-  <button class="tb" type="button" id="t-ck" data-tab="ck" lang="en">Check List</button>
-  <button class="tb" type="button" id="t-stf" data-tab="stf">店舗スタッフ</button>
-  <button class="tb" type="button" id="t-log" data-tab="log" lang="en">Log</button>
+  <button class="tb" type="button" id="t-make" data-tab="make">連泊表<i aria-hidden="true"><svg><use href="#i-t-make"/></svg></i></button>
+  <button class="tb" type="button" id="t-linen" data-tab="linen">リネン発注<i aria-hidden="true"><svg><use href="#i-t-linen"/></svg></i></button>
+  <button class="tb" type="button" id="t-full" data-tab="full">カレンダー<i aria-hidden="true"><svg><use href="#i-t-full"/></svg></i></button>
+  <button class="tb" type="button" id="t-hk" data-tab="hk">引継<i aria-hidden="true"><svg><use href="#i-t-hk"/></svg></i></button>
+  <button class="tb" type="button" id="t-ck" data-tab="ck" lang="en">Check List<i aria-hidden="true"><svg><use href="#i-t-ck"/></svg></i></button>
+  <button class="tb" type="button" id="t-stf" data-tab="stf">店舗スタッフ<i aria-hidden="true"><svg><use href="#i-t-stf"/></svg></i></button>
+  <button class="tb" type="button" id="t-log" data-tab="log" lang="en">Log<i aria-hidden="true"><svg><use href="#i-t-log"/></svg></i></button>
 </dialog>
 <div class="tmsbar"><div class="demobar" id="demoBar" hidden>見本データ<button type="button" class="ib" id="demoEnd" aria-label="見本データを終わる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="tmsr" id="tmsr" hidden></div></div>
 
@@ -2321,7 +2320,7 @@ for(const id of ["outPrFrom","outPrTo"])document.getElementById(id).addEventList
   X2.outPr=outPrRange();saveX();});
 
 // ---- 右下のSPIアイコン：押すとタブの一覧、10秒の長押しで隠している画面に入る・出る（v1.51、陳さんの希望）
-const fab=document.getElementById("fab"),tabM=document.getElementById("tabM"),FAB_BUZZ=5000,FAB_HOLD=10000; // 線が1周する時間（CSS の .fab.buzz .p）＝FAB_HOLD-FAB_BUZZ
+const fab=document.getElementById("fab"),tabM=document.getElementById("tabM"),FAB_BUZZ=5000,FAB_HOLD=10000; // BUZZ の長さ＝FAB_HOLD-FAB_BUZZ
 let fabH=null,fabUp=0;
 const fabIn=e=>{const r=fab.getBoundingClientRect();return e.clientX>r.left-14&&e.clientX<r.right+14&&e.clientY>r.top-14&&e.clientY<r.bottom+14;};
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}; // Android だけ。iPhone・iPad の Safari には振動の命令がない
@@ -2330,7 +2329,7 @@ function fabDown(){fabOff();const h=fabH={on:false,a:setTimeout(()=>{h.on=true;f
 function fabOff(){const h=fabH;if(!h)return "";fabH=null;clearTimeout(h.a);clearTimeout(h.b);fab.classList.remove("buzz");if(h.on)buzz(0);return h.on?"hold":"tap";}
 function fabGo(){
   if(LITE)try{sessionStorage.setItem(FULLKEY,"1");}catch(e){fabOff();return;}
-  fabH=null;fab.classList.add("ok");fab.classList.remove("buzz");buzz(150);
+  fabH=null;fab.classList.remove("buzz");buzz(150);
   history.scrollRestoration="manual"; // 読み込み直したら一番上から
   setTimeout(()=>location.reload(),200);} // 入力はそのつど保存しているので、読み込み直しても消えない
 fab.addEventListener("pointerdown",e=>{if(e.button||!e.isPrimary)return;try{fab.setPointerCapture(e.pointerId);}catch(x){}fabDown();});
@@ -3816,7 +3815,7 @@ function applyTms(t){
   // タブの切り替え（ふだん見えるタブの使い方に入れる）
   const swp=n=>H(n,"右下のアイコンを押して、タブを選ぶ")+svg(150,"右下のSPIのアイコンを押すと、タブの一覧が出る。見たいものを押すと、その画面になる",
     box(60,8,150,134)+`<image href="icons/icon.svg" x="166" y="86" width="36" height="36" style="clip-path:inset(0 round 9px)"/>`+hand(192,102)+ar(236,74,40)+
-    box(310,8,170,134)+["連泊表","🗓️","引継","Check List"].map((t,i)=>tx(334,38+i*29,t,17,i?'font-weight="500"':B)).join("")+`<rect x="321" y="24" width="4" height="18" rx="2" ${A}/>`+hand(430,68))+
+    box(310,8,170,134)+["連泊表","カレンダー","引継","Check List"].map((t,i)=>tx(430,39+i*31,t,16,'text-anchor="end" '+(i?'font-weight="500"':B))+(i?"":`<rect x="440" y="19" width="29" height="29" rx="8" ${A}/>`)+`<svg x="445" y="${24+i*31}" width="19" height="19" color="${i?"var(--sub)":"#fff"}" style="background:none;border-radius:0"><use href="#i-t-${["make","full","hk","ck"][i]}"/></svg>`).join("")+hand(338,72))+
     `<p class="hs">左右のスワイプでも切り替わる</p>`+svg(150,"画面を左右にスワイプすると、連泊表とカレンダーが切り替わる",
     box(60,8,150,134)+tx(135,34,"連泊表",17,MB)+[0,1,2,3].map(i=>`<rect x="${76+i%2*62}" y="${58+(i>>1)*38}" width="56" height="30" rx="5" fill="${i===1?"var(--sc)":i===2?"var(--out)":"#fff"}" stroke="#a9a69f"/>`).join("")+
     `<path d="M236 60h68m-7-6l7 6-7 6M243 54l-7 6 7 6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+hand(264,88)+
@@ -3865,7 +3864,7 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.51";
+const APP_VER="1.52";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
