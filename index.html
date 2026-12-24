@@ -198,7 +198,8 @@ table.ln td.z{color:#c3c8c5}
 .syncbar{flex-basis:100%;display:flex;align-items:center;gap:10px;background:#fff8e6;border:1px solid #e3cf8f;border-radius:10px;padding:6px 6px 6px 12px;font-size:var(--fs)}
 .syncbar button{margin-left:auto;font:inherit;font-weight:700;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
 .fbox .syncnow{font-size:var(--fs-t);font-weight:700;margin:6px 0 16px;font-variant-numeric:tabular-nums}
-#syncForm #syncPaste{margin-bottom:20px}
+#syncForm #syncPaste{margin-bottom:20px} #syncCamErr{margin:12px 0 4px!important}
+#syncVid{display:block;width:min(100%,320px);aspect-ratio:1;margin:12px auto 4px;object-fit:cover;border-radius:8px;background:#262626}
 #syncQr svg{display:block;width:min(100%,280px);margin:12px auto 4px;border-radius:8px} #syncOn #syncOff{margin-top:24px}
 .syncnow.ok{color:var(--ok)} .syncnow.bad,.fbox.pwa .err{color:var(--danger)}
 #syncForm label{display:block;font-weight:700;margin-bottom:6px}
@@ -889,7 +890,11 @@ table.om .sh{display:none}
   <div class="fhd"><h3 id="syncH">端末の同期</h3><button type="button" class="x" id="syncClose">閉じる</button></div>
   <p class="syncnow" id="syncNow" role="status"></p>
   <form id="syncForm" novalidate>
-    <button type="button" class="act" id="syncPaste">コピーしたリンクでつなぐ</button>
+    <button type="button" class="act" id="syncScan" aria-expanded="false" aria-controls="syncCam">QRコードを読み取る</button>
+    <div id="syncCam" hidden><video id="syncVid" playsinline muted aria-label="カメラの映像"></video></div>
+    <button type="button" class="act sub" id="syncPhoto" hidden>写真を撮って読み取る</button><input type="file" id="syncFile" accept="image/*" capture="environment" hidden>
+    <p class="err" id="syncCamErr" role="alert" hidden></p>
+    <button type="button" class="act sub" id="syncPaste">コピーしたリンクでつなぐ</button>
     <label for="syncIn">連携リンク</label>
     <input id="syncIn" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="syncErr">
     <p class="err" id="syncErr" role="alert" hidden>連携リンクが正しくありません</p>
@@ -2514,13 +2519,47 @@ function fbDlg(){
   const err=x=>{$("syncErr").textContent=x;$("syncErr").hidden=!x;};
   // 使えないボタンは出さない
   $("syncShare").hidden=!navigator.share;if(!navigator.share)$("syncCopy").classList.remove("sub");
-  const canPaste=!!(navigator.clipboard&&navigator.clipboard.readText);$("syncPaste").hidden=!canPaste;$("syncGo").classList.toggle("sub",canPaste);
+  const canPaste=!!(navigator.clipboard&&navigator.clipboard.readText);$("syncPaste").hidden=!canPaste;
+  // QRコードを読み取る：ページの中でカメラを開くので、ホーム画面のアイコンから開いてもその場でつながる。映像は端末の中だけで見る
+  //   アイコンから開くとカメラの映像が出ない iOS がある（WebKit 273938）ので、だめなら写真を撮って読む
+  const sb=$("syncScan"),vid=$("syncVid"),cam=$("syncCam"),cv=document.createElement("canvas");let scan=0,stm=null,scT=0; // scan＝何回目の読み取りか。古い回の続きは捨てる
+  const camErr=x=>{$("syncCamErr").textContent=x;$("syncCamErr").hidden=!x;};
+  const jsLoad=()=>window.jsQR?Promise.resolve():new Promise((ok,ng)=>{const s=document.createElement("script");s.src="lib/jsqr.js";s.onload=ok;s.onerror=()=>{s.remove();ng(new Error("load"));};document.head.append(s);});
+  const scanStop=()=>{scan++;clearTimeout(scT);if(stm)stm.getTracks().forEach(t=>t.stop());stm=null;vid.srcObject=null;
+    if(cam._rv){cam._rv.cancel();cam._rv=null;}cam.hidden=true;cam.style.overflow="";sb.textContent="QRコードを読み取る";sb.setAttribute("aria-expanded","false");};
+  const camReset=()=>{scanStop();camErr("");$("syncPhoto").hidden=true;};
+  const camBad=x=>{scanStop();camErr(x);$("syncPhoto").hidden=false;};
+  const readQr=(src,sx,sy,sw,sh,w,h)=>{cv.width=w;cv.height=h;const g=cv.getContext("2d",{willReadFrequently:true});g.drawImage(src,sx,sy,sw,sh,0,0,w,h);
+    const q=window.jsQR(g.getImageData(0,0,w,h).data,w,h,{inversionAttempts:"dontInvert"});return q&&q.data;};
+  const gotQr=x=>{const c=fbParse(x);if(!c){camErr("このQRコードは連携用ではありません");return false;}camReset();if(!FB)fbJoin(c,"link");return true;};
+  sb.addEventListener("click",async()=>{
+    if(sb.getAttribute("aria-expanded")==="true"){camReset();return;}
+    camReset();err("");const me=scan;sb.textContent="読み取りをやめる";sb.setAttribute("aria-expanded","true");
+    try{const lib=jsLoad();lib.catch(()=>{});
+      const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}}});
+      if(me!==scan){st.getTracks().forEach(t=>t.stop());return;} // 待っている間に閉じた
+      stm=st;vid.srcObject=st;reveal(cam,true);vid.play().catch(()=>{});await lib;if(me!==scan)return;
+    }catch(e){if(me===scan)camBad(e.message==="load"?"読み取りの準備ができません。インターネットを確かめてください":e.name==="NotAllowedError"?"カメラが許可されていません":"カメラを使えません");return;}
+    const t0=Date.now();let seen=false;
+    (function look(){if(me!==scan)return;if(FB||!d.open){camReset();return;}
+      const W=vid.videoWidth,H=vid.videoHeight;
+      if(vid.readyState>=2&&W&&vid.currentTime>0){seen=true;const n=Math.min(W,H),k=Math.min(n,560),x=readQr(vid,(W-n)/2,(H-n)/2,n,n,k,k);if(x&&gotQr(x))return;} // 見えている真ん中の四角だけ
+      else if(!seen&&Date.now()-t0>6000){camBad("カメラの映像が出ません");return;}
+      scT=setTimeout(look,120);})();});
+  $("syncPhoto").addEventListener("click",()=>$("syncFile").click());
+  $("syncFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;camErr("");
+    try{await jsLoad();const im=await createImageBitmap(f);let x=null;
+      for(const m of [1000,1800,600]){const k=Math.min(1,m/Math.max(im.width,im.height));x=readQr(im,0,0,im.width,im.height,Math.round(im.width*k),Math.round(im.height*k));if(x)break;}
+      im.close();if(!d.open)return;if(x)gotQr(x);else camErr("QRコードが見つかりません。近くから撮り直してください");
+    }catch(x){camErr("写真を読み取れません。もう一度撮ってください");}});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&stm)camReset();});
+  $("syncGo").classList.add("sub");
   const calmOff=()=>{clearTimeout(t);off.classList.remove("armed");off.textContent="この端末の連携を切る";};
-  $("cloudSt").addEventListener("click",()=>{calmOff();qrHide();err("");$("syncIn").removeAttribute("aria-invalid");$("syncIn").value="";fbDlg();openSheet(d);if(FB)qrLoad().catch(()=>{});});
-  $("syncClose").addEventListener("click",()=>closeSheet(d));
+  $("cloudSt").addEventListener("click",()=>{calmOff();qrHide();camReset();err("");$("syncIn").removeAttribute("aria-invalid");$("syncIn").value="";fbDlg();openSheet(d);if(FB)qrLoad().catch(()=>{});});
+  $("syncClose").addEventListener("click",()=>{camReset();closeSheet(d);});
   $("syncForm").addEventListener("submit",e=>{e.preventDefault();const c=fbParse($("syncIn").value);
     err(c?"":"連携リンクが正しくありません");$("syncIn").setAttribute("aria-invalid",String(!c));if(c)fbJoin(c,"link");});
-  d.addEventListener("close",qrHide); // 開いたままのQRを次に見せない
+  d.addEventListener("close",()=>{qrHide();camReset();}); // 開いたままのQRを次に見せない
   $("syncPaste").addEventListener("click",async()=>{let x;err("");$("syncIn").removeAttribute("aria-invalid");
     try{x=await navigator.clipboard.readText();}catch(e){$("syncIn").focus();return;} // 許可されなければ手で貼る
     if(FB)return;const c=fbParse(x);if(c)fbJoin(c,"link");else err("コピーした内容が連携リンクではありません");});
@@ -3626,7 +3665,7 @@ function applyTms(t){
     box(330,8,150,134)+tx(405,35,"🗓️",22,MB)+`<rect x="393" y="42" width="24" height="4" rx="2" ${A}/>`+Array.from({length:15},(_,i)=>`<rect x="${342+i%5*26}" y="${58+(i/5|0)*26}" width="22" height="22" rx="4" fill="${i===7?"var(--sc)":"#fff"}" stroke="#a9a69f"/>`).join(""));
   HELP.make+=swp(8);
   if(!LITE)HELP.make+=H(9,"ほかの端末をつなぐ")+svg(104,"つないである端末で同期済みを押し、リンクを共有を押して送る。受けた端末で開くとつながる。QRコードでもよい",pill(8,30,120,"同期済み")+hand(110,58)+ar(144,50,30)+pill(190,30,140,"リンクを共有",1)+hand(312,58)+ar(350,50,30)+box(400,8,126,84)+tx(463,57,"つながる",17,MB))+
-    H(10,"ホーム画面のアイコンは別につなぐ")+svg(104,"リンクをコピーしてから、アイコンで開き、同期なしを押して、コピーしたリンクでつなぐを押す",pill(4,30,110,"コピー")+hand(96,58)+ar(126,50,26)+`<rect x="164" y="24" width="52" height="52" rx="12" fill="var(--accent)"/>`+tx(190,56,"SPI",17,MB+' fill="#fff"')+ar(228,50,26)+pill(266,30,250,"コピーしたリンクでつなぐ",1)+hand(498,58));
+    H(10,"つなぐ端末でQRコードを読み取る")+svg(104,"つないである端末でQRコードを出し、つなぐ端末で同期なしを押して、QRコードを読み取るを押す",pill(4,30,150,"QRコードを出す")+hand(136,58)+ar(168,50,26)+pill(206,30,100,"同期なし")+hand(288,58)+ar(320,50,26)+pill(358,30,170,"QRコードを読み取る",1)+hand(508,58));
   HELP.full+=swp(LITE?10:11);
   const chip=(x,y,w,t,f,c)=>`<rect x="${x}" y="${y}" width="${w}" height="26" rx="6" fill="${f}"/>`+tx(x+w/2,y+19,t,15,MB+` fill="${c}"`);
   const hcell=(x,d,t,k,y=10,w=160)=>`<rect x="${x}" y="${y}" width="${w}" height="70" rx="8" fill="${k==="o"?"var(--out)":k==="w"?"var(--sc)":"none"}" stroke="${k==="o"?"var(--out)":k==="w"?"#7fabcf":"#a9a69f"}"${k==="e"?' stroke-dasharray="5 4"':""}/>`+tx(x+12,y+28,d,15,B+` fill="${k==="o"?"#fff":k==="w"?"var(--sc-ink)":"var(--vac-ink)"}"`)+tx(x+12,y+54,t,17,B+` fill="${k==="o"?"#fff":k==="w"?"#262626":"var(--vac-ink)"}"`);
@@ -3664,7 +3703,7 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.39";
+const APP_VER="1.40";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
