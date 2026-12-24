@@ -46,8 +46,8 @@ button{touch-action:manipulation;transition:transform var(--t-fb),background-col
 .app{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1280px;margin:0 auto}
 header.top{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header.top h1{font-size:var(--fs-t);margin:0;letter-spacing:.05em}
-/* 左上のSPIアイコン。10秒の長押しで、隠しているタブが出る・もう一度10秒で隠れる。
-   5秒から決まるまで震える。iPhone・iPad は本体を震わせられず、指でも隠れるので、まわりにはみ出す大きさにして震わせる */
+/* 左上のSPIアイコン。6秒の長押しで、隠しているタブが出る・もう一度6秒で隠れる。
+   3秒から決まるまで震える。iPhone・iPad は本体を震わせられず、指でも隠れるので、まわりにはみ出す大きさにして震わせる */
 .logo{position:relative;z-index:3;flex:none;width:30px;height:30px;padding:0;border:0;background:none;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .logo img{display:block;width:100%;height:100%;border-radius:7px;pointer-events:none}
 .logo.logo.buzz{transform:scale(2.8);transform-origin:0 0;transition:transform .3s var(--e-ui)}
@@ -341,7 +341,7 @@ table.lt td.z{color:#c3c8c5}
 .note{font-size:var(--fs);color:var(--sub);line-height:1.6;margin:0}
 .note:empty{display:none}
 .bad{color:var(--danger);font-weight:700}
-@media (max-width:600px){#p-linen .row{flex-wrap:wrap} #p-linen .row label{order:3;flex:1 0 100%} #lcBtn{margin-left:auto} #lcBtn+.helpb{margin-left:0}} /* 日付が切れないように下の行へ */
+@media (max-width:600px){#p-linen .row{flex-wrap:wrap} #p-linen .row label{order:3;flex:1 0 100%} #lcBtn{margin-left:auto} #lcBtn:not([hidden])+.helpb{margin-left:0}} /* 日付が切れないように下の行へ */
 #lnTable.nocome thead th:nth-child(3),#lnTable.nocome td.cm,#lnTable.nocome tr.fx td.nil:nth-child(3){display:none}
 .lnno>b{font-size:var(--fs-t)} .lnno p{margin:8px 0 14px;font-size:var(--fs)}
 .lcn span{display:inline-block;margin-right:12px}
@@ -680,8 +680,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   nav.tabs .logo{width:28px;height:28px}
   nav.tabs .tb{font-size:clamp(7.4px,2.7vw,13.5px)}
   @media (max-width:360px){nav.tabs .tb{font-size:2.45vw}}
-  html.lite nav.tabs{justify-content:flex-start;gap:0 clamp(14px,5vw,22px)}
-  html.lite nav.tabs .tb{font-size:var(--fs)}
+  html.lite nav.tabs .tb{font-size:min(var(--fs),3.7vw)}
   nav.tabs .tmsw{flex:1 0 100%;margin-left:0;justify-content:flex-end;gap:4px 12px}
   nav.tabs .cst{padding:0;border:0;background:none;border-radius:4px} nav.tabs .cst:is(.bad,.wait){padding:2px 8px}
   nav.tabs .tmsat,nav.tabs #btnDemo{min-height:24px;padding:0}
@@ -919,9 +918,9 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 <body>
 <nav class="tabs" role="tablist">
   <button type="button" class="logo" id="logo" aria-label="SPI"><img src="icons/icon.svg" alt="" width="30" height="30" draggable="false"></button>
-  <button class="tb" type="button" role="tab" id="t-make" aria-controls="p-make" data-tab="make">連泊表</button>
-  <button class="tb" type="button" role="tab" id="t-linen" aria-controls="p-linen" data-tab="linen" hidden>リネン発注</button>
   <button class="tb" type="button" role="tab" id="t-full" aria-controls="p-full" data-tab="full" aria-label="カレンダー"><span class="em">🗓️</span></button>
+  <button class="tb" type="button" role="tab" id="t-make" aria-controls="p-make" data-tab="make">連泊表</button>
+  <button class="tb" type="button" role="tab" id="t-linen" aria-controls="p-linen" data-tab="linen">リネン発注</button>
   <button class="tb" type="button" role="tab" id="t-hk" aria-controls="p-hk" data-tab="hk">引継</button>
   <button class="tb" type="button" role="tab" id="t-ck" aria-controls="p-ck" data-tab="ck">チェックリスト</button>
   <button class="tb" type="button" role="tab" id="t-stf" aria-controls="p-stf" data-tab="stf">店舗スタッフ</button>
@@ -1039,6 +1038,36 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 <div class="tmsbar"><div class="demobar" id="demoBar" hidden>見本データ<button type="button" class="ib" id="demoEnd" aria-label="見本データを終わる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="tmsr" id="tmsr" hidden></div></div>
 
 <div class="pager" id="pager">
+<!-- ② カレンダー（🗓）：OUT数と連泊清掃 -->
+<div class="panel" id="p-full" hidden><div class="pnl">
+  <div class="row"><h2 id="otDay"></h2>
+    <div class="btns"><button class="primary" type="button" id="btnOutPr" aria-haspopup="dialog">印刷</button></div>
+    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
+  <div class="cday">
+    <div class="cnum"><span class="k o"><i></i>OUT</span><span class="n"><b id="otN">0</b><small>室</small></span></div>
+    <div class="crm"><span class="otyp" id="otT"></span><div class="orooms" id="otR"></div></div>
+    <div class="cnum"><span class="k s"><i></i>連泊清掃</span><span class="n"><b id="otF">0</b><small>室</small></span></div>
+    <div class="crm"><div class="orooms s" id="otS"></div></div>
+  </div>
+  <div class="calw">
+    <div class="box"><div class="omhd"><div class="calhd"><button type="button" id="calPrev" aria-label="前の月">‹</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="次の月">›</button></div>
+      <div class="msum"><span class="k o"><i></i>OUT <b id="omN">0</b></span><span class="k s"><i></i>連泊清掃 <b id="calN">0</b></span></div>
+      <div class="otyp" id="omT"></div></div>
+      <div class="cal" id="cal"></div></div>
+    <div class="cside">
+      <div class="box"><h3>これからの連泊清掃</h3><div class="upl" id="calUp"></div></div>
+      <div class="box"><h3>1日ごと<span id="outTitle" class="outttl"></span></h3><div class="omw"><table class="lt om" id="outTable"></table></div>
+        <button type="button" class="act more" id="outMore">全部見る</button></div>
+    </div>
+  </div>
+  <dialog class="sht" id="fov" aria-labelledby="fdayH"><div class="fbox" id="fday"></div></dialog>
+  <dialog class="sht" id="outPr" aria-labelledby="outPrH"><div class="fbox pwa prrange">
+    <div class="fhd"><h3 id="outPrH">印刷する期間</h3><button type="button" class="x ib" id="outPrClose" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="dr"><input type="date" id="outPrFrom" aria-label="印刷の開始日"><span>〜</span><input type="date" id="outPrTo" aria-label="印刷の終了日"></div>
+    <button class="act primary" type="button" id="btnPrintOut">印刷</button>
+  </div></dialog>
+</div></div>
+
 <div class="panel" id="p-make">
 <div class="app">
   <header class="top">
@@ -1106,36 +1135,6 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
       <div id="lnHist"></div>
     </div>
   </div>
-</div></div>
-
-<!-- ② カレンダー（🗓）：OUT数と連泊清掃 -->
-<div class="panel" id="p-full" hidden><div class="pnl">
-  <div class="row"><h2 id="otDay"></h2>
-    <div class="btns"><button class="primary" type="button" id="btnOutPr" aria-haspopup="dialog">印刷</button></div>
-    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
-  <div class="cday">
-    <div class="cnum"><span class="k o"><i></i>OUT</span><span class="n"><b id="otN">0</b><small>室</small></span></div>
-    <div class="crm"><span class="otyp" id="otT"></span><div class="orooms" id="otR"></div></div>
-    <div class="cnum"><span class="k s"><i></i>連泊清掃</span><span class="n"><b id="otF">0</b><small>室</small></span></div>
-    <div class="crm"><div class="orooms s" id="otS"></div></div>
-  </div>
-  <div class="calw">
-    <div class="box"><div class="omhd"><div class="calhd"><button type="button" id="calPrev" aria-label="前の月">‹</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="次の月">›</button></div>
-      <div class="msum"><span class="k o"><i></i>OUT <b id="omN">0</b></span><span class="k s"><i></i>連泊清掃 <b id="calN">0</b></span></div>
-      <div class="otyp" id="omT"></div></div>
-      <div class="cal" id="cal"></div></div>
-    <div class="cside">
-      <div class="box"><h3>これからの連泊清掃</h3><div class="upl" id="calUp"></div></div>
-      <div class="box"><h3>1日ごと<span id="outTitle" class="outttl"></span></h3><div class="omw"><table class="lt om" id="outTable"></table></div>
-        <button type="button" class="act more" id="outMore">全部見る</button></div>
-    </div>
-  </div>
-  <dialog class="sht" id="fov" aria-labelledby="fdayH"><div class="fbox" id="fday"></div></dialog>
-  <dialog class="sht" id="outPr" aria-labelledby="outPrH"><div class="fbox pwa prrange">
-    <div class="fhd"><h3 id="outPrH">印刷する期間</h3><button type="button" class="x ib" id="outPrClose" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-    <div class="dr"><input type="date" id="outPrFrom" aria-label="印刷の開始日"><span>〜</span><input type="date" id="outPrTo" aria-label="印刷の終了日"></div>
-    <button class="act primary" type="button" id="btnPrintOut">印刷</button>
-  </div></dialog>
 </div></div>
 
 <!-- ④ 引継 -->
@@ -1728,14 +1727,14 @@ function dayView(d){const st=staysOn(d);
 // v3.25：リネン発注は全員に表示（v3.12.1〜v3.24 は隠していた。v3.19〜は ?linen を付けたタブだけ）。また隠すときは true にする
 const HIDE_LINEN=false;
 document.getElementById("t-linen").hidden=HIDE_LINEN;
-// v3.30：連泊表だけにする（LITE。v1.16 から連泊清掃記録（v1.33 で OUT数と合わせて🗓）も出す）。ほかのタブ・拡張機能（TMS）のデータ更新を止める（同期は動く）。コードは残してあるので、左上のSPIアイコンを10秒長押しすると、全部出る（もう一度10秒か、ページの更新で隠れる。v1.50 までは5回押す）
+// ふだんの画面（LITE）：店舗スタッフ・操作ログのタブと、設定・削除・編集・TMSのデータ更新を隠す（同期は動く）。左上のSPIアイコンを6秒長押しすると全部出る（もう一度6秒か、ページの更新で隠れる）
 const LITE=!FULLNOW;
-// 長押し（v1.51、陳さんの希望）：5秒で震え始め、10秒で決まる。途中で離すと取り消し。短く押しても何も起きない
-const logo=document.getElementById("logo"),LG_BUZZ=5000,LG_HOLD=10000; // BUZZ の長さ＝LG_HOLD-LG_BUZZ
+// 長押し（v1.51、陳さんの希望）：3秒で震え始め、6秒で決まる（v1.58、陳さんの希望。前は5秒・10秒）。途中で離すと取り消し。短く押しても何も起きない
+const logo=document.getElementById("logo"),LG_BUZZ=3000,LG_HOLD=6000; // BUZZ の長さ＝LG_HOLD-LG_BUZZ
 let lgH=null;
 const lgIn=(e,m)=>{const r=logo.getBoundingClientRect();return e.clientX>r.left-m&&e.clientX<r.right+m&&e.clientY>r.top-m&&e.clientY<r.bottom+m;};
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}}; // Android だけ。iPhone・iPad の Safari には振動の命令がない
-const BUZZ=Array.from({length:50},(_,i)=>{const on=30+(i>>1)*5;return i%2?200-on:on;}); // 5秒ぶん。だんだん強く感じるように、震える時間を長くしていく
+const BUZZ=Array.from({length:30},(_,i)=>{const on=30+(i>>1)*9;return i%2?200-on:on;}); // 3秒ぶん。だんだん強く感じるように、震える時間を長くしていく
 function lgDown(){lgOff();const h=lgH={on:false,a:setTimeout(()=>{h.on=true;logo.classList.add("buzz");buzz(BUZZ);},LG_BUZZ),b:setTimeout(lgGo,LG_HOLD)};}
 function lgOff(){const h=lgH;if(!h)return;lgH=null;clearTimeout(h.a);clearTimeout(h.b);logo.classList.remove("buzz");if(h.on)buzz(0);}
 function lgGo(){
@@ -1744,7 +1743,7 @@ function lgGo(){
   history.scrollRestoration="manual"; // 読み込み直したら一番上から。出てきたタブが見えるように
   setTimeout(()=>location.reload(),200);} // 入力はそのつど保存しているので、読み込み直しても消えない
 // 指：touchstart を止める（preventDefault）。止めないと iPhone・iPad が文字選択・拡大鏡などの自分の長押しに切りかえ、押している途中で切れることがある
-//   指は10秒のうちに動くので、離れすぎ（40px）までは続ける。マウス・ペンは下の pointer で
+//   指は6秒のうちに動くので、離れすぎ（40px）までは続ける。マウス・ペンは下の pointer で
 logo.addEventListener("touchstart",e=>{if(e.touches.length>1){lgOff();return;}e.preventDefault();lgDown();},{passive:false});
 logo.addEventListener("touchmove",e=>{if(lgH&&!lgIn(e.touches[0],40))lgOff();},{passive:true});
 for(const n of ["touchend","touchcancel"])logo.addEventListener(n,lgOff);
@@ -1755,10 +1754,10 @@ logo.addEventListener("contextmenu",e=>e.preventDefault());
 logo.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;e.preventDefault();if(!e.repeat)lgDown();});
 logo.addEventListener("keyup",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();lgOff();}});
 addEventListener("blur",lgOff);document.addEventListener("visibilitychange",()=>{if(document.hidden)lgOff();});
-// ふだん見えるのは連泊表・🗓・引継・Check List（印をつけるだけ）。ほかのタブ・同期の表示・データ更新のボタンは隠す
+// 隠すのは店舗スタッフ・操作ログ（v1.58、陳さんの希望）と、同期の表示・データ更新のボタン・リネン発注の設定
 document.documentElement.classList.toggle("lite",LITE);
-if(LITE){document.querySelector("nav.tabs .tmsw").hidden=true;for(const k of ["linen","stf"])document.getElementById("t-"+k).hidden=true;}
-const TABS=LITE?["make","full","hk","ck"]:["make",...(HIDE_LINEN?[]:["linen"]),"full","hk","ck","stf","log"];
+if(LITE){document.querySelector("nav.tabs .tmsw").hidden=true;document.getElementById("t-stf").hidden=document.getElementById("lcBtn").hidden=true;}
+const TABS=["full","make",...(HIDE_LINEN?[]:["linen"]),"hk","ck",...(LITE?[]:["stf","log"])]; // 並びは HTML のページ（.panel）と同じにする
 document.getElementById("t-log").hidden=!TABS.includes("log");
 const paneOf=k=>document.getElementById("p-"+k),tabOf=k=>document.getElementById("t-"+k);
 const bodyOf=k=>paneOf(k).firstElementChild; // 動かすのは中身だけ。ページ自体を動かすと、吸いつく位置（scroll-snap）までずれる
@@ -1877,7 +1876,6 @@ function renderTabs(){
   if(X2.tms){const d=new Date(X2.tms.at);at.textContent=`最終取込 ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;}else at.textContent="";
   tmsAtBtn();document.getElementById("btnDemo").hidden=LITE||DEMO;
   drawTab(X2.tab);
-  if(LITE)return; // 隠しているタブの印刷用は作らない
   renderOrderPrint();renderOutPrint();
 }
 
@@ -1893,7 +1891,7 @@ let lnDateVal="";
 function lnDefaultDate(){return addD(autoDay(),-1);} // 発注日＝autoDay()。中で持つのは作った夜（その前の日）
 // 設定のはじめの形。sup＝発注書の下に出す会社、dv＝納品日（m：d毎日|w曜日|n「n日ごと」、w＝曜日0〜6、s＝n日ごとの最初の日、lead＝何日前に発注、off＝納品がない日）、sp＝予備%
 // it＝発注書の並び。u＝発注単位、f＝いつも同じ数（null なら部屋から計算）、a＝1部屋の枚数[ツイン,トリプル]、x＝倍率、s＝連泊（清掃なし）の部屋のうち交換に来る%
-// ピロケース・バスマットは原本の「リネン計算.xlsx」の式。ガウンと拭き上げは原本でも決まった数（20・40）だけだったので、1部屋の枚数はこちらの仮の数（v1.29、陳さんは未確認）
+// ピロケース・バスマットは原本の「リネン計算.xlsx」の式。ガウンと拭き上げは原本でも決まった数（20・40）だけだったので、1部屋の枚数は陳さんに確認した数（2026-12-24）
 const LN_DEF={sup:{n:"ファーストリネンサプライ(株)",tel:"077-523-0280",fax:"077-523-0281"},
   dv:{m:"d",w:[1,3,6],n:3,s:"2026-12-24",lead:1,off:[]},sp:30,
   it:[["SS","シーツ　S",10,2,3,1,0],["SW","シーツ　W",10,0,0,1,0],["DS","デュベ　S",5,2,3,1,0],["DW","デュベ　W",5,0,0,1,0],["PC","ピロケース",50,2,3,1,0],
@@ -3869,10 +3867,10 @@ function applyTms(t){
     sum(14,206,"次の納品日まで","使う分")+op(240,58,"＋")+sum(260,110,"連泊","交換分")+op(390,58,"＋")+sum(410,116,"予備","設定の割合")+
     `<g transform="translate(0 92)">`+op(30,58,"−")+sum(50,130,"いまの","在庫")+op(198,58,"−")+sum(216,130,"まだ","届いていない分")+op(366,58,"＝")+`<rect x="388" y="20" width="138" height="58" rx="8" fill="var(--accent)"/>`+tx(457,56,"発注数",21,MB+' fill="#fff"')+"</g>")+
    H(4,"発注書を印刷する")+svg(96,"発注書を印刷を押すと、データを読み直してから印刷する",pill(100,26,150,"発注書を印刷",1)+hand(234,52)+ar(274,46,40)+box(348,8,62,80)+tx(379,30,"発注書",14,MB)+`<path d="M358 42h42M358 54h42M358 66h42M358 78h26" stroke="#a9a69f" stroke-width="2"/>`)+
-   H(5,"納品日と会社を変える")+svg(112,"歯車を押して、納品の曜日を選ぶ。カレンダーの納品日を押すと、その日だけ休みになる",
+   (LITE?"":H(5,"納品日と会社を変える")+svg(112,"歯車を押して、納品の曜日を選ぶ。カレンダーの納品日を押すと、その日だけ休みになる",
     icn(26,34,"gear")+hand(62,64)+ar(104,54,30)+["月","火","水","木","金","土"].map((t,i)=>dvc(146+i*44,34,t,[0,2,5].includes(i))).join("")+ar(420,54,24)+dvc(456,8,"30",1)+hand(484,34)+`<rect x="456" y="64" width="40" height="40" rx="7" fill="none" stroke="#a9a69f" stroke-dasharray="4 3"/>`+tx(476,90,"休み",15,MB))+
    H(6,"計算の数を変える")+svg(96,"歯車の中の計算を開き、1部屋の枚数や倍率を直すと、必要数がその場で変わる。使い始める納品日を選んで保存する",
-    tx(10,30,"バスタオル",18,B)+tx(10,72,"ツイン",16,B)+box(66,48,56,38)+tx(94,74,"3",20,MB)+hand(116,72)+ar(142,64,24)+tx(240,72,"必要 52 → 78",17,MB)+ar(312,64,26)+box(350,46,84,40)+tx(392,72,"12/30",18,MB)+pill(446,46,86,"保存する",1))+upd(7);
+    tx(10,30,"バスタオル",18,B)+tx(10,72,"ツイン",16,B)+box(66,48,56,38)+tx(94,74,"3",20,MB)+hand(116,72)+ar(142,64,24)+tx(240,72,"必要 52 → 78",17,MB)+ar(312,64,26)+box(350,46,84,40)+tx(392,72,"12/30",18,MB)+pill(446,46,86,"保存する",1)))+upd(LITE?5:7);
   const orow=(y,d,n,o,f)=>`<path d="M100 ${y+12}h340" stroke="#ddd"/>`+tx(120,y,d,18,B)+tx(260,y,n,20,MB)+tx(330,y,o,18,'text-anchor="middle"')+tx(405,y,f,18,'text-anchor="middle"');
   HELP.full+=
    H(7,"合計は OUT と連泊清掃")+svg(150,"合計はOUTと連泊清掃を足した部屋数。横棒はまだデータがない日",
@@ -3881,10 +3879,10 @@ function applyTms(t){
    H(8,"期間を選んで印刷する")+svg(96,"印刷を押し、期間を選んで、もう一度印刷を押す",pill(14,26,90,"印刷",1)+hand(90,54)+ar(118,46,24)+box(156,24,110,44)+tx(211,53,"12/22",20,MB)+tx(283,53,"〜",20,MB)+box(300,24,110,44)+tx(355,53,"1/21",20,MB)+ar(420,46,20)+pill(450,26,80,"印刷",1)+hand(516,54))+
    (LITE?"":H(9,"読み取りの記録を見る")+svg(110,"右上の最終取込を押すと、何時に読んだか、成功か失敗かが出る",tx(110,56,"最終取込 12/22 10:50",18,MB)+`<path d="M22 64h176" stroke="#a9a69f"/>`+hand(176,58)+ar(222,50,34)+box(276,8,230,94)+tx(292,42,"10:50",18,B)+tx(364,42,"成功",18,B+" fill=\"var(--ok)\"")+tx(292,82,"9:50",18,B)+tx(364,82,"失敗",18,B+" fill=\"var(--danger)\"")))+upd(LITE?9:10);
   // タブの切り替え（ふだん見えるタブの使い方に入れる）
-  const swp=n=>H(n,"左右にスワイプしてタブを切り替える")+svg(150,"画面を左右にスワイプすると、連泊表とカレンダーが切り替わる",
-    box(60,8,150,134)+tx(135,34,"連泊表",17,MB)+`<rect x="123" y="42" width="24" height="4" rx="2" ${A}/>`+[0,1,2,3].map(i=>`<rect x="${76+i%2*62}" y="${58+(i>>1)*38}" width="56" height="30" rx="5" fill="${i===1?"var(--sc)":i===2?"var(--out)":"#fff"}" stroke="#a9a69f"/>`).join("")+
+  const swp=n=>H(n,"左右にスワイプしてタブを切り替える")+svg(150,"画面を左右にスワイプすると、カレンダーと連泊表が切り替わる",
+    box(60,8,150,134)+tx(135,35,"🗓️",22,MB)+`<rect x="123" y="42" width="24" height="4" rx="2" ${A}/>`+Array.from({length:15},(_,i)=>`<rect x="${72+i%5*26}" y="${58+(i/5|0)*26}" width="22" height="22" rx="4" fill="${i===7?"var(--sc)":"#fff"}" stroke="#a9a69f"/>`).join("")+
     `<path d="M236 60h68m-7-6l7 6-7 6M243 54l-7 6 7 6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+hand(264,88)+
-    box(330,8,150,134)+tx(405,35,"🗓️",22,MB)+`<rect x="393" y="42" width="24" height="4" rx="2" ${A}/>`+Array.from({length:15},(_,i)=>`<rect x="${342+i%5*26}" y="${58+(i/5|0)*26}" width="22" height="22" rx="4" fill="${i===7?"var(--sc)":"#fff"}" stroke="#a9a69f"/>`).join(""));
+    box(330,8,150,134)+tx(405,34,"連泊表",17,MB)+`<rect x="393" y="42" width="24" height="4" rx="2" ${A}/>`+[0,1,2,3].map(i=>`<rect x="${346+i%2*62}" y="${58+(i>>1)*38}" width="56" height="30" rx="5" fill="${i===1?"var(--sc)":i===2?"var(--out)":"#fff"}" stroke="#a9a69f"/>`).join(""));
   HELP.make+=swp(9);
   if(!LITE)HELP.make+=H(10,"ほかの端末をつなぐ")+svg(104,"つないである端末で同期済みを押し、リンクを共有を押して送る。受けた端末で開くとつながる。QRコードでもよい",pill(8,30,120,"同期済み")+hand(110,58)+ar(144,50,30)+pill(190,30,140,"リンクを共有",1)+hand(312,58)+ar(350,50,30)+box(400,8,126,84)+tx(463,57,"つながる",17,MB))+
     H(11,"つなぐ端末でQRコードを読み取る")+svg(104,"つないである端末でQRコードを出し、つなぐ端末で同期なしを押して、QRコードを読み取るを押す",pill(4,30,150,"QRコードを出す")+ar(168,50,26)+pill(206,30,100,"同期なし")+ar(320,50,26)+pill(358,30,170,"QRコードを読み取る",1)+hand(516,62))+
@@ -3930,7 +3928,7 @@ function applyTms(t){
   setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
   document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
 })();
-const APP_VER="1.57";
+const APP_VER="1.58";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
