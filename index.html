@@ -595,11 +595,10 @@ table.om .sh{display:none}
 .hkd legend{padding:0;font-size:var(--fs);font-weight:700} .hkd .seg{margin:6px 0 10px} .hkd .seg.s3{grid-template-columns:repeat(3,1fr)}
 .hkd .seg label{position:relative;display:grid;place-items:center;min-height:44px;border-radius:7px;cursor:pointer;transition:background-color var(--t-fb)}
 .hkd .seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer} .hkd .seg label:has(:checked){background:var(--paper);font-weight:700;box-shadow:0 0 0 1px var(--line)} .hkd .seg label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
-.hkd .qd{display:grid;grid-template-columns:.7fr .8fr 1fr 1fr;gap:6px;margin:6px 0} .hkd .qd .hkb{padding:0 2px;font-weight:500;font-size:var(--fs)} .hkd .qd .hkb[aria-pressed=true]{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:700}
 .hkdw{position:relative} .hkdw input{-webkit-appearance:none;appearance:none;text-align:left} .hkdw input::-webkit-date-and-time-value{text-align:left}
 .hkdw.none input:not(:focus){color:transparent} .hkdw.none input:not(:focus)::-webkit-datetime-edit{opacity:0} .hkdw.none:not(:focus-within)::before{content:"日付を選ぶ";position:absolute;left:13px;top:0;line-height:44px;font-size:var(--fs);color:var(--sub);pointer-events:none}
 .hkdt{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:6px} .hkdw.tm.none:not(:focus-within)::before{content:"時刻"}
-.hkdw .tx{position:absolute;right:0;top:0;width:44px;height:100%;padding:0;border:0;background:none;color:var(--sub);cursor:pointer} .hkdw .tx .ic{width:18px;height:18px} .hkdw.none .tx{display:none} .hkdw.tm:not(.none) input{padding-right:44px} .hkdw.tm:not(.none) input::-webkit-calendar-picker-indicator{display:none}
+.hkdw .tx{position:absolute;right:0;top:0;width:44px;height:100%;padding:0;border:0;background:none;color:var(--sub);cursor:pointer} .hkdw .tx .ic{width:18px;height:18px} .hkdw.none .tx{display:none} .hkdw:not(.none) input{padding-right:40px} .hkdw:not(.none) input::-webkit-calendar-picker-indicator{display:none}
 .due svg{display:inline-block;width:1.15em;height:1.15em;margin:0 3px 0 0;vertical-align:-.2em}
 .hkd form .act{margin-top:14px}
 /* 会話（1件を開いたところ）。スマホは画面いっぱい、広い画面は右から。上＝件名、中＝会話（終わりに完了）、下＝書くところ */
@@ -652,7 +651,6 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .hkq .tx{width:fit-content;margin:12px auto 20px;font-size:var(--fs);line-height:1.7;white-space:pre-line;text-wrap:pretty;word-break:auto-phrase} .hkq .tx:empty{margin:0 0 20px}
 .hkq .bs{display:grid;gap:8px} .hkq .bs button{min-height:50px;font:inherit;font-size:var(--fs);font-weight:700;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer} .hkq .bs .ok{border-color:var(--accent);background:var(--accent);color:#fff}
 .chl .m0{margin-top:10px} .chl .hkps{margin:0} .chl .hkps .ph{width:112px;height:112px;border-radius:14px} .chl .hkps .ph:only-child{width:184px;height:138px}
-.rd fieldset{margin:0}
 /* 書くところ：1つの枠の中に、上＝文、下＝名前・写真・@・送る */
 #hkCf{flex:none;padding:0 12px 10px;background:var(--bg)} #hkCf .err{margin:0 6px 6px!important;font-size:var(--fs);color:var(--danger)}
 .cmp{border-radius:22px;background:var(--paper);box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-fb)} .cmp:has(textarea:focus){box-shadow:0 0 0 1.5px var(--accent)}
@@ -1082,8 +1080,8 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 </div></dialog>
 <dialog class="sht hkq" id="hkQ" aria-labelledby="hkQh" aria-describedby="hkQx"><div><h3 id="hkQh"></h3><p id="hkQx"></p><div class="bs"><button type="button" class="ok" id="hkQy"></button><button type="button" data-x>キャンセル</button></div></div></dialog>
 <dialog class="sht hkq" id="msgDlg" aria-labelledby="msgH" aria-describedby="msgX"><div><h3 id="msgH"></h3><div class="tx" id="msgX"></div><div class="bs"><button type="button" class="ok" id="msgOk"></button><button type="button" id="msgNo">やめる</button></div></div></dialog>
-<dialog class="sht hkd" id="hkRem" aria-label="リマインド"><div class="fbox pwa">
-  <div class="fhd"><button type="button" class="x ib" data-x aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+<dialog class="sht hkd" id="hkRem" aria-labelledby="hkRemH"><div class="fbox pwa">
+  <div class="fhd"><h3 id="hkRemH">リマインド</h3><button type="button" class="x ib" data-x aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <form id="hkRf" novalidate><div class="rd" id="hkRd"></div><button class="act" aria-label="決める"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></form>
 </div></dialog>
 <datalist id="hkNl"></datalist>
@@ -3638,20 +3636,18 @@ $h("phDel").addEventListener("click",()=>{const b=$h("phDel"),p=phL[phI()],h=X2.
   if(LITE||!hkArm(b))return;b._id="";hkCut(phHk,p.c,p.id);
   const h2=X2.hk[phHk],l=h2?phOf(h2):[];if(l.length)phView(phHk,(l[phI()]||l[l.length-1]).id);else closeSheet($h("phV"));});
 
-// ---- リマインド：日はボタンか日付の欄で、時刻は入れたいときだけ選ぶ（v1.57、陳さんの希望）。「なし」ならずっと「いま」に出す。新しく書くとき（下書き hkDraft.d・h に置く）も、後で変えるときも、＋から同じ小窓 #hkRem で選ぶ
+// ---- リマインド：日付と時刻の欄だけ（v1.75、陳さんの希望。明日・1週間後などのボタンはやめた）。時刻は入れたいときだけ。日付が空ならずっと「いま」に出す。新しく書くとき（下書き hkDraft.d・h に置く）も、後で変えるときも、＋から同じ小窓 #hkRem で選ぶ
 const hkErr=(e,i,ng)=>{$h(e).hidden=!ng;if(ng)$h(i).setAttribute("aria-invalid","true");else $h(i).removeAttribute("aria-invalid");};
-function hkPlus(n){const t=today();if(!n)return "";if(n!=="m")return addD(t,+n);const [y,m,x]=t.split("-").map(Number);return ymd(new Date(y,m,Math.min(x,new Date(y,m+1,0).getDate())));} // 1/31 の1か月後は 2/28
 const rdD=el=>el.querySelector("[type=date]"),rdT=el=>el.querySelector("[type=time]");
-function rdSet(el,d,h){if(!d)h="";for(const [i,v] of [[rdD(el),d],[rdT(el),h]]){if(i.value!==v)i.value=v;i.removeAttribute("aria-invalid");i.parentElement.classList.toggle("none",!v);}
-  for(const b of el.querySelectorAll("[data-n]"))b.setAttribute("aria-pressed",hkPlus(b.dataset.n)===d);}
+function rdSet(el,d,h){if(!d)h="";for(const [i,v] of [[rdD(el),d],[rdT(el),h]]){if(i.value!==v)i.value=v;i.removeAttribute("aria-invalid");i.parentElement.classList.toggle("none",!v);}}
 function hkRcShow(){const o=hkDraft,b=$h("hkRc");b.hidden=!!hkCur||!o.d;if(!b.hidden){b.innerHTML=PH_BEL+`<span>${hkWn(o)} にリマインド</span>`;b.setAttribute("aria-label",`${hkWn(o)} にリマインド。変える`);}} // 新しく書くときに選んだ日時
 for(const el of document.querySelectorAll(".rd")){
-  el.innerHTML='<fieldset><legend>リマインド</legend><div class="qd"><button type="button" class="hkb" data-n="">なし</button><button type="button" class="hkb" data-n="1">明日</button><button type="button" class="hkb" data-n="7">1週間後</button><button type="button" class="hkb" data-n="m">1か月後</button></div><div class="hkdt"><div class="hkdw"><input type="date" aria-label="日付"></div><div class="hkdw tm"><input type="time" aria-label="時刻"><button type="button" class="tx" aria-label="時刻を消す"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div></div></fieldset>';
+  const X=t=>`<button type="button" class="tx" aria-label="${t}を消す"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>`;
+  el.innerHTML=`<div class="hkdt"><div class="hkdw"><input type="date" aria-label="日付">${X("日付")}</div><div class="hkdw tm"><input type="time" aria-label="時刻">${X("時刻")}</div></div>`;
   el.addEventListener("input",e=>{const h=rdT(el).value;let d=rdD(el).value;if(e.target===rdD(el))el._au=false;
     else if(h&&(!d||el._au)){el._au=true;d=h>hkNow()?today():addD(today(),1);} // 時刻だけ選んだら、つぎにその時刻になる日
     rdSet(el,d,h);});
-  el.addEventListener("click",e=>{const b=e.target.closest("[data-n]"),i=e.target;if(b){el._au=false;rdSet(el,hkPlus(b.dataset.n),rdT(el).value);}
-    else if(i.closest(".tx")){rdSet(el,el._au?"":rdD(el).value,"");el._au=false;}
+  el.addEventListener("click",e=>{const i=e.target;if(i.closest(".tx")){rdSet(el,el._au||!i.closest(".tm")?"":rdD(el).value,"");el._au=false;} // 日付を消すと時刻も消えて、リマインドなしになる
     else if(i.matches("input")&&matchMedia("(pointer:fine)").matches)try{i.showPicker();}catch(x){}});} // パソコンは欄のどこを押しても選ぶ画面を出す
 for(const i of ["hkRb","hkRc"])$h(i).addEventListener("click",()=>{const h=X2.hk[hkCur];if(hkCur&&!h)return;const o=h?h.b:hkDraft;$h("hkRd")._au=false;rdSet($h("hkRd"),o.d||"",hkHm(o));openSheet($h("hkRem"));});
 $h("hkRf").addEventListener("submit",e=>{e.preventDefault();const h=X2.hk[hkCur],D=rdD($h("hkRd")),T=rdT($h("hkRd")),bad=[D,T].find(i=>i.validity.badInput);if(bad){bad.setAttribute("aria-invalid","true");bad.focus();return;} // 時だけ入れて分がない、など
@@ -4440,7 +4436,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.74";
+const APP_VER="1.75";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
