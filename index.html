@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>二条城</title>
+<title>SPI二条城前</title>
 <!-- アイコン（ホーム画面に追加したとき・ブラウザのタブ）。スマートプレイスイン公式サイトのロゴの図形部分（icons/icon.svg）から作った -->
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<meta name="apple-mobile-web-app-title" content="二条城">
+<meta name="apple-mobile-web-app-title" content="SPI二条城前">
 <style>
 /* 画面: 左に3フロア並び、右に集計。印刷: A4縦 上=日本語 下=英語 */
 :root{
@@ -244,13 +244,13 @@ nav.tabs .tmsw{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wra
 nav.tabs .tmsat,nav.tabs .lnk{font:inherit;position:relative;font-size:var(--fs-s);min-height:30px;padding:0 4px;border:0;border-radius:8px;background:none;color:var(--sub);font-variant-numeric:tabular-nums}
 nav.tabs button.tmsat:not(:disabled),nav.tabs .lnk{cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 /* アプリの改修（隠している画面だけ） */
-#devDlg h4{margin:18px 0 6px;font-size:var(--fs)} #devDlg .fhd+h4{margin-top:4px}
+#devDlg section+section{margin-top:22px;padding-top:18px;border-top:1px solid var(--hair)}
+#devDlg h4{margin:0 0 8px;font-size:var(--fs)} .fbox.pwa section>p{margin:14px 0 8px;line-height:1.6} .fbox.pwa section>h4+p{margin-top:0}
 .dvl{display:flex;align-items:center;gap:4px;min-height:44px;padding-left:12px;border:1px solid var(--line);border-radius:8px}
 .dvl a{flex:1;min-width:0;padding:10px 0;color:var(--accent);line-height:1.4;overflow-wrap:anywhere;text-underline-offset:4px}
 .fbox.pwa .dvl p{margin:0;color:var(--sub)}
 .dvl .ib{border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer} .dvl .ib.done{color:var(--ok)}
-.dvp{max-height:38vh;max-height:38dvh;overflow:auto;overscroll-behavior:contain;padding:12px;border-radius:8px;background:var(--bg);line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
-#devDlg #devPc{margin-top:12px}
+.dvp{margin-top:10px;padding:12px;border-radius:8px;background:var(--bg);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 /* 見本データ */
 .demobar{display:flex;align-items:center;gap:12px;background:var(--accent);color:#fff;border-radius:8px;padding:4px 6px 4px 14px;font-weight:700;margin-bottom:12px}
 .demobar button{margin-left:auto;font:inherit;font-weight:700;min-height:40px;padding:0 16px;border:0;border-radius:6px;background:#fff;color:var(--accent);cursor:pointer}
@@ -1045,13 +1045,16 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 </div></dialog>
 <dialog class="sht" id="devDlg" aria-labelledby="devH"><div class="fbox pwa">
   <div class="fhd"><h3 id="devH">アプリの改修</h3><button type="button" class="x ib" id="devX" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-  <h4>プログラム（GitHub）</h4>
-  <div class="dvl"><a id="devGh" target="_blank" rel="noopener noreferrer"></a><button type="button" class="ib" data-copy="devGh" aria-label="GitHub のアドレスをコピー"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
-  <h4>データ（Firebase）</h4>
-  <div class="dvl"><a id="devFb" target="_blank" rel="noopener noreferrer"></a><button type="button" class="ib" data-copy="devFb" aria-label="Firebase のアドレスをコピー"><svg aria-hidden="true"><use href="#i-copy"/></svg></button><p id="devFbNo">この端末はつながっていません</p></div>
-  <h4 id="devPh">AI への最初のメッセージ</h4>
-  <div class="dvp" id="devP" tabindex="0" role="region" aria-labelledby="devPh"></div>
-  <button type="button" class="act" id="devPc" data-copy="devP">コピーする</button>
+  <section aria-labelledby="devMh"><h4 id="devMh">引き継ぐ人へ</h4>
+    <p><b>GitHub</b> はアプリのプログラムを置く所です。ここを直すと、アプリが変わります。</p>
+    <div class="dvl"><a id="devGh" target="_blank" rel="noopener noreferrer"></a><button type="button" class="ib" data-copy="devGh" aria-label="GitHub のアドレスをコピー"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+    <p><b>Firebase</b> はアプリに入れたデータをためる所です。スマホとパソコンに同じ内容が出るのは、これのおかげです。</p>
+    <div class="dvl"><a id="devFb" target="_blank" rel="noopener noreferrer"></a><button type="button" class="ib" data-copy="devFb" aria-label="Firebase のアドレスをコピー"><svg aria-hidden="true"><use href="#i-copy"/></svg></button><p id="devFbNo">この端末はつながっていません</p></div>
+    <p>どちらも店舗のアカウントで使っています。</p>
+    <p>AI エージェントを1つ選び（どれでもかまいません）、下の文をコピーして送ると、このアプリを引き継げます。</p></section>
+  <section aria-labelledby="devPh"><h4 id="devPh">AI に送る文</h4>
+    <button type="button" class="act" id="devPc" data-copy="devP">コピーする</button>
+    <div class="dvp" id="devP" lang="en"></div></section>
   <span class="vh" id="devSt" role="status"></span>
 </div></dialog>
 <dialog class="sht" id="logDlg" aria-labelledby="logH"><div class="fbox pwa">
@@ -2555,7 +2558,7 @@ document.getElementById("btnPrintOrder").addEventListener("click",async()=>{
     if(!got){popSay("ほかの端末とつながらないので印刷しません\nインターネットを確かめて、もう一度「発注書を印刷」を押してください。");return;}
     const at=X2.tms&&X2.tms.at;
     if(!at||Date.now()-at>70*60e3){const d=at?new Date(at):null;
-      popSay(`データが古いので印刷しません\n最終取込 ${d?`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`:"なし"}。\nホテルのパソコンでメイク表を開くと自動でデータ更新されます。そのあと、もう一度「発注書を印刷」を押してください。`);return;}
+      popSay(`データが古いので印刷しません\n最終取込 ${d?`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`:"なし"}。\nホテルのパソコンでこのアプリを開くと自動でデータ更新されます。そのあと、もう一度「発注書を印刷」を押してください。`);return;}
     logOrder(X);buildLinen();doPrint("order");return;}
   const ok=await tmsStart(true);lnDateVal=X;buildLinen();
   if(!ok){popSay("データを更新できないので印刷しません\nTMSにログインしているか確かめて、もう一度「発注書を印刷」を押してください。");return;}
@@ -4390,38 +4393,39 @@ async function applyTms(t){ // 待つのは古い拡張機能のとき（日ご�
 // =====================================================================
 // アプリの改修（v1.70、陳さんの希望）：あとの担当者が AI に頼んで直せるように、プログラムとデータの場所、AI への最初のメッセージを出す。隠している画面だけ
 // ・リポジトリは公開なので、データベースの住所はここに書かない。つないである端末が持っているもの（FB.db）を出す。連携コードは出さない
-// ・メッセージには仕様を書かない（古くなるため）。仕様は HANDOFF.md。データベースの住所も入れない（AI がコードやプルリクエストに書くと公開されるため）
+// ・上は引き継ぐ人への説明、下は AI に送る文（英語）の2つに分ける（v1.71、陳さんの希望）。店のアカウントは、移したあとの話として書いてある
+// ・送る文には仕様を書かない（古くなるため）。仕様は HANDOFF.md。データベースの住所も入れない（AI がコードやプルリクエストに書くと公開されるため）
 // ・GitHub の住所はページの住所から作る。リポジトリを店のアカウントに移しても直さなくてよい
 // =====================================================================
 const devRepo=()=>{const m=location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i),r=location.pathname.split("/")[1];
   return "https://github.com/"+(m&&r?m[1]+"/"+r:"kyouuuuu2-cpu/meiku-hyo-nijojo");};
 // Firebase コンソールの、このデータベースの画面。はじめに作るデータベースの名前は「プロジェクト名-default-rtdb」
 const devFbUrl=()=>{const n=FB.db.split(".")[0];return `https://console.firebase.google.com/project/${n.replace(/-default-rtdb$/,"")}/database/${n}/data`;};
-const devPrompt=()=>`ホテル「スマートプレイスイン二条城」のフロントが毎日使っている Web アプリ「メイク表」の改修を手伝ってください。前の担当者の陳さんから、私が引き継ぎました。私はプログラムの専門家ではないので、短く、ふつうの言葉で説明してください。返事は、私が書いた言葉（日本語・中国語など）でお願いします。
+const devPrompt=()=>`Take over maintenance of "SPI二条城前", a web app hotel front-desk staff use every day.
 
-プログラム：${devRepo()}
-アプリ：${/\.github\.io$/.test(location.hostname)?location.origin+location.pathname:"上のリポジトリの GitHub Pages"}
+Language: always reply in the language I use, and switch whenever I switch. This message is in English only for your convenience, so write your first reply in Japanese. I am not a programmer: keep it short and plain.
 
-■ はじめに（まだ何も変えないでください）
-1. リポジトリの HANDOFF.md を最後まで、CHANGELOG.md を新しいほうから少し読んでください。いまの仕様、決まり、確かめていないことが書いてあります。「陳さんの希望」は、私が変えたいと言わないかぎり守ってください。
-2. リポジトリを読めるか、変更を出せるかを確かめてください。できないときは推測で進めず、私がどの画面で何を押せばよいかを1つずつ案内してください。
-3. どんなアプリかを3行ほどでまとめ、何を直したいかを私に聞いてください。
+Repo: ${devRepo()}
+App: ${/\.github\.io$/.test(location.hostname)?location.origin+location.pathname:"GitHub Pages of the repo above"}
 
-■ 守ること
-・リポジトリは公開で、main に入れるとすぐ店の画面が変わります。main に直接書かず、ブランチを作ってプルリクエストを出し、私が「入れてよい」と言うまで入れないでください。
-・出す前に、スマホの幅とパソコンの幅で実際に動かして確かめてください。確かめられなかったことは、そのまま教えてください。試すときは「見本データ」を使い、店の本物のデータでは試さないでください。
-・お客様の名前、データベースのアドレス、連携コード、パスワードを、コードやプルリクエストに書かないでください。
-・データの形、保存する場所の名前、部屋の一覧、Firebase の安全ルールを変える前と、データを消す前には、何が起きるかを説明して、私の返事を待ってください。
-・変えたら APP_VER、CHANGELOG.md、HANDOFF.md も直し、次の人がまた引き継げるようにしてください。
+Start here. Change nothing yet.
+1. Read all of HANDOFF.md, then the latest entries in CHANGELOG.md. Keep the decisions recorded there unless I ask to change them.
+2. Check that you can read the repo and open pull requests. If not, tell me what to click, one step at a time.
+3. Ask me what I want to change.
 
-データベース（Firebase）を見る必要があるときは、アプリの左上のアイコンを6秒長押しして、右上の「改修」から私が開きます。どこを押せばよいか案内してください。`;
+Rules
+- The repo is public, and main goes live immediately. Work on a branch, open a pull request, and merge only when I say so.
+- Before opening a pull request, run the app at phone and desktop widths with its sample data (見本データ), never the hotel's live data. Tell me what you could not test.
+- Never put guest names, the database URL, the sync code (連携コード) or passwords in code, commits or pull requests.
+- Before deleting data or changing data formats, storage keys, the room list or Firebase rules, explain what will happen and wait for my OK.
+- With every change, update APP_VER, CHANGELOG.md and HANDOFF.md.`;
 (function(){const $=i=>document.getElementById(i),d=$("devDlg"),st=$("devSt");
   const text={devGh:devRepo,devFb:()=>"https://"+FB.db,devP:devPrompt};
   $("btnDev").addEventListener("click",()=>{
     const g=devRepo();$("devGh").href=g;$("devGh").textContent=g.slice(8);
     $("devFb").hidden=d.querySelector("[data-copy=devFb]").hidden=!FB;$("devFbNo").hidden=!!FB;
     if(FB){$("devFb").href=devFbUrl();$("devFb").textContent=FB.db;}
-    $("devP").textContent=devPrompt();st.textContent="";openSheet(d);d.scrollTop=$("devP").scrollTop=0;});
+    $("devP").textContent=devPrompt();st.textContent="";openSheet(d);d.scrollTop=0;});
   $("devX").addEventListener("click",()=>closeSheet(d));
   d.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;const k=b.dataset.copy,big=b.id==="devPc";
     if(k==="devFb"&&!FB)return;
@@ -4431,9 +4435,9 @@ const devPrompt=()=>`ホテル「スマートプレイスイン二条城」の�
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.70";
+const APP_VER="1.71";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
-  document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
+  document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
 render();showTab(KEEPTAB||(TAB0&&TAB0.t)||(!LITE&&!DEMO&&(X2.tms||hasExt())?"full":"make"));tabBoot=false;if(!LITE){if(DEMO)demoFill();else importTms();}fbStart();
 setTimeout(()=>{if(!LITE)autoDaily();},0); // 下の関数ができてから
