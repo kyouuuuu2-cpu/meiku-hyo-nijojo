@@ -4403,6 +4403,8 @@ const devRepo=()=>{const m=location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i
 const devFbUrl=()=>{const n=FB.db.split(".")[0];return `https://console.firebase.google.com/project/${n.replace(/-default-rtdb$/,"")}/database/${n}/data`;};
 const devPrompt=()=>`Take over maintenance of "SPI二条城前", a web app hotel front-desk staff use every day.
 
+Language: always reply in the language I use, and switch whenever I switch. This message is in English only for your convenience, so write your first reply in Japanese. I am not a programmer: keep it short and plain.
+
 Repo: ${devRepo()}
 App: ${/\.github\.io$/.test(location.hostname)?location.origin+location.pathname:"GitHub Pages of the repo above"}
 
@@ -4416,8 +4418,7 @@ Rules
 - Before opening a pull request, run the app at phone and desktop widths with its sample data (見本データ), never the hotel's live data. Tell me what you could not test.
 - Never put guest names, the database URL, the sync code (連携コード) or passwords in code, commits or pull requests.
 - Before deleting data or changing data formats, storage keys, the room list or Firebase rules, explain what will happen and wait for my OK.
-- With every change, update APP_VER, CHANGELOG.md and HANDOFF.md.
-- I am not a programmer. Reply briefly in plain Japanese, or in the language I write in.`;
+- With every change, update APP_VER, CHANGELOG.md and HANDOFF.md.`;
 (function(){const $=i=>document.getElementById(i),d=$("devDlg"),st=$("devSt");
   const text={devGh:devRepo,devFb:()=>"https://"+FB.db,devP:devPrompt};
   $("btnDev").addEventListener("click",()=>{
