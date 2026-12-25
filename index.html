@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>二条城</title>
+<title>SPI二条城前</title>
 <!-- アイコン（ホーム画面に追加したとき・ブラウザのタブ）。スマートプレイスイン公式サイトのロゴの図形部分（icons/icon.svg）から作った -->
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<meta name="apple-mobile-web-app-title" content="二条城">
+<meta name="apple-mobile-web-app-title" content="SPI二条城前">
 <style>
 /* 画面: 左に3フロア並び、右に集計。印刷: A4縦 上=日本語 下=英語 */
 :root{
@@ -2555,7 +2555,7 @@ document.getElementById("btnPrintOrder").addEventListener("click",async()=>{
     if(!got){popSay("ほかの端末とつながらないので印刷しません\nインターネットを確かめて、もう一度「発注書を印刷」を押してください。");return;}
     const at=X2.tms&&X2.tms.at;
     if(!at||Date.now()-at>70*60e3){const d=at?new Date(at):null;
-      popSay(`データが古いので印刷しません\n最終取込 ${d?`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`:"なし"}。\nホテルのパソコンでメイク表を開くと自動でデータ更新されます。そのあと、もう一度「発注書を印刷」を押してください。`);return;}
+      popSay(`データが古いので印刷しません\n最終取込 ${d?`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`:"なし"}。\nホテルのパソコンでこのアプリを開くと自動でデータ更新されます。そのあと、もう一度「発注書を印刷」を押してください。`);return;}
     logOrder(X);buildLinen();doPrint("order");return;}
   const ok=await tmsStart(true);lnDateVal=X;buildLinen();
   if(!ok){popSay("データを更新できないので印刷しません\nTMSにログインしているか確かめて、もう一度「発注書を印刷」を押してください。");return;}
@@ -4397,7 +4397,7 @@ const devRepo=()=>{const m=location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i
   return "https://github.com/"+(m&&r?m[1]+"/"+r:"kyouuuuu2-cpu/meiku-hyo-nijojo");};
 // Firebase コンソールの、このデータベースの画面。はじめに作るデータベースの名前は「プロジェクト名-default-rtdb」
 const devFbUrl=()=>{const n=FB.db.split(".")[0];return `https://console.firebase.google.com/project/${n.replace(/-default-rtdb$/,"")}/database/${n}/data`;};
-const devPrompt=()=>`ホテル「スマートプレイスイン二条城」のフロントが毎日使っている Web アプリ「メイク表」の改修を手伝ってください。前の担当者の陳さんから、私が引き継ぎました。私はプログラムの専門家ではないので、短く、ふつうの言葉で説明してください。返事は、私が書いた言葉（日本語・中国語など）でお願いします。
+const devPrompt=()=>`ホテルのフロントが毎日使っている Web アプリ「SPI二条城前」の改修を手伝ってください。前の担当者の陳さんから、私が引き継ぎました。私はプログラムの専門家ではないので、短く、ふつうの言葉で説明してください。返事は、私が書いた言葉（日本語・中国語など）でお願いします。
 
 プログラム：${devRepo()}
 アプリ：${/\.github\.io$/.test(location.hostname)?location.origin+location.pathname:"上のリポジトリの GitHub Pages"}
@@ -4431,9 +4431,9 @@ const devPrompt=()=>`ホテル「スマートプレイスイン二条城」の�
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.70";
+const APP_VER="1.71";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
-  document.getElementById("ver").textContent=`メイク表 二条城 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
+  document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
 render();showTab(KEEPTAB||(TAB0&&TAB0.t)||(!LITE&&!DEMO&&(X2.tms||hasExt())?"full":"make"));tabBoot=false;if(!LITE){if(DEMO)demoFill();else importTms();}fbStart();
 setTimeout(()=>{if(!LITE)autoDaily();},0); // 下の関数ができてから
