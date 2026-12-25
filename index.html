@@ -213,7 +213,7 @@ table.ln thead th{color:var(--sub);font-weight:600;font-size:var(--fs)}
 table.ln tr.sum td{font-weight:800;border-top:2px solid var(--line)}
 table.ln td.z{color:var(--vac-ink)}
 .hint{font-size:var(--fs-s);color:var(--sub);line-height:1.6;margin:0}
-/* 過去の日付の連泊表（見るだけ） */
+/* 過去の日付のメイク表（見るだけ） */
 .pastbar{flex-basis:100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accent-bg);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:var(--fs);line-height:1.5}
 .syncbar{display:flex;align-items:center;gap:10px;background:var(--note);border:1px solid var(--note-l);border-radius:8px;padding:6px 6px 6px 12px;font-size:var(--fs)}
 .syncbar button{margin-left:auto;font:inherit;font-weight:700;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
@@ -236,7 +236,7 @@ body.ro #btnReset,body.ro #addStaff,body.ro #autoAs,body.ro #clrAs{opacity:.4}
 /* ---------- タブ ---------- */
 /* タブ：いまのタブ＝黒の太字＋焦糖色の短い線（renga と同じ） */
 nav.tabs{max-width:1280px;margin:0 auto 10px;display:flex;align-items:center;gap:2px 18px;flex-wrap:wrap}
-/* タブの列。入りきらないとき（スマホの隠している画面）は字を縮めず、横に動かす。続きがある側の端だけ薄くなる */
+/* タブの列。入りきらないとき（スマホ）は字を縮めず、横に動かす。続きがある側の端だけ薄くなる */
 .tbs{position:relative;display:flex;gap:18px;min-width:0;margin:-7px -4px;padding:7px 4px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none} .tbs::-webkit-scrollbar{display:none}
 @property --f0{syntax:"<length>";inherits:false;initial-value:0px}
 @property --f1{syntax:"<length>";inherits:false;initial-value:0px}
@@ -454,7 +454,7 @@ table.lt td.z{color:var(--vac-ink)}
 /* 右上の大きい数＝その日のOUT（色の意味は上の「今日」の見出しと同じ） */
 .cal .dy .oc{font-size:var(--fs-t);font-weight:800;line-height:26px;text-align:right;white-space:nowrap}
 .cal .dy .oc.no{color:var(--sub);font-weight:400} .cal.nod .oc{visibility:hidden} /* その月のOUTのデータが1日もないときは「―」を並べない */
-/* 連泊清掃がある日は、連泊表と同じ水色 */
+/* 連泊清掃がある日は、メイク表と同じ水色 */
 .cal .dy.has{background:var(--sc);border-color:#7fabcf}
 .cal .dy .fc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 9px;align-content:start;font-size:var(--fs-f);font-weight:800;line-height:1.25;color:var(--sc-ink)}
 .cal .dy .fc i{font-style:normal}
@@ -507,8 +507,7 @@ body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset
 .fgrid .room.fs .st{color:var(--sc-ink)}
 .fgrid .room.o{background:var(--gray);border-color:var(--gray)}
 .fgrid .room.o .no{color:var(--sub);font-weight:500}
-/* 🗓：上に今日、左に月のカレンダー（OUT数・連泊清掃・メイク）、右にこれからの連泊清掃と1日1行。色は連泊表と同じ（濃い色＝OUT、水色＝連泊清掃） */
-nav.tabs .em{display:block;font-size:max(15px,1em);line-height:1.3;margin-block:-3px;transform:scale(1.2)} nav.tabs .tb[aria-selected=false] .em{filter:grayscale(1);opacity:.7} nav.tabs #t-full::before{inset-inline:-10px}
+/* 🗓：上に今日、左に月のカレンダー（OUT数・連泊清掃・メイク）、右にこれからの連泊清掃と1日1行。色はメイク表と同じ（濃い色＝OUT、水色＝連泊清掃） */
 #p-full .row{gap:8px;flex-wrap:nowrap} #p-full .row h2{letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums} #p-full .row .btns{flex:none} #p-full .row .primary{min-width:0;min-height:44px;padding:0 clamp(14px,3vw,36px)} #p-full .row .helpb{margin-left:0}
 .k{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs);font-weight:700;color:var(--sub);white-space:nowrap} .k i{flex:none;width:13px;height:13px;border-radius:4px;background:var(--out)} .k.s i{background:var(--sc);box-shadow:inset 0 0 0 1px #7fabcf}
 .cday{display:grid;grid-template-columns:auto minmax(0,1fr) 90px 292px;gap:10px 18px;align-items:start}
@@ -557,7 +556,7 @@ table.om .sh{display:none}
 @container (width < 440px){table.om .lg{display:none} table.om .sh{display:inline} table.om th,table.om td{padding:5px 3px} table.om td.d{width:4.6em}}
 .more{display:block;width:100%;margin-top:10px}
 /* ---------- 引継 ---------- */
-/* 一覧：連泊表のマスと同じ見分け方。濃い＝いま、水色＝予定、点線＝完了。1件＝1マスで、はじめに書いたものだけを出す。押すと会話（.chat）が開く */
+/* 一覧：メイク表のマスと同じ見分け方。濃い＝いま、水色＝予定、点線＝完了。1件＝1マスで、はじめに書いたものだけを出す。押すと会話（.chat）が開く */
 .hkme{font:inherit;font-size:var(--fs);font-weight:700;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
 .hkw{background:var(--paper);box-shadow:var(--ring);border-radius:12px;padding:12px 10px}
 #p-hk .lgd{order:0;width:auto;flex:1 1 auto;justify-content:flex-start;gap:6px 16px;padding:0} #p-hk .btns{flex:0 0 auto} #p-hk .btns .primary{padding:0 18px} #p-hk .sumv{align-items:center}
@@ -774,9 +773,8 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   body{--pl:max(12px,env(safe-area-inset-left,0px));--pr:max(12px,env(safe-area-inset-right,0px))}
   body{padding-top:8px}
   nav.tabs{gap:6px 14px;margin-bottom:8px}
-  .tbs{gap:16px} html.lite .tbs{gap:4px;justify-content:space-between}
+  .tbs{gap:16px}
   nav.tabs .logo{width:28px;height:28px}
-  html.lite nav.tabs .tb{font-size:min(var(--fs),3.7vw)}
   /* 左に2段で「同期」「最終取込」、右にボタン */
   nav.tabs .tmsw{gap:8px;flex-wrap:nowrap} .tmsw .st{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;justify-items:start;align-items:center;align-content:center;gap:1px 8px} .tmsw :is(.cst,.tmsat){white-space:nowrap} .tmsw .tmsng{grid-area:1/2} .tmsw .tmsat{grid-area:2/1/auto/-1}
   @media (max-width:360px){nav.tabs .tmsw{gap:5px} .tmsw .st{column-gap:5px} nav.tabs .tl.tl{width:34px}}
@@ -1008,11 +1006,11 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 <nav class="tabs">
   <button type="button" class="logo" id="logo" aria-label="SPI"><img src="icons/icon.svg" alt="" width="30" height="30" draggable="false"></button>
   <div class="tbs" id="tbs" role="tablist" aria-label="画面">
-  <button class="tb" type="button" role="tab" id="t-full" aria-controls="p-full" data-tab="full" aria-label="カレンダー"><span class="em">🗓️</span></button>
-  <button class="tb" type="button" role="tab" id="t-make" aria-controls="p-make" data-tab="make">連泊表</button>
-  <button class="tb" type="button" role="tab" id="t-linen" aria-controls="p-linen" data-tab="linen">リネン発注</button>
   <button class="tb" type="button" role="tab" id="t-hk" aria-controls="p-hk" data-tab="hk">引継</button>
   <button class="tb" type="button" role="tab" id="t-ck" aria-controls="p-ck" data-tab="ck">チェックリスト</button>
+  <button class="tb" type="button" role="tab" id="t-full" aria-controls="p-full" data-tab="full">連泊清掃記録</button>
+  <button class="tb" type="button" role="tab" id="t-make" aria-controls="p-make" data-tab="make">メイク表</button>
+  <button class="tb" type="button" role="tab" id="t-linen" aria-controls="p-linen" data-tab="linen">リネン発注</button>
   <button class="tb" type="button" role="tab" id="t-stf" aria-controls="p-stf" data-tab="stf">店舗スタッフ</button>
   <button class="tb" type="button" role="tab" id="t-log" aria-controls="p-log" data-tab="log">操作ログ</button>
   </div>
@@ -1136,6 +1134,28 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 <div class="tmsbar"><div class="tmsr" id="tmsr" hidden></div><div class="syncbar" id="syncBar" role="status" hidden><b></b><button type="button" id="syncRetry">つなぎ直す</button></div></div>
 
 <div class="pager" id="pager">
+<!-- ④ 引継 -->
+<div class="panel" id="p-hk" hidden><div class="pnl">
+  <div class="row"><h2>引継</h2>
+    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
+  <div class="sumv">
+    <ul class="lgd"><li class="o"><i></i>いま <b id="hkN">0</b></li><li class="s"><i></i>予定 <b id="hkNw">0</b></li><li class="v"><i></i>完了 <b id="hkNe">0</b></li></ul>
+    <div class="btns"><button class="primary" type="button" id="hkNew" aria-haspopup="dialog" aria-label="新しく書く"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  </div>
+  <div class="phn" id="phNote" role="status" hidden>写真を送れていません<button type="button" class="hkb">準備する</button></div>
+  <div class="hkw"><ul class="hkl" id="hkL"></ul><p class="hkn" id="hkL0" hidden>まだ何もありません</p><button type="button" class="act more" id="hkM" aria-label="もっと見る" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+</div></div>
+
+<!-- Check List -->
+<div class="panel" id="p-ck" hidden><div class="pnl">
+  <div class="row"><h2 class="vh">チェックリスト</h2>
+    <div class="ckdays" id="ckDays" role="group" aria-label="日付"></div>
+    <button type="button" class="hkme" id="ckEd"></button>
+    <label class="ckset" id="ckSet" hidden>日付が変わる時刻<select id="ckH"></select></label>
+    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
+  <div class="ckw" id="ckW"></div>
+</div></div>
+
 <!-- ② カレンダー（🗓）：OUT数と連泊清掃 -->
 <div class="panel" id="p-full" hidden><div class="pnl">
   <div class="row"><h2 id="otDay"></h2>
@@ -1169,7 +1189,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 <div class="panel" id="p-make">
 <div class="app">
   <header class="top">
-    <h1>連泊表</h1>
+    <h1>メイク表</h1>
     <label class="date"><span>日付</span> <input type="date" id="date"></label>
     <button type="button" class="helpb" id="btnHelp" aria-label="使い方" aria-haspopup="dialog">？</button>
     <div class="pastbar" id="pastBar" hidden></div>
@@ -1232,28 +1252,6 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
       <div id="lnHist"></div>
     </div>
   </div>
-</div></div>
-
-<!-- ④ 引継 -->
-<div class="panel" id="p-hk" hidden><div class="pnl">
-  <div class="row"><h2>引継</h2>
-    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
-  <div class="sumv">
-    <ul class="lgd"><li class="o"><i></i>いま <b id="hkN">0</b></li><li class="s"><i></i>予定 <b id="hkNw">0</b></li><li class="v"><i></i>完了 <b id="hkNe">0</b></li></ul>
-    <div class="btns"><button class="primary" type="button" id="hkNew" aria-haspopup="dialog" aria-label="新しく書く"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-  </div>
-  <div class="phn" id="phNote" role="status" hidden>写真を送れていません<button type="button" class="hkb">準備する</button></div>
-  <div class="hkw"><ul class="hkl" id="hkL"></ul><p class="hkn" id="hkL0" hidden>まだ何もありません</p><button type="button" class="act more" id="hkM" aria-label="もっと見る" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
-</div></div>
-
-<!-- Check List -->
-<div class="panel" id="p-ck" hidden><div class="pnl">
-  <div class="row"><h2 class="vh">チェックリスト</h2>
-    <div class="ckdays" id="ckDays" role="group" aria-label="日付"></div>
-    <button type="button" class="hkme" id="ckEd"></button>
-    <label class="ckset" id="ckSet" hidden>日付が変わる時刻<select id="ckH"></select></label>
-    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
-  <div class="ckw" id="ckW"></div>
 </div></div>
 
 <!-- 店舗スタッフ -->
@@ -1417,7 +1415,7 @@ const ROOMS=[]; // [部屋番号, タイプ] 番号順、33室
 for(const f of FLOOR_ORDER)for(const e of OR[f].filter(Boolean).sort((a,b)=>a[0]-b[0]))ROOMS.push([e[0],e[1][0]==="ト"?"T":"W"]);
 
 // 状態："" = 連泊（初期値）, out = OUT清掃, sc = 連泊清掃, vac = 空室
-// 連泊表で押すと 連泊→OUT清掃→空室→連泊。連泊清掃は🗓だけで入れる・外す（表には写るだけ。v1.41）
+// メイク表で押すと 連泊→OUT清掃→空室→連泊。連泊清掃は🗓だけで入れる・外す（表には写るだけ。v1.41）
 const NEXT={"":"out",out:"vac",vac:""};
 const LABEL={"":"連泊",out:"OUT清掃",sc:"連泊清掃",vac:"空室"},LSHORT={"":"連泊",out:"OUT",sc:"清掃",vac:"空室"};
 const FULLKEY="makehyo-nijojo-full";
@@ -1460,7 +1458,7 @@ let pastView=null;
 function liveData(){return pastView?pastView.live:{state,date:dateVal,assign,sheets,auto};}
 // soft＝人が手を入れたのではない保存。TMSから作っただけの表（nw）は nw のまま（同期で送らず、TMSが新しくなれば作り直す）
 function save(soft){if(!lsOk())return;const j=JSON.stringify(liveData());if(!lsSame(KEY,j)&&lsFit(KEY,j))lsBump();
-  // 今日以降の連泊表は日付ごとにも残す（X2.dr）。日付を切り替えたらその日の表を出す
+  // 今日以降のメイク表は日付ごとにも残す（X2.dr）。日付を切り替えたらその日の表を出す
   if(!pastView&&dateVal){try{X2.dr=X2.dr||{};const was=X2.dr[dateVal],c={state,assign,sheets,auto};
     if(was&&(soft===true||!was.nw)&&JSON.stringify(c)===JSON.stringify({state:was.state,assign:was.assign,sheets:was.sheets,auto:was.auto})){saveX();return;}
     const x=X2.dr[dateVal]=JSON.parse(JSON.stringify({...c,at:Date.now(),b:was?was.b:tmsBase(dateVal)||NOBASE(),c:was&&was.c||{}}));
@@ -1473,7 +1471,7 @@ function save(soft){if(!lsOk())return;const j=JSON.stringify(liveData());if(!lsS
 const FLOOR_SCREEN=["3F","2F","1F"];
 const isClean=no=>{const x=state[no]||"";return x==="out"||x==="sc";};
 function onRoom(no){if(pastView)return;const old=state[no]||"";
-  if(old==="sc"){hkToast("連泊清掃は🗓️で変更",null,["開く",()=>openDay(dateVal)]);return;}
+  if(old==="sc"){hkToast("連泊清掃記録で変更",null,["開く",()=>openDay(dateVal)]);return;}
   state[no]=NEXT[old]; // 🗓に連泊清掃がある部屋は、連泊に戻ると render() の syncSc() で連泊清掃になる
   const x=X2.dr[dateVal];if(x&&x.c)delete x.c[no]; // 手で直した部屋は、もう知らせない
   syncSc();save();render();renderTabs();}
@@ -1766,7 +1764,7 @@ function render(){
 const KEY2="makehyo-nijojo-ext-v1";
 //   hist : {日付:{st:{部屋:"n/N"}, o:[OUTの部屋], n:OUT数}}  TMSのデータから外れた日の連泊・OUT（過去の連泊清掃の表用）
 //   mk   : 過去の日付で見る・印刷する用。今日以降は {state, assign, sheets, at}＝最後に印刷した版。日が過ぎたら tidy() が最後の表に置きかえる（f:1、形は mkRec）。1年で消すが、月ごとにしまった分（arc）は残る
-//   dr   : {日付:{state, assign, sheets, auto, at, b, c}}  今日以降の連泊表（日付ごと。作業中の表）。b・c は「TMSの変化を表に入れる」を見る
+//   dr   : {日付:{state, assign, sheets, auto, at, b, c}}  今日以降のメイク表（日付ごと。作業中の表）。b・c は「TMSの変化を表に入れる」を見る
 let tmsLog=[]; // 拡張機能の読み取り記録 [{t:時刻, s:"ok"|"login"|"fail", n:日数, a:1＝自動, re:1＝やり直し}]
 const tmsAtBtn=()=>{document.getElementById("tmsAt").disabled=!tmsLog.length;};
 //   arc・hkx : 古い記録を月ごとにしまった先の索引（形は「古い記録」）。読んで重ねた分（arU）は X2 には入るが、端末には残さない
@@ -1782,7 +1780,7 @@ const bizToday=()=>ymd(new Date(Date.now()-6*3600e3));
 function readEnd(bt){const end=k=>{const [y,m]=bt.split("-").map(Number);return ymd(new Date(y,m+k,0));},e=end(0);return daySpan(bt,e)>5?e:end(1);}
 const daySpan=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
 // 画面の日付を自動で変える節目＝日本時間の正午。24日12時前は「24日」、12時からは「25日」
-//   リネン発注：発注日＝jstDay(+12)（中では作った夜＝その前の日）／連泊表：jstDay(+12) の表
+//   リネン発注：発注日＝jstDay(+12)（中では作った夜＝その前の日）／メイク表：jstDay(+12) の表
 const jstDay=h=>new Date(Date.now()+(9+h)*3600e3).toISOString().slice(0,10);
 const autoDay=()=>jstDay(12);
 // TMSから来た文字をページに入れるときは必ずこれを通す
@@ -1888,7 +1886,7 @@ addEventListener("blur",lgOff);document.addEventListener("visibilitychange",()=>
 // 隠すのは店舗スタッフ・操作ログ（v1.58、陳さんの希望）と、同期の表示・データ更新のボタン・リネン発注の設定
 document.documentElement.classList.toggle("lite",LITE);
 if(LITE){document.querySelector("nav.tabs .tmsw").hidden=true;document.getElementById("t-stf").hidden=document.getElementById("lcBtn").hidden=true;}
-const TABS=["full","make",...(HIDE_LINEN?[]:["linen"]),"hk","ck",...(LITE?[]:["stf","log"])]; // 並びは HTML のページ（.panel）と同じにする
+const TABS=["hk","ck","full","make",...(HIDE_LINEN?[]:["linen"]),...(LITE?[]:["stf","log"])]; // 並びは HTML のページ（.panel）と同じにする
 document.getElementById("t-log").hidden=!TABS.includes("log");
 const paneOf=k=>document.getElementById("p-"+k),tabOf=k=>document.getElementById("t-"+k);
 const bodyOf=k=>paneOf(k).firstElementChild; // 動かすのは中身だけ。ページ自体を動かすと、吸いつく位置（scroll-snap）までずれる
@@ -2458,7 +2456,7 @@ function renderFday(){
 }
 const fov=document.getElementById("fov");
 function closeFov(){closeSheet(fov);}
-// 連泊表から：🗓に切り替えて、その日の小窓を開く
+// メイク表から：🗓に切り替えて、その日の小窓を開く
 function openDay(d){showTab("full");selDay=d;calYM=d.slice(0,7);renderFull();openSheet(fov);}
 document.getElementById("cal").addEventListener("click",e=>{const b=e.target.closest(".dy");if(!b)return;selDay=b.dataset.d;renderFull();openSheet(fov);});
 for(const id of ["calUp","outTable"])document.getElementById(id).addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;selDay=b.dataset.d;calYM=selDay.slice(0,7);renderFull();openSheet(fov);});
@@ -2585,7 +2583,7 @@ document.getElementById("btnPrintOut").addEventListener("click",()=>{if(!outPrRo
 // 端末の間の同期（Firebase Realtime Database。SDK は使わず REST と EventSource だけ）
 //   場所：https://<db>/s/<連携コード>/d/…（コードを知っている端末だけ読み書きできる。安全ルールは拡張機能の設定画面が作る）
 //   つなぎ先（db・コード）はこのファイルに書かない。拡張機能から受け取るか、連携リンク（#join=db/コード）で入れて、端末に残す
-//   d/dr/日付/{r/部屋, a/部屋, u/部屋, s, t}  連泊表：状態・割当・自動割当・スタッフ（JSON）・表がある印
+//   d/dr/日付/{r/部屋, a/部屋, u/部屋, s, t}  メイク表：状態・割当・自動割当・スタッフ（JSON）・表がある印
 //   d/fullc/日付/部屋   連泊清掃　　d/lin/日付/欄/品目   リネン発注（JSON）　　d/lcf/使い始める納品日   その設定（JSON）　　d/hist/日付・d/mk/日付   （JSON）
 //   d/tms/d/日付（JSON）・d/tms/at・d/tms/a60   TMSの一覧（拡張機能も書く）　　d/meta/v   いちばん新しいページの版
 //   d/rq/ask・d/rq/st   スマホから読み取りを頼む（形は「スマホから読み取りを頼む」。そろえる対象＝FB_SECS には入れない）
@@ -3179,10 +3177,10 @@ const L_KIND={reset:"リセット",auto:"自動割当",clear:"割当クリア",d
   ckon:"チェック",ckoff:"チェックを外した",ckadd:"項目を追加",ckedit:"項目を変更",ckmove:"並べ替え",ckback:"削除を取り消し",cktime:"設定を変更",
   stfadd:"スタッフを追加",stfedit:"スタッフを変更",stfback:"削除を取り消し",dst:"出勤を変更",
   leave:"端末の同期を切った",arc:"古い記録を月ごとにまとめた",dev:"端末の名前を変更",pin:"PINを決めた",pinng:"PINを5回まちがえた",open:"管理用の画面を開いた"};
-const L_CATS=["連泊表","連泊清掃","リネン発注","引継","チェックリスト","店舗スタッフ","復元","端末・TMS"];
+const L_CATS=["メイク表","連泊清掃","リネン発注","引継","チェックリスト","店舗スタッフ","復元","端末・TMS"];
 const L_NG=new Set(["reset","clear","del","tms","hkdel","ckdel","stfdel","leave","pinng"]); // 消す・上書きするものは赤
 const logCat=e=>e.k==="room"&&e.c&&Object.keys(e.c).some(p=>p.startsWith("fullc/"))?"連泊清掃":/^(lin|lcf|order)$/.test(e.k)?"リネン発注":/^hk/.test(e.k)?"引継":/^ck/.test(e.k)?"チェックリスト":/^(stf|dst)/.test(e.k)?"店舗スタッフ":
-  /^(undo|back)$/.test(e.k)?"復元":/^(join|leave|arc|dev|pin|pinng|open|read)$/.test(e.k)?"端末・TMS":"連泊表";
+  /^(undo|back)$/.test(e.k)?"復元":/^(join|leave|arc|dev|pin|pinng|open|read)$/.test(e.k)?"端末・TMS":"メイク表";
 const LN_NAME=k=>([...Object.keys(X2.lcf).sort().reverse().flatMap(d=>X2.lcf[d].it),...LN_OLD].find(i=>i.k===k)||{nm:"消した品目"}).nm.replace(/　/g,"");
 const stName=v=>LABEL[v||""]||"連泊";
 // 変更 {道:[前,後]} → [{d, x:見出し, a:前, b:後}]。部屋の状態と連泊清掃は同じことなので1行にする
@@ -4066,7 +4064,7 @@ if(!hadX){ // 初めて：今のメイク表の連泊清掃をカレンダーの
   const sc=ROOMS.map(r=>r[0]).filter(no=>state[no]==="sc");if(sc.length&&dateVal)X2.fullc[dateVal]=sc;saveX();}
 const dEl=document.getElementById("date");
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-// 連泊表の日付：日本時間の正午を過ぎたら次の日の表に自動で切り替える（先の日付を選んでいるときはそのまま）
+// メイク表の日付：日本時間の正午を過ぎたら次の日の表に自動で切り替える（先の日付を選んでいるときはそのまま）
 X2.dr=X2.dr||{};
 const jumpAtStart=!dateVal||dateVal<autoDay();
 dEl.value=dateVal;
@@ -4164,7 +4162,7 @@ function gotoDate(v){
 dEl.addEventListener("change",async()=>{const v=dEl.value;if(!v)return;
   if(v<today()){const ok=await arWait([arKey("mk",v)]);if(dEl.value!==v)return;if(ok)enterPast(v);else dEl.value=dateVal;return;} // 今日より前＝残した表を見るだけ
   gotoDate(v);});
-// ---- 過去の日付の連泊表（その日の最後の表。見る・印刷するだけ）
+// ---- 過去の日付のメイク表（その日の最後の表。見る・印刷するだけ）
 const RO_EL=()=>["floors","staffs","addStaff","autoAs","clrAs","btnReset"].map(id=>document.getElementById(id)); // メイクスタッフ用印刷は押せるまま
 function enterPast(d){
   if(!pastView)pastView={live:{state,date:dateVal,assign,sheets,auto}};
@@ -4180,12 +4178,12 @@ function leavePast(){if(!pastView)return;const L=pastView.live;pastView=null;
   buildStaffs();}
 function showPastBar(){if(!pastView)return;const d=dateVal,rec=mkOpen(mkRec(d)),el=document.getElementById("pastBar");
   let h;
-  if(rec){const t=new Date(rec.p);h=`<span><b>${mdw(d)}</b>の連泊表・見るだけ${rec.p?`（${t.getMonth()+1}月${t.getDate()}日 ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")} に印刷）`:""}</span>`;}
-  else h=`<span><b>${mdw(d)}</b>の連泊表は残っていません</span>`;
+  if(rec){const t=new Date(rec.p);h=`<span><b>${mdw(d)}</b>のメイク表・見るだけ${rec.p?`（${t.getMonth()+1}月${t.getDate()}日 ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")} に印刷）`:""}</span>`;}
+  else h=`<span><b>${mdw(d)}</b>のメイク表は残っていません</span>`;
   el.innerHTML=h+`<button type="button" id="pastBack">今の表に戻る</button>`;if(el.hidden||el._rv)reveal(el,true);
   document.getElementById("btnPrint").disabled=document.getElementById("btnPrintSt").disabled=!rec;
   document.getElementById("pastBack").addEventListener("click",()=>{leavePast();save(true);render();renderTabs();});}
-// 印刷したとき：その日の連泊表を保存（日が過ぎたら tidy() が最後の表に置きかえ、印刷した時刻だけ残す）
+// 印刷したとき：その日のメイク表を保存（日が過ぎたら tidy() が最後の表に置きかえ、印刷した時刻だけ残す）
 function snapMake(){if(pastView)return;const st={};for(const k in state)if(state[k])st[k]=state[k];
   X2.mk=X2.mk||{};X2.mk[dateVal]=JSON.parse(JSON.stringify({state:st,assign,sheets,at:Date.now()}));
   const c=(X2.dr[dateVal]||{}).c;for(const no in c)delete c[no].p; // この紙にはもう入っている
@@ -4197,8 +4195,8 @@ function showTms(t,applied){
   const md=md2;
   // ふだんは「読み込みました」だけ。直す必要があるときだけ赤で1行足す
   let h=`${IB_X}<b>読み込みました</b>`;
-  if(applied){if(t.cf&&t.cf.length)h+=`<br><span style="color:var(--danger)">連泊清掃の記録があるのに、TMSではOUT・空室の部屋：${esc(t.cf.join("、"))}（🗓️ で確認してください）</span>`;}
-  else if(applied===false)h+="<br>連泊表は変えていません。";
+  if(applied){if(t.cf&&t.cf.length)h+=`<br><span style="color:var(--danger)">連泊清掃の記録があるのに、TMSではOUT・空室の部屋：${esc(t.cf.join("、"))}（連泊清掃記録で確認してください）</span>`;}
+  else if(applied===false)h+="<br>メイク表は変えていません。";
   if(t.days){const miss=t.days.filter(x=>!x.ok).map(x=>md(x.d));
     if(miss.length)h+=`<br><span style="color:var(--danger)">読めなかった日：${miss.join("、")}（もう一度読み込んでください）</span>`;}
   else h+=`<br><span style="color:var(--danger)">拡張機能が古いので、1か月分（リネン発注・OUT数）は読めませんでした。拡張機能を新しくして、chrome://extensions で「再読み込み」してください。</span>`;
@@ -4213,7 +4211,7 @@ function importTms(){
 async function applyTms(t){ // 待つのは古い拡張機能のとき（日ごとの一覧がない）の確認だけ
   if(pastView)leavePast(); // 過去の表を見ていたら、今の表に戻してから
   if(t.days)saveTmsDays(t);
-  // 連泊表のタブで読んだときだけ連泊表を入れ替える。ほかのタブはデータを入れるだけ
+  // メイク表のタブで読んだときだけメイク表を入れ替える。ほかのタブはデータを入れるだけ
   if(t.mode&&t.mode!=="make"){freshNew();render();renderTabs();showTms(t,null);return;}
   if(t.days&&dateVal>=today()){ // 変わった部屋だけ入れる（手で変えた部屋・割当はそのまま）。リセットした表は全部入る
     freshNew(true);render();renderTabs();
@@ -4223,7 +4221,7 @@ async function applyTms(t){ // 待つのは古い拡張機能のとき（日ご�
   const pd=dateVal&&t.days?t.days.find(x=>x.d===addD(dateVal,-1)&&x.ok):null;
   const nd=pd?dateVal:addD(t.d,1);
   if(pd){t.o=[];t.s=[];for(const x of pd.rows){const q=(x.n||"").split("/").map(Number);if(!x.r||!q[0]||!q[1])continue;(q[0]===q[1]?t.o:t.s).push(x.r);}}
-  if(!await popAsk(`${mdw(nd)}の連泊表を上書きしますか？\nTMSのデータで、OUT清掃・連泊・空室を入れ直します。連泊清掃は 🗓️ のカレンダーから入ります。`,"上書きする")){renderTabs();showTms(t,false);return;}
+  if(!await popAsk(`${mdw(nd)}のメイク表を上書きしますか？\nTMSのデータで、OUT清掃・連泊・空室を入れ直します。連泊清掃は「連泊清掃記録」から入ります。`,"上書きする")){renderTabs();showTms(t,false);return;}
   logCap("","now");
   if(nd!==dateVal){ // 別の日の表：今の表を残して、その日の表（スタッフ・割当）に切り替えてから入れ直す
     if(dateVal)save(true);const dr=X2.dr[nd];
@@ -4261,8 +4259,8 @@ async function applyTms(t){ // 待つのは古い拡張機能のとき（日ご�
    H(1,"部屋をタップして状態を変える")+svg(142,"タップするたびに 連泊、OUT清掃、空室 の順に変わり、連泊に戻る",
     room(50,20,"301","連泊","")+ar(164,52,50)+room(221,20,"301","OUT清掃","out")+ar(335,52,50)+room(392,20,"301","空室","vac")+
     `<path d="M441 92v22q0 8-8 8H107q-8 0-8-8V96m-6 7l6-7 6 7" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+hand(132,72))+
-   H(2,"連泊清掃は🗓️で入れる")+svg(104,"連泊清掃はカレンダーで日付を押して入れる。連泊表には自動で出て、押しても変わらない",
-    tx(60,62,"🗓️",34,'text-anchor="middle"')+ar(96,52,34)+`<rect x="146" y="17" width="96" height="70" rx="8" fill="var(--sc)" stroke="var(--accent)" stroke-width="4"/>`+tx(156,42,"23",19,B)+tx(156,73,"301",19,B+' fill="var(--sc-ink)"')+hand(216,62)+ar(258,52,34)+
+   H(2,"連泊清掃は「連泊清掃記録」で入れる")+svg(104,"連泊清掃は連泊清掃記録のカレンダーで日付を押して入れる。メイク表には自動で出て、押しても変わらない",
+    tx(54,48,"連泊清掃",18,MB)+tx(54,72,"記録",18,MB)+ar(100,52,30)+`<rect x="146" y="17" width="96" height="70" rx="8" fill="var(--sc)" stroke="var(--accent)" stroke-width="4"/>`+tx(156,42,"23",19,B)+tx(156,73,"301",19,B+' fill="var(--sc-ink)"')+hand(216,62)+ar(258,52,34)+
     room(308,20,"301","連泊清掃","sc")+tx(418,58,"自動で出る",18,B))+
    H(3,"スタッフに割り当てる")+svg(226,"プラスを人数分押し、自動割当を押すと、部屋に担当の番号が付く。下の表で番号を押すと手で変えられる",
     icn(72,24,"plus")+hand(112,56)+ar(184,44,30)+`<rect x="226" y="24" width="110" height="40" rx="8" fill="var(--accent-bg)"/>`+tx(281,50,"自動割当",18,MB+" fill=\"var(--accent)\"")+hand(316,54)+ar(348,44,30)+
@@ -4306,8 +4304,8 @@ async function applyTms(t){ // 待つのは古い拡張機能のとき（日ご�
    H(2,"連泊清掃の部屋をタップする")+svg(118,"部屋をタップすると連泊清掃になる。もう一度タップすると戻る",
     room(120,24,"301","連泊","")+hand(204,76)+ar(248,56,40)+room(318,24,"301","連泊清掃","sc"))+
    H(3,"その日のメイクを選ぶ")+dsPic+
-   H(4,"その日の連泊表に自動で入る")+svg(112,"カレンダーに入れた部屋は、その日の連泊表で連泊清掃になる",
-    day(76,20,"23","301")+ar(192,55,40)+tx(250,62,"12/23",20,B)+tx(306,62,"連泊表",18,B)+room(384,22,"301","連泊清掃","sc"))+
+   H(4,"その日のメイク表に自動で入る")+svg(112,"カレンダーに入れた部屋は、その日のメイク表で連泊清掃になる",
+    day(76,20,"23","301")+ar(192,55,40)+tx(250,62,"12/23",20,B)+tx(306,62,"メイク表",18,B)+room(384,22,"301","連泊清掃","sc"))+
    H(5,"マスの見かた")+svg(152,"右上の数字はその日のOUTの数。水色の日は連泊清掃があり、部屋番号が出る。黒い日付は今日。横棒はデータがない日",
     day(14,14,"23","","12")+`<circle cx="88" cy="32" r="19" fill="none" stroke="var(--accent)" stroke-width="3"/>`+tx(62,112,"OUTの数",17,MB)+
     day(150,14,"25","301","9")+tx(198,112,"連泊清掃",17,MB)+
@@ -4345,10 +4343,10 @@ async function applyTms(t){ // 待つのは古い拡張機能のとき（日ご�
    H(8,"期間を選んで印刷する")+svg(96,"印刷を押し、期間を選んで、もう一度印刷を押す",pill(14,26,90,"印刷",1)+hand(90,54)+ar(118,46,24)+box(156,24,110,44)+tx(211,53,"12/22",20,MB)+tx(283,53,"〜",20,MB)+box(300,24,110,44)+tx(355,53,"1/21",20,MB)+ar(420,46,20)+pill(450,26,80,"印刷",1)+hand(516,54))+
    (LITE?"":H(9,"読み取りの記録を見る")+svg(110,"右上の最終取込を押すと、何時に読んだか、成功か失敗かが出る",tx(110,56,"最終取込 12/22 10:50",18,MB)+`<path d="M22 64h176" stroke="#a9a69f"/>`+hand(176,58)+ar(222,50,34)+box(276,8,230,94)+tx(292,42,"10:50",18,B)+tx(364,42,"成功",18,B+" fill=\"var(--ok)\"")+tx(292,82,"9:50",18,B)+tx(364,82,"失敗",18,B+" fill=\"var(--danger)\"")))+upd(LITE?9:10);
   // タブの切り替え（ふだん見えるタブの使い方に入れる）
-  const swp=n=>H(n,"左右にスワイプしてタブを切り替える")+svg(150,"画面を左右にスワイプすると、カレンダーと連泊表が切り替わる",
-    box(60,8,150,134)+tx(135,35,"🗓️",22,MB)+`<rect x="123" y="42" width="24" height="4" rx="2" ${A}/>`+Array.from({length:15},(_,i)=>`<rect x="${72+i%5*26}" y="${58+(i/5|0)*26}" width="22" height="22" rx="4" fill="${i===7?"var(--sc)":"#fff"}" stroke="#a9a69f"/>`).join("")+
+  const swp=n=>H(n,"左右にスワイプしてタブを切り替える")+svg(150,"画面を左右にスワイプすると、連泊清掃記録とメイク表が切り替わる。上のタブの列も左右に動く",
+    box(60,8,150,134)+tx(135,34,"連泊清掃記録",17,MB)+`<rect x="123" y="42" width="24" height="4" rx="2" ${A}/>`+Array.from({length:15},(_,i)=>`<rect x="${72+i%5*26}" y="${58+(i/5|0)*26}" width="22" height="22" rx="4" fill="${i===7?"var(--sc)":"#fff"}" stroke="#a9a69f"/>`).join("")+
     `<path d="M236 60h68m-7-6l7 6-7 6M243 54l-7 6 7 6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+hand(264,88)+
-    box(330,8,150,134)+tx(405,34,"連泊表",17,MB)+`<rect x="393" y="42" width="24" height="4" rx="2" ${A}/>`+[0,1,2,3].map(i=>`<rect x="${346+i%2*62}" y="${58+(i>>1)*38}" width="56" height="30" rx="5" fill="${i===1?"var(--sc)":i===2?"var(--out)":"#fff"}" stroke="#a9a69f"/>`).join(""));
+    box(330,8,150,134)+tx(405,34,"メイク表",17,MB)+`<rect x="393" y="42" width="24" height="4" rx="2" ${A}/>`+[0,1,2,3].map(i=>`<rect x="${346+i%2*62}" y="${58+(i>>1)*38}" width="56" height="30" rx="5" fill="${i===1?"var(--sc)":i===2?"var(--out)":"#fff"}" stroke="#a9a69f"/>`).join(""));
   HELP.make+=swp(9);
   if(!LITE)HELP.make+=H(10,"ほかの端末をつなぐ")+svg(104,"つないである端末で同期済みを押し、リンクを共有を押して送る。受けた端末で開くとつながる。QRコードでもよい",pill(8,30,120,"同期済み")+hand(110,58)+ar(144,50,30)+pill(190,30,140,"リンクを共有",1)+hand(312,58)+ar(350,50,30)+box(400,8,126,84)+tx(463,57,"つながる",17,MB))+
     H(11,"つなぐ端末でQRコードを読み取る")+svg(104,"つないである端末でQRコードを出し、つなぐ端末で同期なしを押して、QRコードを読み取るを押す",pill(4,30,150,"QRコードを出す")+ar(168,50,26)+pill(206,30,100,"同期なし")+ar(320,50,26)+pill(358,30,170,"QRコードを読み取る",1)+hand(516,62))+
@@ -4385,7 +4383,7 @@ async function applyTms(t){ // 待つのは古い拡張機能のとき（日ご�
    H(3,"フロントは引継の名前に出る")+svg(110,"引継を書くとき、フロントの名前から選ぶ",tx(14,58,"引継",19,B)+ar(66,52,30)+box(114,30,170,44)+tx(130,58,"名前",16)+hand(256,60)+ar(302,52,30)+box(350,6,160,98)+["田中","佐藤","林"].map((t,i)=>tx(368,34+i*28,t,18,B)).join(""))+
    H(4,"メイクは日付を押して選ぶ")+dsPic;
   HELP.log=
-   H(1,"いつ・どの端末が・何を変えたかを見る")+svg(84,"上の段に時刻、種類、対象日、端末の名前。下の段に部屋と、前の状態から後の状態",box(70,6,400,72)+tx(90,34,"20:33:05",15,'fill="#66635E"')+tx(170,34,"連泊表",15,'fill="#66635E"')+tx(236,34,"対象 12/23",15,'fill="#66635E"')+tx(454,34,"iPhone",15,'fill="#66635E" text-anchor="end"')+tx(90,64,"301",18,B)+tx(134,64,"OUT清掃",18)+ar(220,58,24)+tx(258,64,"空室",18,B))+
+   H(1,"いつ・どの端末が・何を変えたかを見る")+svg(84,"上の段に時刻、種類、対象日、端末の名前。下の段に部屋と、前の状態から後の状態",box(70,6,400,72)+tx(90,34,"20:33:05",15,'fill="#66635E"')+tx(170,34,"メイク表",15,'fill="#66635E"')+tx(236,34,"対象 12/23",15,'fill="#66635E"')+tx(454,34,"iPhone",15,'fill="#66635E" text-anchor="end"')+tx(90,64,"301",18,B)+tx(134,64,"OUT清掃",18)+ar(220,58,24)+tx(258,64,"空室",18,B))+
    H(2,"さがす")+svg(116,"文字を入れるか、種類、端末、日を選ぶ。ばつで全部にもどる",box(14,8,512,42)+tx(30,35,"301",18,B)+hand(80,38)+pill(14,64,140,"引継")+pill(164,64,140,"iPhone")+pill(314,64,140,"12/23")+icn(478,64,"x"))+
    H(3,"押すと明細が出る")+svg(130,"記録を押すと、対象日、全部の変更、操作した時刻が出る",box(14,6,512,118)+tx(30,34,"自動割当　18室",18,B)+hand(170,36)+[["対象日","12/23（水）"],["変更 18件","301・303 担当 なし → 1"],["操作した時刻","12/22（火） 20:33:05"]].map(([a,b],i)=>tx(30,64+i*24,a,15,'fill="#66635E"')+tx(170,64+i*24,b,15)).join(""))+
    H(4,"1つだけ取り消す")+svg(150,"記録を押して、これだけ取り消すを押すと、その部屋だけ前にもどる",box(8,10,250,40)+tx(22,36,"301　OUT清掃 → 空室",17,B)+hand(230,34)+pill(8,84,170,"これだけ取り消す",1)+hand(160,112)+ar(268,82,30)+room(320,18,"301","OUT清掃","out")+room(428,18,"302","連泊","")+tx(369,108,"もどる",16,MB)+tx(477,108,"そのまま",16,MB))+
@@ -4442,7 +4440,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.73";
+const APP_VER="1.74";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
@@ -4451,7 +4449,7 @@ setTimeout(()=>{if(!LITE)autoDaily();},0); // 下の関数ができてから
 // アイコンでタブを出した直後だけ、タブがアイコンの横からすべって出る
 if(FULLNOW==="1"){addEventListener("load",()=>setTimeout(()=>{history.scrollRestoration="auto";},500));
   if(!LITE&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.querySelectorAll("nav.tabs .tb").forEach(b=>b.animate([{opacity:0,transform:"translateX(-16px)"},{opacity:1,transform:"none"}],{duration:T_IN,easing:EUI}));}
-// 開いたまま正午をまたいだら、連泊表・リネン発注の日付を進める（1分ごとに確認）
+// 開いたまま正午をまたいだら、メイク表・リネン発注の日付を進める（1分ごとに確認）
 let lastAuto=autoDay();
 function autoTick(){const a=autoDay();if(a===lastAuto)return;lastAuto=a;
   if(!pastView&&dateVal<a)gotoDate(a);
@@ -4463,7 +4461,7 @@ bt.hidden=LITE||!hasExt(); // 拡張機能のない端末（スマホなど）�
 let tmsBusy=false,tmsTimer=null;
 const TMS_FAIL="TMSから読み込めませんでした\nChromeでTMSにログインしてから、もう一度右上の「データ更新」を押してください。";
 // 読む日数：ふだんは今日（夜勤の日）の一覧から7日。月末（readEnd）まで最後に読んでから1時間たっていたら、月末まで。
-// 今見ている日（連泊表の日付・リネンは納品日の次の日の分まで）がその先なら、そこまで読む
+// 今見ている日（メイク表の日付・リネンは納品日の次の日の分まで）がその先なら、そこまで読む
 let tmsMode="make";
 const H60=3600e3;
 function tmsNeed60(){return !(X2.tms&&Date.now()-(X2.tms.a60||0)<H60);}
@@ -4628,7 +4626,7 @@ function pdfMode(){if(PDF_FORCE)return true;
 function doPrint(pm){
   render();printNow();if(pm==="main"||pm==="staff"){if(!pastView&&X2.dr[dateVal]&&X2.dr[dateVal].nw)save();snapMake();} // 印刷した表は、あとからTMSで作り直さない
   document.body.dataset.pm=pm;
-  if(pm!=="order")logEvt("print",pm==="out"?"":dateVal,{main:"連泊表",staff:"メイクスタッフ用",out:"OUT数"}[pm]||"");
+  if(pm!=="order")logEvt("print",pm==="out"?"":dateVal,{main:"メイク表",staff:"メイクスタッフ用",out:"OUT数"}[pm]||"");
   if(!pdfMode()){window.print();return;}
   const id=pm==="order"?"printOrder":pm==="out"?"printOut":"print";
   pdfPrint(pm,document.getElementById(id).outerHTML); // 今の印刷用の中身をここで写す（このあと画面が変わってもよい）。前もって作った PDF があれば、押した操作の中でそのまま共有メニューが出る
