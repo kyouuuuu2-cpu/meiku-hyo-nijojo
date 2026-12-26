@@ -586,6 +586,62 @@ table.om .sh{display:none}
 #p-hk .btns .primary{width:72px;padding:0} #phX{display:grid;place-items:center;width:48px;padding:0!important} #hkM{display:grid;place-items:center} #hkM[hidden]{display:none}
 /* 名前の丸：写真のかわり。色は人ごと（hkAv） */
 .av{flex:none;display:grid;place-items:center;align-content:center;width:2.4em;height:2.4em;border-radius:50%;background:var(--sub);color:#fff;font-size:var(--fs);line-height:1.1;text-align:center;overflow:hidden} .av b{font-size:.84em;white-space:pre} .av.l3 b{font-size:var(--fs-s)}
+/* ---------- 忘れ物（v1.77） ---------- */
+/* せまい画面は1件＝1本の横長、広い画面（760px〜）は写真を並べる。濃い＝保管中、点線＝返却・処分 */
+#p-ws .lgd{order:0;width:auto;flex:1 1 auto;justify-content:flex-start;gap:6px 16px;padding:0} #p-ws .btns{flex:0 0 auto} #p-ws .btns .primary{width:72px;padding:0} #p-ws .sumv{align-items:center}
+.wsq{display:block;width:100%;max-width:360px;min-height:44px;margin:0 0 10px;font:inherit;font-size:max(16px,var(--fs));padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.wsl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px} .wsl:empty{display:none}
+.wsl li{min-width:0;display:grid}
+.wsc{display:flex;gap:10px;width:100%;min-width:0;padding:8px;border-radius:8px;border:1px solid var(--out);background:var(--out);color:#fff;font:inherit;font-size:var(--fs);line-height:1.4;text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}
+.wsc:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.wsc.e{background:none;border:1px dashed #b5b1a8;color:var(--vac-ink)} .wsc.e .wsi{opacity:.45}
+.wsi{flex:none;width:88px;height:88px;border-radius:6px;overflow:hidden;background:var(--gray);color:var(--sub);display:grid;place-items:center;text-align:center;font-size:var(--fs-s)}
+.wsi img{width:100%;height:100%;object-fit:cover;display:block}
+.wsb{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:2px}
+.wsp{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:2px 6px}
+.wsno{font-weight:700;white-space:nowrap} .wsrm{font-size:var(--fs-t);font-weight:700}
+.wstg{display:flex;flex-wrap:wrap;gap:6px}
+.wsday,.wsdo{border-radius:6px;padding:0 7px;font-weight:700;white-space:nowrap}
+.wsday{background:var(--danger);color:#fff;box-shadow:0 0 0 1.5px #fff} .wsdo{background:#fff;color:var(--accent)}
+@media (min-width:760px){.wsl{grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:12px}
+  .wsc{flex-direction:column;gap:0;padding:0;overflow:hidden} .wsc .wsi{width:100%;height:auto;aspect-ratio:4/3;border-radius:0}
+  .wsc .wsb{padding:7px 10px 9px;justify-content:flex-start} .wsc .wstg{min-height:1.4em;margin-top:2px;padding:0 1.5px}}
+.bdg{display:inline-block;min-width:18px;height:18px;margin-left:4px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;font-size:12px;font-weight:700;line-height:18px;text-align:center;vertical-align:2px}
+/* 引継の上の知らせ：保管2週間を超えた忘れ物 */
+.wsrmd{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:10px 12px;border:1px solid var(--note-l);border-radius:8px;background:var(--note);color:var(--ink);font:inherit;font-size:var(--fs);font-weight:700;line-height:1.45;text-align:left;cursor:pointer}
+.wsrmd .th{display:flex;gap:4px;flex:none} .wsrmd .wsi{width:44px;height:44px} .wsrmd small{display:block;font-size:var(--fs);font-weight:400;color:var(--sub);overflow-wrap:anywhere} .wsrmd>svg{flex:none;width:18px;height:18px;margin-left:auto;transform:rotate(-90deg)}
+/* 引継の文の中の番号 */
+.wsn{font:inherit;font-weight:700;display:inline-block;padding:0 7px;border:0;border-radius:6px;background:var(--accent-bg);color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;line-height:1.6}
+/* 小窓：登録・くわしく・引継に付ける */
+.wsd h4{margin:14px 0 6px;font-size:var(--fs)}
+.wsd select,.wsd input[type=text],.wsd input[type=date],.wsd input[type=search]{width:100%;min-width:0;min-height:44px;font:inherit;font-size:max(16px,var(--fs));padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.wsd input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}
+.wsd label{display:block;font-weight:700;margin:12px 0 0;min-width:0} .wsd label>:is(input,select){display:block;margin-top:5px;font-weight:400}
+.wsd .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px}
+.wsd [aria-invalid=true],.wsd .wsph.ng .add{border-color:var(--danger)}
+.wsph{display:flex;flex-wrap:wrap;gap:8px}
+.wsph>span,.wsph .add{position:relative;width:96px;height:96px;border-radius:8px;overflow:hidden;background:var(--gray);display:grid;place-items:center;text-align:center;font-size:var(--fs-s)}
+.wsph img{width:100%;height:100%;object-fit:cover}
+.wsph .add{border:1px dashed #b5b1a8;background:var(--paper);color:var(--ink);cursor:pointer;margin:0} .wsph .add input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%} .wsph .add:has(input:focus-visible){outline:2px solid var(--accent)} .wsph .add svg{width:28px;height:28px}
+.wsph .rm{position:absolute;top:2px;right:2px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font:inherit;font-size:20px;line-height:1;cursor:pointer}
+.wsnum{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0;padding:8px 12px;border:1px solid var(--note-l);border-radius:8px;background:var(--note)} .wsnum b{font-size:var(--fs-t);font-variant-numeric:tabular-nums}
+.wsbig{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.wsbig button{flex:0 0 100%;scroll-snap-align:start;border:0;padding:0;border-radius:8px;overflow:hidden;background:var(--gray);aspect-ratio:4/3;max-height:42dvh;width:100%;cursor:pointer;color:var(--sub);font:inherit}
+.wsbig img{width:100%;height:100%;object-fit:contain;display:block}
+.wsbig+.wsdots{margin:4px 0 0;text-align:center;color:var(--sub);font-size:var(--fs)}
+.wsinfo{margin:10px 0 0;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 10px;font-variant-numeric:tabular-nums}
+.wsmemo{margin:6px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+.wsrefs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.wsref{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:8px 11px;border-radius:8px;border:1px solid var(--out);background:var(--out);color:#fff;font:inherit;font-size:var(--fs);line-height:1.45;text-align:left;cursor:pointer}
+.wsref.e{background:none;border:1px dashed #b5b1a8;color:var(--vac-ink)} .wsref.w{background:var(--sc);border-color:#7fabcf;color:var(--ink)}
+.wsref>span{flex:1;min-width:0} .wsref b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere} .wsref>svg{flex:none;width:18px;height:18px;transform:rotate(-90deg)}
+.wsbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px} .wsbs .hkb{flex:1 1 40%}
+.wsbs .dl{color:var(--danger)} .wsbs .dl.armed{color:#fff}
+#wsPick .wsl{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:44dvh;overflow:auto;padding:3px}
+#wsPick .wsc{flex-direction:column;gap:0;padding:0;overflow:hidden} #wsPick .wsi{width:100%;height:auto;aspect-ratio:1;border-radius:0}
+#wsPick .wsc span.wsno{display:block;text-align:center;padding:3px 0;font-size:var(--fs-l)}
+#wsPick .wsc[aria-pressed=true]{outline:3px solid var(--accent)}
+#wsPick .act:disabled{opacity:.45}
 /* 小窓：書く・くわしく・名前 */
 .hkd label.t,.hkd .t{display:block;font-size:var(--fs);font-weight:700;margin:14px 0 6px}
 .hkd textarea,.hkd input[type=date],.hkd input[type=time],.hkd input[type=text],#hkCn{width:100%;min-width:0;min-height:44px;font:inherit;font-size:max(16px,var(--fs));line-height:1.6;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
@@ -1005,6 +1061,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <button type="button" class="logo" id="logo" aria-label="SPI"><img src="icons/icon.svg" alt="" width="30" height="30" draggable="false"></button>
   <div class="tbs" id="tbs" role="tablist" aria-label="画面">
   <button class="tb" type="button" role="tab" id="t-hk" aria-controls="p-hk" data-tab="hk">引継</button>
+  <button class="tb" type="button" role="tab" id="t-ws" aria-controls="p-ws" data-tab="ws">忘れ物<b class="bdg" id="wsBdg" hidden></b></button>
   <button class="tb" type="button" role="tab" id="t-ck" aria-controls="p-ck" data-tab="ck">チェックリスト</button>
   <button class="tb" type="button" role="tab" id="t-full" aria-controls="p-full" data-tab="full">連泊清掃記録</button>
   <button class="tb" type="button" role="tab" id="t-make" aria-controls="p-make" data-tab="make">メイク表</button>
@@ -1128,6 +1185,28 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <ol class="phsteps"><li><button type="button" class="hkb sn" id="phCopy">ルールをコピー</button></li><li><a class="hkb" target="_blank" rel="noopener" href="https://console.firebase.google.com/project/_/database">Firebaseを開く</a><br>データベースの「ルール」へ</li><li>全部消して貼り付け、「公開」</li></ol>
   <p class="err" id="phErr" role="alert" hidden></p><button type="button" class="act" id="phDone">公開したので写真を送る</button>
 </div></dialog>
+<dialog class="sht hkd wsd" id="wsNew" aria-labelledby="wsNewH"><div class="fbox pwa">
+  <div class="fhd"><h3 id="wsNewH">新しい忘れ物</h3><button type="button" class="x ib" data-x aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <form id="wsF" novalidate>
+    <div class="wsph" id="wsPh"></div>
+    <div class="two"><label>部屋番号<select id="wsR"></select></label><label>退室日<input type="date" id="wsD"></label></div>
+    <label>メモ（なくてもよい）<input type="text" id="wsMemo" maxlength="80" autocomplete="off"></label>
+    <label>名前<input type="text" id="wsW" autocomplete="off"></label><p class="err" id="wsWe" hidden></p>
+    <div class="wsnum" id="wsNum" role="status"></div>
+    <p class="err" id="wsE" role="alert" hidden></p>
+    <button class="act">保存する</button>
+  </form>
+</div></dialog>
+<dialog class="sht hkd wsd" id="wsDet" aria-labelledby="wsDetH"><div class="fbox pwa">
+  <div class="fhd"><h3 id="wsDetH"></h3><button type="button" class="x ib" data-x aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div id="wsDetB"></div>
+</div></dialog>
+<dialog class="sht hkd wsd" id="wsPick" aria-labelledby="wsPickH"><div class="fbox pwa">
+  <div class="fhd"><h3 id="wsPickH">引き継ぎ事項に付ける</h3><button type="button" class="x ib" data-x aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <input type="search" id="wsPq" placeholder="部屋番号・番号でさがす" aria-label="部屋番号・番号でさがす" autocomplete="off">
+  <ul class="wsl" id="wsPl" style="margin-top:8px"></ul><p class="hkn" id="wsP0" hidden></p>
+  <button type="button" class="act" id="wsPok" style="margin-top:12px" disabled>付ける</button>
+</div></dialog>
 <div class="hktoast" id="hkToast" hidden><span role="status" id="hkToastT"></span><button type="button" id="hkToastB">元に戻す</button></div>
 <div class="tmsbar"><div class="tmsr" id="tmsr" hidden></div><div class="syncbar" id="syncBar" role="status" hidden><b></b><button type="button" id="syncRetry">つなぎ直す</button></div></div>
 
@@ -1141,7 +1220,20 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
     <div class="btns"><button class="primary" type="button" id="hkNew" aria-haspopup="dialog" aria-label="新しく書く"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
   </div>
   <div class="phn" id="phNote" role="status" hidden>写真を送れていません<button type="button" class="hkb">準備する</button></div>
+  <button type="button" class="wsrmd" id="wsRmd" hidden></button>
   <div class="hkw"><ul class="hkl" id="hkL"></ul><p class="hkn" id="hkL0" hidden>まだ何もありません</p><button type="button" class="act more" id="hkM" aria-label="もっと見る" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+</div></div>
+
+<!-- 忘れ物 -->
+<div class="panel" id="p-ws" hidden><div class="pnl">
+  <div class="row"><h2>忘れ物</h2>
+    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
+  <div class="sumv">
+    <ul class="lgd"><li class="o"><i></i>保管中 <b id="wsN1">0</b></li><li class="v"><i></i>返却・処分 <b id="wsN2">0</b></li></ul>
+    <div class="btns"><button class="primary" type="button" id="wsAdd" aria-haspopup="dialog" aria-label="忘れ物を登録"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  </div>
+  <input type="search" class="wsq" id="wsQ" placeholder="部屋番号・番号でさがす" aria-label="部屋番号・番号でさがす" autocomplete="off">
+  <div class="hkw"><ul class="wsl" id="wsL"></ul><p class="hkn" id="wsL0" hidden></p><button type="button" class="act more" id="wsM" aria-label="もっと見る" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
 </div></div>
 
 <!-- Check List -->
@@ -1766,7 +1858,7 @@ const KEY2="makehyo-nijojo-ext-v1";
 let tmsLog=[]; // 拡張機能の読み取り記録 [{t:時刻, s:"ok"|"login"|"fail", n:日数, a:1＝自動, re:1＝やり直し}]
 const tmsAtBtn=()=>{document.getElementById("tmsAt").disabled=!tmsLog.length;};
 //   arc・hkx : 古い記録を月ごとにしまった先の索引（形は「古い記録」）。読んで重ねた分（arU）は X2 には入るが、端末には残さない
-let X2={tms:null,fullc:{},lin:{},lcf:{},hist:{},mk:{},dr:{},hk:{},hkn:{},hkx:{},arc:{},ckt:{},ckd:{},ckc:{},stf:{},dst:{},tab:"make"};
+let X2={tms:null,fullc:{},lin:{},lcf:{},hist:{},mk:{},dr:{},hk:{},hkn:{},hkx:{},arc:{},ckt:{},ckd:{},ckc:{},stf:{},dst:{},ws:{},tab:"make"};
 const arU=new Map(); // 重ねて見せている古い記録："hist/日付"・"hk/id" → {s,d,k:月, b・j:読んだときの中身（平らな形・X2 のままの形）}
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const addD=(s,n)=>{const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return ymd(d);};
@@ -1884,7 +1976,7 @@ addEventListener("blur",lgOff);document.addEventListener("visibilitychange",()=>
 // 隠すのは店舗スタッフ・操作ログ（v1.58、陳さんの希望）と、同期の表示・データ更新のボタン・リネン発注の設定
 document.documentElement.classList.toggle("lite",LITE);
 if(LITE){document.querySelector("nav.tabs .tmsw").hidden=true;document.getElementById("t-stf").hidden=document.getElementById("lcBtn").hidden=true;}
-const TABS=["hk","ck","full","make",...(HIDE_LINEN?[]:["linen"]),...(LITE?[]:["stf","log"])]; // 並びは HTML のページ（.panel）と同じにする
+const TABS=["hk","ws","ck","full","make",...(HIDE_LINEN?[]:["linen"]),...(LITE?[]:["stf","log"])]; // 並びは HTML のページ（.panel）と同じにする
 document.getElementById("t-log").hidden=!TABS.includes("log");
 const paneOf=k=>document.getElementById("p-"+k),tabOf=k=>document.getElementById("t-"+k);
 const bodyOf=k=>paneOf(k).firstElementChild; // 動かすのは中身だけ。ページ自体を動かすと、吸いつく位置（scroll-snap）までずれる
@@ -1926,7 +2018,7 @@ function markTab(k){ // 見出しの選択と、押せるページ
   for(const t of TABS)bodyOf(t).inert=t!==k;} // .panel に付けると、何度も切り替えたとき Chrome で中身が押せないまま残ることがある（v1.49）
 function layPanes(){ // X2.tab のページに合わせて並べる
   shown=X2.tab;
-  for(const t of ["make","linen","full","hk","ck","stf","log"]){const p=paneOf(t);p.hidden=!TABS.includes(t);p.classList.toggle("off",t!==shown);bodyOf(t).style.transform="";}
+  for(const t of ["make","linen","full","hk","ws","ck","stf","log"]){const p=paneOf(t);p.hidden=!TABS.includes(t);p.classList.toggle("off",t!==shown);bodyOf(t).style.transform="";}
   pager.style.setProperty("--pt",paneTop()+"px");
   const x=TABS.indexOf(shown)*pageW();if(Math.abs(pager.scrollLeft-x)>1)pager.scrollLeft=x;
   warmSoon();}
@@ -1997,13 +2089,14 @@ function drawTab(k){
   if(k==="linen")buildLinen();
   if(k==="full")renderFull();
   if(k==="hk")renderHk();
+  if(k==="ws")renderWs();
   if(k==="ck")renderCk();
   if(k==="stf")renderStf();}
 function renderTabs(){
   const at=document.getElementById("tmsAt");
   if(X2.tms){const d=new Date(X2.tms.at);at.textContent=`最終取込 ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;}else at.textContent="";
   tmsAtBtn();document.getElementById("btnDev").hidden=LITE;
-  drawTab(X2.tab);
+  drawTab(X2.tab);wsBadge();
   renderOrderPrint();renderOutPrint();
 }
 
@@ -2588,6 +2681,7 @@ document.getElementById("btnPrintOut").addEventListener("click",()=>{if(!outPrRo
 //   d/hk/<id>/…・d/hkn/<人>   引継と担当の名前（形は「④ 引継」）
 //   d/ckt/<id>・d/ckd/<日付>/<id>・d/ckc/t   Check List の項目・印・日付が変わる時刻（形は「Check List」）
 //   d/stf/<id>・d/dst/<日付>/<id>   店舗スタッフと、その日のメイク（形は「店舗スタッフ」）
+//   d/ws/<id>/b・e   忘れ物（形は「忘れ物」）
 //   d/arc/<月>・d/hkx/<引継の id>   先々月より前の記録をしまった先の索引（形は「古い記録」）
 //   p/<id>   引継の写真と、月ごとにしまった古い記録（d の外。見るときだけ読む）
 //   log/…   操作ログ（足すだけ）
@@ -2644,11 +2738,12 @@ function fbFlat(){const m=new Map();
   for(const d in X2.ckd)for(const id in X2.ckd[d])m.set(`ckd/${d}/${id}`,JSON.stringify(X2.ckd[d][id]));
   if(X2.ckc.t)m.set("ckc/t",X2.ckc.t);
   for(const id in X2.stf)m.set("stf/"+id,JSON.stringify(X2.stf[id]));
+  for(const id in X2.ws){const x=X2.ws[id];m.set(`ws/${id}/b`,JSON.stringify(x.b));if(x.e)m.set(`ws/${id}/e`,JSON.stringify(x.e));}
   if(X2.tms){for(const d in X2.tms.days){const x=X2.tms.days[d];if(x.ok)m.set("tms/d/"+d,JSON.stringify({at:x.at||0,rows:x.rows}));} // 拡張機能の fbUpload と同じ形
     if(X2.tms.at)m.set("tms/at",X2.tms.at);if(X2.tms.a60)m.set("tms/a60",X2.tms.a60);}
   return m;}
 function fbRead(m){
-  const n={dr:{},fullc:{},lin:{},lcf:{},hist:{},mk:{},hk:{},hkn:{},hkx:{},arc:{},ckt:{},ckd:{},ckc:{},stf:{},dst:{}},t={days:{},at:0,a60:0};
+  const n={dr:{},fullc:{},lin:{},lcf:{},hist:{},mk:{},hk:{},hkn:{},hkx:{},arc:{},ckt:{},ckd:{},ckc:{},stf:{},dst:{},ws:{}},t={days:{},at:0,a60:0};
   const js=v=>{try{return JSON.parse(v);}catch(e){return null;}};
   for(const [p,v] of m){const [s,d,f,k]=p.split("/");
     if(s==="dr"){const x=n.dr[d]=n.dr[d]||{state:{},assign:{},sheets:[],auto:{},c:{}};
@@ -2669,7 +2764,9 @@ function fbRead(m){
     else if(s==="ckc"){if(d==="t")n.ckc.t=String(v);}
     else if(s==="stf"){const y=js(v);if(y&&typeof y.n==="string"&&y.n&&(y.r==="f"||y.r==="m"))n.stf[d]=y;}
     else if(s==="dst"){if(isYmd(d)&&f&&v)(n.dst[d]=n.dst[d]||{})[f]=String(v).slice(0,10);}
+    else if(s==="ws"){const x=n.ws[d]=n.ws[d]||{},y=js(v);if(f==="b"&&y&&typeof y.no==="string"&&typeof y.r==="string"&&isYmd(y.d)&&y.t)x.b=y;else if(f==="e"&&y&&y.t)x.e=y;}
     else if(s==="tms"){if(d==="d"){const y=js(v);if(y&&Array.isArray(y.rows))t.days[f]={ok:true,at:y.at,rows:y.rows};}else t[d]=+v||0;}}
+  for(const id in n.ws)if(!n.ws[id].b)delete n.ws[id];
   for(const id in n.hk)if(!n.hk[id].b)delete n.hk[id]; // ほかの端末が削除した件に、行きちがいで届いた追記など
   for(const d in n.fullc){const a=new Set(n.fullc[d]);n.fullc[d]=ROOMS.map(r=>r[0]).filter(no=>a.has(no));}
   return {n,t};}
@@ -2709,7 +2806,7 @@ function fbMerge(L){
   for(const p of [...out.keys()])if(p.startsWith("hk/")&&!out.has(fbUnit(p)+"/b"))out.delete(p); // いま手元で消した件に届いた追記
   out.srvHas=d=>S.has(`dr/${d}/t`);
   return out;}
-const FB_SECS=/^(dr|fullc|lin|lcf|hist|mk|tms|hk|hkn|hkx|arc|ckt|ckd|ckc|stf|dst)\//;
+const FB_SECS=/^(dr|fullc|lin|lcf|hist|mk|tms|hk|hkn|hkx|arc|ckt|ckd|ckc|stf|dst|ws)\//;
 function fbDiff(L){const o={};
   for(const [p,v] of L)if(fbSrv.get(p)!==v)o[p]=v;
   for(const p of fbSrv.keys())if(FB_SECS.test(p)&&!L.has(p)&&!p.startsWith("arc/")&&!hkLone(p))o[p]=null; // しまった先の索引を消すのは arRun だけ
@@ -3103,7 +3200,7 @@ const arHurt=o=>Object.keys(X2.arc).some(k=>k[0]==="h"&&!((arIdx(k)||{}).n>=0))|
 // =====================================================================
 const LOGQ="makehyo-nijojo-log-v1",DEVK="makehyo-nijojo-device",LOG_DAYS=90;
 const LOG_SECS=/^(dr|fullc|lin|lcf)\//; // 戻せるもの
-const LOG_ALL=/^(dr|fullc|lin|lcf|hk|ckt|ckd|ckc|stf|dst)\//; // 記録するもの（v1.67）。戻せないほうは logWatch が言葉にして残す
+const LOG_ALL=/^(dr|fullc|lin|lcf|hk|ckt|ckd|ckc|stf|dst|ws)\//; // 記録するもの（v1.67）。戻せないほうは logWatch が言葉にして残す
 let logBase=null,logT=0;
 const devDefault=()=>/iPhone/.test(navigator.userAgent)?"iPhone":IOS?"iPad":/Android/.test(navigator.userAgent)?"Android":"パソコン";
 const devName=()=>{try{return localStorage.getItem(DEVK)||devDefault();}catch(e){return devDefault();}};
@@ -3142,13 +3239,17 @@ function logWatch(ch,old,L){
   const hkS=(m,w)=>{const p=phIds(m.ph).length;return (w&&hkBy(m.w)?hkBy(m.w)+"：":"")+hkTx(m)+(p?`（写真${p}枚）`:"");},rem=b=>b&&b.d?hkWn(b):"なし";
   // 書いた人の名前は「書いた」「追記」だけに出す（完了を押した人に見えないように。だれが押したかは残さない決まり）
   const ckS=i=>`${CK_S[i.s]} ${i.x}`;
-  for(const p in ch){const [s,id]=p.split("/");if((s==="hk"||s==="stf")&&LG_GONE.has(id)&&ch[p][1]!==null)back.add(id);}
+  for(const p in ch){const [s,id]=p.split("/");if((s==="hk"||s==="stf"||s==="ws")&&LG_GONE.has(id)&&ch[p][1]!==null)back.add(id);}
   for(const p in ch){const [s,id,f,x]=p.split("/"),[a,b]=ch[p],A=js(a),B=js(b);
     if(s==="hk"){const h=X2.hk[id];if(!h)continue;
       if(back.has(id)){if(f==="b")put("hkback",hkS(h.b));}
       else if(f==="b"&&B){if(!A)put("hk",hkS(B,1),B.d?{"#/リマインド":["なし",rem(B)]}:null);else if(rem(A)!==rem(B))put("hkrem",hkS(B),{"#/リマインド":[rem(A),rem(B)]});}
       else if(f==="e"&&!a!==!b)put(b?"hkend":"hkopen",hkS(h.b));
       else if(f==="c"&&!a&&B&&!B.k)put("hkadd",hkS(B,1)+"　＜"+hkTx(h.b).slice(0,30)+"＞");}
+    else if(s==="ws"){const x=X2.ws[id];if(!x)continue;const t=`#${x.b.no}　${x.b.r}号室`;
+      if(back.has(id)){if(f==="b")put("wsback",t);}
+      else if(f==="b"&&!A&&B)put("ws",t+(x.b.w?`　${x.b.w}`:""));
+      else if(f==="e"&&!a!==!b)put(b?"wsend":"wsopen",t+(B?`　${WS_E[B.k]||""}`:""));}
     else if(s==="ckt"&&B){
       if(!A){if(!B.d)add.push(ckS(B));ckN++;}
       else if(A.d||B.d){if(!B.d)put("ckback",ckS(B));ckN++;}
@@ -3207,10 +3308,11 @@ const L_KIND={reset:"リセット",auto:"自動割当",clear:"割当クリア",d
   hk:"新しく書いた",hkadd:"追記",hkend:"完了",hkopen:"完了を取り消し",hkrem:"リマインドを変更",hkback:"削除を取り消し",
   ckon:"チェック",ckoff:"チェックを外した",ckadd:"項目を追加",ckedit:"項目を変更",ckmove:"並べ替え",ckback:"削除を取り消し",cktime:"設定を変更",
   stfadd:"スタッフを追加",stfedit:"スタッフを変更",stfback:"削除を取り消し",dst:"出勤を変更",
+  ws:"登録",wsdel:"削除",wsend:"返却・処分",wsopen:"保管中に戻した",wsback:"削除を取り消し",
   leave:"端末の同期を切った",arc:"古い記録を月ごとにまとめた",dev:"端末の名前を変更",pin:"PINを決めた",pinng:"PINを5回まちがえた",open:"管理用の画面を開いた"};
-const L_CATS=["メイク表","連泊清掃","リネン発注","引継","チェックリスト","店舗スタッフ","復元","端末・TMS"];
-const L_NG=new Set(["reset","clear","del","tms","hkdel","ckdel","stfdel","leave","pinng"]); // 消す・上書きするものは赤
-const logCat=e=>e.k==="room"&&e.c&&Object.keys(e.c).some(p=>p.startsWith("fullc/"))?"連泊清掃":/^(lin|lcf|order)$/.test(e.k)?"リネン発注":/^hk/.test(e.k)?"引継":/^ck/.test(e.k)?"チェックリスト":/^(stf|dst)/.test(e.k)?"店舗スタッフ":
+const L_CATS=["メイク表","連泊清掃","リネン発注","引継","忘れ物","チェックリスト","店舗スタッフ","復元","端末・TMS"];
+const L_NG=new Set(["reset","clear","del","tms","hkdel","ckdel","stfdel","wsdel","leave","pinng"]); // 消す・上書きするものは赤
+const logCat=e=>e.k==="room"&&e.c&&Object.keys(e.c).some(p=>p.startsWith("fullc/"))?"連泊清掃":/^(lin|lcf|order)$/.test(e.k)?"リネン発注":/^hk/.test(e.k)?"引継":/^ws/.test(e.k)?"忘れ物":/^ck/.test(e.k)?"チェックリスト":/^(stf|dst)/.test(e.k)?"店舗スタッフ":
   /^(undo|back)$/.test(e.k)?"復元":/^(join|leave|arc|dev|pin|pinng|open|read)$/.test(e.k)?"端末・TMS":"メイク表";
 const LN_NAME=k=>([...Object.keys(X2.lcf).sort().reverse().flatMap(d=>X2.lcf[d].it),...LN_OLD].find(i=>i.k===k)||{nm:"消した品目"}).nm.replace(/　/g,"");
 const stName=v=>LABEL[v||""]||"連泊";
@@ -3463,7 +3565,8 @@ let hkReC; // 名前の一覧は1回の描画のあいだ使い回す（1マス�
 const hkMnRe=()=>{if(hkReC!==undefined)return hkReC;queueMicrotask(()=>{hkReC=undefined;});
   const l=hkNames().sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));return hkReC=l.length?new RegExp(`[@＠](${l.join("|")})`,"g"):null;};
 const hkTo=x=>{const e=hkMnRe();return e?[...new Set([...x.matchAll(e)].map(m=>m[1]))]:[];};
-const hkMark=x=>{const e=hkMnRe();if(!e)return esc(x);let o="",i=0;for(const m of x.matchAll(e)){o+=esc(x.slice(i,m.index))+`<span class="at">@${esc(m[1])}</span>`;i=m.index+m[0].length;}return o+esc(x.slice(i));};
+const hkMark=x=>wsLink(hkAt0(x),"button");
+const hkAt0=x=>{const e=hkMnRe();if(!e)return esc(x);let o="",i=0;for(const m of x.matchAll(e)){o+=esc(x.slice(i,m.index))+`<span class="at">@${esc(m[1])}</span>`;i=m.index+m[0].length;}return o+esc(x.slice(i));};
 const hkMeta=h=>h.e?`<span class="end">${hkDt(h.e.t)} 完了</span>`:hkDue(h);
 const hkTx=m=>(m.r?m.r+" ":"")+(m.x||"");
 const hkCs=h=>Object.entries(h.c).map(([c,m])=>({c,...m})).sort((a,b)=>a.t-b.t);
@@ -3476,7 +3579,7 @@ const hkSys=m=>m.k==="d"?`リマインド ${m.d?hkWn(m):"なし"}`:m.k==="e"?`${
 // 1マス：はじめに書いたものだけ。1行目に時刻、つぎに内容、右下に名前。@ はいちばん新しく書いた相手（頼む人が変わることがあるため）
 function hkRow(h,on){const b=h.b,to=hkMs(h).map(m=>hkTo(hkTx(m))).filter(l=>l.length).pop()||[],own=hkTo(hkTx(b)),e=hkMnRe();
   const x=own.length&&own.every(n=>to.includes(n))?hkTx(b).replace(e,"").replace(/^[\s　]+/,""):hkTx(b); // 上に出した @ は、文からは省く
-  const wide=hkWide(),nm=`<span class="n">${esc(hkBy(b.w))}</span>`,tx=`<span class="hkx">${esc(x||(to.length?"":"写真"))}</span>`; // スマホは横長：日の札を時刻の横に、名前を文の右下に置く
+  const wide=hkWide(),nm=`<span class="n">${esc(hkBy(b.w))}</span>`,tx=`<span class="hkx">${wsLink(esc(x||(to.length?"":"写真")),"span")}</span>`; // スマホは横長：日の札を時刻の横に、名前を文の右下に置く
   return `<button type="button" class="hkt" data-go="open" ${wide?'aria-haspopup="dialog"':`aria-expanded="${on}"`}><span class="hka"><span>${hkAt(b.t)}</span>${phIds(b.ph).length?PH_CAM+'<span class="vh">写真あり</span>':""}${wide?"":hkMeta(h)}${to.length?`<span class="at">${to.map(n=>"@"+esc(n)).join(" ")}</span>`:""}</span>`+
     (wide?tx+`<span class="hkf">${hkMeta(h)}${nm}</span>`:`<span class="hkf">${tx}${nm}</span>`)+"</button>";}
 
@@ -3500,12 +3603,12 @@ function renderHk(){hkTd=hkKey();hkReC=undefined;
   l.forEach(([id,h],i)=>{let li=hkEls.get(id);if(!li){li=document.createElement("li");li.dataset.id=id;li.innerHTML='<div class="hkr"></div>';hkEls.set(id,li);}
     li.className="hki"+(h.e?" e":hkWait(h)?" w":"")+(hkOn&&id===hkCur?" cur":"")+(li===hkIn?" in":"");setHtml(li.firstChild,hkRow(h,li===hkIn));if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);});
   $h("hkM").hidden=end.length<=hkMax&&!ar.l.length;hkEnds=end.length;
-  $h("hkL0").hidden=!!l.length;
+  $h("hkL0").hidden=!!l.length;wsBadge();
   if(hkOn)hkDetail();}
 // マスが動いたことが見えるように：残るマスは新しい場所へすべり、新しいマスは薄く出る
-function hkFlip(mutate){
-  if(calm()||X2.tab!=="hk"){mutate();return;}
-  const seen=b=>b.bottom>0&&b.top<innerHeight,q=()=>[...$h("hkL").children];
+function hkFlip(mutate,ul="hkL",tab="hk"){
+  if(calm()||X2.tab!==tab){mutate();return;}
+  const seen=b=>b.bottom>0&&b.top<innerHeight,q=()=>[...$h(ul).children];
   const old=new Map(q().map(e=>[e,e.getBoundingClientRect()]));mutate();
   const jobs=q().map(e=>[e,old.get(e),e.getBoundingClientRect()]);
   for(const [e,a,b] of jobs){if(!seen(b)&&!(a&&seen(a)))continue;const dx=a?a.left-b.left:0,dy=a?a.top-b.top:0;
@@ -3558,7 +3661,7 @@ let hkCur="";
 // ・撮ったらすぐ小さくして（長い辺 PH_L、位置情報なども消える）この端末の Cache に置き、PHQ に "+id" を入れて、送れるときに送る。消すときは "-id"
 // ・見たものは Cache に残し、同じ写真を2度読まない（無料の枠は保存1GB・読み出し月10GB）
 // ・どの件にも付いていない写真は1日1回 phSweep が消す（1年たって消えた件の分もここで消える）
-const PHQ="makehyo-nijojo-ph-q",PHC="makehyo-nijojo-ph",PH_L=1600,PH_S=240,PH_MAX=4,PH_OK=/^p[a-z0-9]{8,24}$/,PH_IMG=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+const PHQ="makehyo-nijojo-ph-q",PHC="makehyo-nijojo-ph",PH_L=1600,PH_S=240,PH_MAX=4,PH_OK=/^[pw][a-z0-9]{8,24}$/,PH_IMG=/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
 const phMem=new Map(),phMiss=new Map(); // phMiss：まだ届いていない写真 id/s → {n:回数, t:次に読む時刻}
 let phBusy=false,phRule=false,phRuleT=0,phT=0,phDrawT=0,phAsk=false;
 const phUrl=k=>location.origin+"/__ph/"+k;
@@ -3570,22 +3673,23 @@ async function phLoad(id,k){const key=id+"/"+k,v=await phHave(key);if(v||!FB)ret
   const x=await r.json();if(typeof x!=="string"||!PH_IMG.test(x))return "";await phPut(key,x);return x;}
 const phIds=a=>(Array.isArray(a)?a:[]).filter(id=>PH_OK.test(id));
 const phOf=h=>[...phIds(h.b.ph).map(id=>({id,w:h.b.w,t:h.b.t,c:""})),...Object.entries(h.c).sort((a,b)=>a[1].t-b[1].t).flatMap(([c,x])=>phIds(x.ph).map(id=>({id,w:x.w,t:x.t,c})))];
-const phUsed=()=>new Set([...Object.values(X2.hk).flatMap(h=>phOf(h).map(p=>p.id)),...Object.keys(X2.arc).flatMap(k=>phIds((arIdx(k)||{}).ph))]); // しまった引継の写真も
+const phUsed=()=>new Set([...Object.values(X2.ws).flatMap(x=>phIds(x.b.ph)),...Object.values(X2.hk).flatMap(h=>phOf(h).map(p=>p.id)),...Object.keys(X2.arc).flatMap(k=>phIds((arIdx(k)||{}).ph))]); // しまった引継の写真も
 const phDraft=()=>new Set(Object.keys(hkDraft).filter(k=>k[0]==="p").flatMap(k=>phIds(hkDraft[k])));
 const phAge=id=>Date.now()-parseInt(id.slice(1,10),36); // id の頭は撮った時刻
 // 小さい絵。まだ手元になければ読みに行き、届いたら描き直す
 function phImg(id){const k=id+"/s",v=phMem.get(k);if(v)return `<img src="${v}" alt="写真">`;
   const m=phMiss.get(k);if(!m||Date.now()>=m.t){phMiss.set(k,{n:m?m.n+1:0,t:Infinity});
     phLoad(id,"s").catch(()=>"").then(x=>{if(x){phMiss.delete(k);phSoon();return;}
-      const e=phMiss.get(k),w=Math.min(300e3,8000*2**e.n);e.t=Date.now()+w;phSoon();setTimeout(()=>{if(X2.tab==="hk")renderHk();},w+50);});}
+      const e=phMiss.get(k),w=Math.min(300e3,8000*2**e.n);e.t=Date.now()+w;phSoon();setTimeout(()=>{if(X2.tab==="hk")renderHk();if(X2.tab==="ws")renderWs();},w+50);});}
   return m&&m.t!==Infinity?"<span>送信<br>待ち</span>":"<span></span>";}
-function phSoon(){clearTimeout(phDrawT);phDrawT=setTimeout(()=>{renderHk();phDraw();},60);}
+function phSoon(){clearTimeout(phDrawT);phDrawT=setTimeout(()=>{renderHk();phDraw();wsRedraw();},60);}
 const phBtns=a=>phIds(a).length?`<span class="hkps">${phIds(a).map(id=>`<button type="button" class="ph" data-ph="${id}" aria-label="写真を大きく見る">${phImg(id)}</button>`).join("")}</span>`:"";
 
 // 撮る・選ぶ（会話の「＋」）。まだ送っていない写真は書きかけ（hkDraft の "pc"+件。新しく書くときは件が空）
 const phKey=()=>"pc"+hkCur,phPend=()=>phIds(hkDraft[phKey()]);
+const WS_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 12H4z"/><path d="M9 10V6a3 3 0 0 1 6 0v4" stroke-linecap="round"/></svg>';
 const PH_CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>',PH_BEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 21h4M12 3v2" stroke-linecap="round"/></svg>',PH_LIB='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 16l4.5-4.5 4 4 2.5-2.5 5 5"/><circle cx="15.5" cy="9" r="1.2"/></svg>';
-document.querySelectorAll(".phb").forEach(el=>{el.innerHTML=`<span class="hkps"></span><div class="bs" id="hkTr" hidden><label class="hkb cam">${PH_CAM}<input type="file" aria-label="写真を撮る" accept="image/*" capture="environment"></label><label class="hkb">${PH_LIB}<input type="file" aria-label="写真を選ぶ" accept="image/*" multiple></label><button type="button" class="hkb" id="hkRb" aria-label="リマインド">${PH_BEL}</button></div><p class="err" role="alert" hidden></p>`;
+document.querySelectorAll(".phb").forEach(el=>{el.innerHTML=`<span class="hkps"></span><div class="bs" id="hkTr" hidden><label class="hkb cam">${PH_CAM}<input type="file" aria-label="写真を撮る" accept="image/*" capture="environment"></label><label class="hkb">${PH_LIB}<input type="file" aria-label="写真を選ぶ" accept="image/*" multiple></label><button type="button" class="hkb" id="hkRb" aria-label="リマインド">${PH_BEL}</button><button type="button" class="hkb" id="hkWs" aria-label="忘れ物を付ける">${WS_IC}</button></div><p class="err" role="alert" hidden></p>`;
   const w=el.dataset.w;
   el.addEventListener("change",async e=>{const i=e.target;if(i.type!=="file")return;e.stopPropagation();const l=[...i.files];i.value="";if(l.length)await phPick(w,l);});
   el.addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;const id=b.dataset.rm,k=phKey(w),l=phPend(w).filter(x=>x!==id);hkKeep(k,l.length?l:null);phForget(id);phDraw();});});
@@ -3600,11 +3704,11 @@ async function phPick(w,files){
   for(const f of files.slice(0,room)){try{const {s,f:big}=await phShrink(f),id="p"+logId();await phPut(id+"/s",s);await phPut(id+"/f",big);hkKeep(k,[...phIds(hkDraft[k]),id]);}
     catch(e){say("この写真は読めませんでした。別の写真で試してください");}}
   el._n=0;phDraw();}
-async function phShrink(file){const u=URL.createObjectURL(file);
+async function phShrink(file,sl=PH_S){const u=URL.createObjectURL(file);
   try{const im=new Image();im.src=u;await im.decode();const W=im.naturalWidth,H=im.naturalHeight;if(!W||!H)throw new Error("size");
     const draw=(L,q)=>{const r=Math.min(1,L/Math.max(W,H)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(W*r));c.height=Math.max(1,Math.round(H*r));
       const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);const d=c.toDataURL("image/jpeg",q);c.width=c.height=0;if(!PH_IMG.test(d))throw new Error("jpeg");return d;}; // 向き（EXIF）はブラウザが直して描く
-    return {f:draw(PH_L,.72),s:draw(PH_S,.7)};}
+    return {f:draw(PH_L,.72),s:draw(sl,.7)};}
   finally{URL.revokeObjectURL(u);}}
 
 // 送る・消す
@@ -3649,17 +3753,17 @@ async function phSweep(){ // 1日1回
     const c=await caches.open(PHC);for(const r of await c.keys()){const id=r.url.split("/__ph/")[1].split("/")[0];if(!used.has(id)&&!keep.has(id)&&phAge(id)>864e5)await c.delete(r);}}catch(e){}
   try{const r=await fetch(fbUrl("p")+"?shallow=true",{cache:"no-store"});if(!r.ok)return;const o=await r.json()||{},used=phUsed();
     await arMove(o);for(const id of Object.keys(o).filter(arGone))await arDrop(id);
-    if(!Object.keys(X2.hk).length||arHurt(o))return; // 何も読めていないとき・しまった引継の索引がこわれているときに、使っている写真まで消さない
+    if(!(Object.keys(X2.hk).length||Object.keys(X2.ws).length)||arHurt(o))return; // 何も読めていないとき・しまった引継の索引がこわれているときに、使っている写真まで消さない
     const l=Object.keys(o).filter(id=>old(id)&&!used.has(id));if(l.length)phDrop(l);}catch(e){}}
 
 // 大きく見る：件の写真を全部横に並べる（スワイプはブラウザの横スクロール）
 let phL=[],phHk="";
 const phI=()=>{const s=$h("phSt");return Math.max(0,Math.min(phL.length-1,Math.round(s.scrollLeft/(s.clientWidth||1))));};
-function phView(hid,id){const h=X2.hk[hid];if(!h)return;phHk=hid;phL=phOf(h);const s=$h("phSt");s.textContent="";
+function phView(hid,id){const h=X2.hk[hid],w=X2.ws[hid];if(!h&&!w)return;phHk=hid;phL=h?phOf(h):phIds(w.b.ph).map(i=>({id:i,w:"="+w.b.w,t:w.b.t,c:""}));const s=$h("phSt");s.textContent="";
   for(const p of phL){const d=document.createElement("div"),im=document.createElement("img");im.alt=`${hkAt(p.t)} ${hkBy(p.w)}の写真`;if(phMem.has(p.id+"/s"))im.src=phMem.get(p.id+"/s");d.append(im);s.append(d);
     phLoad(p.id,"f").catch(()=>"").then(x=>{if(x)im.src=x;else if(!im.src){d.textContent="まだ届いていません";}});}
   openSheet($h("phV"));s.scrollLeft=Math.max(0,phL.findIndex(p=>p.id===id))*s.clientWidth;phBar();}
-function phBar(){const i=phI(),p=phL[i],b=$h("phDel");if(!p)return;b.hidden=LITE;$h("phCap").textContent=`${hkAt(p.t)}　${hkBy(p.w)}`;$h("phNo").textContent=phL.length>1?`${i+1} / ${phL.length}`:"";
+function phBar(){const i=phI(),p=phL[i],b=$h("phDel");if(!p)return;b.hidden=LITE||!!X2.ws[phHk];$h("phCap").textContent=`${hkAt(p.t)}　${hkBy(p.w)}`;$h("phNo").textContent=phL.length>1?`${i+1} / ${phL.length}`:"";
   $h("phPrev").disabled=!i;$h("phNext").disabled=i===phL.length-1;$h("phPrev").hidden=$h("phNext").hidden=phL.length<2;if(b._id!==p.id){b._id=p.id;clearTimeout(b._at);b.classList.remove("armed");b.firstElementChild.textContent="削除";}}
 $h("phSt").addEventListener("scroll",phBar,{passive:true});
 for(const [i,n] of [["phPrev",-1],["phNext",1]])$h(i).addEventListener("click",()=>{const s=$h("phSt");s.scrollTo({left:(phI()+n)*s.clientWidth,behavior:calm()?"auto":"smooth"});});
@@ -3810,6 +3914,140 @@ $h("hkM").addEventListener("click",async()=>{const m=hkMax+50; // 手元の分�
   hkMax=m;renderHk();});
 const hkTick=()=>{if(X2.tab==="hk"&&hkTd!==hkKey())hkFlip(renderHk);}; // リマインドの日時が来たものを上へ（hkTd＝前に描いたときのもの）
 setInterval(hkTick,10000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)hkTick();});
+
+// =====================================================================
+// 忘れ物（v1.77、陳さんの希望。タブ `ws`）。客室の忘れ物を、写真・部屋番号・退室日で残す
+//   X2.ws[id] = {b:{no:番号, r:部屋, d:退室日, m:メモ, w:登録した人, t:登録した時刻, ph:[写真の id]}, e:{t, k:"r"返却済|"d"処分済}}
+//   同期の道：d/ws/<id>/{b,e}（安全ルールは d/$sec/$key なのでそのまま）。写真は引継と同じ p/<id>（id は w で始まる）
+//   番号 no＝退室日の月日-部屋番号（例 1226-302）。同じ番号がもうあれば -2、-3…。袋に書く
+//   引継とのつながりは、文の中の「#番号」だけ（データは足していない）。打っても、引継の「＋」から選んでも同じ。
+//     文の中の番号を押すとくわしくが開き、くわしくの引継を押すとその件が開く。まだ返していない・つながりがある件は「対応中」
+//     月ごとにしまった古い引継（完了して2か月より前）は、読み込まれるまで一覧に出ない
+// ・並びは退室日の新しい順（返却・処分したものも同じ並び。陳さん：期限切れを上に集めない）
+// ・保管2週間を超えた（退室日から15日目）ら「保管N日」、タブに件数、引継の上に知らせ。通知（プッシュ）はない
+// ・直せない。まちがえたら保存した直後の「元に戻す」。削除は隠している画面だけ。返却・処分して1年たったものは消す
+// =====================================================================
+const WS_KEEP_DAYS=14/* 知らせるまでの日数。画面と「？」の字もここから出る */,WS_SPAN=WS_KEEP_DAYS%7?WS_KEEP_DAYS+"日":WS_KEEP_DAYS/7+"週間",WS_E={r:"返却済",d:"処分済"},WS_RE=/[#＃](\d{4}-\d{3}(?:-\d{1,2})?)(?![\d-])/g,WS_S=480;
+const wsAll=()=>Object.entries(X2.ws).sort(([,a],[,b])=>a.b.d<b.b.d?1:a.b.d>b.b.d?-1:b.b.t-a.b.t);
+let wsMapC; // 番号 → id。1回の描画のあいだ使い回す
+const wsMap=()=>{if(wsMapC)return wsMapC;queueMicrotask(()=>{wsMapC=undefined;});return wsMapC=new Map(Object.entries(X2.ws).sort((a,b)=>a[1].b.t-b[1].b.t).map(([id,x])=>[x.b.no,id]));};
+const wsNos=t=>[...new Set([...String(t).matchAll(WS_RE)].map(m=>m[1]))].filter(no=>wsMap().has(no));
+// html は esc 済みの文。登録のある番号だけ押せるようにする（span はマスのボタンの中で使う）
+const wsLink=(html,tag)=>html.replace(WS_RE,(m,no)=>wsMap().has(no)?tag==="button"?`<button type="button" class="wsn" data-wsn="${no}">#${no}</button>`:`<span class="wsn" data-wsn="${no}">#${no}</span>`:m);
+// その番号を書いた引継（新しく書かれた順）
+const wsRefs=no=>Object.entries(X2.hk).filter(([,h])=>hkMs(h).some(m=>[...hkTx(m).matchAll(WS_RE)].some(x=>x[1]===no))).sort((a,b)=>hkLast(b[1])-hkLast(a[1]));
+const wsLinked=()=>new Set(Object.values(X2.hk).flatMap(h=>hkMs(h).flatMap(m=>[...hkTx(m).matchAll(WS_RE)].map(x=>x[1]))));
+const wsDays=x=>hkDays(x.b.d,today()),wsOld=x=>!x.e&&wsDays(x)>WS_KEEP_DAYS;
+const wsDay=x=>wsOld(x)?`<span class="wsday">保管${wsDays(x)}日</span>`:"";
+const wsThumb=x=>{const id=phIds(x.b.ph)[0];return `<span class="wsi">${id?phImg(id):""}</span>`;};
+function wsPrune(){const lim=Date.now()-HK_KEEP*864e5;for(const id in X2.ws){const e=X2.ws[id].e;if(e&&e.t<lim)delete X2.ws[id];}}
+function wsWrite(fn){if(!lsOk())return false;hkFlip(()=>{fn();wsMapC=undefined;wsPrune();saveX();renderWs();renderHk();},"wsL","ws");return true;}
+// タブの件数と、引継の上の知らせ
+let wsKey="";
+function wsBadge(){const l=wsAll().filter(([,x])=>wsOld(x)),b=$h("wsBdg"),r=$h("wsRmd");wsKey=today();
+  b.hidden=!l.length;const n=String(l.length);if(b.textContent!==n)b.textContent=n;b.setAttribute("aria-label",`保管${WS_SPAN}超え${n}件`);
+  r.hidden=!l.length;if(!l.length)return;
+  setHtml(r,`<span class="th">${l.slice(0,2).map(([,x])=>wsThumb(x)).join("")}</span><span>保管${WS_SPAN}を超えた忘れ物 ${l.length}件<small>${l.slice(0,3).map(([,x])=>"#"+esc(x.b.no)).join("、")}${l.length>3?" ほか":""}</small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`);}
+$h("wsRmd").addEventListener("click",()=>{showTab("ws");scrollTo(0,0);});
+setInterval(()=>{if(wsKey!==today()){wsBadge();if(X2.tab==="ws")renderWs();}},60000);
+// ---- 一覧
+const wsEls=new Map();let wsMax=60;
+const wsNorm=t=>String(t).normalize("NFKC").replace(/[#\s]/g,"");
+const wsHit=(x,q)=>!q||x.b.no.includes(q)||x.b.r.includes(q);
+function renderWs(){wsMapC=undefined;
+  const all=wsAll(),q=wsNorm($h("wsQ").value),hit=all.filter(([,x])=>wsHit(x,q)),l=hit.slice(0,wsMax),ul=$h("wsL"),ids=new Set(l.map(([id])=>id)),linked=wsLinked();
+  rollTo($h("wsN1"),all.filter(([,x])=>!x.e).length);rollTo($h("wsN2"),all.filter(([,x])=>x.e).length);
+  for(const [id,li] of wsEls)if(!ids.has(id)){li.remove();wsEls.delete(id);}
+  l.forEach(([id,x],i)=>{let li=wsEls.get(id);if(!li){li=document.createElement("li");li.innerHTML=`<button type="button" class="wsc" data-id="${esc(id)}" aria-haspopup="dialog"></button>`;wsEls.set(id,li);}
+    const b=li.firstChild;b.classList.toggle("e",!!x.e);
+    const no=`<span class="wsno">#${esc(x.b.no)}</span>`,dn=x.e?`<span>${WS_E[x.e.k]||""}</span>`:"",tg=wsDay(x)+(!x.e&&linked.has(x.b.no)?'<span class="wsdo">対応中</span>':""),out=`<span>${mdS(x.b.d)} 退室</span>`;
+    setHtml(b,wsThumb(x)+(hkWide()
+      ?`<span class="wsb"><span class="wsp"><span class="wsrm">${esc(x.b.r)}</span>${dn||out}</span>${no}<span class="wstg">${tg}</span></span>`
+      :`<span class="wsb"><span class="wsp">${no}${dn||`<span class="wstg">${tg}</span>`}</span><span class="wsrm">${esc(x.b.r)}号室</span><span class="wsp">${out}<span>${esc(x.b.w||"")}</span></span></span>`));
+    if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);});
+  $h("wsL0").hidden=!!l.length;$h("wsL0").textContent=q?"見つかりません":"まだ何もありません";
+  $h("wsM").hidden=hit.length<=wsMax;wsBadge();}
+$h("wsQ").addEventListener("input",renderWs);
+$h("wsM").addEventListener("click",()=>{wsMax+=60;renderWs();});
+$h("wsL").addEventListener("click",e=>{const b=e.target.closest(".wsc");if(b)wsOpen(b.dataset.id);});
+matchMedia("(min-width:760px)").addEventListener("change",()=>{if(wsEls.size)renderWs();});
+// ---- 登録。書きかけと写真は hkDraft（sessionStorage）に置く：スマホはカメラから戻るとページが読み直されることがある。写真の控えは "p" で始まる名前にする（phDraft が消さない）
+const wsPend=()=>phIds(hkDraft.pws);
+let wsBusy=0;
+const wsBase=()=>{const d=$h("wsD").value,r=$h("wsR").value;return isYmd(d)&&r?d.slice(5,7)+d.slice(8)+"-"+r:"";};
+const wsNext=base=>{const used=new Set(Object.values(X2.ws).map(x=>x.b.no));let no=base,i=2;while(used.has(no))no=base+"-"+i++;return no;};
+function wsForm(){const l=wsPend(),base=wsBase();
+  setHtml($h("wsPh"),l.map(id=>`<span>${phImg(id)}<button type="button" class="rm" data-rm="${id}" aria-label="この写真をやめる">×</button></span>`).join("")+(wsBusy?"<span>準備中</span>":"")+
+    (l.length<PH_MAX&&!wsBusy?`<label class="add">${PH_CAM}<input type="file" aria-label="写真を撮る" accept="image/*" capture="environment"></label><label class="add">${PH_LIB}<input type="file" aria-label="写真を選ぶ" accept="image/*" multiple></label>`:""));
+  setHtml($h("wsNum"),base?`<span>番号<br>袋に書いてください</span><b>#${wsNext(base)}</b>`:"<span>部屋番号を選ぶと、番号が出ます</span>");}
+const wsErr=t=>{$h("wsE").textContent=t;$h("wsE").hidden=!t;};
+function wsNew(){if(document.querySelector("dialog[open]"))return;
+  setHtml($h("wsR"),'<option value="">選ぶ</option>'+ROOMS.map(r=>`<option>${esc(r[0])}</option>`).join(""));
+  $h("wsR").value=hkDraft.wsr||"";$h("wsD").value=hkDraft.wsd||bizToday();$h("wsMemo").value=hkDraft.wsm||"";hkNmSet("wsW",hkDraft.wsw||hkNm0());wsErr("");$h("wsPh").classList.remove("ng");
+  for(const i of ["wsR","wsD"])$h(i).removeAttribute("aria-invalid");wsForm();openSheet($h("wsNew"));}
+$h("wsAdd").addEventListener("click",wsNew);
+const WS_K={wsR:"wsr",wsD:"wsd",wsMemo:"wsm",wsW:"wsw"};
+$h("wsF").addEventListener("input",e=>{const i=e.target;if(i.type==="file")return;const k=WS_K[i.id];if(!k)return;hkKeep(k,i.value);i.removeAttribute("aria-invalid");if(i.id==="wsW"&&i.value.trim())hkErr("wsWe","wsW");wsErr("");wsForm();});
+$h("wsF").addEventListener("change",async e=>{const i=e.target;if(i.type!=="file")return;const files=[...i.files];i.value="";if(!files.length)return;
+  const room=PH_MAX-wsPend().length;wsErr(files.length>room?`写真は${PH_MAX}枚までです`:"");$h("wsPh").classList.remove("ng");wsBusy=1;wsForm();
+  for(const f of files.slice(0,room)){try{const {s,f:big}=await phShrink(f,WS_S),id="w"+logId();await phPut(id+"/s",s);await phPut(id+"/f",big);hkKeep("pws",[...wsPend(),id]);}
+    catch(x){wsErr("この写真は読めませんでした。別の写真で試してください");}}
+  wsBusy=0;wsForm();});
+$h("wsPh").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;const id=b.dataset.rm,l=wsPend().filter(x=>x!==id);hkKeep("pws",l.length?l:null);phForget(id);wsForm();});
+$h("wsF").addEventListener("submit",e=>{e.preventDefault();if(wsBusy)return;const ph=wsPend(),r=$h("wsR").value,d=$h("wsD").value,w=$h("wsW").value.trim();
+  if(!ph.length){$h("wsPh").classList.add("ng");wsErr("写真を入れてください");return;}
+  if(!r){$h("wsR").setAttribute("aria-invalid","true");wsErr("部屋番号を選んでください");$h("wsR").focus();return;}
+  if(!isYmd(d)){$h("wsD").setAttribute("aria-invalid","true");wsErr("退室日を入れてください");$h("wsD").focus();return;}
+  hkErr("wsWe","wsW",!w);if(!w){$h("wsW").focus();return;}
+  const id="w"+logId(),no=wsNext(wsBase()),m=$h("wsMemo").value.trim();
+  if(!wsWrite(()=>{X2.ws[id]={b:{no,r,d,m,w,t:Date.now(),ph}};}))return;
+  hkNmSave(w);for(const k of ["wsr","wsd","wsm","wsw","pws"])hkKeep(k,null);phAdd(ph);closeSheet($h("wsNew"));
+  hkToast(`#${no} を登録しました`,()=>{delete X2.ws[id];setTimeout(()=>{wsMapC=undefined;renderWs();renderHk();const u=phUsed();phDrop(ph.filter(p=>!u.has(p)));});});});
+// ---- くわしく
+let wsCur="";
+function wsDetail(){const x=X2.ws[wsCur],d=$h("wsDet");if(!x){if(d.open)closeSheet(d);return;}
+  const ph=phIds(x.b.ph),refs=wsRefs(x.b.no),b=(g,t,c)=>`<button type="button" class="hkb${c||""}" data-go="${g}"><span>${t}</span></button>`;
+  $h("wsDetH").textContent="#"+x.b.no;
+  const big=ph.map(id=>{const v=phMem.get(id+"/f")||phMem.get(id+"/s");return `<button type="button" data-ph="${id}" aria-label="写真を大きく見る">${v?`<img src="${v}" alt="忘れ物の写真">`:phImg(id)}</button>`;}).join("");
+  setHtml($h("wsDetB"),`<div class="wsbig">${big}</div>${ph.length>1?`<p class="wsdots">写真 ${ph.length}枚</p>`:""}
+    <div class="wsinfo"><span class="wsrm">${esc(x.b.r)}号室</span><span>${mdS(x.b.d)} 退室　${x.e?`<b>${hkDt(x.e.t)} ${WS_E[x.e.k]||""}</b>`:wsDay(x)||"<b>保管中</b>"}</span></div>
+    ${x.b.m?`<p class="wsmemo">${esc(x.b.m)}</p>`:""}<p class="wsmemo" style="color:var(--sub)">${esc(x.b.w||"")}　${hkAt(x.b.t)}</p>
+    ${refs.length?`<h4>引継</h4><ul class="wsrefs">${refs.map(([id,h])=>`<li><button type="button" class="wsref${h.e?" e":hkWait(h)?" w":""}" data-hk="${esc(id)}"><span><b>${esc(hkTx(h.b)||"写真")}</b>${esc(hkBy(h.b.w))}　${hkAt(h.b.t)}${h.e?"　完了":""}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>`).join("")}</ul>`:""}
+    <div class="wsbs">${x.e?b("back","保管中に戻す"):b("write","引継に書く")+"</div><div class=\"wsbs\" style=\"margin-top:8px\">"+b("r","返却済にする")+b("d","処分済にする")}${LITE?"":b("del","削除"," dl")}</div>`);}
+function wsOpen(id){const x=X2.ws[id],d=$h("wsDet");if(!x)return;wsCur=id;hkHoldOff();wsDetail();openSheet(d);d.scrollTop=0;
+  for(const p of phIds(x.b.ph))phLoad(p,"f").then(v=>{if(v&&wsCur===id&&d.open)wsDetail();}).catch(()=>{});}
+// 開いている小窓を、同期や写真の届いたのに合わせて描き直す
+function wsRedraw(){if($h("wsNew").open)wsForm();if($h("wsDet").open&&!$h("wsDet").hasAttribute("data-closing")&&!$h("wsDet").querySelector(".armed"))wsDetail();if(X2.tab==="ws")renderWs();else wsBadge();}
+const wsDo={
+  async r(id){wsClose(id,"r");},async d(id){wsClose(id,"d");},
+  back(id){const x=X2.ws[id];if(x&&x.e){wsWrite(()=>{delete x.e;});wsDetail();}},
+  async write(id){const x=X2.ws[id];if(!x)return;await closeSheet($h("wsDet"));if(hkOn)await hkShut();
+    const k="c",t=hkDraft[k]||"";if(!t.includes("#"+x.b.no))hkKeep(k,`#${x.b.no} `+t);showTab("hk");scrollTo(0,0);hkOpen("");},
+  async del(id,b){if(LITE||!hkArm(b,wsDetail))return;const x=X2.ws[id];if(!x)return;await closeSheet($h("wsDet"));
+    if(!wsWrite(()=>{delete X2.ws[id];}))return;LG_GONE.add(id);logEvt("wsdel","",`#${x.b.no}　${x.b.r}号室`);
+    hkToast("削除しました",()=>{X2.ws[id]=x;setTimeout(()=>{wsMapC=undefined;renderWs();renderHk();});});
+    setTimeout(()=>{const u=phUsed();phDrop(phIds(x.b.ph).filter(p=>!u.has(p)));},6500);}};
+async function wsClose(id,k){const x=X2.ws[id];if(!x||x.e)return;await closeSheet($h("wsDet"));
+  if(wsWrite(()=>{x.e={t:Date.now(),k};}))hkToast(`#${x.b.no} を${WS_E[k]}にしました`,()=>{const y=X2.ws[id];if(y)delete y.e;setTimeout(()=>{renderWs();renderHk();});});}
+$h("wsDetB").addEventListener("click",async e=>{const p=e.target.closest("[data-ph]"),g=e.target.closest("[data-go]"),h=e.target.closest("[data-hk]");
+  if(p)phView(wsCur,p.dataset.ph);else if(g)wsDo[g.dataset.go](wsCur,g);
+  else if(h){const id=h.dataset.hk;await closeSheet($h("wsDet"));if(!X2.hk[id])return;
+    if(hkOn&&hkCur===id&&X2.tab==="hk")return; // その件の会話から来た
+    if(hkOn)await hkShut();showTab("hk");hkOpen(id);}});
+// 引継の中の番号：マスや会話のほかの動きより先に受ける
+for(const i of ["p-hk","hkDet"])$h(i).addEventListener("click",e=>{const n=e.target.closest("[data-wsn]");if(!n)return;e.stopPropagation();e.preventDefault();
+  if(Date.now()<hkNoC)return;const id=wsMap().get(n.dataset.wsn);if(id)wsOpen(id);},true);
+// ---- 引継の「＋」から付ける：まだ返していない忘れ物を写真で選び、文に「#番号 」を入れる
+let wsSel="";
+function wsPicks(){const q=wsNorm($h("wsPq").value),l=wsAll().filter(([,x])=>!x.e&&wsHit(x,q));if(!l.some(([,x])=>x.b.no===wsSel))wsSel="";
+  setHtml($h("wsPl"),l.map(([,x])=>`<li><button type="button" class="wsc" data-no="${esc(x.b.no)}" aria-pressed="${x.b.no===wsSel}">${wsThumb(x)}<span class="wsno">#${esc(x.b.no)}</span></button></li>`).join(""));
+  $h("wsP0").hidden=!!l.length;$h("wsP0").textContent=q?"見つかりません":"保管中の忘れ物はありません";$h("wsPok").disabled=!wsSel;}
+$h("hkWs").addEventListener("click",()=>{wsSel="";$h("wsPq").value="";wsPicks();openSheet($h("wsPick"));});
+$h("wsPq").addEventListener("input",wsPicks);
+$h("wsPl").addEventListener("click",e=>{const b=e.target.closest("[data-no]");if(b){wsSel=b.dataset.no;wsPicks();}});
+$h("wsPok").addEventListener("click",async()=>{const no=wsSel;if(!no)return;await closeSheet($h("wsPick"));hkTray(false);
+  const c=$h("hkCx"),i=c.selectionStart,v=c.value;hkIns(i,(i&&!/\s$/.test(v.slice(0,i))?" ":"")+"#"+no+" ");});
+for(const d of ["wsNew","wsDet","wsPick"])$h(d).querySelector("[data-x]").addEventListener("click",()=>closeSheet($h(d)));
 
 // =====================================================================
 // Check List（v1.24、隠しているタブ）。毎日の仕事を早・中・夜に分けて、終わったら印をつける
@@ -4401,14 +4639,31 @@ async function applyTms(t){ // 待つのは古い拡張機能のとき（日ご�
     `<rect x="${x+8}" y="${y+45}" width="78" height="34" rx="17" fill="${n?"var(--gray)":"var(--accent-bg)"}"/>`+tx(x+38,y+67.5,n||"名前",16,MB+(n?"":" "+A))+chev(x+70,y+62,n?"":AC)+
     icg(x+w-94,y+51,"plus")+tx(x+w-52,y+68,"@",19,'text-anchor="middle"')+`<circle cx="${x+w-23}" cy="${y+62}" r="16" ${A}/><path d="M${x+w-23} ${y+69}v-14m-6 6l6-6 6 6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
   // 「＋」で出る3つ（カメラ・写真・ベル）。w＝1つの幅
-  const adds=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w*3+28}" height="60" rx="16" fill="#fff" stroke="#a9a69f"/>`+[PH_CAM,PH_LIB,PH_BEL].map((p,i)=>`<rect x="${x+8+i*(w+6)}" y="${y+8}" width="${w}" height="44" rx="12" fill="var(--gray)"/><g transform="translate(${x+8+i*(w+6)+w/2-12} ${y+18})" fill="none" stroke="#262626" stroke-width="2" stroke-linejoin="round">${p.replace(/<\/?svg[^>]*>/g,"")}</g>`).join("");
+  const adds=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w*4+34}" height="60" rx="16" fill="#fff" stroke="#a9a69f"/>`+[PH_CAM,PH_LIB,PH_BEL,WS_IC].map((p,i)=>`<rect x="${x+8+i*(w+6)}" y="${y+8}" width="${w}" height="44" rx="12" fill="var(--gray)"/><g transform="translate(${x+8+i*(w+6)+w/2-12} ${y+18})" fill="none" stroke="#262626" stroke-width="2" stroke-linejoin="round">${p.replace(/<\/?svg[^>]*>/g,"")}</g>`).join("");
   const xm=(x,y)=>`<path d="M${x-4} ${y-4}l8 8m0-8l-8 8" stroke="#807d76" stroke-width="1.8" stroke-linecap="round"/>`; // 欄の右の小さい×
   const talk=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#EBE9E3"/>`,bub=(x,y,w,t)=>`<rect x="${x}" y="${y}" width="${w}" height="36" rx="12" fill="#fff"/>`+tx(x+w/2,y+24,t,16,MB);
+  const wsph=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${c||"#b9c2bd"}"/><rect x="${x+w*.33}" y="${y+h*.25}" width="${w*.34}" height="${h*.62}" rx="${w*.12}" fill="#c4442f"/>`;
+  const wstag=(x,y,w,t,f,c)=>`<rect x="${x}" y="${y}" width="${w}" height="24" rx="6" fill="${f}"/>`+tx(x+w/2,y+17,t,14,MB+` fill="${c}"`);
+  const wsrow=(x,y,tg,e)=>`<rect x="${x}" y="${y}" width="250" height="84" rx="8" fill="${e?"#fff":"var(--out)"}" stroke="${e?"#a9a69f":"var(--out)"}"${e?' stroke-dasharray="5 4"':""}/>`+wsph(x+8,y+8,68,68)+
+    tx(x+86,y+26,"#1226-302",16,B+` fill="${e?"var(--vac-ink)":"#fff"}"`)+tx(x+86,y+50,"302号室",18,B+` fill="${e?"var(--vac-ink)":"#fff"}"`)+tx(x+86,y+73,"12/26 退室",14,`fill="${e?"var(--vac-ink)":"#fff"}"`)+(tg||"");
+  HELP.ws=
+   H(1,"＋を押して、写真・部屋番号・退室日を入れる")+svg(126,"プラスを押し、写真を撮って、部屋番号と退室日を選び、保存するを押す",icb(10,34,60,"M12 5v14M5 12h14",1)+hand(56,62)+ar(84,54,20)+wsph(114,14,90,90)+ar(214,58,20)+box(244,20,120,36)+tx(304,44,"302号室",17,MB)+box(244,64,120,36)+tx(304,88,"12/26",17,MB)+ar(376,58,22)+pill(408,38,118,"保存する",1)+hand(498,66))+
+   H(2,"番号を袋に書く")+svg(96,"番号は退室日と部屋番号でできている。12月26日の302号室は1226-302。同じ日の同じ部屋の2つ目は1226-302-2",
+    `<rect x="14" y="14" width="200" height="68" rx="8" fill="var(--note)" stroke="#c9b27a"/>`+tx(114,57,"#1226-302",24,MB)+tx(234,42,"12/26 ＋ 302号室",17,B)+tx(234,72,"2つ目は #1226-302-2",17,B))+
+   H(3,"返したら、押して「返却済にする」")+svg(124,"一覧の忘れ物を押して、返却済にするか処分済にするを押すと、点線になる。まちがえたら下に出る元に戻すを押す",wsrow(10,18)+hand(200,76)+ar(268,60,22)+pill(292,40,146,"返却済にする")+hand(406,68)+ar(442,60,12)+`<rect x="460" y="26" width="66" height="68" rx="8" fill="#fff" stroke="#a9a69f" stroke-dasharray="5 4"/>`+tx(493,66,"返却済",14,MB))+
+   H(4,WS_SPAN+"を超えると知らせる")+svg(188,"保管が"+WS_SPAN+"を超えると、保管"+(WS_KEEP_DAYS+1)+"日のように出て、タブに件数、引継の上に黄色い知らせが出る。返却済か処分済にすると消える。スマホへの通知は出ない",
+    wsrow(10,8,wstag(172,40,74,"保管"+(WS_KEEP_DAYS+1)+"日","var(--danger)","#fff"))+tx(330,36,"忘れ物",18,MB)+`<circle cx="372" cy="30" r="11" ${NG}/>`+tx(372,35,"1",14,MB+' fill="#fff"')+
+    `<rect x="14" y="112" width="512" height="62" rx="10" fill="var(--note)" stroke="#c9b27a"/>`+wsph(26,121,44,44)+tx(84,139,"保管"+WS_SPAN+"を超えた忘れ物 1件",17,B)+tx(84,162,"#1212-305",15,B))+
+   H(5,"引継とつなぐ")+svg(250,"引継を書くとき、プラスの中の袋の絵を押して忘れ物を選ぶと、番号が文に入る。番号を打ってもよい。引継の番号を押すと忘れ物が開き、忘れ物の中の引継を押すとその引継が開く。つないだ忘れ物には対応中と出る",
+    adds(14,8,60)+hand(262,50)+ar(304,38,30)+wsph(348,8,60,60)+pill(424,18,90,"付ける",1)+hand(498,46)+
+    `<rect x="14" y="92" width="300" height="52" rx="14" fill="#EBE9E3"/>`+tx(30,124,"お客様から電話。",16)+wstag(160,106,104,"#1226-302","var(--accent-bg)",A.match(/var\([^)]+\)/)[0])+hand(244,130)+ar(330,118,30)+wsph(380,88,66,60)+
+    wsrow(10,158,wstag(182,190,64,"対応中","#fff","var(--accent)"))+tx(284,192,"忘れ物を開くと、",17,B)+tx(284,222,"つないだ引継が出る",17,B))+
+   (LITE?"":H(6,"削除する")+svg(70,"まちがえて登録したものは、開いて削除を2回押す",pill(14,14,100,"削除")+hand(96,42)+ar(130,34,30)+pill(176,14,170,"もう一度で削除")+hand(326,42)));
   HELP.hk=
    H(1,"＋を押して書き、名前を選んで送る")+svg(126,"プラスを押して内容を書き、自分の名前を選んで、上向きの矢印を押す",icb(10,34,60,"M12 5v14M5 12h14",1)+hand(56,62)+ar(84,54,20)+cmp(114,10,"配達は裏口へ","")+hand(178,86)+ar(308,54,24)+cmp(342,10,"配達は裏口へ","田中")+hand(512,86))+
    H(2,"マスの色")+svg(128,"濃い色はいますること、水色は日が来るまで待つ予定、点線は終わったもの",hcell(14,"12/15 9:00","配達は裏口へ","o","","田中")+tx(94,118,"いま",17,MB)+hcell(190,"12/20 9:00","部品が届く","w","12/29 9:00","林")+tx(270,118,"予定",17,MB)+hcell(366,"12/18 9:00","在庫を数える","e","12/21 完了","佐藤")+tx(446,118,"完了",17,MB))+
    H(3,"する日があれば、＋からリマインドを選ぶ")+svg(250,"プラスを押してベルを押し、日と時刻を選んで、チェックを押す。予定に入り、その日時になると上に出る。時刻は選ばなくてもよい。日付の横のバツを押すと、リマインドなしになる",
-    cmp(10,10,"部品が届く","林")+hand(122,84)+ar(208,54,26)+adds(248,24,82)+hand(494,66)+
+    cmp(10,10,"部品が届く","林")+hand(122,84)+ar(208,54,26)+adds(248,24,60)+hand(428,66)+
     ar(8,173,22)+box(44,125,172,98)+box(52,133,88,34)+tx(84,156,"12/29",17,MB)+xm(127,150)+box(146,133,62,34)+tx(170,156,"9:00",17,MB)+xm(199,150)+tx(96,241,"× で消せる",15,MB)+`<rect x="52" y="175" width="156" height="40" rx="8" ${A}/><path d="M121 195l6 6 12-12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`+hand(168,201)+
     ar(228,169,18)+hcell(256,"12/20 9:00","部品が届く","w","12/29 9:00","林",127,124)+ar(388,169,18)+hcell(414,"12/20 9:00","部品が届く","o","今日 9:00","林",127,116)+tx(396,234,"その日時になると、上に出る",15,MB))+
    H(4,"押して開いて、続きを書く")+svg(186,"一覧のマスを押すと会話が開く。下に続きを書いて、上向きの矢印を押す",hcell(12,"12/20 9:00","部品が届く","o","今日","林",36,150)+hand(136,104)+ar(174,78,24)+talk(212,8,316,166)+av(236,38,"林")+bub(258,20,112,"部品が届く")+cmp(222,74,"取り付けた","田中",296)+hand(500,146))+
@@ -4489,7 +4744,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.76";
+const APP_VER="1.77";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
