@@ -4013,7 +4013,7 @@ function wsDetail(){const x=X2.ws[wsCur],d=$h("wsDet");if(!x){if(d.open)closeShe
     <div class="wsinfo"><span class="wsrm">${esc(x.b.r)}号室</span><span>${mdS(x.b.d)} 退室　${x.e?`<b>${hkDt(x.e.t)} ${WS_E[x.e.k]||""}</b>`:wsDay(x)||"<b>保管中</b>"}</span></div>
     ${x.b.m?`<p class="wsmemo">${esc(x.b.m)}</p>`:""}<p class="wsmemo" style="color:var(--sub)">${esc(x.b.w||"")}　${hkAt(x.b.t)}</p>
     ${refs.length?`<h4>引継</h4><ul class="wsrefs">${refs.map(([id,h])=>`<li><button type="button" class="wsref${h.e?" e":hkWait(h)?" w":""}" data-hk="${esc(id)}"><span><b>${esc(hkTx(h.b)||"写真")}</b>${esc(hkBy(h.b.w))}　${hkAt(h.b.t)}${h.e?"　完了":""}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>`).join("")}</ul>`:""}
-    <div class="wsbs">${x.e?b("back","保管中に戻す"):b("write","引継に書く")+"</div><div class=\"wsbs\" style=\"margin-top:8px\">"+b("r","返却済にする")+b("d","処分済にする")}${LITE?"":b("del","削除"," dl")}</div>`);}
+    <div class="wsbs">${x.e?b("back","保管中に戻す"):(refs.some(([,h])=>!h.e)?"":b("write","引継に書く")+"</div><div class=\"wsbs\" style=\"margin-top:8px\">")+b("r","返却済にする")+b("d","処分済にする")}${LITE?"":b("del","削除"," dl")}</div>`);} // 終わっていない引継があれば、続きはそちらを開いて書く（「引継に書く」は出さない）
 function wsOpen(id){const x=X2.ws[id],d=$h("wsDet");if(!x)return;wsCur=id;hkHoldOff();wsDetail();openSheet(d);d.scrollTop=0;
   for(const p of phIds(x.b.ph))phLoad(p,"f").then(v=>{if(v&&wsCur===id&&d.open)wsDetail();}).catch(()=>{});}
 // 開いている小窓を、同期や写真の届いたのに合わせて描き直す
