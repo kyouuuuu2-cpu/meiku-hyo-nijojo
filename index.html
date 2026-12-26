@@ -1065,11 +1065,11 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <button type="button" class="logo" id="logo" aria-label="SPI"><img src="icons/icon.svg" alt="" width="30" height="30" draggable="false"></button>
   <div class="tbs" id="tbs" role="tablist" aria-label="画面">
   <button class="tb" type="button" role="tab" id="t-hk" aria-controls="p-hk" data-tab="hk">引継</button>
-  <button class="tb" type="button" role="tab" id="t-ws" aria-controls="p-ws" data-tab="ws">忘れ物<b class="bdg" id="wsBdg" hidden></b></button>
   <button class="tb" type="button" role="tab" id="t-ck" aria-controls="p-ck" data-tab="ck">チェックリスト</button>
   <button class="tb" type="button" role="tab" id="t-full" aria-controls="p-full" data-tab="full">連泊清掃記録</button>
   <button class="tb" type="button" role="tab" id="t-make" aria-controls="p-make" data-tab="make">メイク表</button>
   <button class="tb" type="button" role="tab" id="t-linen" aria-controls="p-linen" data-tab="linen">リネン発注</button>
+  <button class="tb" type="button" role="tab" id="t-ws" aria-controls="p-ws" data-tab="ws">忘れ物<b class="bdg" id="wsBdg" hidden></b></button>
   <button class="tb" type="button" role="tab" id="t-stf" aria-controls="p-stf" data-tab="stf">店舗スタッフ</button>
   <button class="tb" type="button" role="tab" id="t-log" aria-controls="p-log" data-tab="log">操作ログ</button>
   </div>
@@ -1228,18 +1228,6 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <div class="hkw"><ul class="hkl" id="hkL"></ul><p class="hkn" id="hkL0" hidden>まだ何もありません</p><button type="button" class="act more" id="hkM" aria-label="もっと見る" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
 </div></div>
 
-<!-- 忘れ物 -->
-<div class="panel" id="p-ws" hidden><div class="pnl">
-  <div class="row"><h2>忘れ物</h2>
-    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
-  <div class="sumv">
-    <ul class="lgd"><li class="o"><i></i>保管中 <b id="wsN1">0</b></li><li class="v"><i></i>返却・処分 <b id="wsN2">0</b></li></ul>
-    <div class="btns"><button class="primary" type="button" id="wsAdd" aria-haspopup="dialog" aria-label="忘れ物を登録"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-  </div>
-  <input type="search" class="wsq" id="wsQ" placeholder="部屋番号・番号でさがす" aria-label="部屋番号・番号でさがす" autocomplete="off">
-  <div class="hkw"><ul class="wsl" id="wsL"></ul><p class="hkn" id="wsL0" hidden></p><button type="button" class="act more" id="wsM" aria-label="もっと見る" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
-</div></div>
-
 <!-- Check List -->
 <div class="panel" id="p-ck" hidden><div class="pnl">
   <div class="row"><h2 class="vh">チェックリスト</h2>
@@ -1346,6 +1334,18 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
       <div id="lnHist"></div>
     </div>
   </div>
+</div></div>
+
+<!-- 忘れ物 -->
+<div class="panel" id="p-ws" hidden><div class="pnl">
+  <div class="row"><h2>忘れ物</h2>
+    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
+  <div class="sumv">
+    <ul class="lgd"><li class="o"><i></i>保管中 <b id="wsN1">0</b></li><li class="v"><i></i>返却・処分 <b id="wsN2">0</b></li></ul>
+    <div class="btns"><button class="primary" type="button" id="wsAdd" aria-haspopup="dialog" aria-label="忘れ物を登録"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  </div>
+  <input type="search" class="wsq" id="wsQ" placeholder="部屋番号・番号でさがす" aria-label="部屋番号・番号でさがす" autocomplete="off">
+  <div class="hkw"><ul class="wsl" id="wsL"></ul><p class="hkn" id="wsL0" hidden></p><button type="button" class="act more" id="wsM" aria-label="もっと見る" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
 </div></div>
 
 <!-- 店舗スタッフ -->
@@ -1980,7 +1980,7 @@ addEventListener("blur",lgOff);document.addEventListener("visibilitychange",()=>
 // 隠すのは店舗スタッフ・操作ログ（v1.58、陳さんの希望）と、同期の表示・データ更新のボタン・リネン発注の設定
 document.documentElement.classList.toggle("lite",LITE);
 if(LITE){document.querySelector("nav.tabs .tmsw").hidden=true;document.getElementById("t-stf").hidden=document.getElementById("lcBtn").hidden=true;}
-const TABS=["hk","ws","ck","full","make",...(HIDE_LINEN?[]:["linen"]),...(LITE?[]:["stf","log"])]; // 並びは HTML のページ（.panel）と同じにする
+const TABS=["hk","ck","full","make",...(HIDE_LINEN?[]:["linen"]),"ws",...(LITE?[]:["stf","log"])]; // 並びは HTML のページ（.panel）と同じにする
 document.getElementById("t-log").hidden=!TABS.includes("log");
 const paneOf=k=>document.getElementById("p-"+k),tabOf=k=>document.getElementById("t-"+k);
 const bodyOf=k=>paneOf(k).firstElementChild; // 動かすのは中身だけ。ページ自体を動かすと、吸いつく位置（scroll-snap）までずれる
@@ -2022,7 +2022,7 @@ function markTab(k){ // 見出しの選択と、押せるページ
   for(const t of TABS)bodyOf(t).inert=t!==k;} // .panel に付けると、何度も切り替えたとき Chrome で中身が押せないまま残ることがある（v1.49）
 function layPanes(){ // X2.tab のページに合わせて並べる
   shown=X2.tab;
-  for(const t of ["make","linen","full","hk","ws","ck","stf","log"]){const p=paneOf(t);p.hidden=!TABS.includes(t);p.classList.toggle("off",t!==shown);bodyOf(t).style.transform="";}
+  for(const t of ["make","linen","ws","full","hk","ck","stf","log"]){const p=paneOf(t);p.hidden=!TABS.includes(t);p.classList.toggle("off",t!==shown);bodyOf(t).style.transform="";}
   pager.style.setProperty("--pt",paneTop()+"px");
   const x=TABS.indexOf(shown)*pageW();if(Math.abs(pager.scrollLeft-x)>1)pager.scrollLeft=x;
   warmSoon();}
@@ -4773,7 +4773,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.78";
+const APP_VER="1.79";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
