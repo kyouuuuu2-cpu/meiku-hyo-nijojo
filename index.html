@@ -223,7 +223,10 @@ dialog:focus,dialog:focus-visible{outline:none} /* iPhone では、押したボ�
 .bksw input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:52px;height:32px;margin:0;border-radius:16px;background:#8f8b84;cursor:pointer;transition:background-color var(--t-fb)} .bksw input::before{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform var(--t-out) var(--e-ui)}
 .bksw input:checked{background:var(--accent)} .bksw input:checked::before{transform:translateX(20px)} .bksw input:focus-visible{outline:2px solid var(--accent);outline-offset:2px} .bksw input:disabled{opacity:.5}
 .bkl{list-style:none;margin:0;padding:0;font-size:var(--fs);font-variant-numeric:tabular-nums} .bkl li{display:flex;align-items:center;justify-content:space-between;min-height:52px;border-bottom:1px solid var(--hair)}
-.bkl button{font:inherit;min-width:64px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer} #bkGo{margin-top:20px}
+.bkl button{font:inherit;min-width:64px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer} #bkGo{margin-top:20px} #bkL:not(:empty){margin-top:20px;border-top:1px solid var(--line)}
+.bkl ul{list-style:none;margin:0;padding:0 0 0 22px} .bkl li.dy{display:block} .bkl ul li:last-child{border-bottom:0} .bkl li:last-child{border-bottom:0}
+.bkl .bkd{display:flex;align-items:center;width:100%;min-height:52px;padding:0;border:0;border-radius:0;background:none;text-align:left} .bkl .bkd small{margin-left:12px;font-size:var(--fs);color:var(--sub)}
+.bkl .bkd::before{content:"";flex:none;width:7px;height:7px;margin:0 12px 0 3px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform var(--t-fb)} .bkl .bkd[aria-expanded=true]::before{transform:rotate(45deg)} .bkl .bkd:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .pastbar button{margin-left:auto;font:inherit;font-size:var(--fs);font-weight:700;padding:6px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
 body.ro #floors,body.ro .staffwrap{opacity:.92}
 body.ro #btnReset,body.ro #addStaff,body.ro #autoAs,body.ro #clrAs{opacity:.4}
@@ -1138,10 +1141,10 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <div class="fhd"><h3 id="bkH">バックアップ</h3><button type="button" class="x ib" id="bkX" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <p class="syncnow" id="bkNow" role="status"></p>
   <label class="bksw"><span><b>自動バックアップ</b><small id="bkHow"></small></span><input type="checkbox" role="switch" id="bkOn"></label>
-  <ul class="bkl" id="bkL" aria-label="この端末のバックアップ"></ul>
   <button type="button" class="act" id="bkGo"></button>
   <button type="button" class="act sub" id="bkCh">保存先を変える</button>
   <button type="button" class="act sub" id="bkUp">ファイルから戻す</button><input type="file" id="bkFile" accept=".json,application/json" hidden>
+  <ul class="bkl" id="bkL" aria-label="この端末のバックアップ"></ul>
 </div></dialog>
 <dialog class="sht" id="devDlg" aria-labelledby="devH"><div class="fbox pwa">
   <div class="fhd"><h3 id="devH">アプリの改修</h3><button type="button" class="x ib" id="devX" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -4904,7 +4907,7 @@ async function rkAsk(id){const l=devList();if(!l.some(o=>o.me&&o.k)||fbErr||RK.p
 // =====================================================================
 // バックアップ（v1.80、陳さんの希望）。隠している画面の操作ログの右上
 //   パソコンの Chrome・Edge：はじめに保存先を1回選ぶと、そのファイル1つにいつも上書きする（File System Access）
-//   ほかの端末（iPhone・iPad など。v1.91、陳さんの希望）：ファイルには人が押さないと書けない（iOS の共有画面は、押した直後にしか出せない）ので、1時間ごとに端末の中（IndexedDB）へ保存する
+//   ほかの端末（iPhone・iPad など。v1.91、陳さんの希望）：ファイルには人が押さないと書けない（iOS の共有画面は、押した直後にしか出せない）ので、30分ごとに端末の中（IndexedDB）へ保存する
 //   どちらも端末ごとに入・切（`#bkOn`）。はじめは切
 //   ファイル = {app, v:1, ver, at, d:{道:値}（TMSの一覧はのぞく）, arc:{本文の id:中身}（しまった月）, ph:{写真の id:{s,f}}}。連携コード・PIN・操作ログは入れない
 // ・保存先とこれまでの様子は IndexedDB（ファイルの印は localStorage に入らない）：bk = {h:ファイル, at, n:種類ごとの件数, sum:中身の印}
@@ -4912,7 +4915,7 @@ async function rkAsk(id){const l=devList();if(!l.some(o=>o.me&&o.k)||fbErr||RK.p
 // ・サーバーとそろっているとき（fbSync）だけ書く。急に減ったとき（bkDrop）は書かない：消えたあとの空の中身で、たった1つの控えをつぶさないため
 // ・戻すとき：いまないものだけを足す。いまある日・件にはさわらないので、新しい記録は消えない
 // =====================================================================
-const BK_APP="meiku-hyo-nijojo",BK_GAP=600e3,BK_HR=3600e3,BK_DAYS=7,BK_FS=!!window.showSaveFilePicker;
+const BK_APP="meiku-hyo-nijojo",BK_GAP=600e3,BK_IV=1800e3,BK_ALL=864e5,BK_DAYS=30,BK_FS=!!window.showSaveFilePicker;
 let bk={},bkSt="",bkBusy=false,bkDone=0; // bkSt：""｜"ask"＝もう一度許可がいる｜"drop"＝急に減った｜"err"＝書けない
 const bkOn=()=>!!(bk.h||bk.app),bkNg=()=>bkXon()?/^(ask|drop|err)$/.test(bkX.st):bkOn()&&!!bkSt;
 const bkDb=f=>new Promise((ok,ng)=>{if(staleR&&!FB){ng(0);return;}const q=indexedDB.open("makehyo-nijojo-bak",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onerror=()=>ng(q.error);
@@ -4942,10 +4945,10 @@ addEventListener("message",e=>{const d=e.data;if(e.source!==window||!d||d.type!=
   bkX={on:d.on===true,at:+d.at||0,st:/^(ask|drop|err|net)$/.test(d.st)?d.st:"",busy:d.busy===true};if(bkXw){bkXw(true);bkXw=null;}bkShow();});
 // 自動。force＝人が押したとき
 async function bkRun(force){
-  if(!bkOn()||bkXon()||bkBusy||!FB||!fbSync||staleR||document.hidden||(!force&&(Date.now()-bkDone<BK_GAP||(bk.app&&bk.at&&Math.abs(Date.now()-bk.at)<BK_HR&&bk.db===FB.db))))return;
+  if(!bkOn()||bkXon()||bkBusy||!FB||!fbSync||staleR||document.hidden||(!force&&(Date.now()-bkDone<BK_GAP||(bk.app&&bk.at&&Math.abs(Date.now()-bk.at)<BK_IV&&bk.db===FB.db))))return;
   const go=bk.app?bkSnap:bkWrite;if(!navigator.locks)return go(force);
   return navigator.locks.request("makehyo-nijojo-bak",{ifAvailable:true},l=>l&&go(force));} // 2つ開いていても、書くのは1つ
-// 端末の中へ。1日に1つ（その日の最後）、7日分
+// 端末の中へ。24時間以内（BK_ALL）は全部、その前は1日に1つ（その日の最後）、30日分（陳さんの決定）。消した日に気づいても、消す前の分が残るように
 async function bkSnap(force){bkBusy=true;bkShow();const me=FB,gone=()=>staleR||!FB||FB.db!==me.db;
   try{const o=await bkDb(s=>s.get("bk"));if(!o||!o.app){bk={};return;}bk=o; // ほかの窓が書いた・切った分
     const m=bkFlat(),n=bkCount(bkUnits(m)),sum=bkSum(m),now=Date.now(),l=bk.l||[],same=bk.db===me.db; // ちがうデータベースにつないだら、件数はくらべない
@@ -4961,7 +4964,7 @@ async function bkSnap(force){bkBusy=true;bkShow();const me=FB,gone=()=>staleR||!
       e.p.push(id);}
     if(gone()||(!force&&!fbSync))return; // 読んでいる間に切れた
     await bkDb(s=>s.put(Object.fromEntries(m),"s/"+e.k));
-    const L=[e],ds=new Set([ymd(new Date(now))]);for(const x of l){const d=ymd(new Date(x.at));if((x.q||!ds.has(d))&&L.length<BK_DAYS){ds.add(d);L.push(x);}}
+    const L=[e],ds=new Set([ymd(new Date(now))]);for(const x of l){const d=ymd(new Date(x.at)),h=ds.has(d);if(h?x.q||now-x.at<BK_ALL:ds.size<BK_DAYS){ds.add(d);L.push(x);}}
     Object.assign(bk,{db:me.db,at:now,n,sum:miss?"":sum,l:L});bkSt="";await bkDb(s=>s.put(bk,"bk"));
     const use=new Set(["bk",...L.flatMap(x=>["s/"+x.k,...x.a.map(i=>"a/"+i),...x.p.map(i=>"p/"+i)])]); // 一覧を書いたあとで、使わなくなった分を消す
     await bkDb(s=>{s.getAllKeys().onsuccess=ev=>{for(const k of ev.target.result)if(!use.has(k))s.delete(k);};return {};});
@@ -4978,6 +4981,7 @@ async function bkWrite(force){bkBusy=true;bkShow();
     Object.assign(bk,{at:Date.now(),n,sum:miss?"":sum});bkSt="";bkDone=Date.now();await bkKeep();
   }catch(e){bkSt="err";bkDone=Date.now();}
   finally{bkBusy=false;bkShow();}}
+const bkOp=new Set(); // 開いている日
 function bkShow(){fbBar();const $=$h;if(!$("bkDlg").open)return;
   const X=bkXon(),on=X||bkOn(),st=X?bkX.st:bkSt,at=X?bkX.at:bk.at,busy=bkBusy||(X&&bkX.busy),now=$("bkNow"),go=$("bkGo"),set=(t,c)=>{now.textContent=t;now.className="syncnow "+(c||"");},hm=t=>`${mdS(ymd(new Date(t)))} ${fbHm(t)}`;
   if(busy)set("保存しています");
@@ -4987,12 +4991,14 @@ function bkShow(){fbBar();const $=$h;if(!$("bkDlg").open)return;
   else if(st==="net")set("つながったら保存します");
   else if(st==="err")set(bk.app?"この端末に保存できません":"ファイルに保存できません","bad");
   else set(at?`保存済み ${hm(at)}`:"まだ保存していません",at?"ok":"");
-  $("bkHow").textContent=X||(bkX&&!bk.h)?"1時間ごとに、ダウンロードに保存します":BK_FS?"選んだファイルに保存します":"1時間ごとに、この端末の中に保存します";
+  $("bkHow").textContent=X||(bkX&&!bk.h)?"30分ごとに、ダウンロードに保存します":BK_FS?"選んだファイルに保存します":"30分ごとに、この端末の中に保存します";
   $("bkOn").checked=on;$("bkOn").disabled=busy;
-  setHtml($("bkL"),(bk.l||[]).map(x=>`<li><span>${hm(x.at)}</span><button type="button" data-k="${x.k}" aria-label="${hm(x.at)}のバックアップから戻す">戻す</button></li>`).join(""));
+  const dy=new Map();for(const x of bk.l||[]){const d=ymd(new Date(x.at));dy.set(d,[...(dy.get(d)||[]),x]);} // 日ごとにまとめる。2つ以上ある日は、押すと開く
+  const li=(x,t)=>`<li><span>${t}</span><button type="button" data-k="${x.k}" aria-label="${hm(x.at)}のバックアップから戻す">戻す</button></li>`;
+  setHtml($("bkL"),[...dy].map(([d,v])=>v.length<2?li(v[0],hm(v[0].at)):`<li class="dy"><button type="button" class="bkd" data-d="${d}" aria-expanded="${bkOp.has(d)}">${mdS(d)}<small>${v.length}件</small></button><ul${bkOp.has(d)?"":" hidden"}>${v.map(x=>li(x,fbHm(x.at))).join("")}</ul></li>`).join(""));
   go.hidden=BK_FS&&!on;go.textContent=!BK_FS&&!X?"ファイルに保存":st==="ask"&&!X?"もう一度許可する":st==="drop"?"いまの内容で保存":"いま保存";go.disabled=busy;
   const c=$("bkCh"),dr=!!bk.app&&st==="drop";c.hidden=X||(!bk.h&&!dr);c.textContent=dr?"いまの内容で保存":"保存先を変える";c.disabled=busy;}
-function bkOpen(){openSheet($h("bkDlg"));bkShow();if(hasExt())bkXs("MAKEHYO_BAK_ASK");}
+function bkOpen(){bkOp.clear();openSheet($h("bkDlg"));bkShow();if(hasExt())bkXs("MAKEHYO_BAK_ASK");}
 const bkName="SPI二条城前_バックアップ.json";
 async function bkPick(){let h;try{h=await showSaveFilePicker({id:"spi-nijojo-bak",suggestedName:bkName,types:[{description:"バックアップ",accept:{"application/json":[".json"]}}]});}catch(e){return;}
   bk={h};bkSt="";await bkKeep();if(!fbSync)bkSt="";await bkRun(true);}
@@ -5005,7 +5011,9 @@ async function bkPick(){let h;try{h=await showSaveFilePicker({id:"spi-nijojo-bak
         bk={app:1};bkSt="";try{await bkDb(o=>o.put(bk,"bk"));}catch(x){bk={};popSay("この端末には保存できません");}bkDone=0;await bkRun();}}
     else if(!(bk.l||[]).length||await popAsk("自動バックアップを切りますか？\nこの端末の中のバックアップも消えます。","切る")){bk={};bkSt="";await bkDb(o=>o.clear()).catch(()=>{});}
     bkShow();});
-  $("bkL").addEventListener("click",async e=>{const b=e.target.closest("[data-k]"),x=b&&(bk.l||[]).find(x=>x.k===b.dataset.k);if(!x||bkBusy)return;let o=null;
+  $("bkL").addEventListener("click",async e=>{const h=e.target.closest(".bkd");
+    if(h){const d=h.dataset.d,on=!bkOp.has(d);on?bkOp.add(d):bkOp.delete(d);h.setAttribute("aria-expanded",on);reveal(h.nextElementSibling,on);return;}
+    const b=e.target.closest("[data-k]"),x=b&&(bk.l||[]).find(x=>x.k===b.dataset.k);if(!x||bkBusy)return;let o=null;
     try{o={app:BK_APP,v:1,at:x.at,d:await bkDb(s=>s.get("s/"+x.k)),arc:{},ph:{}};for(const id of x.a)o.arc[id]=await bkDb(s=>s.get("a/"+id));for(const id of x.p)o.ph[id]=await bkDb(s=>s.get("p/"+id));}catch(z){o=null;}
     await bkBack(bkForm(o));});
   $("bkGo").addEventListener("click",async()=>{
@@ -5062,7 +5070,7 @@ async function bkBack(o){
   busyShow(false);if(ok){await closeSheet($h("bkDlg"));hkToast("バックアップから戻しました");}else popSay("途中で止まりました\nインターネットを確かめて、もう一度戻してください。もう戻った分は、二重になりません。");}
 if(window.indexedDB){bkDb(o=>o.get("bk")).then(o=>{if(o&&(BK_FS?o.h:o.app)){bk=o;bkShow();if(BK_FS)setTimeout(bkRun,30e3);}}).catch(()=>{});
   setTimeout(()=>{if(hasExt())bkXs("MAKEHYO_BAK_ASK");},3000);
-  setInterval(()=>bkRun(),BK_FS?60e3:5e3);} // スマホは開いている時間が短いので、つながったらすぐ（保存は1時間に1回だけ）
+  setInterval(()=>bkRun(),BK_FS?60e3:5e3);} // スマホは開いている時間が短いので、つながったらすぐ（保存は30分に1回だけ）
 
 // つながらないときも開けるように（v1.80）。中身は sw.js
 if("serviceWorker" in navigator&&isSecureContext&&/^https?:$/.test(location.protocol))addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});});
