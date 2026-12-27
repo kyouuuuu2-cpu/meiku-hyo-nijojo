@@ -342,8 +342,7 @@ nav.tabs #btnTms.busy svg{animation:spin 1s linear infinite}
 .pnl h2{margin:0;font-size:var(--fs-t);letter-spacing:.05em}
 .pnl .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;min-height:44px}
 .pnl .row label{display:flex;align-items:center;gap:6px}
-.prrange .dr{display:flex;align-items:center;gap:6px;margin:4px 0 14px}
-.prrange .dr input{flex:1 1 0;min-width:0;min-height:44px}
+
 .pnl input[type=date]{font:inherit;font-size:max(16px,var(--fs));padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
 .pnl .act{font:inherit;font-size:var(--fs);min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
 .pnl .row label{color:var(--sub)}
@@ -518,7 +517,6 @@ body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset
 .fgrid .room.o{background:var(--gray);border-color:var(--gray)}
 .fgrid .room.o .no{color:var(--sub);font-weight:500}
 /* 連泊清掃記録：月のカレンダーだけ（v1.93）。1マス＝右上がOUT数、水色が連泊清掃、右下がその日の人数。色はメイク表と同じ（濃い色＝OUT、水色＝連泊清掃） */
-.omhd .btns{flex:none;margin-left:0} .omhd .btns .primary{min-width:0;min-height:44px;padding:0 clamp(18px,3vw,36px)}
 .k{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs);font-weight:700;color:var(--sub);white-space:nowrap} .k i{flex:none;width:13px;height:13px;border-radius:4px;background:var(--out)} .k.s i{background:var(--sc);box-shadow:inset 0 0 0 1px #7fabcf}
 /* iPad 縦：印刷・リセットを数字と同じ行に、凡例を次の行に（スマホと同じ並び） */
 @media (min-width:601px) and (max-width:900px){#p-make .lgd{order:3;width:100%}}
@@ -873,14 +871,14 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   .pnl .btns{align-self:flex-end}
   .lnd{order:3;width:100%;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px} .lnd li:not(.pls){grid-column:1} .lnd .pls{grid-column:2} .lndb{padding:8px 10px} .lndb .ty{margin-left:8px} .lndb .u+.ty{margin-left:auto}
   .omhd .calhd{gap:2px} .omhd .calhd b{min-width:6.4em;font-size:var(--fs)}
-  .msum{order:1;margin-left:0;flex-basis:100%} .omhd .btns{margin-left:auto} .omhd .otyp{order:2} .omhd .otyp{text-align:left}
+  .msum{order:1;margin-left:0;flex-basis:100%} .omhd .otyp{order:2;text-align:left}
   .staffhead #btnPrintSt{flex:1 1 100%;min-height:50px;font-size:var(--fs)}
   .cal{gap:4px}
   @media (max-width:360px){.lgd li{gap:3px} .lgd i{width:11px;height:11px}}
   .cal .dy{padding:3px 2px 3px 3px;min-height:66px;gap:0}
   .cal .dy b{line-height:21px} .cal .dy .oc{font-size:var(--fs);line-height:21px;letter-spacing:-.03em} .cal .dy.today b{padding:0 3px;margin-left:-1px}
   .cal .dy .fc{gap:0 6px}
-  @media (max-width:360px){.cal{gap:3px} .omhd .btns .primary{padding:0 12px} .cal .dy{padding:3px 2px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr} .lndb{font-size:var(--fs-f);padding:8px} .lndb .ty{margin-left:6px} .lnd b{margin-left:5px}}
+  @media (max-width:360px){.cal{gap:3px} .cal .dy{padding:3px 2px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr} .lndb{font-size:var(--fs-f);padding:8px} .lndb .ty{margin-left:6px} .lnd b{margin-left:5px}}
   .cal .dy .fc:has(i:nth-of-type(4)) i:nth-of-type(n+3){display:none} .cal .dy .fc:has(i:nth-of-type(4))::after{content:"他" attr(data-r);font-size:var(--fs-s)} /* 4室からは2室と残りの数 */
 }
 /* 指で使う端末（iPad・スマホ）：押すところは 44px。入力欄は 16px（小さいと iPhone が画面を拡大する） */
@@ -1014,11 +1012,10 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   table.pbd th,table.pbd td{border:.3mm solid #000;padding:.6mm 2mm;text-align:center}
   table.pbd th{font-weight:600}
   table.pbd td:first-child,table.pbd th:first-child{text-align:left}
-  /* 印刷するもの：main/staff=メイク表、order=発注書、out=1か月のOUT数 */
+  /* 印刷するもの：main/staff=メイク表、order=発注書 */
   nav.tabs,.tmsbar,.pager,.panel,.ver{display:none!important}
-  body[data-pm="order"] #print,body[data-pm="out"] #print{display:none}
+  body[data-pm="order"] #print{display:none}
   body:not([data-pm="order"]) #printOrder{display:none}
-  body:not([data-pm="out"]) #printOut{display:none}
   /* 発注書（発注書.docx と同じ並び・大きさ） */
   /* 発注書.docx は B5（余白 上35・左右30mm）を A4 の真ん中に印刷したもの → 左右44mm・上35mm・文字幅122mm */
   .po{height:230mm;width:156mm;display:flex;flex-direction:column;padding:25mm 0 0 34mm;font-family:"Yu Mincho","游明朝","YuMincho","Hiragino Mincho ProN","Noto Serif JP",serif;font-size:10.5pt;line-height:18pt;color:#000}
@@ -1032,22 +1029,6 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   .po td.n{font-size:10.5pt;font-weight:400}
   .po .ms{font-family:"MS Mincho","ＭＳ 明朝","Hiragino Mincho ProN",serif}
   .po .ft{margin-top:auto;display:block;text-align:right;font-family:"Yu Mincho","游明朝","Hiragino Mincho ProN",serif;line-height:16pt}
-  /* 1か月のOUT数 */
-  .pout{font-family:"Yu Gothic","游ゴシック","Hiragino Sans",sans-serif;display:flex;flex-direction:column;gap:2mm}
-  .pout .hd{display:flex;align-items:baseline;gap:5mm}
-  .pout .hd .t{font-size:15pt;font-weight:700}
-  .pout .hd .d{font-size:9pt;margin-left:auto}
-  .pout{gap:5mm}
-  .pout table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:10pt;font-variant-numeric:tabular-nums}
-  .pout th,.pout td{border:.3mm solid #000;padding:1.2mm .5mm;text-align:center;white-space:nowrap;line-height:1.3} /* Windows の游ゴシックは行が高く、31日が1枚に入らなくなるので決めておく */
-  .pout thead th{font-weight:600;font-size:8.5pt;line-height:1.2}
-  .pout th:first-child,.pout td:first-child{width:22mm;text-align:left;padding-left:2mm}
-  .pout td.tot{font-weight:800;font-size:11pt}
-  .pout tr.mon td{border-top:.7mm solid #000}
-  .pout td.z{color:#999}
-  .pout .bar{display:none}
-  .pout tr{break-inside:avoid}
-  .pout .we{background:#e6e6e6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
@@ -1249,15 +1230,9 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <h2 class="vh">連泊清掃記録</h2>
   <div class="box"><div class="omhd"><div class="calhd"><button type="button" id="calPrev" aria-label="前の月">‹</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="次の月">›</button></div>
     <div class="msum"><span class="k o"><i></i>OUT <b id="omN">0</b></span><span class="k s"><i></i>連泊清掃 <b id="calN">0</b></span></div>
-    <div class="btns"><button class="primary" type="button" id="btnOutPr" aria-haspopup="dialog">印刷</button></div>
     <div class="otyp" id="omT"></div></div>
     <div class="cal" id="cal"></div></div>
   <dialog class="sht" id="fov" aria-labelledby="fdayH"><div class="fbox" id="fday"></div></dialog>
-  <dialog class="sht" id="outPr" aria-labelledby="outPrH"><div class="fbox pwa prrange">
-    <div class="fhd"><h3 id="outPrH">印刷する期間</h3><button type="button" class="x ib" id="outPrClose" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-    <div class="dr"><input type="date" id="outPrFrom" aria-label="印刷の開始日"><span>〜</span><input type="date" id="outPrTo" aria-label="印刷の終了日"></div>
-    <button class="act primary" type="button" id="btnPrintOut">印刷</button>
-  </div></dialog>
 </div></div>
 
 <div class="panel" id="p-make">
@@ -1382,7 +1357,6 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 
 <div class="print" id="print"></div>
 <div class="print" id="printOrder"></div>
-<div class="print" id="printOut"></div>
 
 <script>
 // =====================================================================
@@ -2112,7 +2086,7 @@ function renderTabs(){
   if(X2.tms){const d=new Date(X2.tms.at);at.textContent=`最終取込 ${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;}else at.textContent="";
   tmsAtBtn();document.getElementById("btnDev").hidden=LITE;
   drawTab(X2.tab);wsBadge();
-  renderOrderPrint();renderOutPrint();
+  renderOrderPrint();
 }
 
 // ---- ① リネン発注
@@ -2636,7 +2610,6 @@ function calHome(){if(fov.open)return;calTd=today();calYM="";if(X2.tab==="full")
 setInterval(()=>{if(today()!==calTd)calHome();},60000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){calBg=Date.now();return;}if(today()!==calTd||calBg&&Date.now()-calBg>6e5)calHome();});
 
-
 // ---- OUT数：今日（夜勤の日）から、TMS を読む終わりの日（readEnd）まで
 const outDays=()=>daySpan(bizToday(),readEnd(bizToday()))+1;
 // その日のOUT。今のTMSデータ → なければ残しておいた記録（hist。今日の分など）
@@ -2645,49 +2618,9 @@ function outsAny(d){const o=outsOn(d);if(o)return o;const h=X2.hist&&X2.hist[d];
   for(const no of r.rooms){const t=TYPE_OF[no];if(t)r.by[t]++;else r.unk.push(no);} // この店の部屋表にない番号は「不明」に数える
   for(let i=r.rooms.length;i<r.n;i++)r.unk.push("（部屋なし）");
   return r;}
-function outRows(){const bt=bizToday(),out=[],n=outDays();
-  for(let i=0;i<n;i++){const d=addD(bt,i);out.push({d,o:outsAny(d),f:(X2.fullc[d]||[]).length});}
-  return out;}
-// 印刷する期間（開始日〜終了日）。今日〜OUT数の終わりの日の中。初期値は今日から31日
-function outPrRange(){const bt=bizToday(),last=addD(bt,outDays()-1),cl=d=>d<bt?bt:d>last?last:d;
-  const fe=document.getElementById("outPrFrom"),te=document.getElementById("outPrTo");
-  let f=cl(fe.value||(X2.outPr&&X2.outPr.f)||bt),t=cl(te.value||(X2.outPr&&X2.outPr.t)||addD(bt,30));
-  if(t<f)t=f;
-  fe.min=te.min=bt;fe.max=te.max=last;fe.value=f;te.value=t;
-  return {f,t};}
-function outPrRows(){const {f,t}=outPrRange();return outRows().filter(r=>r.d>=f&&r.d<=t);}
 // タイプごとの数。過ぎた日は拡張機能がためた記録（hist）、先の日は今のTMSの予約
 function outTypes(l){const by={};let unk=0;for(const o of l){for(const t of LN_ORDER)by[t]=(by[t]||0)+o.by[t];unk+=o.unk.length;}
   return LN_ORDER.map(t=>`${TNAME[t]} ${by[t]||0}`).join("　")+(unk?`　不明 ${unk}`:"");}
-// 1日1行の表（印刷）。合計＝OUT＋連泊清掃（OUTの部屋と重なる連泊清掃は数えない）
-function outTotal(r){const os=new Set(r.o?r.o.rooms:[]);return (r.o?r.o.n:0)+(X2.fullc[r.d]||[]).filter(no=>!os.has(no)).length;}
-function outGrid(rows,hl,pr){
-  const max=Math.max(1,...rows.map(outTotal));
-  let h=`<thead><tr><th>日付</th><th${pr?"":' style="text-align:left"'}>合計<br><small>OUT＋連泊清掃</small></th><th class="sep">OUT</th>${LN_ORDER.map(t=>`<th>${TNAME[t]}</th>`).join("")}<th class="sep">不明</th><th class="sep">連泊清掃</th></tr></thead><tbody>`;
-  rows.forEach((r,i)=>{const w=wdOf(r.d),a=r.d.split("-"),t=outTotal(r);
-    const c=(v,x="")=>r.o?`<td class="${x}${v?"":" z"}">${v}</td>`:`<td class="${x} miss">―</td>`;
-    h+=`<tr class="${w===6?"we6":w===0?"we0":""}${w===1&&i?" mon":""}${pr&&(w===0||w===6)?" we":""}${r.d===hl?" hl":""}">`+
-      `<td class="d">${+a[1]}/${+a[2]}${pr?`（${WD[w]}）`:` <span class="w">${WD[w]}</span>`}</td>`+
-      `<td class="tot"><span class="n">${t}</span><span class="bar" style="--w:${(t/max).toFixed(3)}"></span></td>`+
-      c(r.o?r.o.n:0,"sep")+LN_ORDER.map(k=>c(r.o?r.o.by[k]:0)).join("")+
-      (r.o?`<td class="sep ${r.o.unk.length?"unk":"z"}">${r.o.unk.length}</td>`:`<td class="sep miss">―</td>`)+
-      `<td class="sep${r.f?"":" z"}">${r.f}</td></tr>`;});
-  return h+"</tbody>";
-}
-function renderOutPrint(){
-  const rows=outPrRows(),el=document.getElementById("printOut");
-  if(!rows.length){el.innerHTML="";return;}
-  // この期間の日を最後に読んだ時刻
-  const ts=rows.map(r=>{const x=X2.tms&&X2.tms.days[addD(r.d,-1)];return x&&x.at||0;}),at=new Date(Math.max(...ts)||(X2.tms?X2.tms.at:Date.now()));
-  let h=`<div class="pout"><div class="hd"><span class="t">OUT数</span><span>${mdw(rows[0].d)}〜${mdw(rows[rows.length-1].d)}（${rows.length}日）</span><span class="d">取込 ${at.getMonth()+1}/${at.getDate()} ${String(at.getHours()).padStart(2,"0")}:${String(at.getMinutes()).padStart(2,"0")}</span></div>
-`;
-  h+=`<table>${outGrid(rows,"",true)}</table>`; // 1日1行。多いときは次のページへ（見出しの行はくり返す）
-  el.innerHTML=h+"</div>";
-}
-for(const id of ["outPrFrom","outPrTo"])document.getElementById(id).addEventListener("change",e=>{
-  const fe=document.getElementById("outPrFrom"),te=document.getElementById("outPrTo");
-  if(fe.value&&te.value&&te.value<fe.value){if(id==="outPrFrom")te.value=fe.value;else fe.value=te.value;} // 終了日が開始日より前にならないように
-  X2.outPr=outPrRange();saveX();});
 
 document.querySelectorAll("nav.tabs .tb").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
 for(const t of TABS){const p=document.getElementById("p-"+t);p.setAttribute("role","tabpanel");p.setAttribute("aria-labelledby","t-"+t);}
@@ -2715,9 +2648,6 @@ document.getElementById("lnHist").addEventListener("change",e=>{if(e.target.id!=
   arWait([arKey("lin",v)]).then(ok=>{if(ok&&v)lnHistSel=v;renderLnHist();});});
 document.getElementById("lnHist").addEventListener("click",e=>{if(e.target.id!=="lnHistPrint"||!X2.lin[lnHistSel])return;
   renderOrderPrint(lnHistSel);doPrint("order");renderOrderPrint();}); // 保存した版をそのまま印刷（保存し直さない）
-document.getElementById("btnOutPr").addEventListener("click",()=>{outPrRange();openSheet(document.getElementById("outPr"));});
-document.getElementById("outPrClose").addEventListener("click",()=>closeSheet(document.getElementById("outPr")));
-document.getElementById("btnPrintOut").addEventListener("click",()=>{if(!outPrRows().some(r=>r.o)){popSay("この期間のOUT数はまだありません");return;}document.getElementById("outPr").close();renderOutPrint();doPrint("out");});
 
 // =====================================================================
 // 端末の間の同期（Firebase Realtime Database。SDK は使わず REST と EventSource だけ）
@@ -5206,9 +5136,9 @@ function pdfMode(){if(PDF_FORCE)return true;
 function doPrint(pm){
   render();printNow();if(pm==="main"||pm==="staff"){if(!pastView&&X2.dr[dateVal]&&X2.dr[dateVal].nw)save();snapMake();} // 印刷した表は、あとからTMSで作り直さない
   document.body.dataset.pm=pm;
-  if(pm!=="order")logEvt("print",pm==="out"?"":dateVal,{main:"メイク表",staff:"メイクスタッフ用",out:"OUT数"}[pm]||"");
+  if(pm!=="order")logEvt("print",dateVal,{main:"メイク表",staff:"メイクスタッフ用"}[pm]||"");
   if(!pdfMode()){window.print();return;}
-  const id=pm==="order"?"printOrder":pm==="out"?"printOut":"print";
+  const id=pm==="order"?"printOrder":"print";
   pdfPrint(pm,document.getElementById(id).outerHTML); // 今の印刷用の中身をここで写す（このあと画面が変わってもよい）。前もって作った PDF があれば、押した操作の中でそのまま共有メニューが出る
 }
 // このページのCSSを、印刷のときと同じ形にする（@media print の中身をふつうのルールとして最後に足す。@page は使わない）
@@ -5275,14 +5205,14 @@ async function pdfMake(pm,html,stale,onPage){
     const sc=d.createElement("script");sc.textContent=document.getElementById("h2cSrc").textContent;d.body.appendChild(sc);
     if(d.fonts&&d.fonts.ready)await d.fonts.ready;
     pdfCollapse(d); // 表の線を1本にする（html2canvas は border-collapse を描けず、となりの線が2本重なって太くなる）
-    const pages=pdfPages(d);
+    const pages=[d.querySelector(".pdfpg")]; // どの紙も1枚
     const imgs=[];let k=0;
     for(const pg of pages){k++;if(onPage)onPage(k,pages.length);
       const cv=await w.html2canvas(pg,{scale:3,backgroundColor:"#ffffff",logging:false,width:A4W,height:A4H,windowWidth:A4W,windowHeight:A4H,scrollX:0,scrollY:0});
       if(stale&&stale())throw new Error("stale");
       imgs.push({w:cv.width,h:cv.height,jpg:b64bytes(cv.toDataURL("image/jpeg",0.92).split(",")[1])});
       cv.width=cv.height=0;}
-    const nm={main:"メイク表",staff:"メイクスタッフ用",order:"リネン発注書",out:"OUT数"}[pm]||"印刷";
+    const nm={main:"メイク表",staff:"メイクスタッフ用",order:"リネン発注書"}[pm]||"印刷";
     return new File([pdfBytes(imgs)],`${nm}.pdf`,{type:"application/pdf"});
   }finally{fr.remove();}
 }
@@ -5290,7 +5220,7 @@ async function pdfMake(pm,html,stale,onPage){
 function pdfCollapse(d){const w=d.defaultView;
   const bw=(st,k)=>st["border"+k+"Style"]==="none"||st["border"+k+"Style"]==="hidden"?0:parseFloat(st["border"+k+"Width"])||0;
   for(const t of d.querySelectorAll("table")){if(w.getComputedStyle(t).borderCollapse!=="collapse")continue;
-    const cs=[...t.querySelectorAll("td,th")].filter(c=>w.getComputedStyle(c).display==="table-cell").map(c=>{const st=w.getComputedStyle(c); // 表のセルでないもの（OUT数の合計の枠など）はそのまま
+    const cs=[...t.querySelectorAll("td,th")].filter(c=>w.getComputedStyle(c).display==="table-cell").map(c=>{const st=w.getComputedStyle(c); // 表のセルでないものはそのまま
       return {c,r:c.getBoundingClientRect(),L:bw(st,"Left"),T:bw(st,"Top"),R:bw(st,"Right"),B:bw(st,"Bottom")};});
     const near=(a,b)=>Math.abs(a-b)<3,ov=(a1,a2,b1,b2)=>Math.min(a2,b2)-Math.max(a1,b1)>1;
     const off=[];
@@ -5300,24 +5230,6 @@ function pdfCollapse(d){const w=d.defaultView;
       if(x.T&&y.B&&near(y.r.bottom,x.r.top)&&ov(y.r.left,y.r.right,x.r.left,x.r.right)){if(x.T>y.B)off.push([y.c,"borderBottomWidth"]);else off.push([x.c,"borderTopWidth"]);}}
     for(const [c,k] of off)c.style[k]="0";
     t.style.borderCollapse="separate";t.style.borderSpacing="0";}}
-// ページに分ける。OUT数の表は1ページに入らないとき、見出しの行をくり返して次のページへ（パソコンのChromeと同じ）。ほかは1ページ
-function pdfPages(d){
-  const pg=d.querySelector(".pdfpg"),inner=A4H-2*A4M;
-  const tb=pg.querySelector(".pout table");
-  if(!tb||pg.scrollHeight<=A4H+1)return [pg];
-  const rows=[...tb.tBodies[0].rows],head=tb.tHead,top=tb.getBoundingClientRect().top-pg.getBoundingClientRect().top-A4M;
-  const hh=head?head.getBoundingClientRect().height:0,out=[];let cur=[],used=top+hh,first=true;
-  for(const r of rows){const h=r.getBoundingClientRect().height;
-    if(used+h>inner&&cur.length){out.push({rows:cur,first});cur=[];used=hh;first=false;}
-    cur.push(r);used+=h;}
-  if(cur.length)out.push({rows:cur,first});
-  const html=pg.innerHTML,res=[];
-  for(const o of out){const p=d.createElement("div");p.className="pdfpg";p.innerHTML=html;
-    if(!o.first){const hd=p.querySelector(".pout .hd");if(hd)hd.remove();}
-    const t=p.querySelector(".pout table"),idx=new Set(o.rows.map(r=>rows.indexOf(r)));
-    [...t.tBodies[0].rows].forEach((r,i)=>{if(!idx.has(i))r.remove();});
-    d.body.appendChild(p);res.push(p);}
-  pg.remove();return res;}
 function b64bytes(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
 // JPEG の画像を1ページに1枚ずつ、A4（595.28×841.89pt）いっぱいに置いた PDF を作る
 function pdfBytes(imgs){
