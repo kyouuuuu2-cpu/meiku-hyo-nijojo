@@ -218,6 +218,12 @@ dialog:focus,dialog:focus-visible{outline:none} /* iPhone では、押したボ�
 #syncForm input[aria-invalid=true]{border-color:var(--danger)}
 .fbox.pwa .act.armed{background:var(--danger);border-color:var(--danger);color:#fff;font-weight:700}
 .pastbar b{font-weight:800}
+/* バックアップ：この端末で自動にするか（スイッチ）と、端末の中にある分 */
+.bksw{display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:var(--fs);line-height:1.45;cursor:pointer} .bksw span{flex:1;min-width:0} .bksw b{display:block} .bksw small{display:block;font-size:var(--fs);color:var(--sub)}
+.bksw input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:52px;height:32px;margin:0;border-radius:16px;background:#8f8b84;cursor:pointer;transition:background-color var(--t-fb)} .bksw input::before{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform var(--t-out) var(--e-ui)}
+.bksw input:checked{background:var(--accent)} .bksw input:checked::before{transform:translateX(20px)} .bksw input:focus-visible{outline:2px solid var(--accent);outline-offset:2px} .bksw input:disabled{opacity:.5}
+.bkl{list-style:none;margin:0;padding:0;font-size:var(--fs);font-variant-numeric:tabular-nums} .bkl li{display:flex;align-items:center;justify-content:space-between;min-height:52px;border-bottom:1px solid var(--hair)}
+.bkl button{font:inherit;min-width:64px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer} #bkGo{margin-top:20px}
 .pastbar button{margin-left:auto;font:inherit;font-size:var(--fs);font-weight:700;padding:6px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
 body.ro #floors,body.ro .staffwrap{opacity:.92}
 body.ro #btnReset,body.ro #addStaff,body.ro #autoAs,body.ro #clrAs{opacity:.4}
@@ -1131,10 +1137,11 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 <dialog class="sht" id="bkDlg" aria-labelledby="bkH"><div class="fbox pwa">
   <div class="fhd"><h3 id="bkH">バックアップ</h3><button type="button" class="x ib" id="bkX" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <p class="syncnow" id="bkNow" role="status"></p>
+  <label class="bksw"><span><b>自動バックアップ</b><small id="bkHow"></small></span><input type="checkbox" role="switch" id="bkOn"></label>
+  <ul class="bkl" id="bkL" aria-label="この端末のバックアップ"></ul>
   <button type="button" class="act" id="bkGo"></button>
   <button type="button" class="act sub" id="bkCh">保存先を変える</button>
-  <button type="button" class="act sub" id="bkUp">バックアップから戻す</button><input type="file" id="bkFile" accept=".json,application/json" hidden>
-  <button type="button" class="act sub" id="bkOff">自動保存をやめる</button>
+  <button type="button" class="act sub" id="bkUp">ファイルから戻す</button><input type="file" id="bkFile" accept=".json,application/json" hidden>
 </div></dialog>
 <dialog class="sht" id="devDlg" aria-labelledby="devH"><div class="fbox pwa">
   <div class="fhd"><h3 id="devH">アプリの改修</h3><button type="button" class="x ib" id="devX" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -4781,7 +4788,7 @@ async function mvCut(){const old=[...(FB.was||[]),FB.code],fresh=!FB.base&&!FB.l
   staleR=true;FB=null;bk={};
   try{for(const k of Object.keys(localStorage))if(k.startsWith("makehyo-nijojo-"))localStorage.removeItem(k);}catch(e){}
   try{for(const k of [PHC,ARC])await caches.delete(k);}catch(e){}
-  try{indexedDB.deleteDatabase("makehyo-nijojo-bak");}catch(e){}
+  await new Promise(r=>{try{const q=indexedDB.deleteDatabase("makehyo-nijojo-bak");q.onsuccess=q.onerror=r;}catch(e){r();}setTimeout(r,3000);}); // 書いている途中のバックアップを待つ
   cutAdd(old);try{sessionStorage.clear();}catch(e){}
   location.reload();}
 // 拡張機能にも新しいコードを渡す（v4.1）。前の拡張機能は受け取れないので知らせる
@@ -4896,18 +4903,21 @@ async function rkAsk(id){const l=devList();if(!l.some(o=>o.me&&o.k)||fbErr||RK.p
 
 // =====================================================================
 // バックアップ（v1.80、陳さんの希望）。隠している画面の操作ログの右上
-//   パソコンの Chrome・Edge：はじめに保存先を1回選ぶと、そのファイル1つにいつも上書きする（File System Access）。ほかの端末：押したときだけファイルに保存
+//   パソコンの Chrome・Edge：はじめに保存先を1回選ぶと、そのファイル1つにいつも上書きする（File System Access）
+//   ほかの端末（iPhone・iPad など。v1.91、陳さんの希望）：ファイルには人が押さないと書けない（iOS の共有画面は、押した直後にしか出せない）ので、1時間ごとに端末の中（IndexedDB）へ保存する
+//   どちらも端末ごとに入・切（`#bkOn`）。はじめは切
 //   ファイル = {app, v:1, ver, at, d:{道:値}（TMSの一覧はのぞく）, arc:{本文の id:中身}（しまった月）, ph:{写真の id:{s,f}}}。連携コード・PIN・操作ログは入れない
 // ・保存先とこれまでの様子は IndexedDB（ファイルの印は localStorage に入らない）：bk = {h:ファイル, at, n:種類ごとの件数, sum:中身の印}
+//   端末の中に保存するとき：bk = {app:1, db, at, n, sum, l:[{k,at,a:[しまった月の id],p:[写真の id]}]}（新しい順）。中身は "s/"+k（道の一覧）、"a/"+id、"p/"+id（{s,f}）。写真と月の本文は変わらないので1度だけ入れる
 // ・サーバーとそろっているとき（fbSync）だけ書く。急に減ったとき（bkDrop）は書かない：消えたあとの空の中身で、たった1つの控えをつぶさないため
 // ・戻すとき：いまないものだけを足す。いまある日・件にはさわらないので、新しい記録は消えない
 // =====================================================================
-const BK_APP="meiku-hyo-nijojo",BK_GAP=600e3,BK_FS=!!window.showSaveFilePicker;
+const BK_APP="meiku-hyo-nijojo",BK_GAP=600e3,BK_HR=3600e3,BK_DAYS=7,BK_FS=!!window.showSaveFilePicker;
 let bk={},bkSt="",bkBusy=false,bkDone=0; // bkSt：""｜"ask"＝もう一度許可がいる｜"drop"＝急に減った｜"err"＝書けない
-const bkNg=()=>!!bk.h&&!!bkSt;
-const bkDb=f=>new Promise((ok,ng)=>{const q=indexedDB.open("makehyo-nijojo-bak",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onerror=()=>ng(q.error);
+const bkOn=()=>!!(bk.h||bk.app),bkNg=()=>bkXon()?/^(drop|err)$/.test(bkX.st):bkOn()&&!!bkSt;
+const bkDb=f=>new Promise((ok,ng)=>{if(staleR&&!FB){ng(0);return;}const q=indexedDB.open("makehyo-nijojo-bak",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onerror=()=>ng(q.error);
   q.onsuccess=()=>{const t=q.result.transaction("k","readwrite"),r=f(t.objectStore("k"));t.oncomplete=()=>{q.result.close();ok(r.result);};t.onerror=t.onabort=()=>{q.result.close();ng(t.error);};};});
-const bkKeep=()=>bkDb(o=>bk.h?o.put(bk,"bk"):o.delete("bk")).catch(()=>{});
+const bkKeep=()=>bkDb(o=>bkOn()?o.put(bk,"bk"):o.delete("bk")).catch(()=>{});
 const BK_SEC=[["hk","引継"],["kr","隠れ連泊"],["ws","忘れ物"],["ckt","チェックリスト"],["ckd","チェックの記録"],["stf","スタッフ"],["fullc","連泊清掃"],["dr","メイク表"],["mk","メイク表"],["dst","出勤"],["lin","リネン発注"],["lcf","発注ルール"],["hist","OUT数"],["arc","前の月の記録"]];
 const bkUnits=m=>new Set([...m.keys()].map(fbUnit)),bkCount=us=>{const n={};for(const u of us){const s=u.split("/")[0];n[s]=(n[s]||0)+1;}return n;};
 const bkFlat=()=>new Map([...fbFlat()].filter(([p])=>!/^(tms|hkx)\//.test(p)).sort((a,b)=>a[0]<b[0]?-1:1));
@@ -4923,11 +4933,40 @@ async function bkMake(m){const j=JSON.stringify,out=[`{"app":"${BK_APP}","v":1,"
   for(const id of phUsed()){const o={};for(const z of ["s","f"]){const had=phMem.has(id+"/"+z);try{const v=await phLoad(id,z);if(v)o[z]=v;}catch(e){}if(!had&&z==="f")phMem.delete(id+"/f");} // 大きい絵は、覚えたままにしない
     if(!o.s||!o.f){miss++;continue;}out.push(`${c}${j(id)}:${j(o)}`);c=",";}
   out.push("}}");return {b:new Blob(out,{type:"application/json"}),miss};}
+// 拡張機能（v4.2〜）が裏で保存するパソコン（陳さんの希望）。返事が来たときだけ bkX＝{on,at,st,busy} が入る。入なら、このページからは書かない（二重に残さない）
+let bkX=null,bkXw=null;
+const bkXon=()=>!!(bkX&&bkX.on);
+const bkXs=(type,o)=>window.postMessage({type,...o},location.origin);
+const bkXset=on=>new Promise(r=>{bkXw=r;bkXs("MAKEHYO_BAK_SET",{on});setTimeout(()=>r(false),4000);}); // 返事がなければ、切り替わらなかったとみなす
+addEventListener("message",e=>{const d=e.data;if(e.source!==window||!d||d.type!=="MAKEHYO_BAK")return;
+  bkX={on:d.on===true,at:+d.at||0,st:/^(drop|err|net)$/.test(d.st)?d.st:"",busy:d.busy===true};if(bkXw){bkXw(true);bkXw=null;}bkShow();});
 // 自動。force＝人が押したとき
 async function bkRun(force){
-  if(!bk.h||bkBusy||!FB||!fbSync||document.hidden||(!force&&Date.now()-bkDone<BK_GAP))return;
-  if(!navigator.locks)return bkWrite(force);
-  return navigator.locks.request("makehyo-nijojo-bak",{ifAvailable:true},l=>l&&bkWrite(force));} // 2つ開いていても、書くのは1つ
+  if(!bkOn()||bkXon()||bkBusy||!FB||!fbSync||staleR||document.hidden||(!force&&(Date.now()-bkDone<BK_GAP||(bk.app&&bk.at&&Math.abs(Date.now()-bk.at)<BK_HR&&bk.db===FB.db))))return;
+  const go=bk.app?bkSnap:bkWrite;if(!navigator.locks)return go(force);
+  return navigator.locks.request("makehyo-nijojo-bak",{ifAvailable:true},l=>l&&go(force));} // 2つ開いていても、書くのは1つ
+// 端末の中へ。1日に1つ（その日の最後）、7日分
+async function bkSnap(force){bkBusy=true;bkShow();const me=FB,gone=()=>staleR||!FB||FB.db!==me.db;
+  try{const o=await bkDb(s=>s.get("bk"));if(!o||!o.app){bk={};return;}bk=o; // ほかの窓が書いた・切った分
+    const m=bkFlat(),n=bkCount(bkUnits(m)),sum=bkSum(m),now=Date.now(),l=bk.l||[],same=bk.db===me.db; // ちがうデータベースにつないだら、件数はくらべない
+    if(!force&&same&&sum===bk.sum&&l.length){bk.at=l[0].at=now;bkSt="";await bkKeep();return;}
+    if(same&&bkDrop(n)){if(!force){bkSt="drop";return;}if(l[0])l[0].q=1;} // 「いまの内容で保存」：減る前の分（q）は、同じ日でも残す
+    const have=new Set(await bkDb(s=>s.getAllKeys())),e={k:now.toString(36),at:now,a:[],p:[]};let miss=0;
+    for(const k of Object.keys(X2.arc)){const id=(arIdx(k)||{}).id;if(!id)continue;
+      if(!have.has("a/"+id)){try{await arDoc(id,true);}catch(x){}const f=await arHave(id);if(!f){miss++;continue;}if(gone())return;await bkDb(s=>s.put(f,"a/"+id));}
+      e.a.push(id);}
+    for(const id of phUsed()){if(!have.has("p/"+id)){const v={};
+        for(const z of ["s","f"]){const had=phMem.has(id+"/"+z);try{v[z]=await phLoad(id,z);}catch(x){}if(!had&&z==="f")phMem.delete(id+"/f");}
+        if(!v.s||!v.f){miss++;continue;}if(gone())return;await bkDb(s=>s.put(v,"p/"+id));}
+      e.p.push(id);}
+    if(gone()||(!force&&!fbSync))return; // 読んでいる間に切れた
+    await bkDb(s=>s.put(Object.fromEntries(m),"s/"+e.k));
+    const L=[e],ds=new Set([ymd(new Date(now))]);for(const x of l){const d=ymd(new Date(x.at));if((x.q||!ds.has(d))&&L.length<BK_DAYS){ds.add(d);L.push(x);}}
+    Object.assign(bk,{db:me.db,at:now,n,sum:miss?"":sum,l:L});bkSt="";await bkDb(s=>s.put(bk,"bk"));
+    const use=new Set(["bk",...L.flatMap(x=>["s/"+x.k,...x.a.map(i=>"a/"+i),...x.p.map(i=>"p/"+i)])]); // 一覧を書いたあとで、使わなくなった分を消す
+    await bkDb(s=>{s.getAllKeys().onsuccess=ev=>{for(const k of ev.target.result)if(!use.has(k))s.delete(k);};return {};});
+  }catch(x){bkSt="err";}
+  finally{bkBusy=false;bkDone=Date.now();bkShow();}}
 async function bkWrite(force){bkBusy=true;bkShow();
   try{const o=await bkDb(s=>s.get("bk"));if(o&&o.h)bk=o; // ほかの窓が書いた分
     if(await bk.h.queryPermission({mode:"readwrite"})!=="granted"){bkSt="ask";return;}
@@ -4940,25 +4979,37 @@ async function bkWrite(force){bkBusy=true;bkShow();
   }catch(e){bkSt="err";bkDone=Date.now();}
   finally{bkBusy=false;bkShow();}}
 function bkShow(){fbBar();const $=$h;if(!$("bkDlg").open)return;
-  const on=!!bk.h,now=$("bkNow"),go=$("bkGo"),set=(t,c)=>{now.textContent=t;now.className="syncnow "+(c||"");};
-  if(bkBusy)set("保存しています");
-  else if(!BK_FS)set("自動保存はパソコンだけ");
-  else if(!on)set("自動保存なし");
-  else if(bkSt==="ask")set("止まっています","bad");
-  else if(bkSt==="drop")set("記録が急に減ったので、前の分を残しています","bad");
-  else if(bkSt==="err")set("ファイルに保存できません","bad");
-  else set(bk.at?`保存済み ${mdS(ymd(new Date(bk.at)))} ${fbHm(bk.at)}`:"まだ保存していません",bk.at?"ok":"");
-  go.textContent=!BK_FS?"ファイルに保存":!on?"保存先を選ぶ":bkSt==="ask"?"もう一度許可する":bkSt==="drop"?"いまの内容で保存":"いま保存";go.disabled=bkBusy;
-  $("bkCh").hidden=$("bkOff").hidden=!on;}
-function bkOpen(){openSheet($h("bkDlg"));bkShow();}
+  const X=bkXon(),on=X||bkOn(),st=X?bkX.st:bkSt,at=X?bkX.at:bk.at,busy=bkBusy||(X&&bkX.busy),now=$("bkNow"),go=$("bkGo"),set=(t,c)=>{now.textContent=t;now.className="syncnow "+(c||"");},hm=t=>`${mdS(ymd(new Date(t)))} ${fbHm(t)}`;
+  if(busy)set("保存しています");
+  else if(!on)set("自動バックアップなし");
+  else if(st==="ask")set("止まっています","bad");
+  else if(st==="drop")set("記録が急に減ったので、前の分を残しています","bad");
+  else if(st==="net")set("つながったら保存します");
+  else if(st==="err")set(bk.app?"この端末に保存できません":"ファイルに保存できません","bad");
+  else set(at?`保存済み ${hm(at)}`:"まだ保存していません",at?"ok":"");
+  $("bkHow").textContent=X||(bkX&&!bk.h)?"1時間ごとに、ダウンロードフォルダに保存します":BK_FS?"選んだファイルに保存します":"1時間ごとに、この端末の中に保存します";
+  $("bkOn").checked=on;$("bkOn").disabled=busy;
+  setHtml($("bkL"),(bk.l||[]).map(x=>`<li><span>${hm(x.at)}</span><button type="button" data-k="${x.k}" aria-label="${hm(x.at)}のバックアップから戻す">戻す</button></li>`).join(""));
+  go.hidden=BK_FS&&!on;go.textContent=!BK_FS&&!X?"ファイルに保存":st==="ask"?"もう一度許可する":st==="drop"?"いまの内容で保存":"いま保存";go.disabled=busy;
+  const c=$("bkCh"),dr=!!bk.app&&st==="drop";c.hidden=X||(!bk.h&&!dr);c.textContent=dr?"いまの内容で保存":"保存先を変える";c.disabled=busy;}
+function bkOpen(){openSheet($h("bkDlg"));bkShow();if(hasExt())bkXs("MAKEHYO_BAK_ASK");}
 const bkName="SPI二条城前_バックアップ.json";
 async function bkPick(){let h;try{h=await showSaveFilePicker({id:"spi-nijojo-bak",suggestedName:bkName,types:[{description:"バックアップ",accept:{"application/json":[".json"]}}]});}catch(e){return;}
   bk={h};bkSt="";await bkKeep();if(!fbSync)bkSt="";await bkRun(true);}
 {const $=$h;
   $("bkBtn").addEventListener("click",bkOpen);$("bkX").addEventListener("click",()=>closeSheet($("bkDlg")));
-  $("bkCh").addEventListener("click",bkPick);
-  $("bkOff").addEventListener("click",async()=>{bk={};bkSt="";await bkKeep();bkShow();});
+  $("bkCh").addEventListener("click",()=>{if(!bk.app)bkPick();else if(!FB||!fbSync)popSay("つながっていないので、保存できません");else bkRun(true);});
+  $("bkOn").addEventListener("change",async e=>{const on=e.target.checked;
+    if(bkXon()||(on&&bkX)){if(await bkXset(on)){bk={};bkSt="";await bkKeep();}else popSay("拡張機能から返事がありません\nページを開き直して、もう一度押してください。");} // 前に選んだファイルは手放す（切ったあとに動き出さないように）
+    else if(on){if(BK_FS)await bkPick();else{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+        bk={app:1};bkSt="";try{await bkDb(o=>o.put(bk,"bk"));}catch(x){bk={};popSay("この端末には保存できません");}bkDone=0;await bkRun();}}
+    else if(!(bk.l||[]).length||await popAsk("自動バックアップを切りますか？\nこの端末の中のバックアップも消えます。","切る")){bk={};bkSt="";await bkDb(o=>o.clear()).catch(()=>{});}
+    bkShow();});
+  $("bkL").addEventListener("click",async e=>{const b=e.target.closest("[data-k]"),x=b&&(bk.l||[]).find(x=>x.k===b.dataset.k);if(!x||bkBusy)return;let o=null;
+    try{o={app:BK_APP,v:1,at:x.at,d:await bkDb(s=>s.get("s/"+x.k)),arc:{},ph:{}};for(const id of x.a)o.arc[id]=await bkDb(s=>s.get("a/"+id));for(const id of x.p)o.ph[id]=await bkDb(s=>s.get("p/"+id));}catch(z){o=null;}
+    await bkBack(bkForm(o));});
   $("bkGo").addEventListener("click",async()=>{
+    if(bkXon()){bkXs("MAKEHYO_BAK_NOW",{force:bkX.st==="drop"});return;}
     if(!FB||!fbSync){popSay("つながっていないので、保存できません");return;}
     if(!BK_FS){bkBusy=true;bkShow();try{const {b}=await bkMake(bkFlat()),a=document.createElement("a"),f=new File([b],bkName,{type:b.type});
         if(IOS&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});}catch(e){if(e.name==="NotAllowedError")popSay("準備ができました\nもう一度「ファイルに保存」を押してください。");}}
@@ -4968,9 +5019,10 @@ async function bkPick(){let h;try{h=await showSaveFilePicker({id:"spi-nijojo-bak
     if(bkSt==="ask"){let r="";try{r=await bk.h.requestPermission({mode:"readwrite"});}catch(e){}if(r!=="granted")return;bkSt="";bkDone=0;await bkRun();return;} // 許可だけ。急に減っていれば、ここでも止まる
     await bkRun(true);});
   $("bkUp").addEventListener("click",()=>$("bkFile").click());
-  $("bkFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(f)await bkBack(f);});}
+  $("bkFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(f)await bkBack(await f.text().then(bkParse).catch(()=>null));});}
 // ---- 戻す
-function bkParse(t){let o;try{o=JSON.parse(t);}catch(e){return null;}
+function bkParse(t){try{return bkForm(JSON.parse(t));}catch(e){return null;}}
+function bkForm(o){
   const obj=x=>x&&typeof x==="object"&&!Array.isArray(x);if(!obj(o)||o.app!==BK_APP||o.v!==1||!obj(o.d)||!Number.isFinite(o.at))return null;
   const d=new Map(Object.entries(o.d).filter(([p,v])=>FB_SECS.test(p)&&!/^(tms|hkx)\//.test(p)&&/^[a-z]+(\/[^/.#$[\]\u0000-\u001f]+){1,3}$/.test(p)&&(typeof v==="string"||typeof v==="number")));
   const arc={},ph={};if(obj(o.arc))for(const id in o.arc)if(AR_OK.test(id)&&typeof o.arc[id]==="string"&&arMap(o.arc[id]))arc[id]=o.arc[id];
@@ -4985,9 +5037,8 @@ function bkPlan(o){const cur=bkUnits(new Map([...fbFlat(),...fbSrv])),add=new Ma
     if(AR_RE.test(p)){const k=arKey(s,d,hk[d]);if(k&&k in X2.arc)continue;} // もうしまってある月
     add.set(p,v);}
   const us=new Set([...add.keys()].map(fbUnit)),n=bkCount(us);if(arcs.length)n.arc=arcs.length;return {add,arcs,n};}
-async function bkBack(f){
+async function bkBack(o){
   if(!FB||!fbSync){popSay("つながっていないので、戻せません");return;}
-  let o=null;try{o=bkParse(await f.text());}catch(e){}
   if(!o){popSay("このファイルは使えません\nこのアプリのバックアップを選んでください。");return;}
   const at=new Date(o.at),h=`${mdS(ymd(at))} ${fbHm(o.at)}`,n=bkPlan(o).n,by=new Map();for(const [s,t] of BK_SEC)if(n[s])by.set(t,(by.get(t)||0)+n[s]);
   if(!by.size){popSay(`足りない記録はありません\n${h} のバックアップの中身は、全部あります。`);return;}
@@ -5009,7 +5060,9 @@ async function bkBack(f){
     fbKick(0);
   }catch(e){ok=false;}
   busyShow(false);if(ok){await closeSheet($h("bkDlg"));hkToast("バックアップから戻しました");}else popSay("途中で止まりました\nインターネットを確かめて、もう一度戻してください。もう戻った分は、二重になりません。");}
-if(BK_FS&&window.indexedDB){bkDb(o=>o.get("bk")).then(o=>{if(o&&o.h){bk=o;setTimeout(bkRun,30e3);}}).catch(()=>{});setInterval(()=>bkRun(),60e3);}
+if(window.indexedDB){bkDb(o=>o.get("bk")).then(o=>{if(o&&(BK_FS?o.h:o.app)){bk=o;bkShow();if(BK_FS)setTimeout(bkRun,30e3);}}).catch(()=>{});
+  setTimeout(()=>{if(hasExt())bkXs("MAKEHYO_BAK_ASK");},3000);
+  setInterval(()=>bkRun(),BK_FS?60e3:5e3);} // スマホは開いている時間が短いので、つながったらすぐ（保存は1時間に1回だけ）
 
 // つながらないときも開けるように（v1.80）。中身は sw.js
 if("serviceWorker" in navigator&&isSecureContext&&/^https?:$/.test(location.protocol))addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});});
@@ -5060,7 +5113,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.90";
+const APP_VER="1.91";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
