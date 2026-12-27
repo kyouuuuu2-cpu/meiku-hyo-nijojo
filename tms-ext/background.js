@@ -1,4 +1,4 @@
-// TMSの予約検索ページを開き、画面に出ているRESV・C/INの一覧を読む（客の名前は読まない）
+// TMSの予約検索ページを開き、画面に出ているRESV・C/INの一覧を読む。お客様の名前は隠れ連泊を見つけるためにくらべるだけで、残さない（pairNames）
 // 今日から n 日分、日付を1日ずつ変えて読む（メイク表・リネン発注・フル清掃・1か月のOUT数で使う）
 importScripts("config.js", "account.js", "sync.js", "page.js", "hidden.js");
 const TMS = "https://v4.tms.ninehours.co.jp";
@@ -41,7 +41,41 @@ function limit(p, ms) { // ms で返ってこなければ Error("timeout")
 }
 const pageInfo = (tabId) => (Hidden.is(tabId) ? Hidden.info(tabId) : chrome.tabs.get(tabId)); // {url, status}
 async function readDay(tabId, d) {
-  return await runIn(tabId, "readInPage", [d]) || { ok: false, error: "読み取れませんでした" };
+  const r = await runIn(tabId, "readInPage", [d, nameCol]) || { ok: false, error: "読み取れませんでした" };
+  if (r.nc > 0) nameCol = r.nc; // 先の日は部屋がまだ決まっていなくて列を見つけられないので、最初の日で見つけた列を使う
+  return r;
+}
+let nameCol = 0;
+
+// =====================================================================
+// 隠れ連泊（v4.0、陳さんの希望）：同じお客様が、続いた2つの予約に分かれているのを見つける。
+//   最後の夜の予約（n＝m/m）と、次の日から始まる予約（1/k）のお名前をくらべ、最後の夜の行に h を付ける
+//     h＝{k:次の予約の泊数, t:次の予約の部屋タイプの文字, r:決まっていれば部屋}　0＝くらべて、同じ人はいなかった　なし＝くらべられなかった
+//   お名前（w）はここで必ず消す。chrome.storage・データベース・ページ・記録には出さない
+function sameName(a, b) { // 姓と名が入れかわる・ミドルネームの欄がちがう・片方にだけある、でも同じとみなす
+  const cut = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFKC").toUpperCase().split(/[^\p{L}\p{M}ー]+/u).filter((x) => x && !/^(MR|MRS|MS|MISS|様)$/.test(x));
+  const A = cut(a), B = cut(b), key = (l) => [...l.join("")].sort().join("");
+  if (!A.length || !B.length) return false;
+  if (key(A) === key(B)) return true; // 順番・区切りのちがい
+  const [s, l] = A.length <= B.length ? [A, [...B]] : [B, [...A]];
+  return s.length >= 2 && s.every((x) => { const i = l.indexOf(x); if (i < 0) return false; l.splice(i, 1); return true; });
+}
+function pairNames(days) {
+  const by = new Map(days.filter((x) => x.ok).map((x) => [x.d, x.rows])), q = (x) => x.n.split("/").map(Number);
+  for (const [d, rows] of by) {
+    const next = by.get(addDays(d, 1));
+    if (!next) continue;
+    const first = next.filter((x) => q(x)[0] === 1), last = rows.filter((x) => x.r && x.w && q(x)[0] === q(x)[1]), used = new Set();
+    // 1人で何部屋も取っていることがあるので、同じ部屋・同じタイプ・そのほかの順に1つずつ組にする
+    for (const fit of [(a, b) => a.r === b.r, (a, b) => !b.r && a.t === b.t, () => true])
+      for (const a of last) {
+        if (a.h) continue;
+        const b = first.find((x) => x.w && !used.has(x) && fit(a, x) && sameName(a.w, x.w));
+        if (b) { used.add(b); a.h = { k: q(b)[1], t: b.t || "", r: b.r || "" }; }
+      }
+    if (first.every((x) => x.w)) for (const a of last) if (!a.h) a.h = 0;
+  }
+  for (const x of days) for (const r of x.rows) delete r.w;
 }
 
 // 夜勤の日（営業日）：0時〜6時に押したときは前の日の夜勤として扱う
@@ -190,7 +224,8 @@ let gen = 0; // 読み取りの番号。変わっていたら、前の読み取�
 async function readTms(base, n, opt = {}) {
   const live = setInterval(() => chrome.runtime.getPlatformInfo().catch(() => {}), 20000); // 待っているあいだ、拡張の裏側が止まらないように
   gen++;
-  try { return await limit(readBoth(base, n, opt), READ_MS); }
+  nameCol = 0;
+  try { const r = await limit(readBoth(base, n, opt), READ_MS); if (r.ok) pairNames(r.days); return r; }
   catch (e) { // 時間切れなら、残った読み取りも片づける（次の読み取りとぶつからないように）
     gen++;
     await Hidden.close(); await closeOld().catch(() => {});
@@ -340,7 +375,7 @@ async function readTabs(base, n, { prog = () => {}, auto = false } = {}) {
 // =====================================================================
 // 自動の読み取り：1時間ごと（毎時50分）に TMS を読んで、この拡張の中（chrome.storage.local）にためる。
 // メイク表のページを開いていなくても動く。ページは開いたとき・新しく読めたときに受け取る（content.js）。
-//   "d:2026-12-22" = その日の一覧 {at, rows:[{r:部屋,n:何泊目/何泊,t:プランの[ ]の文字,c:チェックイン済み}]}（お客様の名前は読まない）
+//   "d:2026-12-22" = その日の一覧 {at, rows:[{r:部屋,n:何泊目/何泊,t:プランの[ ]の文字,c:チェックイン済み,h:隠れ連泊（pairNames）}]}（お客様の名前は入れない）
 //   "st" = {state:"ok"|"login"|"fail", at:最後に試した時刻, okAt:最後に読めた時刻, fullAt:月末（readEnd）まで最後に読んだ時刻}
 // 過ぎた日の一覧は TMS では読み直せない（チェックアウトすると一覧から消える）ので、最後に読んだものを残して月の集計に使う
 // 読む終わりの日（index.html の readEnd と同じ）：月末まで。月末の5日前（12月なら26日）からは次の月の末まで
@@ -385,6 +420,8 @@ async function saveDays(days) {
       const has = new Set(rows.map((y) => y.r));
       rows = rows.concat(c.rows.filter((y) => { const q = y.n.split("/"); return y.c && y.r && q[0] === q[1] && !has.has(y.r); }));
     }
+    // 次の日を読まなかった・お名前が取れなかったときは、前にくらべた結果を残す
+    if (c) for (const y of rows) if (y.h === undefined && y.r) { const o = c.rows.find((z) => z.r === y.r && z.n === y.n); if (o && o.h !== undefined) y.h = o.h; }
     put[k] = { at, rows }; out.push({ d: x.d, ok: true, rows });
   }
   await chrome.storage.local.set(put);
