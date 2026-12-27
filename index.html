@@ -1156,10 +1156,10 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   </form>
 </div></dialog>
 <dialog class="sht hkq" id="hkQ" aria-labelledby="hkQh" aria-describedby="hkQx"><div><h3 id="hkQh"></h3><p id="hkQx"></p><div class="bs"><button type="button" class="ok" id="hkQy"></button><button type="button" data-x>キャンセル</button></div></div></dialog>
-<dialog class="sht hkq" id="msgDlg" aria-labelledby="msgH" aria-describedby="msgX"><div><h3 id="msgH"></h3><div class="tx" id="msgX"></div><div class="bs"><button type="button" class="ok" id="msgOk"></button><button type="button" id="msgNo">やめる</button></div></div></dialog>
+<dialog class="sht hkq" id="msgDlg" aria-labelledby="msgH" aria-describedby="msgX"><div><h3 id="msgH"></h3><div class="tx" id="msgX"></div><div class="bs"><button type="button" class="ok" id="msgOk"></button><button type="button" id="msgNo">キャンセル</button></div></div></dialog>
 <dialog class="sht hkd" id="hkRem" aria-labelledby="hkRemH"><div class="fbox pwa">
   <div class="fhd"><h3 id="hkRemH">リマインド</h3><button type="button" class="x ib" data-x aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-  <form id="hkRf" novalidate><div class="rd" id="hkRd"></div><button class="act" aria-label="決める"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></form>
+  <form id="hkRf" novalidate><div class="rd" id="hkRd"></div><button class="act" aria-label="OK"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></form>
 </div></dialog>
 <datalist id="hkNl"></datalist>
 <dialog class="sht hkd lcd" id="lcDlg" aria-labelledby="lcH"><div class="fbox pwa">
@@ -1352,7 +1352,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   </div>
 </div>
 <dialog class="sht hkq" id="lnDq" aria-labelledby="lnDqH"><div><h3 id="lnDqH"></h3><div class="lnq" id="lnDqB"></div>
-  <div class="bs"><button type="button" class="ok" id="lnDqY" autofocus>決める</button><button type="button" id="lnDqD">この日を外す</button><button type="button" data-x>やめる</button></div></div></dialog></div>
+  <div class="bs"><button type="button" class="ok" id="lnDqY" autofocus>OK</button><button type="button" id="lnDqD">この日を外す</button><button type="button" data-x>キャンセル</button></div></div></dialog></div>
 
 <!-- 忘れ物 -->
 <div class="panel" id="p-ws" hidden><div class="pnl">
@@ -1463,7 +1463,7 @@ async function closeSheet(d){
   await Promise.race([Promise.allSettled(d.getAnimations().map(a=>a.finished)),new Promise(r=>setTimeout(r,600))]);
   if(d.hasAttribute("data-closing")){d.close();d.removeAttribute("data-closing");}}
 // 知らせ popSay・確認 popAsk：ブラウザの alert・confirm は使わない（ページの住所が出て、ほかの小窓と形も動きも違うため）。
-//   1行目が見出し、2行目からが説明。popAsk は「やめる」・Esc・外側を押すと false。待たずに次へ進むので、そのあとの処理は return か await で分ける
+//   1行目が見出し、2行目からが説明。popAsk は「キャンセル」・Esc・外側を押すと false。待たずに次へ進むので、そのあとの処理は return か await で分ける
 let msgRes=null,msgYes=false;
 const popSay=t=>msgOpen(t,""),popAsk=(t,ok)=>msgOpen(t,ok);
 function msgOpen(t,ok){const $=i=>document.getElementById(i),d=$("msgDlg"),[h,...x]=t.split("\n");
