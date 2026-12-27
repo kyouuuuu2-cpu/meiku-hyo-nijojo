@@ -221,6 +221,7 @@ table.ln td.z{color:var(--vac-ink)}
 #syncForm #syncPaste{margin-bottom:20px} #syncCamErr{margin:12px 0 4px!important}
 #syncVid{display:block;width:min(100%,320px);aspect-ratio:1;margin:12px auto 4px;object-fit:cover;border-radius:8px;background:#262626}
 #syncQr svg{display:block;width:min(100%,280px);margin:12px auto 4px;border-radius:8px} #syncCopy{margin-top:8px} #syncOn #syncOff{margin-top:24px}
+dialog:focus,dialog:focus-visible{outline:none} /* iPhone では、押したボタンがなくなると小窓そのものに枠が出る */
 #rkL{list-style:none;margin:4px 0 0;padding:0;font-size:var(--fs);line-height:1.45} #rkL li{display:flex;align-items:center;gap:12px;min-height:52px} #rkL li+li{border-top:1px solid var(--hair)}
 #rkL .tx{flex:1;min-width:0;overflow-wrap:anywhere} #rkL .by{color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums} #rkL .ib,#rkL .sp{flex:none;width:44px;height:44px;margin-right:-10px} #rkL .ib{border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer} #rkL .ib:disabled{opacity:.35;cursor:default}
 .syncnow.ok{color:var(--ok)} .syncnow.bad,.fbox.pwa .err{color:var(--danger)}
@@ -4811,10 +4812,17 @@ async function mvCut(){const old=[...(FB.was||[]),FB.code],fresh=!FB.base&&!FB.l
 function extTell(from,to){if(!hasExt()||!FB)return;window.postMessage({type:"MAKEHYO_MOVED",db:FB.db,from,to},location.origin);
   extOld=!verGt(document.documentElement.dataset.tmsExtVer||"0","4.0");fbShow();}
 // ---- 替える側
-const rkReq=async(m,p,b,ms)=>{const r=await fetch(`https://${RK.db}/${p}`,{method:m,cache:"no-store",body:b===undefined?undefined:JSON.stringify(b),signal:AbortSignal.timeout?AbortSignal.timeout(ms||120000):undefined});
-  if(!r.ok)throw new Error("HTTP "+r.status);return r.status===204?null:r.json();};
+// つながらない・サーバーの都合（5xx）は、少し待って2回までやり直す。どれも同じ中身を書くだけなので、もう届いていても困らない
+const rkReq=async(m,p,b,ms)=>{for(let i=0;;i++){let r=null,why="net";
+  try{r=await fetch(`https://${RK.db}/${p}`,{method:m,cache:"no-store",body:b===undefined?undefined:JSON.stringify(b),signal:AbortSignal.timeout?AbortSignal.timeout(ms||120000):undefined});
+    if(r.ok)return r.status===204?null:await r.json();
+    why="HTTP "+r.status;}catch(e){why=e.name==="TimeoutError"?"timeout":"net";}
+  if(i>1||why==="timeout"||(r&&!r.ok&&r.status<500))throw new Error(`${m} ${p.replace(/\.json.*/,"").split("/").slice(2,4).join("/").replace(/\/.*/,"")} ${why}`); // どこで止まったか。コード・番号・中身は入れない
+  await sleep(700*(i+1));}};
 const rkC=o=>rkReq("PATCH",`a/${RK.key}/c.json?print=silent`,o,30000);
-const rkSort=x=>x&&typeof x==="object"?Object.keys(x).sort().reduce((o,k)=>{if(x[k]!=null)o[k]=rkSort(x[k]);return o;},{}):x,rkSame=(a,b)=>JSON.stringify(rkSort(a||{}))===JSON.stringify(rkSort(b||{}));
+const rkSort=x=>x&&typeof x==="object"?Object.keys(x).sort().reduce((o,k)=>{const v=rkSort(x[k]);if(v!=null&&(typeof v!=="object"||Object.keys(v).length))o[k]=v;return o;},{}):x; // 空の入れ物はサーバーに残らないので、ないのと同じ
+// ちがう種類の名前（d の1段目だけ。中身は出さない）。同じなら ""
+const rkDiff=(a,b)=>{a=rkSort(a||{});b=rkSort(b||{});return [...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k])).join(",");};
 const rkSay=t=>{document.getElementById("busyMsg").textContent=t;};
 // 写真・古い記録・操作ログ：新しい方にまだないものだけうつす。残りの件数を返す
 async function rkCopy(f,t){
@@ -4829,7 +4837,7 @@ async function rkCopy(f,t){
 async function rkGo(keep,cut){ // keep＝残す端末の番号　cut＝切る端末の名前（画面の言葉だけ）
   if(rkBusy||!rkMine()||RK.p)return;
   rkBusy=true;busyShow(true,"",cut?`「${cut}」を切っています`:"リンクを新しくしています");let lock=null;try{lock=await navigator.wakeLock.request("screen");}catch(e){}
-  const from=FB.code,to=rkCode(),t=Date.now();let res="";
+  const from=FB.code,to=rkCode(),t=Date.now();let res="",why="";
   try{
     if(!await fbSettle())throw new Error("sync");
     RK.p={s:0,from,to,t};if(!rkSave())throw new Error("save");
@@ -4837,21 +4845,21 @@ async function rkGo(keep,cut){ // keep＝残す端末の番号　cut＝切る端
     await rkCopy(from,to);
     await rkC({[from]:4});
     rkSay("たしかめています");
-    if(await rkCopy(from,to))throw new Error("copy");
+    const n=await rkCopy(from,to);if(n)throw new Error("copy "+n);
     const d=await rkReq("GET",`s/${from}/d.json`);if(!d||!d.dev)throw new Error("d");
     const dev=d.dev;for(const s of ["dev","ui"])for(const id in d[s]||{})if(!keep.has(id))delete d[s][id];
     await rkReq("PUT",`s/${to}/d.json?print=silent`,d);
-    if(!rkSame(d,await rkReq("GET",`s/${to}/d.json`)))throw new Error("same");
+    const df=rkDiff(d,await rkReq("GET",`s/${to}/d.json`));if(df)throw new Error("diff "+df);
     const e=await crypto.subtle.generateKey(EC,true,["deriveKey"]),k={};
     for(const id in dev){const x=devRead(dev[id]);if(!x||!x.k)continue;const i=crypto.getRandomValues(new Uint8Array(12)); // 鍵のこわれた端末は飛ばす。その端末だけ、つなぎ直しになる
-      try{k[id]={i:b64(i),c:b64(await crypto.subtle.encrypt({name:"AES-GCM",iv:i},await ecKey(e.privateKey,await ecPub(x.k)),new TextEncoder().encode(to)))};}catch(x){}}
-    if(!k[DV.id])throw new Error("me");
+      try{k[id]={i:b64(i),c:b64(await crypto.subtle.encrypt({name:"AES-GCM",iv:i},await ecKey(e.privateKey,await ecPub(x.k)),new TextEncoder().encode(to)))};}catch(x){if(id===DV.id)throw new Error("key "+x.name);}}
+    if(!k[DV.id])throw new Error("key none");
     await rkC({[to]:1});
     await rkReq("PUT",`s/${from}/mv.json?print=silent`,{t,e:b64(await crypto.subtle.exportKey("raw",e.publicKey)),k});
     res=await rkEnd();
-  }catch(e){console.warn("rk",e.message);res=RK.p?await rkEnd():"back";}
+  }catch(e){why=e.message;console.warn("rk",why);res=RK.p?await rkEnd():"back";}
   if(lock)lock.release().catch(()=>{});
-  rkBusy=false;await closeSheet(busyDlg);rkTell(res,cut);}
+  rkBusy=false;await closeSheet(busyDlg);rkTell(res,cut,why);}
 // 決まったかどうかをサーバーに聞いて、続きをするか、元に戻す。"done" | "back" | "wait"（つながらない。あとで続き）
 async function rkEnd(){const p=RK.p;
   try{
@@ -4869,10 +4877,10 @@ async function rkEnd(){const p=RK.p;
     rkT=setTimeout(rkResume,30000);return "wait";}}
 async function rkResume(){clearTimeout(rkT);if(rkBusy||!RK||!RK.ok||!RK.p||document.hidden)return;
   rkBusy=true;const r=await rkEnd();rkBusy=false;if(r!=="wait")rkTell(r);}
-function rkTell(r,cut){fbKick(0);renderNt();if($h("rkDlg").open){if(r==="done")closeSheet($h("rkDlg"));else rkDraw();}
+function rkTell(r,cut,why){fbKick(0);renderNt();if($h("rkDlg").open){if(r==="done")closeSheet($h("rkDlg"));else rkDraw();}
   if(r==="done"){hkToast(cut?`「${cut}」を切りました`:"リンクを新しくしました");logEvt("rk");}
   else if(r==="gone")popSay("この端末では変えられません\nほかの端末で準備し直したので、そちらで変えてください。");
-  else if(r==="back")popSay((cut?`「${cut}」は切れていません`:"リンクは変わっていません")+"\n途中で止まったので、元に戻しました。インターネットを確かめて、もう一度押してください。");
+  else if(r==="back")popSay((cut?`「${cut}」は切れていません`:"リンクは変わっていません")+"\n途中で止まったので、元に戻しました。もう一度押してください。"+(why?`\n止まったところ：${why}`:""));
   else popSay("まだ終わっていません\nインターネットにつながると、続きをします。このアプリを開いたままにしてください。");}
 addEventListener("online",()=>rkResume());document.addEventListener("visibilitychange",()=>{if(!document.hidden)rkResume();});
 // ---- 画面
@@ -5283,7 +5291,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.85";
+const APP_VER="1.86";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
