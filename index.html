@@ -2145,7 +2145,7 @@ let lnDateVal="";
 // 供給会社・納品日・品目・1部屋の枚数・予備は「設定」で変える（v1.29）。式そのものは変えられない。
 function lnDefaultDate(){return addD(autoDay(),-1);} // 発注日＝autoDay()。中で持つのは作った夜（その前の日）
 // 設定のはじめの形。sup＝発注書の下に出す会社、dv＝納品日（m：d毎日|w曜日|n「n日ごと」、w＝曜日0〜6、s＝n日ごとの最初の日、lead＝何日前に発注、off＝納品がない日、
-// 　　あるときだけ：wl＝曜日ごとの「何日前」[日〜土]、add＝予定のほかに1日だけ足した納品日。どちらも v1.81）、sp＝予備%
+// 　　あるときだけ：wl＝曜日ごとの「何日前」[日〜土]、add＝予定のほかに1日だけ足した納品日。どちらも v1.82）、sp＝予備%
 // it＝発注書の並び。u＝発注単位、f＝いつも同じ数（null なら部屋から計算）、a＝1部屋の枚数[ツイン,トリプル]、x＝倍率、s＝連泊（清掃なし）の部屋のうち交換に来る%
 // ピロケース・バスマットは原本の「リネン計算.xlsx」の式。ガウンと拭き上げは原本でも決まった数（20・40）だけだったので、1部屋の枚数は陳さんに確認した数（2026-12-24）
 const LN_DEF={sup:{n:"ファーストリネンサプライ(株)",tel:"077-523-0280",fax:"077-523-0281"},
@@ -2433,7 +2433,7 @@ function renderOrderPrint(hx){ // 発注書.docx と同じ見た目。hx＝発�
 }
 
 // =====================================================================
-// 発注ルール（v1.29、v1.81 で名前と画面を変えた）。X2.lcf[使い始める納品日] = LN_DEF と同じ形をまるごと1つ
+// 発注ルール（v1.29、v1.82 で名前と画面を変えた）。X2.lcf[使い始める納品日] = LN_DEF と同じ形をまるごと1つ
 //   同期の道：d/lcf/<日付>。1つの設定は1つの値なので、2台で同時に直すと後の方になる（保存の前に、ほかの端末で変わっていないか見る）
 // ・「使い始める納品日」ごとに分けて持つ：会社が変わる前に入れておける。前の発注書は、印刷したときの会社のまま（snap.sup）
 // ・画面で直しているもの（lc.d）は、保存するまでどこにも書かない。閉じても、ページを開いている間は残る
@@ -5007,7 +5007,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.81";
+const APP_VER="1.82";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
