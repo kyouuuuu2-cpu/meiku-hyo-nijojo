@@ -29,6 +29,16 @@ async function sendSync() {
   const { fb } = await chrome.storage.local.get("fb");
   window.postMessage({ type: "MAKEHYO_SYNC", fb: fb ? { db: fb.db, code: fb.code } : null }, location.origin);
 }
+// 連携のリンクが新しくなった（v4.1）：ページが受け取った新しいコードに替える。moved＝古いルールはもう貼らない（options-sync.js）。sent は残し、まだ送っていない一覧だけ送る
+window.addEventListener("message", async (e) => {
+  if (e.source !== window || !e.data || e.data.type !== "MAKEHYO_MOVED" || !/^[a-z0-9]{20,64}$/.test(e.data.to)) return;
+  try {
+    const { fb } = await chrome.storage.local.get("fb");
+    if (!fb || fb.db !== e.data.db || fb.code !== e.data.from || (fb.moved && e.data.from === e.data.to)) return;
+    await chrome.storage.local.set({ fb: { ...fb, code: e.data.to, err: "", moved: 1 } });
+    chrome.runtime.sendMessage({ type: "SYNC_NOW" }).catch(() => {});
+  } catch (x) {}
+});
 window.addEventListener("message", (e) => { if (e.source === window && e.data && e.data.type === "MAKEHYO_SYNC_ASK") sendSync().catch(() => {}); });
 chrome.storage.onChanged.addListener((c, area) => {
   if (area !== "local" || !c.fb) return;

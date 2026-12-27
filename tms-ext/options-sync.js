@@ -17,6 +17,7 @@ async function syShow() {
   $("syOff").textContent = "連携を切る"; $("syOff").classList.remove("sure");
   if (fb) {
     draft = null; drawQr(Sync.link(fb)); syPane("syOn");
+    $("syShow").hidden = !!fb.moved; // リンクを新しくしたあとのルールは、メイク表の「つながっている端末」が作る
     if (fb.err === "bad") sySay("連携コードが違います。ルールを確かめてください", "ng");
     else if (fb.err) sySay("つながりません", "ng");
     else sySay(fb.okAt ? when(fb.okAt) + " つながりました" : "つながりました", "ok");
