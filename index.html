@@ -607,7 +607,7 @@ table.om .sh{display:none}
   .wsc{flex-direction:column;gap:0;padding:0;overflow:hidden} .wsc .wsi{width:100%;height:auto;aspect-ratio:4/3;border-radius:0}
   .wsc .wsb{padding:7px 10px 9px;justify-content:flex-start} .wsc .wstg{min-height:1.4em;margin-top:2px;padding:0 1.5px}}
 .bdg{display:inline-block;min-width:18px;height:18px;margin-left:4px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;font-size:12px;font-weight:700;line-height:18px;text-align:center;vertical-align:2px}
-/* 引継の上の知らせ：保管2週間を超えた忘れ物 */
+/* 引継の上の知らせ：保管が長くなった忘れ物 */
 .wsrmd{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:10px 12px;border:1px solid var(--note-l);border-radius:8px;background:var(--note);color:var(--ink);font:inherit;font-size:var(--fs);font-weight:700;line-height:1.45;text-align:left;cursor:pointer}
 .wsrmd .th{display:flex;gap:4px;flex:none} .wsrmd .wsi{width:44px;height:44px} .wsrmd small{display:block;font-size:var(--fs);font-weight:400;color:var(--sub);overflow-wrap:anywhere} .wsrmd>svg{flex:none;width:18px;height:18px;margin-left:auto;transform:rotate(-90deg)}
 /* 引継の文の中の番号 */
@@ -636,6 +636,8 @@ table.om .sh{display:none}
 .wsref.e{background:none;border:1px dashed #b5b1a8;color:var(--vac-ink)} .wsref.w{background:var(--sc);border-color:#7fabcf;color:var(--ink)}
 .wsref>span{flex:1;min-width:0} .wsref b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere} .wsref>svg{flex:none;width:18px;height:18px;transform:rotate(-90deg)}
 .wsbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px} .wsbs .hkb{flex:1 1 40%}
+.wsh{position:relative;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.wshint{margin:12px 0 0;text-align:center;font-size:var(--fs-f);color:var(--sub)}
 .wsbs .dl{color:var(--danger)} .wsbs .dl.armed{color:#fff}
 #wsPick .wsl{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:44dvh;overflow:auto;padding:3px}
 #wsPick .wsc{flex-direction:column;gap:0;padding:0;overflow:hidden} #wsPick .wsi{width:100%;height:auto;aspect-ratio:1;border-radius:0}
@@ -3770,6 +3772,7 @@ async function phMove(){const l=[];for(const id of phUsed())if(await phHave(id+"
 async function phSweep(){ // 1日1回
   const k=PHQ+"-sweep",td=today();try{if(localStorage.getItem(k)===td)return;localStorage.setItem(k,td);}catch(e){return;}
   const old=id=>PH_OK.test(id)&&phAge(id)>7*864e5;
+  if(lsOk()&&wsPrune()){saveX();wsRedraw();} // 返却・処分して3か月の忘れ物は写真を外す（外れた写真は下で消える）
   try{const used=phUsed(),keep=phDraft();for(const x of phQ())keep.add(x.slice(1));
     const c=await caches.open(PHC);for(const r of await c.keys()){const id=r.url.split("/__ph/")[1].split("/")[0];if(!used.has(id)&&!keep.has(id)&&phAge(id)>864e5)await c.delete(r);}}catch(e){}
   try{const r=await fetch(fbUrl("p")+"?shallow=true",{cache:"no-store"});if(!r.ok)return;const o=await r.json()||{},used=phUsed();
@@ -3857,25 +3860,29 @@ matchMedia("(min-width:760px)").addEventListener("change",()=>{const on=hkOn,id=
   renderHk();if(on)hkOpen(id);});
 // マスの長押し：HK_HOLD 押し続けたら、完了にするか（完了のものは戻すか）を聞く。HK_WAIT までは何も出さない（ただ押した・スクロールしたとき、線がちらつかないように）
 const HK_HOLD=3000,HK_WAIT=250;let hkHd=null,hkNoC=0; // hkNoC＝この時刻までの click は、長押しの指を離しただけなので開かない
-function hkHold(b,x,y){hkHoldOff();const li=b.closest(".hki"),h0=X2.hk[li.dataset.id];if(!h0||!hkQs(h0))return;const p=hkHd={li,x,y,on:false,g:null};
-  p.t=setTimeout(()=>{p.on=true;const g=p.g=document.createElementNS("http://www.w3.org/2000/svg","svg");g.setAttribute("class","hkg");g.setAttribute("aria-hidden","true");g.style.setProperty("--hk",HK_HOLD-HK_WAIT+"ms");
+// 長押しを始める。li＝線を回す要素（position が要る）、fn＝1周したら呼ぶ
+const hkHeld=b=>{const c=b.closest(".hki");if(c)hkAsk(c.dataset.id);else wsAsk(b.dataset.go);};
+const hkPress=(b,x,y)=>{const c=b.closest(".hki"),h=c&&X2.hk[c.dataset.id];if(c&&!(h&&hkQs(h))){hkHoldOff();return;}hkHold(c||b,x,y,()=>hkHeld(b));}; // c がなければ忘れ物のボタン
+function hkHold(li,x,y,fn,ms=HK_HOLD){hkHoldOff();const p=hkHd={li,x,y,on:false,g:null};
+  p.t=setTimeout(()=>{p.on=true;const g=p.g=document.createElementNS("http://www.w3.org/2000/svg","svg");g.setAttribute("class","hkg");g.setAttribute("aria-hidden","true");g.style.setProperty("--hk",ms-HK_WAIT+"ms");
     g.innerHTML='<rect width="100%" height="100%" rx="11"/><rect class="p" width="100%" height="100%" rx="11" pathLength="1"/>';li.insertBefore(g,li.children[1]||null);g.getBoundingClientRect();g.classList.add("on");
-    p.t=setTimeout(()=>{const id=li.dataset.id;hkHoldOff();try{navigator.vibrate&&navigator.vibrate(40);}catch(e){}hkAsk(id);},HK_HOLD-HK_WAIT);},HK_WAIT);} // iPhone・iPad の Safari には振動の命令がない
+    p.t=setTimeout(()=>{hkHoldOff();try{navigator.vibrate&&navigator.vibrate(40);}catch(e){}fn();},ms-HK_WAIT);},HK_WAIT);} // iPhone・iPad の Safari には振動の命令がない
 function hkHoldOff(){const p=hkHd;if(!p)return;hkHd=null;clearTimeout(p.t);if(p.on){hkNoC=Date.now()+400;p.g.classList.remove("on");setTimeout(()=>p.g.remove(),240);}}
-{const o=$h("hkL"),at=e=>e.target.closest(".hkt");let last=0;
-  o.addEventListener("pointerdown",e=>{last=Date.now();const b=at(e);if(b&&!e.button&&e.isPrimary)hkHold(b,e.clientX,e.clientY);else hkHoldOff();});
+for(const o of [$h("hkL"),$h("wsDetB")]){const at=e=>e.target.closest(".hkt,.wsh");let last=0;
+  o.addEventListener("pointerdown",e=>{last=Date.now();const b=at(e);if(b&&!e.button&&e.isPrimary)hkPress(b,e.clientX,e.clientY);else hkHoldOff();});
   addEventListener("pointerdown",()=>{hkNoC=0;},true);
   addEventListener("pointermove",e=>{const p=hkHd;if(p&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>(p.on?30:10))hkHoldOff();},{passive:true});
   for(const k of ["pointerup","pointercancel"])addEventListener(k,()=>{last=Date.now();if(hkHd)hkHoldOff();else if(hkNoC)hkNoC=Date.now()+400;});
   o.addEventListener("touchmove",e=>{if(hkHd&&hkHd.on&&e.cancelable)e.preventDefault();},{passive:false}); // 線が出たあとは、指が少しずれてもスクロールに取られないようにする
   o.addEventListener("click",e=>{if(at(e)&&e.detail&&Date.now()<hkNoC){e.stopPropagation();e.preventDefault();}hkNoC=0;},true);
   $h("hkQ").addEventListener("click",e=>{if(e.detail&&Date.now()<hkNoC){e.stopPropagation();e.preventDefault();}},true); // 確認は指の下に出るので、離しただけでボタンが押されないようにする
-  o.addEventListener("contextmenu",e=>{const b=at(e);if(!b)return;e.preventDefault();if(e.pointerType!=="touch"&&!hkHd&&(e.button===2||Date.now()-last>1000))hkAsk(b.closest(".hki").dataset.id);});} // 右クリックとメニューキー（キーボードでは長押しできないため）
+  o.addEventListener("contextmenu",e=>{const b=at(e);if(!b)return;e.preventDefault();if(e.pointerType!=="touch"&&!hkHd&&(e.button===2||Date.now()-last>1000))hkHeld(b);});} // 右クリックとメニューキー（キーボードでは長押しできないため）
 let hkQi="";
 const hkQs=h=>h.e?"back":!hkWkOk(h.b)?"done":{due:"done",done:"back",off:""}[hkWkSt(h)]; // 毎週でまだ出ていないものは、完了するものがない
-function hkAsk(id){const h=X2.hk[id],d=$h("hkQ");if(!h||!hkQs(h)||document.querySelector("dialog[open]"))return;hkQi=id;const u=hkQs(h)==="back",w=!h.e&&hkWkOk(h.b);
+function hkAsk(id){const h=X2.hk[id],d=$h("hkQ");if(!h||!hkQs(h)||document.querySelector("dialog[open]"))return;hkQi=id;delete $h("hkQy").dataset.ws;const u=hkQs(h)==="back",w=!h.e&&hkWkOk(h.b);
   $h("hkQh").textContent=(w?"今回の分":"この件")+(u?"を未完了に戻しますか？":"を完了にしますか？");$h("hkQy").textContent=u?"未完了に戻す":"完了にする";$h("hkQy").dataset.go=hkQs(h);$h("hkQx").textContent=hkTx(h.b)||"写真";openSheet(d);}
-$h("hkQy").addEventListener("click",async()=>{const id=hkQi,g=$h("hkQy").dataset.go,d=$h("hkQ");if(d.hasAttribute("data-closing"))return;await closeSheet(d);
+$h("hkQy").addEventListener("click",async()=>{const id=hkQi,g=$h("hkQy").dataset.go,d=$h("hkQ");if(d.hasAttribute("data-closing"))return;const ws=$h("hkQy").dataset.ws;await closeSheet(d);
+  if(ws){wsDo[g](ws);return;}
   if(hkIn&&hkCur===id)hkShut();hkDo[g](id); // 閉じてから動かす：マスが移るところが見えるように
   hkShow(id);});
 $h("hkQ").querySelector("[data-x]").addEventListener("click",()=>closeSheet($h("hkQ")));
@@ -3953,10 +3960,12 @@ setInterval(hkTick,10000);document.addEventListener("visibilitychange",()=>{if(!
 //     文の中の番号を押すとくわしくが開き、くわしくの引継を押すとその件が開く。まだ返していない・つながりがある件は「対応中」
 //     月ごとにしまった古い引継（完了して2か月より前）は、読み込まれるまで一覧に出ない
 // ・並びは退室日の新しい順（返却・処分したものも同じ並び。陳さん：期限切れを上に集めない）
-// ・保管2週間を超えた（退室日から15日目）ら「保管N日」、タブに件数、引継の上に知らせ。通知（プッシュ）はない
-// ・直せない。まちがえたら保存した直後の「元に戻す」。削除は隠している画面だけ。返却・処分して1年たったものは消す
+// ・保管1週間を超えた（退室日から8日目）ら「保管N日」、タブに件数、引継の上に知らせ。通知（プッシュ）はない
+// ・直せない。まちがえたら保存した直後の「元に戻す」。削除は隠している画面だけ。返却・処分して3か月で写真を消し、1年で件を消す
+// ・返却・処分・保管中に戻すは、引継の完了と同じ3秒の長押し＋確認（陳さんの希望）
 // =====================================================================
-const WS_KEEP_DAYS=14/* 知らせるまでの日数。画面と「？」の字もここから出る */,WS_SPAN=WS_KEEP_DAYS%7?WS_KEEP_DAYS+"日":WS_KEEP_DAYS/7+"週間",WS_E={r:"返却済",d:"処分済"},WS_RE=/[#＃](\d{4}-\d{3}(?:-\d{1,2})?)(?![\d-])/g,WS_S=480;
+const WS_PH_DAYS=90; // 返却・処分してこの日数がたった件は、写真だけ消す（無料の保存場所を空ける）
+const WS_KEEP_DAYS=7/* 知らせるまでの日数。画面と「？」の字もここから出る */,WS_SPAN=WS_KEEP_DAYS%7?WS_KEEP_DAYS+"日":WS_KEEP_DAYS/7+"週間",WS_E={r:"返却済",d:"処分済"},WS_RE=/[#＃](\d{4}-\d{3}(?:-\d{1,2})?)(?![\d-])/g,WS_S=480;
 const wsAll=()=>Object.entries(X2.ws).sort(([,a],[,b])=>a.b.d<b.b.d?1:a.b.d>b.b.d?-1:b.b.t-a.b.t);
 let wsMapC; // 番号 → id。1回の描画のあいだ使い回す
 const wsMap=()=>{if(wsMapC)return wsMapC;queueMicrotask(()=>{wsMapC=undefined;});return wsMapC=new Map(Object.entries(X2.ws).sort((a,b)=>a[1].b.t-b[1].b.t).map(([id,x])=>[x.b.no,id]));};
@@ -3969,7 +3978,8 @@ const wsLinked=()=>new Set(Object.values(X2.hk).flatMap(h=>hkMs(h).flatMap(m=>[.
 const wsDays=x=>hkDays(x.b.d,today()),wsOld=x=>!x.e&&wsDays(x)>WS_KEEP_DAYS;
 const wsDay=x=>wsOld(x)?`<span class="wsday">保管${wsDays(x)}日</span>`:"";
 const wsThumb=x=>{const id=phIds(x.b.ph)[0];return `<span class="wsi">${id?phImg(id):""}</span>`;};
-function wsPrune(){const lim=Date.now()-HK_KEEP*864e5;for(const id in X2.ws){const e=X2.ws[id].e;if(e&&e.t<lim)delete X2.ws[id];}}
+function wsPrune(){const now=Date.now();let ch=false;for(const id in X2.ws){const x=X2.ws[id],e=x.e;if(!e)continue;
+  if(e.t<now-HK_KEEP*864e5){delete X2.ws[id];ch=true;}else if(e.t<now-WS_PH_DAYS*864e5&&phIds(x.b.ph).length){x.b={...x.b,ph:[]};ch=true;}}return ch;}
 function wsWrite(fn){if(!lsOk())return false;hkFlip(()=>{fn();wsMapC=undefined;wsPrune();saveX();renderWs();renderHk();},"wsL","ws");return true;}
 // タブの件数と、引継の上の知らせ
 let wsKey="";
@@ -4035,18 +4045,21 @@ $h("wsF").addEventListener("submit",e=>{e.preventDefault();if(wsBusy)return;cons
 // ---- くわしく
 let wsCur="";
 function wsDetail(){const x=X2.ws[wsCur],d=$h("wsDet");if(!x){if(d.open)closeSheet(d);return;}
-  const ph=phIds(x.b.ph),refs=wsRefs(x.b.no),b=(g,t,c)=>`<button type="button" class="hkb${c||""}" data-go="${g}"><span>${t}</span></button>`;
+  const ph=phIds(x.b.ph),refs=wsRefs(x.b.no),b=(g,t,c)=>`<button type="button" class="hkb${/^(r|d|back)$/.test(g)?" wsh":""}${c||""}" data-go="${g}"><span>${t}</span></button>`;
   $h("wsDetH").textContent="#"+x.b.no;
   const big=ph.map(id=>{const v=phMem.get(id+"/f")||phMem.get(id+"/s");return `<button type="button" data-ph="${id}" aria-label="写真を大きく見る">${v?`<img src="${v}" alt="忘れ物の写真">`:phImg(id)}</button>`;}).join("");
-  setHtml($h("wsDetB"),`<div class="wsbig">${big}</div>${ph.length>1?`<p class="wsdots">写真 ${ph.length}枚</p>`:""}
+  setHtml($h("wsDetB"),`${ph.length?`<div class="wsbig">${big}</div>`:x.e?`<p class="wsmemo" style="color:var(--sub)">写真は返却・処分の3か月後に消しました</p>`:""}${ph.length>1?`<p class="wsdots">写真 ${ph.length}枚</p>`:""}
     <div class="wsinfo"><span class="wsrm">${esc(x.b.r)}号室</span><span>${mdS(x.b.d)} 退室　${x.e?`<b>${hkDt(x.e.t)} ${WS_E[x.e.k]||""}</b>`:wsDay(x)||"<b>保管中</b>"}</span></div>
     ${x.b.m?`<p class="wsmemo">${esc(x.b.m)}</p>`:""}<p class="wsmemo" style="color:var(--sub)">${esc(x.b.w||"")}　${hkAt(x.b.t)}</p>
     ${refs.length?`<h4>引継</h4><ul class="wsrefs">${refs.map(([id,h])=>`<li><button type="button" class="wsref${h.e?" e":hkWait(h)?" w":""}" data-hk="${esc(id)}"><span><b>${esc(hkTx(h.b)||"写真")}</b>${esc(hkBy(h.b.w))}　${hkAt(h.b.t)}${h.e?"　完了":""}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>`).join("")}</ul>`:""}
-    <div class="wsbs">${x.e?b("back","保管中に戻す"):(refs.some(([,h])=>!h.e)?"":b("write","引継に書く")+"</div><div class=\"wsbs\" style=\"margin-top:8px\">")+b("r","返却済にする")+b("d","処分済にする")}${LITE?"":b("del","削除"," dl")}</div>`);} // 終わっていない引継があれば、続きはそちらを開いて書く（「引継に書く」は出さない）
+    <div class="wsbs">${x.e?b("back","保管中に戻す"):(refs.some(([,h])=>!h.e)?"":b("write","引継に書く")+"</div><div class=\"wsbs\" style=\"margin-top:8px\">")+b("r","返却済にする")+b("d","処分済にする")}${LITE?"":b("del","削除"," dl")}</div><p class="wshint">${x.e?"保管中に戻す":"返却済・処分済"}は3秒長押し</p>`);} // 終わっていない引継があれば、続きはそちらを開いて書く（「引継に書く」は出さない）
+function wsAsk(g){const x=X2.ws[wsCur],d=$h("hkQ"),y=$h("hkQy");if(!x||d.open||(g==="back")!==!!x.e)return;
+  const t=g==="back"?"保管中に戻す":WS_E[g]+"にする";$h("hkQh").textContent=`#${x.b.no} を${g==="back"?"保管中に戻し":WS_E[g]+"にし"}ますか？`;
+  y.textContent=t;y.dataset.go=g;y.dataset.ws=wsCur;$h("hkQx").textContent=`${x.b.r}号室　${mdS(x.b.d)} 退室`;openSheet(d);}
 function wsOpen(id){const x=X2.ws[id],d=$h("wsDet");if(!x)return;wsCur=id;hkHoldOff();wsDetail();openSheet(d);d.scrollTop=0;
   for(const p of phIds(x.b.ph))phLoad(p,"f").then(v=>{if(v&&wsCur===id&&d.open)wsDetail();}).catch(()=>{});}
 // 開いている小窓を、同期や写真の届いたのに合わせて描き直す
-function wsRedraw(){if($h("wsNew").open)wsForm();if($h("wsDet").open&&!$h("wsDet").hasAttribute("data-closing")&&!$h("wsDet").querySelector(".armed"))wsDetail();if(X2.tab==="ws")renderWs();else wsBadge();}
+function wsRedraw(){if($h("wsNew").open)wsForm();if($h("wsDet").open&&!$h("wsDet").hasAttribute("data-closing")&&!$h("wsDet").querySelector(".armed,.hkg"))wsDetail();if(X2.tab==="ws")renderWs();else wsBadge();}
 const wsDo={
   async r(id){wsClose(id,"r");},async d(id){wsClose(id,"d");},
   back(id){const x=X2.ws[id];if(x&&x.e){wsWrite(()=>{delete x.e;});wsDetail();}},
@@ -4059,7 +4072,8 @@ const wsDo={
 async function wsClose(id,k){const x=X2.ws[id];if(!x||x.e)return;await closeSheet($h("wsDet"));
   if(wsWrite(()=>{x.e={t:Date.now(),k};}))hkToast(`#${x.b.no} を${WS_E[k]}にしました`,()=>{const y=X2.ws[id];if(y)delete y.e;setTimeout(()=>{renderWs();renderHk();});});}
 $h("wsDetB").addEventListener("click",async e=>{const p=e.target.closest("[data-ph]"),g=e.target.closest("[data-go]"),h=e.target.closest("[data-hk]");
-  if(p)phView(wsCur,p.dataset.ph);else if(g)wsDo[g.dataset.go](wsCur,g);
+  if(p)phView(wsCur,p.dataset.ph);else if(g&&g.matches(".wsh")){if(!e.detail)wsAsk(g.dataset.go);else{const t=$h("wsDetB").querySelector(".wshint");if(t&&!calm())t.animate([{transform:"none"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"none"}],{duration:220,easing:EUI});}} // 短く押しただけでは動かさない（キーボードは確認を出す）
+  else if(g)wsDo[g.dataset.go](wsCur,g);
   else if(h){const id=h.dataset.hk;await closeSheet($h("wsDet"));if(!X2.hk[id])return;
     if(hkOn&&hkCur===id&&X2.tab==="hk")return; // その件の会話から来た
     if(hkOn)await hkShut();showTab("hk");hkOpen(id);}});
@@ -4679,7 +4693,7 @@ async function applyTms(t){ // 待つのは古い拡張機能のとき（日ご�
    H(1,"＋を押して、写真・部屋番号・退室日を入れる")+svg(126,"プラスを押し、写真を撮って、部屋番号と退室日を選び、保存するを押す",icb(10,34,60,"M12 5v14M5 12h14",1)+hand(56,62)+ar(84,54,20)+wsph(114,14,90,90)+ar(214,58,20)+box(244,20,120,36)+tx(304,44,"302号室",17,MB)+box(244,64,120,36)+tx(304,88,"12/26",17,MB)+ar(376,58,22)+pill(408,38,118,"保存する",1)+hand(498,66))+
    H(2,"番号を袋に書く")+svg(96,"番号は退室日と部屋番号でできている。12月26日の302号室は1226-302。同じ日の同じ部屋の2つ目は1226-302-2",
     `<rect x="14" y="14" width="200" height="68" rx="8" fill="var(--note)" stroke="#c9b27a"/>`+tx(114,57,"#1226-302",24,MB)+tx(234,42,"12/26 ＋ 302号室",17,B)+tx(234,72,"2つ目は #1226-302-2",17,B))+
-   H(3,"返したら、押して「返却済にする」")+svg(124,"一覧の忘れ物を押して、返却済にするか処分済にするを押すと、点線になる。まちがえたら下に出る元に戻すを押す",wsrow(10,18)+hand(200,76)+ar(268,60,22)+pill(292,40,146,"返却済にする")+hand(406,68)+ar(442,60,12)+`<rect x="460" y="26" width="66" height="68" rx="8" fill="#fff" stroke="#a9a69f" stroke-dasharray="5 4"/>`+tx(493,66,"返却済",14,MB))+
+   H(3,"返したら、開いて「返却済にする」を長押し")+svg(124,"一覧の忘れ物を開き、返却済にするか処分済にするを3秒長押しして、確認で同じ字を押すと点線になる。まちがえたら下に出る元に戻すか、開いて保管中に戻すを長押しする。返却・処分して3か月たつと写真は消える",wsrow(10,18)+hand(200,76)+ar(268,60,22)+pill(292,40,146,"返却済にする")+`<rect x="286" y="34" width="158" height="52" rx="12" fill="none" stroke="var(--accent)" stroke-width="4"/>`+tx(365,112,"3秒",15,MB)+hand(406,68)+ar(442,60,12)+`<rect x="460" y="26" width="66" height="68" rx="8" fill="#fff" stroke="#a9a69f" stroke-dasharray="5 4"/>`+tx(493,66,"返却済",14,MB))+
    H(4,WS_SPAN+"を超えると知らせる")+svg(188,"保管が"+WS_SPAN+"を超えると、保管"+(WS_KEEP_DAYS+1)+"日のように出て、タブに件数、引継の上に黄色い知らせが出る。返却済か処分済にすると消える。スマホへの通知は出ない",
     wsrow(10,8,wstag(172,40,74,"保管"+(WS_KEEP_DAYS+1)+"日","var(--danger)","#fff"))+tx(330,36,"忘れ物",18,MB)+`<circle cx="372" cy="30" r="11" ${NG}/>`+tx(372,35,"1",14,MB+' fill="#fff"')+
     `<rect x="14" y="112" width="512" height="62" rx="10" fill="var(--note)" stroke="#c9b27a"/>`+wsph(26,121,44,44)+tx(84,139,"保管"+WS_SPAN+"を超えた忘れ物 1件",17,B)+tx(84,162,"#1212-305",15,B))+
