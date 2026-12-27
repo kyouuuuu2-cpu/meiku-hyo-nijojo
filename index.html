@@ -50,7 +50,7 @@ button{touch-action:manipulation;transition:transform var(--t-fb),background-col
 @media (hover:hover){.room:hover{border-color:var(--sub)}.staffhead button:hover:not(:disabled),.btns button:hover:not(:disabled),.stf button:hover:not(:disabled){border-color:var(--accent)}
   /* マウスをのせたとき：押せるものはどれも少し濃くなる */
   nav.tabs .tb:hover{color:var(--ink)}
-  button:is(.primary,.act,.hkt,.hkb,.stb,.calhd button,.dsb button,.chbar button,.pastbar,.syncbar button):hover:not(:disabled){filter:brightness(.93)}
+  button:is(.primary,#btnPrint,.act,.hkt,.hkb,.stb,.calhd button,.dsb button,.chbar button,.pastbar,.syncbar button):hover:not(:disabled){filter:brightness(.93)}
   :is(.tsl,.hist) button:hover{background:var(--bg);box-shadow:-8px 0 var(--bg),8px 0 var(--bg)}}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .app{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1280px;margin:0 auto}
@@ -202,10 +202,11 @@ table.ln td.z{color:var(--vac-ink)}
 .hint{font-size:var(--fs-s);color:var(--sub);line-height:1.6;margin:0}
 /* 前の日付のメイク表：上の黄色い知らせ（.wsrmd）と同じ形。どこを押しても今の表に戻る（v1.94） */
 .pastbar.pastbar{flex:1 0 100%;width:auto;min-height:48px;margin:0} .pastbar .bk{margin-left:auto;display:flex;align-items:center;gap:4px} .pastbar .bk svg{width:20px;height:20px}
-/* 編集：押すと部屋を変えられる。「完了」で閉じ、横の丸が回って、保存できたら ✔ */
-.eds{display:flex;align-items:center;gap:8px} .eds[hidden]{display:none}
-#btnEd{font:inherit;font-size:var(--fs);font-weight:700;min-width:68px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
-body.ed #btnEd{background:var(--accent);color:#fff}
+/* 編集：押すと部屋を変えられる。「完了」で閉じ、左の丸が回って、保存できたら ✔ */
+.eds{display:flex;align-items:center;gap:8px} .eds[hidden]{display:none} #p-make .btns{min-height:50px;align-items:center}
+.btns #btnEd{font-weight:700;min-width:180px;min-height:50px;border-color:var(--accent);background:var(--paper);color:var(--accent)}
+#btnPrint{font:inherit;font-size:var(--fs);font-weight:700;min-width:68px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer} #btnPrint:disabled{opacity:.4;cursor:default}
+body.ed .btns #btnEd{background:var(--accent);color:#fff}
 .edst{position:relative;flex:none;width:22px;height:22px;color:var(--ok)} .edst svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .edst .sp{color:var(--accent);animation:edsp .8s linear infinite} .edst .sp circle:first-child{stroke:var(--line)} @keyframes edsp{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){.edst .sp{animation-duration:2.4s}}
@@ -213,13 +214,13 @@ body.ed #btnEd{background:var(--accent);color:#fff}
 body.ed #p-make #floors{box-shadow:0 0 0 2px var(--accent)}
 body:not(.ed) #floors .room{cursor:default}
 /* OUT の部屋を長押し＝退室チェック（鍵を返してもらった）。左上のアイコンと同じく、大きくなって震える */
-#floors .room{touch-action:manipulation;-webkit-touch-callout:none} #floors .room.out{transition:transform .22s var(--e-ui)}
+#floors .room{touch-action:manipulation;-webkit-touch-callout:none}
 #floors .room.hold{transform:scale(1.3);z-index:4;transition:transform .27s cubic-bezier(.3,.6,.4,1)}
 @media (prefers-reduced-motion:no-preference){#floors .room.hold{animation:rmz .11s linear infinite}}
 @keyframes rmz{25%{translate:-.8px .5px;rotate:-1.6deg}75%{translate:.8px -.5px;rotate:1.6deg}}
-#floors .room .co{position:absolute;display:none;pointer-events:none} #floors .room.co .co{display:block}
-#floors .room .co{top:-11px;left:-12px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px var(--ok)} #floors .room .co svg{display:block;width:18px;height:18px;margin:3px;fill:none;stroke:var(--ok);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-#floors .room.co .chg{display:none} /* 左上は1つだけ */ #floors .room .draw{animation:cop .34s cubic-bezier(.3,1.5,.5,1) backwards} @keyframes cop{from{transform:scale(.2);opacity:0}}
+#floors .room.out{transition:transform .22s var(--e-ui),background-color .22s,border-color .22s} #floors .room.co{background:var(--ok);border-color:var(--ok)} #floors .room.co .st{visibility:hidden} /* 緑に変え、「OUT」の所を ✔ にする */
+#floors .room .co{display:none;grid-area:st;pointer-events:none} #floors .room.co .co{display:block} #floors .room .co svg{display:block;width:20px;height:20px;margin:-3px 0 -3px -1px;fill:none;stroke:#fff;stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round}
+#floors .room .draw{transform-origin:10px 50%;animation:cop .34s cubic-bezier(.3,1.5,.5,1) backwards} @keyframes cop{from{transform:scale(.2);opacity:0}}
 .syncbar{display:flex;align-items:center;gap:10px;background:var(--note);border:1px solid var(--note-l);border-radius:8px;padding:6px 6px 6px 12px;font-size:var(--fs)}
 .syncbar button{margin-left:auto;font:inherit;font-weight:700;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
 .fbox .syncnow{font-size:var(--fs-t);font-weight:700;margin:6px 0 16px;font-variant-numeric:tabular-nums}
@@ -847,7 +848,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   nav.tabs .tmsat{min-height:0;line-height:1.4;padding:0} nav.tabs .cst{line-height:1.4} nav.tabs #btnTms.rq{min-height:32px}
   header.top{gap:8px}
   header.top .date{flex:1 1 0;min-width:112px}
-  @media (max-width:374px){#p-make header.top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}} /* 編集のボタンも1行に入れる。名前は上のタブにある */
+  @media (max-width:374px){#p-make header.top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}} /* 印刷のボタンも1行に入れる。名前は上のタブにある */
   header.top .date span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* 場所がないので読み上げだけに残す */
   header.top .date input{min-width:0;max-width:100%}
   .date input,.pnl input[type=date]{min-height:44px}
@@ -857,7 +858,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   .ftot small{margin:0 clamp(5px,2vw,10px) 0 2px}
   .btns{flex:1;gap:6px}
   .btns .primary{flex:1;min-width:0;padding:0 6px}
-  .btns #btnReset{order:1;padding:0 6px;font-size:var(--fs)}
+  .btns #btnReset{padding:0 6px;font-size:var(--fs)} .btns .eds{flex:1} .btns #btnEd{flex:1;min-width:0;padding:0 6px}
   .lgd{order:3;width:100%;gap:4px;justify-content:space-between;padding:0}
   .lgd li{gap:4px} .lgd i{width:13px;height:13px;border-radius:4px}
   .floors{padding:12px 10px;gap:14px}
@@ -872,7 +873,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   /* 担当の番号は右上の角に重ねる（番号の字にかからないように） */
   .floors .room{overflow:visible;position:relative}
   .floors .room .chg{min-width:17px;height:17px;line-height:17px;padding:0 3px;border-radius:5px;top:-9px;left:-5px;box-shadow:0 0 0 1.5px #fff}
-  #floors .room .co{top:-10px;left:-8px;width:18px;height:18px} #floors .room .co svg{width:14px;height:14px;margin:2px}
+  #floors .room .co svg{width:17px;height:17px}
   .floors .room .bd{grid-area:auto;position:absolute;top:-5px;right:-4px;min-width:17px;height:17px;line-height:17px;font-size:var(--fs-s);padding:0 3px;box-shadow:0 0 0 1.5px #fff}
   /* スタッフ：自分の部屋だけ並べる。鉛筆で全部の部屋の表が開く */
   .staffhead h3{margin-right:4px} .staffhead #unas{flex:1 1 40%} .staffhead #addStaff{margin-left:0} .staffhead button{padding:0 10px}
@@ -1246,7 +1247,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <header class="top">
     <h1>メイク表</h1>
     <label class="date"><span>日付</span> <input type="date" id="date"></label>
-    <div class="eds"><button type="button" id="btnEd">編集</button><span class="edst" id="edSt" role="status"></span></div>
+    <button id="btnPrint" type="button">印刷</button>
     <button type="button" class="wsrmd pastbar" id="pastBar" hidden></button>
   </header>
 
@@ -1255,7 +1256,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
     <ul class="lgd"><li class="o"><i></i>OUT清掃 <b data-s="out">0</b></li><li class="s"><i></i>連泊清掃 <b data-s="sc">0</b></li><li><i></i>連泊 <b data-s="">0</b></li><li class="v"><i></i>空室 <b data-s="vac">0</b></li></ul>
     <div class="btns">
       <button id="btnReset" type="button" hidden>リセット</button>
-      <button class="primary" id="btnPrint" type="button">印刷</button>
+      <div class="eds"><span class="edst" id="edSt" role="status"></span><button type="button" id="btnEd">編集</button></div>
     </div>
   </div>
   <div class="chbar" id="chBar" role="status" hidden></div>
