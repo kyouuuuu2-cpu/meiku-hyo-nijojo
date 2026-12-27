@@ -38,7 +38,7 @@ html.still *,html.still *::before,html.still *::after{transition:none!important;
 [hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:var(--fs);
-  -webkit-tap-highlight-color:transparent;
+  -webkit-tap-highlight-color:transparent;--ver:calc(32px + env(safe-area-inset-bottom,0px));
   --pr:max(16px,env(safe-area-inset-right,0px));--pl:max(16px,env(safe-area-inset-left,0px));padding:12px var(--pr) 0 var(--pl)}
 /* ボタンは押すと少し縮む。焦点の枠はキーボード操作のときだけ */
 button{touch-action:manipulation;transition:transform var(--t-fb),background-color var(--t-fb),border-color var(--t-fb),color var(--t-fb),opacity var(--t-fb),filter var(--t-fb)}
@@ -47,7 +47,7 @@ button{touch-action:manipulation;transition:transform var(--t-fb),background-col
   button:is(.hkt,.hkmore,.more,.act:not(.chr .act),#btnPrintSt):active:not(:disabled){transform:scale(.985)}
   :is(.upl,.tsl,.hist) button:active:not(:disabled){transform:none}}
 :is(.upl,.tsl,.hist) button:active{background:var(--bg);box-shadow:-8px 0 var(--bg),8px 0 var(--bg)}
-@media (hover:hover){.room:hover{border-color:var(--sub)}.staffhead button:hover:not(:disabled),.btns button:hover:not(:disabled),.stf button:hover:not(:disabled),.helpb:hover{border-color:var(--accent)}
+@media (hover:hover){.room:hover{border-color:var(--sub)}.staffhead button:hover:not(:disabled),.btns button:hover:not(:disabled),.stf button:hover:not(:disabled){border-color:var(--accent)}
   /* マウスをのせたとき：押せるものはどれも少し濃くなる */
   nav.tabs .tb:hover{color:var(--ink)}
   button:is(.primary,.act,.hkt,.hkb,.stb,.calhd button,.dsb button,.chbar button,.pastbar button,.syncbar button):hover:not(:disabled){filter:brightness(.93)}
@@ -66,9 +66,7 @@ header.top h1{font-size:var(--fs-t);margin:0;letter-spacing:.05em}
 .logo::before,nav.tabs .tb::before,nav.tabs .tmsw button::before{content:"";position:absolute;inset:-7px -4px} /* 見た目は低く、押せる広さは残す */
 .date{display:flex;align-items:center;gap:6px;font-size:var(--fs)}
 .date input{font:inherit;font-size:max(16px,var(--fs));padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
-/* 使い方：「？」ボタン → 絵の説明（helpDlg） */
-.helpb{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid transparent;background:var(--gray);color:var(--ink);font:inherit;font-size:var(--fs);font-weight:800;line-height:1;padding:0;display:grid;place-items:center;cursor:pointer}
-/* 小窓（.sht）：スマホは下から、広い画面の使い方は右からすべって出る。閉じるときも動くように closeSheet() で閉じる */
+/* 小窓（.sht）：スマホは下から、広い画面のリネンの設定は右からすべって出る。閉じるときも動くように closeSheet() で閉じる */
 .sht{--from:translateY(100%);position:fixed;inset:auto 0 0 0;width:100%;max-width:none;max-height:88dvh;margin:0 auto;border:0;padding:0;border-radius:18px 18px 0 0;overflow:auto;
   background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px rgba(0,0,0,.08);transform:var(--from);transition:transform var(--t-sin) var(--e-sp)}
 .sht[open]:not([data-closing]){transform:none}
@@ -77,25 +75,15 @@ header.top h1{font-size:var(--fs-t);margin:0;letter-spacing:.05em}
 .sht[data-closing],.sht[data-closing]::backdrop{transition-duration:var(--t-sout);transition-timing-function:var(--e-sx)}
 .sht[open]:not([data-closing])::backdrop{opacity:1}
 @starting-style{.sht[open]:not([data-closing])::backdrop{opacity:0}}
-.sht.prep{display:block;visibility:hidden;pointer-events:none;transition:none}
 /* 小窓の上でスクロールしても、後ろの表は動かさない */
 dialog:modal{overscroll-behavior:contain}
 dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .sht .fbox{contain:layout style;box-shadow:none;border-radius:0;background:none;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
 @media (min-width:600px){.sht{width:480px}}
-/* 広い画面：小さい窓は下からでなく、真ん中に出す（引継と同じ。v1.59）。右から出る 使い方・リネンの設定 は別 */
-@media (min-width:760px){.sht:not(.help,.lcd,.chat,.hkq){--from:translateY(14px) scale(.97);inset:0;margin:auto;height:fit-content;border-radius:18px;opacity:0;transition-property:transform,opacity;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 18px 60px rgba(20,25,23,.28)}
-  .sht:not(.help,.lcd,.chat,.hkq)[open]:not([data-closing]){opacity:1}
-  @starting-style{.sht:not(.help,.lcd,.chat,.hkq)[open]:not([data-closing]){opacity:0}}}
-@media (min-width:760px){.sht.help{--from:translateX(100%);inset:0 0 0 auto;width:min(560px,92vw);height:100dvh;max-height:none;margin:0;border-radius:18px 0 0 18px}}
-.help .fbox{padding-left:16px;padding-right:16px;padding-top:0}
-.help .fhd{position:sticky;top:0;background:var(--paper);padding:12px 0;margin:0;z-index:1}
-.help .fhd h3{font-size:var(--fs-t)}
-.help h4{margin:18px 0 8px;font-size:var(--fs);display:flex;align-items:center;gap:8px}
-.help h4:first-of-type{margin-top:0}
-.help h4 i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-style:normal;font-size:var(--fs);display:grid;place-items:center}
-.help svg{display:block;width:100%;height:auto;background:var(--bg);border-radius:10px}
-.help .ver{margin-top:14px}
+/* 広い画面：小さい窓は下からでなく、真ん中に出す（引継と同じ。v1.59）。右から出る リネンの設定 は別 */
+@media (min-width:760px){.sht:not(.lcd,.chat,.hkq){--from:translateY(14px) scale(.97);inset:0;margin:auto;height:fit-content;border-radius:18px;opacity:0;transition-property:transform,opacity;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 18px 60px rgba(20,25,23,.28)}
+  .sht:not(.lcd,.chat,.hkq)[open]:not([data-closing]){opacity:1}
+  @starting-style{.sht:not(.lcd,.chat,.hkq)[open]:not([data-closing]){opacity:0}}}
 /* いちばん上のまとめ：清掃する部屋数とBed数、状態ごとの部屋数（色の見本を兼ねる） */
 .sumv{display:flex;align-items:flex-end;gap:12px 36px;flex-wrap:wrap}
 .ftot{display:flex;align-items:baseline;font-variant-numeric:tabular-nums}
@@ -234,7 +222,7 @@ dialog:focus,dialog:focus-visible{outline:none} /* iPhone では、押したボ�
 body.ro #floors,body.ro .staffwrap{opacity:.92}
 body.ro #btnReset,body.ro #addStaff,body.ro #autoAs,body.ro #clrAs{opacity:.4}
 .btns button:disabled{opacity:.4;cursor:default}
-.ver{max-width:1280px;margin:18px auto 0;font-size:var(--fs-s);color:var(--sub);text-align:right}
+.ver{margin:0;height:var(--ver);line-height:20px;font-size:var(--fs-s);color:var(--sub);text-align:center} /* 版の番号。どのタブでもいちばん下（v1.88。前は「？」の中） */
 .warn{font-size:var(--fs);line-height:1.6;margin:0;padding:10px 12px;border-radius:8px;background:#fdecea;color:#8a2a1f;border:1px solid #f1b5ab}
 /* ---------- タブ ---------- */
 /* タブ：いまのタブ＝黒の太字＋焦糖色の短い線（renga と同じ） */
@@ -269,7 +257,7 @@ nav.tabs .tl{font:inherit;position:relative;display:inline-flex;align-items:cent
 #histBody{font-size:var(--fs-l);padding:4px 14px 14px} #histBody p,#histBody .seg button{font-size:var(--fs-l)}
 #histBody h4{font-size:var(--fs-l);margin:0} #histBody>p:first-child{margin:12px 0 0}
 #histBody .dy{display:flex;align-items:baseline;gap:8px;padding:16px 0 6px} #histBody .dy span{font-weight:400;color:var(--sub);font-variant-numeric:tabular-nums}
-.pnl .row .dev{flex:0 1 auto;min-width:0;gap:8px;margin-left:auto;font-size:var(--fs-l)} .dev~.helpb{margin-left:0}
+.pnl .row .dev{flex:0 1 auto;min-width:0;gap:8px;margin-left:auto;font-size:var(--fs-l)}
 .pnl.logp .row{flex-wrap:nowrap} .logp h2{flex:none} .dev{white-space:nowrap}
 .dev input{width:9.5em;min-width:0;flex:0 1 auto;min-height:36px;box-sizing:border-box;font:inherit;font-size:16px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
 .pin{box-sizing:border-box;min-height:44px;font:inherit;font-size:max(16px,var(--fs));padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
@@ -335,7 +323,7 @@ nav.tabs #btnTms.busy svg{animation:spin 1s linear infinite}
 .tmsbar{max-width:1280px;margin:0 auto 12px} .tmsbar>:not([hidden])~:not([hidden]){margin-top:8px}
 /* タブのページは横に並べて、ブラウザ自身の横スクロールで動かす（指の動きを JS で追わない。iPhone は JS で追うとコマ落ちする） */
 .pager{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
-  margin:-8px calc(-1*var(--pr)) 0 calc(-1*var(--pl));padding:8px 0 24px;min-height:calc(100vh - var(--pt,0px));min-height:calc(100svh - var(--pt,0px))} /* 中身が短くても下まで広げ、空いた所でもスワイプできる */
+  margin:-8px calc(-1*var(--pr)) 0 calc(-1*var(--pl));padding:8px 0 24px;min-height:calc(100vh - var(--pt,0px) - var(--ver));min-height:calc(100svh - var(--pt,0px) - var(--ver))} /* 中身が短くても下まで広げ、空いた所でもスワイプできる */
 .pager::-webkit-scrollbar{display:none}
 @media (hover:hover) and (pointer:fine){.pager{overflow-x:hidden}} /* マウスのときはタブを押して切り替える */
 .panel{flex:0 0 100%;min-width:0;padding:0 var(--pr) 0 var(--pl);scroll-snap-align:start;scroll-snap-stop:always;contain:layout style}
@@ -343,7 +331,7 @@ nav.tabs #btnTms.busy svg{animation:spin 1s linear infinite}
 .panel>.pnl{max-width:1280px;margin:0 auto}
 .pnl{display:flex;flex-direction:column;gap:14px}
 .pnl h2{margin:0;font-size:var(--fs-t);letter-spacing:.05em}
-.pnl .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pnl .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;min-height:44px}
 .pnl .row label{display:flex;align-items:center;gap:6px}
 .prrange .dr{display:flex;align-items:center;gap:6px;margin:4px 0 14px}
 .prrange .dr input{flex:1 1 0;min-width:0;min-height:44px}
@@ -423,7 +411,7 @@ table.lt td.z{color:var(--vac-ink)}
 .note{font-size:var(--fs);color:var(--sub);line-height:1.6;margin:0}
 .note:empty{display:none}
 .bad{color:var(--danger);font-weight:700}
-@media (max-width:600px){#p-linen .row{flex-wrap:wrap} #p-linen .row label{order:3;flex:1 0 100%} #lcBtn{margin-left:auto} #lcBtn:not([hidden])+.helpb{margin-left:0}} /* 日付が切れないように下の行へ */
+#lcBtn{margin-left:auto} @media (max-width:600px){#p-linen .row{flex-wrap:wrap} #p-linen .row label{order:3;flex:1 0 100%}} /* 日付が切れないように下の行へ */
 #lnTable.nocome .cm{visibility:hidden}
 .lnno>b{font-size:var(--fs-t)} .lnno p{margin:8px 0 14px;font-size:var(--fs)}
 .lcn span{display:block} .fbox.pwa .lcn.bad,.lcn .sh{color:var(--danger)}
@@ -526,7 +514,7 @@ body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset
 .fgrid .room.o{background:var(--gray);border-color:var(--gray)}
 .fgrid .room.o .no{color:var(--sub);font-weight:500}
 /* 連泊清掃記録：上に今日、左に月のカレンダー（OUT数・連泊清掃・メイク）、右にこれからの連泊清掃と1日1行。色はメイク表と同じ（濃い色＝OUT、水色＝連泊清掃） */
-#p-full .row{gap:8px;flex-wrap:nowrap} #p-full .row h2{letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums} #p-full .row .btns{flex:none} #p-full .row .primary{min-width:0;min-height:44px;padding:0 clamp(14px,3vw,36px)} #p-full .row .helpb{margin-left:0}
+#p-full .row{gap:8px;flex-wrap:nowrap} #p-full .row h2{letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums} #p-full .row .btns{flex:none} #p-full .row .primary{min-width:0;min-height:44px;padding:0 clamp(14px,3vw,36px)}
 .k{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs);font-weight:700;color:var(--sub);white-space:nowrap} .k i{flex:none;width:13px;height:13px;border-radius:4px;background:var(--out)} .k.s i{background:var(--sc);box-shadow:inset 0 0 0 1px #7fabcf}
 .cday{display:grid;grid-template-columns:auto minmax(0,1fr) 90px 292px;gap:10px 18px;align-items:start}
 .cnum .n{display:flex;align-items:baseline;font-variant-numeric:tabular-nums} .cnum b{display:inline-block;font-size:var(--fs-n);font-weight:800;line-height:1.15;letter-spacing:-.02em} .cnum small{font-size:var(--fs);font-weight:700;margin-left:4px}
@@ -795,7 +783,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
    見出しの帯（.ckg）は1項目＝1こま、並びも一覧と同じ。どこが残っているかが、読まなくてもわかる */
 #p-ck,#ckM{--ckr:50px}
 @media (min-width:601px){#p-ck,#ckM{--ckr:54px}}
-#p-ck .row{gap:10px;flex-wrap:nowrap} #p-ck .hkme,#p-ck .helpb{font-size:var(--fs)}
+#p-ck .row{gap:10px;flex-wrap:nowrap} #p-ck .hkme{font-size:var(--fs)}
 .ckw{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .cks{--c:var(--accent);min-width:0;display:flex;flex-direction:column;background:var(--paper);border-radius:12px;box-shadow:var(--ring);padding:16px 16px 6px}
 .cks[data-s="0"]{--c:#b06a1c} .cks[data-s="2"]{--c:#434a72}
@@ -1117,11 +1105,6 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <p id="busyMsg"></p>
   <p class="note">終わるまでお待ちください。</p>
 </div></dialog>
-<dialog class="sht help" id="helpDlg" aria-labelledby="helpH"><div class="fbox">
-  <div class="fhd"><h3 id="helpH">使い方</h3><button type="button" class="x ib" id="helpClose" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-  <div id="helpBody"></div>
-  <p class="ver" id="ver"></p>
-</div></dialog>
 <dialog class="sht" id="syncDlg" aria-labelledby="syncH"><div class="fbox pwa">
   <div class="fhd"><h3 id="syncH">端末の同期</h3><button type="button" class="x ib" id="syncClose" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <p class="syncnow" id="syncNow" role="status"></p>
@@ -1264,8 +1247,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 <div class="pager" id="pager">
 <!-- ④ 引継 -->
 <div class="panel" id="p-hk" hidden><div class="pnl">
-  <div class="row"><h2>引継</h2>
-    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
+  <div class="row"><h2>引継</h2></div>
   <div class="sumv">
     <ul class="lgd"><li class="o"><i></i>いま <b id="hkN">0</b></li><li class="s"><i></i>予定 <b id="hkNw">0</b></li><li class="v"><i></i>完了 <b id="hkNe">0</b></li></ul>
     <div class="btns"><button class="primary" type="button" id="hkNew" aria-haspopup="dialog" aria-label="新しく書く"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
@@ -1282,16 +1264,14 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <div class="row"><h2 class="vh">チェックリスト</h2>
     <div class="ckdays" id="ckDays" role="group" aria-label="日付"></div>
     <button type="button" class="hkme" id="ckEd"></button>
-    <label class="ckset" id="ckSet" hidden>日付が変わる時刻<select id="ckH"></select></label>
-    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
+    <label class="ckset" id="ckSet" hidden>日付が変わる時刻<select id="ckH"></select></label></div>
   <div class="ckw" id="ckW"></div>
 </div></div>
 
 <!-- ② 連泊清掃記録：カレンダー（OUT数と連泊清掃） -->
 <div class="panel" id="p-full" hidden><div class="pnl">
   <div class="row"><h2 id="otDay"></h2>
-    <div class="btns"><button class="primary" type="button" id="btnOutPr" aria-haspopup="dialog">印刷</button></div>
-    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
+    <div class="btns"><button class="primary" type="button" id="btnOutPr" aria-haspopup="dialog">印刷</button></div></div>
   <div class="cday">
     <div class="cnum"><span class="k o"><i></i>OUT</span><span class="n"><b id="otN">0</b><small>室</small></span></div>
     <div class="crm"><span class="otyp" id="otT"></span><div class="orooms" id="otR"></div></div>
@@ -1322,7 +1302,6 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <header class="top">
     <h1>メイク表</h1>
     <label class="date"><span>日付</span> <input type="date" id="date"></label>
-    <button type="button" class="helpb" id="btnHelp" aria-label="使い方" aria-haspopup="dialog">？</button>
     <div class="pastbar" id="pastBar" hidden></div>
   </header>
 
@@ -1367,8 +1346,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 <div class="panel" id="p-linen" hidden><div class="pnl">
   <div class="row"><h2>リネン発注</h2>
     <label><span class="lb">発注日</span><input type="date" id="lnDate"></label>
-    <button type="button" class="hkme ib" id="lcBtn" aria-label="発注ルール" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
-    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
+    <button type="button" class="hkme ib" id="lcBtn" aria-label="発注ルール" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-gear"/></svg></button></div>
   <p class="note" id="lnInfo"></p>
   <div class="sumv">
     <div class="ftot"><span class="pre">在庫 未入力</span><b id="lnLeft">0</b><small>品目</small></div>
@@ -1389,8 +1367,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 
 <!-- 忘れ物 -->
 <div class="panel" id="p-ws" hidden><div class="pnl">
-  <div class="row"><h2>忘れ物</h2>
-    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
+  <div class="row"><h2>忘れ物</h2></div>
   <div class="sumv">
     <ul class="lgd"><li class="o"><i></i>保管中 <b id="wsN1">0</b></li><li class="v"><i></i>返却・処分 <b id="wsN2">0</b></li></ul>
     <div class="btns"><button class="primary" type="button" id="wsAdd" aria-haspopup="dialog" aria-label="忘れ物を登録"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
@@ -1401,8 +1378,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 
 <!-- 店舗スタッフ -->
 <div class="panel" id="p-stf" hidden><div class="pnl">
-  <div class="row"><h2>店舗スタッフ</h2>
-    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
+  <div class="row"><h2>店舗スタッフ</h2></div>
   <div class="tsw" id="tsW">
     <section class="box" data-r="f" aria-label="フロント"><h3>フロント<span class="c"></span></h3><ul class="tsl"></ul>
       <form class="tsa" data-k="add-f" novalidate><input type="text" maxlength="10" placeholder="名前" aria-label="フロントの名前" aria-describedby="tsEf" autocomplete="off" enterkeyhint="done"><button class="hkb sn ib" aria-label="フロントに追加"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></form>
@@ -1427,8 +1403,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 <div class="panel" id="p-log" hidden><div class="pnl logp">
   <div class="row"><h2>操作ログ</h2>
     <label class="dev">この端末<input id="devName" type="text" maxlength="20" autocomplete="off" aria-label="この端末の名前"></label>
-    <button type="button" class="hkme ib" id="bkBtn" aria-label="バックアップ" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-bak"/></svg></button>
-    <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
+    <button type="button" class="hkme ib" id="bkBtn" aria-label="バックアップ" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-bak"/></svg></button></div>
   <div class="lgf" id="logBar" role="search" hidden>
     <input id="logFq" type="search" placeholder="検索" aria-label="記録を検索" autocomplete="off" enterkeyhint="search">
     <label class="lgs"><span></span><svg aria-hidden="true"><use href="#i-down"/></svg><select id="logFc" aria-label="種類"></select></label>
@@ -1440,6 +1415,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <div class="fbox pwa" id="histBody"></div>
 </div></div>
 </div>
+<p class="ver" id="ver"></p>
 
 <div class="print" id="print"></div>
 <div class="print" id="printOrder"></div>
@@ -3657,7 +3633,7 @@ document.getElementById("devName").addEventListener("change",e=>{const v=e.targe
 //   同期の道：d/hk/<id>/{b,p,e,s/人,c/id}・d/hkn/<人>。別々に送るので、2台で同時に追記しても両方残る（安全ルールは d/$sec/$key なのでそのまま）
 // ・送ったものは直せない・消せない。足すだけ（陳さんの希望、v1.35）。削除は隠している画面（!LITE）だけで、Log に残る
 // ・終わってから1年たったものは消す（端末の保存場所は 5MB ほど）
-// ・お客様の名前は書かない約束（使い方の絵）。ここは自由に書けるので、コードでは止められない
+// ・お客様の名前は書かない約束。ここは自由に書けるので、コードでは止められない
 // =====================================================================
 const HKME="makehyo-nijojo-hk-me",HKDR="makehyo-nijojo-hk-draft",HKNM="makehyo-nijojo-hk-name",HK_KEEP=365;
 const $h=i=>document.getElementById(i);
@@ -4102,7 +4078,7 @@ setInterval(hkTick,10000);document.addEventListener("visibilitychange",()=>{if(!
 // ・返却・処分・保管中に戻すは、引継の完了と同じ3秒の長押し＋確認（陳さんの希望）
 // =====================================================================
 const WS_PH_DAYS=90; // 返却・処分してこの日数がたった件は、写真だけ消す（無料の保存場所を空ける）
-const WS_KEEP_DAYS=7/* 知らせるまでの日数。画面と「？」の字もここから出る */,WS_SPAN=WS_KEEP_DAYS%7?WS_KEEP_DAYS+"日":WS_KEEP_DAYS/7+"週間",WS_E={r:"返却済",d:"処分済"},WS_RE=/[#＃](\d{4}-\d{3}(?:-\d{1,2})?)(?![\d-])/g,WS_S=480;
+const WS_KEEP_DAYS=7/* 知らせるまでの日数。画面の字もここから出る */,WS_SPAN=WS_KEEP_DAYS%7?WS_KEEP_DAYS+"日":WS_KEEP_DAYS/7+"週間",WS_E={r:"返却済",d:"処分済"},WS_RE=/[#＃](\d{4}-\d{3}(?:-\d{1,2})?)(?![\d-])/g,WS_S=480;
 const wsAll=()=>Object.entries(X2.ws).sort(([,a],[,b])=>a.b.d<b.b.d?1:a.b.d>b.b.d?-1:b.b.t-a.b.t);
 let wsMapC; // 番号 → id。1回の描画のあいだ使い回す
 const wsMap=()=>{if(wsMapC)return wsMapC;queueMicrotask(()=>{wsMapC=undefined;});return wsMapC=new Map(Object.entries(X2.ws).sort((a,b)=>a[1].b.t-b[1].b.t).map(([id,x])=>[x.b.no,id]));};
@@ -5039,213 +5015,6 @@ if(BK_FS&&window.indexedDB){bkDb(o=>o.get("bk")).then(o=>{if(o&&o.h){bk=o;setTim
 if("serviceWorker" in navigator&&isSecureContext&&/^https?:$/.test(location.protocol))addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});});
 
 // バージョン（変えたら CHANGELOG.md にも書く）。拡張のバージョンは content.js が入れる
-// ---- 使い方（絵）：画面と同じ色・形の SVG をここで描く。画面の色や手順を変えたら、ここも直す
-(function(){
-  const tx=(x,y,t,z,o)=>`<text x="${x}" y="${y}" font-size="${z}" ${o||""}>${t}</text>`;
-  const B='font-weight="700"',MB='text-anchor="middle" font-weight="700"';
-  // 部屋の絵：k＝状態（""・out・sc・vac・g＝カレンダーのグレー）
-  const RS={"":["#fff","#a9a69f","#262626","#66635E"],out:["var(--out)","var(--out)","#fff","#fff"],sc:["var(--sc)","#7fabcf","#262626","var(--sc-ink)"],vac:["none","#a9a69f","var(--vac-ink)","var(--vac-ink)"],g:["var(--gray)","var(--gray)","var(--sub)","var(--sub)"]};
-  const room=(x,y,no,t,k,n)=>{const c=RS[k];return `<rect x="${x}" y="${y}" width="98" height="64" rx="8" fill="${c[0]}" stroke="${c[1]}" stroke-width="1.5"${k==="vac"?' stroke-dasharray="4 3"':""}/>`+
-    tx(x+9,y+27,no,21,`${B} fill="${c[2]}"`)+tx(x+9,y+52,t,15,`${B} fill="${c[3]}"`)+(n?`<circle cx="${x+82}" cy="${y+18}" r="13.5" fill="#fff"/>`+badge(x+82,y+18,n):"");};
-  const badge=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="12" fill="${SHEETC[n-1]}"/>`+tx(x,y+5.5,n,15,MB+' fill="#fff"');
-  const ar=(x,y,l)=>`<path d="M${x} ${y}h${l}m-7-6l7 6-7 6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const hand=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="13" fill="var(--accent)" opacity=".25"/><path d="M-4 0a4 4 0 0 1 8 0v13l11 3q5 2 4 7l-3 13h-19l-10-14q2-5 7-1l2 2z" fill="#fff" stroke="#262626" stroke-width="2" stroke-linejoin="round"/></g>`;
-  const pill=(x,y,w,t,on)=>`<rect x="${x}" y="${y}" width="${w}" height="40" rx="8" fill="${on?"var(--accent)":"#fff"}" stroke="${on?"var(--accent)":"#a9a69f"}"/>`+tx(x+w/2,y+26,t,17,MB+(on?' fill="#fff"':""));
-  // 記号（c＝色）。icn＝白いボタン、icl＝薄い茶のボタン
-  const icg=(x,y,n,c)=>`<use href="#i-${n}" x="${x}" y="${y}" width="22" height="22" color="${c||"#262626"}"/>`,icn=(x,y,n,c)=>`<rect x="${x}" y="${y}" width="44" height="40" rx="8" fill="#fff" stroke="#a9a69f"/>`+icg(x+11,y+9,n,c),
-    icl=(x,y,n)=>`<rect x="${x}" y="${y}" width="44" height="40" rx="8" fill="var(--accent-bg)"/>`+icg(x+11,y+9,n,AC);
-  const AC="var(--accent)",A=`fill="${AC}"`,NG='fill="var(--danger)"',SB="var(--sub)";
-  const box=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${f||"#fff"}" stroke="#a9a69f"/>`;
-  const btl=(x,y,w,t)=>`<rect x="${x}" y="${y}" width="${w}" height="40" rx="8" fill="var(--accent-bg)"/>`+tx(x+w/2,y+26,t,17,MB+" "+A); // 薄い茶のボタン
-  const chev=(x,y,c)=>`<path d="M${x-5} ${y-2.5}l5 5 5-5" fill="none" stroke="${c||"#262626"}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`; // 選ぶ欄の「∨」
-  const cell=(x,y,no,g,mk,bold)=>`<rect x="${x}" y="${y}" width="92" height="36" fill="${g?"#d0d0d0":"#fff"}" ${mk==="v"?'rx="4" stroke="#333" stroke-width="1.4" stroke-dasharray="5 3.5"':`stroke="#000" stroke-width="${bold?4:1.2}"`}/>`+
-    (mk==="o"?`<circle cx="${x+53}" cy="${y+18}" r="6.5" fill="none" stroke="#000" stroke-width="2"/>`:"")+tx(x+8,y+25,no,18,g?B:mk==="v"?'fill="#555"':"")+(bold?"":tx(x+86,y+24,"ツA",14,'text-anchor="end"'));
-  const svg=(h,label,b)=>`<svg viewBox="0 0 540 ${h}" role="img" aria-label="${label}" fill="#262626">${b}</svg>`;
-  const H=(n,t)=>`<h4><i>${n}</i>${t}</h4>`;
-  const HELP={};
-  HELP.make=
-   H(1,"部屋をタップして状態を変える")+svg(142,"タップするたびに 連泊、OUT清掃、空室 の順に変わり、連泊に戻る",
-    room(50,20,"301","連泊","")+ar(164,52,50)+room(221,20,"301","OUT清掃","out")+ar(335,52,50)+room(392,20,"301","空室","vac")+
-    `<path d="M441 92v22q0 8-8 8H107q-8 0-8-8V96m-6 7l6-7 6 7" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+hand(132,72))+
-   H(2,"連泊清掃は「連泊清掃記録」で入れる")+svg(104,"連泊清掃は連泊清掃記録のカレンダーで日付を押して入れる。メイク表には自動で出て、押しても変わらない",
-    tx(54,48,"連泊清掃",18,MB)+tx(54,72,"記録",18,MB)+ar(100,52,30)+`<rect x="146" y="17" width="96" height="70" rx="8" fill="var(--sc)" stroke="var(--accent)" stroke-width="4"/>`+tx(156,42,"23",19,B)+tx(156,73,"301",19,B+' fill="var(--sc-ink)"')+hand(216,62)+ar(258,52,34)+
-    room(308,20,"301","連泊清掃","sc")+tx(418,58,"自動で出る",18,B))+
-   H(3,"スタッフに割り当てる")+svg(236,"プラスを人数分押して名前を選び、自動割当を押すと、部屋に担当の番号が付く。下の表で手で変えられる。番号を押すと1室ずつ、3Fを押すとその階の残り全部",
-    icn(10,22,"plus",AC)+hand(46,54)+ar(66,42,18)+badge(106,42,1)+box(124,22,106,40)+tx(166,48,"山本",17,MB)+chev(212,42)+hand(214,56)+ar(242,42,18)+btl(270,22,106,"自動割当")+hand(366,56)+ar(388,42,24)+
-    room(426,10,"301","OUT清掃","out",1)+room(426,82,"201","OUT清掃","out",2)+
-    `<path d="M14 112h396" stroke="#c9c6bf" stroke-dasharray="4 5"/>`+tx(14,142,"手で変えるとき（スマホは",17,B)+icg(220,125,"pen",AC)+tx(244,142,"で開く）",17,B)+
-    `<rect x="14" y="158" width="298" height="62" rx="10" fill="#fff" stroke="#d6d3cc"/>`+tx(42,195,"3F",17,MB)+
-    [["301",1],["303",1],["305",0]].map(([n,m],i)=>`<rect x="${70+i*78}" y="173" width="70" height="32" rx="5" fill="${m?SHEETC[0]:"var(--gray)"}"/>`+tx(105+i*78,195,n,18,MB+(m?' fill="#fff"':""))).join("")+hand(280,195)+
-    tx(330,184,"番号　1室ずつ",17,B)+tx(330,212,"3F　その階の残り全部",17,B))+
-   H(4,"iPhone・iPad で印刷する")+svg(116,"印刷を押すとメニューが出るので、プリンターの絵のプリントを押す",
-    `<rect x="14" y="32" width="150" height="48" rx="8" fill="var(--accent)"/>`+tx(89,63,"印刷",20,MB+' fill="#fff"')+hand(134,66)+ar(184,56,40)+
-    `<rect x="244" y="10" width="282" height="96" rx="18" fill="#dcdbd7"/>`+[296,385,474].map((x,i)=>`<circle cx="${x}" cy="46" r="25" fill="${i===1?"#fff":"#c9c8c3"}"/>`).join("")+
-    `<g fill="none" stroke="#262626" stroke-width="2.4" stroke-linejoin="round"><path d="M377 40v-8h16v8M376 52h-5V40h28v12h-5"/><path d="M377 47h16v12h-16z"/></g>`+tx(385,93,"プリント",16,MB)+hand(416,34))+
-   H(5,"印刷した紙の見かた")+svg(222,"メイク表：グレーはOUT清掃、グレーに丸は連泊清掃、点線は空室、白は連泊。メイクスタッフ用：太い枠が自分の部屋",
-    `<rect x="14" y="12" width="250" height="198" fill="#fff" stroke="#a9a69f"/>`+tx(139,38,"印刷",18,MB)+
-    [["301",1,"","OUT清掃"],["303",1,"o","連泊清掃"],["305",0,"v","空室"],["307",0,"","連泊"]].map((a,i)=>cell(28,50+i*39,a[0],a[1],a[2])+tx(134,75+i*39,a[3],18,B)).join("")+
-    `<rect x="278" y="12" width="248" height="198" fill="#fff" stroke="#a9a69f"/>`+tx(402,38,"「メイクスタッフ用」印刷",18,MB)+
-    cell(294,66,"301",1,"",1)+tx(400,91,"自分の部屋",18,B)+
-    `<g opacity=".5"><rect x="294" y="130" width="92" height="36" fill="#eee" stroke="#aaa" stroke-dasharray="2 3"/>${tx(302,155,"302",18)}</g>`+tx(400,155,"ほかの人",18,B))+
-   H(6,"日付とリセット")+svg(128,"日付を変えるとその日の表になる。過去の日は見るだけ。リセットは2回押すと表が消える。連泊清掃は残る",
-    `<rect x="14" y="20" width="166" height="40" rx="6" fill="#fff" stroke="#a9a69f"/>`+tx(28,47,"12/23",20,B)+`<g fill="none" stroke="#262626" stroke-width="2"><rect x="146" y="31" width="20" height="18" rx="2"/><path d="M146 37h20M151 27v6M161 27v6"/></g>`+hand(158,54)+
-    tx(202,47,"その日の表に変わる",18,B)+
-    `<rect x="396" y="20" width="130" height="40" rx="8" fill="#fff" stroke="#a9a69f"/>`+tx(461,46,"リセット",18,MB)+hand(500,52)+
-    tx(202,75,"過去の日は見るだけ",18,B)+tx(400,112,"2回で消える（連泊清掃は残る）",16,MB+' fill="var(--danger)"'));
-  const pbl=(x,y,w,t)=>`<rect x="${x}" y="${y}" width="${w}" height="40" rx="8" fill="#fff" stroke="${AC}"/>`+tx(x+w/2,y+26,t,17,MB+" "+A); // 茶の枠のボタン
-  const ctag=(x,y,t)=>`<rect x="${x-13}" y="${y-13}" width="26" height="26" rx="7" fill="#ffd84a" stroke="#fff" stroke-width="2.5"/>`+tx(x,y+6,t,16,MB);
-  HELP.make+=H(7,"TMSで部屋が増えたとき")+svg(204,"増えた部屋は自動でOUT清掃になり、新の札が付く。追加の分だけ割当を押すと、前の割当は動かない。確認を押すと、割り当てずに札だけ消える。TMSで清掃がなくなっても、表の清掃は消えない",
-    room(20,18,"203","空室","vac")+ar(128,50,26)+room(168,18,"203","OUT清掃","out")+ctag(168,14,"新")+tx(284,57,"自動で入る",18,B)+
-    `<rect x="14" y="100" width="512" height="58" rx="8" fill="var(--note)" stroke="#c9b27a"/>`+btl(26,109,196,"追加の1室だけ割当")+hand(204,138)+pbl(290,109,84,"確認")+tx(124,191,"前の割当は動かない",16,MB)+tx(332,191,"札を消すだけ",16,MB));
-  HELP.make+=H(8,"部屋のタイプ")+svg(104,"ツはシングルベッド2台、トは3台。部屋の右下に出る",
-    room(60,20,"303","連泊","")+tx(148,72,"ツA",15,'text-anchor="end"')+tx(176,60,"ベッド2台",18,B)+room(300,20,"302","連泊","")+tx(388,72,"トB",15,'text-anchor="end" font-weight="800"')+tx(416,60,"ベッド3台",18,B));
-  // 隠しているタブの使い方
-  const day=(x,y,d,chip,out,on)=>`<rect x="${x}" y="${y}" width="96" height="70" rx="8" fill="${chip?"var(--sc)":"#fff"}" stroke="${on?"var(--accent)":chip?"#7fabcf":"#a9a69f"}" stroke-width="${on?4:1}"/>`+tx(x+10,y+25,d,19,B)+
-    (out?tx(x+87,y+26,out,22,'text-anchor="end" font-weight="800"'):"")+(chip?tx(x+10,y+56,chip,19,B+' fill="var(--sc-ink)"'):"");
-  const upd=n=>H(n,"ホテルのパソコンが1時間ごとに読む")+svg(192,"TMSにログインしておくと、拡張機能が1時間ごとにOUTと連泊を読む。パソコンのChromeの右上のアイコンに赤い！が出たら、TMSを開いてログインする",
-    box(14,16,150,56)+tx(89,51,"TMSにログイン",17,MB)+ar(174,44,26)+`<circle cx="236" cy="44" r="24" fill="#fff" stroke="var(--accent)" stroke-width="3"/><path d="M236 29v15l10 7" fill="none" stroke="#262626" stroke-width="3" stroke-linecap="round"/>`+tx(306,50,"1時間ごと",17,MB)+ar(362,44,26)+box(400,16,126,56)+tx(463,51,"OUT・連泊",18,MB)+
-    `<path d="M14 94h512" stroke="#c9c6bf" stroke-dasharray="4 5"/><image href="icons/icon.svg" x="96" y="112" width="58" height="58"/><rect x="132" y="148" width="30" height="28" rx="6" ${NG}/>`+tx(147,169,"!",21,MB+' fill="#fff"')+ar(186,143,44)+box(254,115,224,56)+tx(366,150,"TMSを開いてログイン",18,MB));
-  const chs=(x,y,w,t,on)=>`<rect x="${x}" y="${y}" width="${w}" height="40" rx="8" fill="${on?"var(--accent-bg)":"#fff"}" stroke="${on?"var(--accent)":"#a9a69f"}"/>`+tx(x+w/2,y+26,t,17,MB+(on?" "+A:""));
-  const dsPic=svg(112,"日付をタップして、その日に来るメイクの名前をタップする。もう一度タップすると外れる。名前はカレンダーに出る",
-    day(14,20,"24","","",1)+hand(84,66)+ar(120,55,24)+chs(156,34,64,"山本",1)+chs(226,34,64,"高橋",0)+chs(296,34,64,"中村",1)+hand(342,62)+ar(384,55,30)+day(430,20,"24")+tx(440,80,"山本 中村",16,B));
-  HELP.full=
-   H(1,"日付をタップする")+svg(112,"カレンダーの日付をタップする",day(66,20,"22")+day(170,20,"23","","",1)+day(274,20,"24")+day(378,20,"25")+hand(236,66))+
-   H(2,"連泊清掃の部屋をタップする")+svg(118,"部屋をタップすると連泊清掃になる。もう一度タップすると戻る",
-    room(120,24,"301","連泊","")+hand(204,76)+ar(248,56,40)+room(318,24,"301","連泊清掃","sc"))+
-   H(3,"その日のメイクを選ぶ")+dsPic+
-   H(4,"その日のメイク表に自動で入る")+svg(112,"カレンダーに入れた部屋は、その日のメイク表で連泊清掃になる",
-    day(76,20,"23","301")+ar(192,55,40)+tx(244,62,"12/23",20,B)+tx(303,62,"メイク表",18,B)+room(392,22,"301","連泊清掃","sc"))+
-   H(5,"マスの見かた")+svg(152,"右上の数字はその日のOUTの数。水色の日は連泊清掃があり、部屋番号が出る。黒い日付は今日。横棒はデータがない日",
-    day(14,14,"23","","12")+`<circle cx="88" cy="32" r="19" fill="none" stroke="var(--accent)" stroke-width="3"/>`+tx(62,112,"OUTの数",17,MB)+
-    day(150,14,"25","301","9")+tx(198,112,"連泊清掃",17,MB)+
-    day(286,14,"","","14")+`<rect x="293" y="19" width="31" height="26" rx="6" fill="#262626"/>`+tx(308.5,39,"24",18,MB+' fill="#fff"')+tx(334,112,"今日",17,MB)+
-    day(422,14,"26","","―")+tx(470,112,"データなし",17,MB))+
-   H(6,"部屋の色")+svg(140,"濃い色はOUT、水色は連泊清掃、連泊 2/3は3泊のうち2泊目、グレーは空いている部屋",
-    room(14,14,"301","OUT","out")+tx(63,108,"OUT",17,MB)+room(150,14,"302","清掃 2/3","sc")+tx(199,108,"連泊清掃",17,MB)+
-    room(286,14,"303","連泊 2/3","")+tx(335,108,"3泊の2泊目",17,MB)+room(422,14,"304","","g")+tx(471,108,"空き",17,MB));
-  const cal3=(x,d,t,on)=>box(x,18,146,74,on?"var(--accent-bg)":"#fff")+tx(x+73,48,d,20,MB)+tx(x+73,76,t,18,MB+" "+A);
-  const sum=(x,w,a,b)=>box(x,20,w,58)+tx(x+w/2,45,a,17,MB)+tx(x+w/2,68,b,15,MB),op=(x,y,t)=>tx(x,y,t,24,MB+" "+A);
-  const dvc=(x,y,t,on)=>`<rect x="${x}" y="${y}" width="40" height="40" rx="7" fill="${on?"var(--accent-bg)":"#fff"}" stroke="${on?"var(--accent)":"#ccc"}"/>`+tx(x+20,y+26,t,17,MB+(on?" "+A:""));
-  // 在庫の欄（まだ入れていない欄だけ黄色い）
-  const stp=(x,y,v)=>`<rect x="${x}" y="${y}" width="136" height="42" rx="8" fill="var(--gray)" stroke="#a9a69f"/><rect x="${x+42}" y="${y}" width="52" height="42" fill="${v?"#fff":"#fff3c4"}" stroke="${v?"#a9a69f":"#c9a94a"}"/>`+tx(x+21,y+28,"−",22,MB)+tx(x+68,y+28,v,20,MB)+tx(x+115,y+28,"＋",20,MB);
-  HELP.linen=
-   H(1,"夜に作って、次の日に発注する")+svg(112,"12月21日の夜に作り、12月22日にドライバーへ渡し、12月23日に納品される",
-    cal3(14,"12/21 夜","作成")+ar(166,55,24)+cal3(197,"12/22","発注",1)+ar(349,55,24)+cal3(380,"12/23","納品"))+
-   H(2,"黄色い欄に在庫を入れる")+svg(112,"夜勤のときの在庫を黄色い欄に入れると、欄が白くなり、発注数が自動で出る",
-    tx(12,64,"シーツ S",19,B)+tx(168,26,"在庫",16,MB)+stp(100,36,"")+hand(178,68)+ar(250,57,26)+tx(358,26,"在庫",16,MB)+stp(290,36,"40")+tx(482,26,"発注数",16,MB)+tx(482,67,"60",26,MB))+
-   H(3,"発注数の計算")+svg(196,"次の納品日までに使う分、連泊の交換分、予備を足して、在庫とまだ届いていない分を引く",
-    sum(14,206,"次の納品日まで","使う分")+op(240,58,"＋")+sum(260,110,"連泊","交換分")+op(390,58,"＋")+sum(410,116,"予備","設定の割合")+
-    `<g transform="translate(0 92)">`+op(30,58,"−")+sum(50,130,"いまの","在庫")+op(198,58,"−")+sum(216,130,"まだ","届いていない分")+op(366,58,"＝")+`<rect x="388" y="20" width="138" height="58" rx="8" fill="var(--accent)"/>`+tx(457,56,"発注数",21,MB+' fill="#fff"')+"</g>")+
-   H(4,"清掃の日を長押しすると、部屋数を直せる")+svg(160,"清掃の日を、まわりの線が1周するまで1秒押し続けると、部屋数を直せる。直した数は赤くなる。プラスを押すと次の日の分も足せる。次の日はまた元の日数にもどる",
-    box(10,16,196,48)+`<rect x="4" y="10" width="208" height="60" rx="12" fill="none" stroke="var(--accent)" stroke-width="5"/>`+tx(24,47,"12/29の清掃",17,'fill="var(--sub)"')+tx(136,47,"15室",20,B)+hand(150,58)+ar(222,40,28)+
-    tx(264,47,"ツイン",17,B)+stp(326,18,"13")+ar(470,40,14)+tx(513,47,"17",20,MB+' fill="var(--danger)"')+
-    icn(162,94,"plus")+hand(196,124)+ar(222,116,28)+box(264,92,196,48)+tx(278,123,"12/30の清掃",17,'fill="var(--sub)"')+tx(390,123,"13室",20,B))+
-   H(5,"品名を押すと、計算の中身が出る")+svg(150,"品名を押すと、必要数と足りない数の計算が開く。その中で納品の数と発注数を直せる",
-    box(10,44,190,56)+tx(24,79,"シーツ S",19,B)+tx(178,79,"30",22,MB)+hand(88,92)+ar(212,72,34)+
-    `<rect x="258" y="6" width="272" height="138" rx="10" fill="var(--bg)"/>`+["必要","在庫","納品"].map((t,i)=>tx(274,34+i*28,t,17,B)).join("")+tx(514,34,"71",18,'text-anchor="end"')+tx(514,62,"− 0",18,'text-anchor="end"')+tx(514,90,"− 50",18,'text-anchor="end"')+
-    `<path d="M274 100h240" stroke="#66635E"/>`+tx(274,128,"足りない 21",17,B)+ar(388,122,24)+tx(514,129,"30枚",20,'text-anchor="end" font-weight="800"'+A))+
-   H(6,"発注書を印刷する")+svg(96,"発注書を印刷を押すと、データを読み直してから印刷する",pill(100,26,150,"発注書を印刷",1)+hand(234,52)+ar(274,46,40)+box(348,8,62,80)+tx(379,30,"発注書",14,MB)+`<path d="M358 42h42M358 54h42M358 66h42M358 78h26" stroke="#a9a69f" stroke-width="2"/>`)+
-   (LITE?"":H(7,"納品日と発注の日を変える")+svg(166,"歯車を押し、曜日を選んで、納品の曜日を押し、いつ発注するかを選ぶ。毎日や、何日ごとにもできる。カレンダーの日を押すと、その日だけ休みや追加になる",
-    icn(10,38,"gear")+hand(44,68)+ar(66,58,22)+`<rect x="100" y="12" width="304" height="36" rx="9" fill="var(--gray)"/><rect x="202" y="15" width="100" height="30" rx="7" fill="#fff"/>`+["毎日","曜日","◯日ごと"].map((t,i)=>tx(151+i*101,36,t,16,MB)).join("")+
-    ["月","火","水","木","金","土","日"].map((t,i)=>dvc(100+i*44,60,t,[0,2,5].includes(i))).join("")+ar(414,58,24)+dvc(456,10,"30",1)+hand(492,40)+`<rect x="456" y="66" width="40" height="40" rx="7" fill="none" stroke="#a9a69f" stroke-dasharray="4 3"/>`+tx(476,92,"休み",15,MB)+`<rect x="456" y="116" width="40" height="40" rx="7" fill="var(--accent)"/>`+tx(476,142,"追加",15,MB+' fill="#fff"')+tx(100,143,"月曜の納品",16,B)+box(250,118,154,38)+tx(318,143,"土曜に発注",16,MB)+`<path d="m384 133 5 6 5-6" fill="none" stroke="currentColor" stroke-width="2"/>`)+
-   H(8,"会社・種類・計算を変える")+svg(112,"歯車の中の供給会社・種類・計算は、押すと開く。1部屋の枚数や倍率を直すと、必要数がその場で変わる。保存を押すと、次の発注から変わる",
-    tx(10,30,"バスタオル",18,B)+tx(10,72,"ツイン",16,B)+box(66,48,56,38)+tx(94,74,"3",20,MB)+hand(116,72)+ar(142,64,24)+tx(240,72,"必要 52 → 78",17,MB)+ar(312,64,26)+pill(362,46,96,"保存",1)+hand(436,74)))+upd(LITE?7:9);
-  const orow=(y,d,n,o,f)=>`<path d="M100 ${y+12}h340" stroke="#ddd"/>`+tx(120,y,d,18,B)+tx(260,y,n,20,MB)+tx(330,y,o,18,'text-anchor="middle"')+tx(405,y,f,18,'text-anchor="middle"');
-  HELP.full+=
-   H(7,"合計は OUT と連泊清掃")+svg(150,"合計はOUTと連泊清掃を足した部屋数。横棒はまだデータがない日",
-    `<g transform="translate(-50 0)">`+box(90,10,360,130)+tx(260,34,"合計",16,MB)+`<rect x="297" y="21" width="13" height="13" rx="3" fill="var(--out)"/><rect x="356" y="21" width="13" height="13" rx="3" fill="#7fabcf"/>`+tx(330,34,"OUT",16,MB)+tx(405,34,"連泊清掃",16,MB)+orow(64,"12/23 水","11","9","2")+orow(96,"12/24 木","14","14","0")+orow(128,"12/25 金","1","―","1").replace(/<path[^>]*>/,"")+
-    `<circle cx="330" cy="122" r="13" fill="none" stroke="var(--accent)" stroke-width="3"/>`+tx(462,128,"データなし",17,B)+"</g>")+
-   H(8,"期間を選んで印刷する")+svg(96,"印刷を押し、期間を選んで、もう一度印刷を押す",pill(14,26,90,"印刷",1)+hand(90,54)+ar(118,46,24)+box(156,24,110,44)+tx(211,53,"12/22",20,MB)+tx(283,53,"〜",20,MB)+box(300,24,110,44)+tx(355,53,"1/21",20,MB)+ar(420,46,20)+pill(450,26,80,"印刷",1)+hand(516,54))+
-   (LITE?"":H(9,"読み取りの記録を見る")+svg(110,"右上の最終取込を押すと、何時に読んだか、成功か失敗かが出る",tx(110,56,"最終取込 12/22 10:50",18,MB)+`<path d="M22 64h176" stroke="#a9a69f"/>`+hand(176,58)+ar(222,50,34)+box(276,8,230,94)+tx(292,42,"10:50",18,B)+tx(364,42,"成功",18,B+" fill=\"var(--ok)\"")+tx(292,82,"9:50",18,B)+tx(364,82,"失敗",18,B+" fill=\"var(--danger)\"")))+upd(LITE?9:10);
-  // タブの切り替え（ふだん見えるタブの使い方に入れる）
-  const swp=n=>H(n,"左右にスワイプしてタブを切り替える")+svg(150,"画面を左右にスワイプすると、連泊清掃記録とメイク表が切り替わる。上のタブの列も左右に動く",
-    box(60,8,150,134)+tx(135,34,"連泊清掃記録",17,MB)+`<rect x="123" y="42" width="24" height="4" rx="2" ${A}/>`+Array.from({length:15},(_,i)=>`<rect x="${72+i%5*26}" y="${58+(i/5|0)*26}" width="22" height="22" rx="4" fill="${i===7?"var(--sc)":"#fff"}" stroke="#a9a69f"/>`).join("")+
-    `<path d="M236 60h68m-7-6l7 6-7 6M243 54l-7 6 7 6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+hand(264,88)+
-    box(330,8,150,134)+tx(405,34,"メイク表",17,MB)+`<rect x="393" y="42" width="24" height="4" rx="2" ${A}/>`+[0,1,2,3].map(i=>`<rect x="${346+i%2*62}" y="${58+(i>>1)*38}" width="56" height="30" rx="5" fill="${i===1?"var(--sc)":i===2?"var(--out)":"#fff"}" stroke="#a9a69f"/>`).join(""));
-  HELP.make+=swp(9);
-  if(!LITE)HELP.make+=H(10,"ほかの端末をつなぐ")+svg(104,"つないである端末で同期済みを押し、リンクを共有を押して送る。受けた端末で開くとつながる。QRコードでもよい",pill(8,30,120,"同期済み")+hand(110,58)+ar(144,50,30)+pill(190,30,140,"リンクを共有",1)+hand(312,58)+ar(350,50,30)+box(400,8,126,84)+tx(463,57,"つながる",17,MB))+
-    H(11,"つなぐ端末でQRコードを読み取る")+svg(116,"つないである端末でQRコードを出す。つなぐ端末は、上の黄色い知らせのつなぐを押して、QRコードを読み取るを押す",pill(4,34,140,"QRコードを出す")+ar(152,54,16)+`<rect x="176" y="10" width="152" height="90" rx="8" fill="var(--note)" stroke="#c9b27a"/>`+tx(252,37,"つながっていません",15,MB)+pill(216,50,72,"つなぐ")+hand(276,78)+ar(336,54,16)+pill(360,34,176,"QRコードを読み取る",1)+hand(520,64))+
-    H(12,"スマホからTMSを読む")+svg(104,"スマホで右上の更新を押すと、ホテルのパソコンがTMSを読み、スマホの表も新しくなる。パソコンの電源とChromeは入れたままにする",`<rect x="20" y="30" width="98" height="40" rx="8" fill="#fff" stroke="${AC}"/><path transform="translate(32 41) scale(.8)" d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="${AC}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`+tx(82,56,"更新",17,MB+" "+A)+hand(106,58)+ar(150,50,30)+box(212,8,120,84)+tx(272,45,"パソコン",17,MB)+tx(272,70,"TMSを読む",15,MB)+ar(350,50,30)+box(400,8,126,84)+tx(463,57,"新しくなる",17,MB));
-  HELP.full+=swp(LITE?10:11);
-  const chip=(x,y,w,t,f,c)=>`<rect x="${x}" y="${y}" width="${w}" height="26" rx="6" fill="${f}"/>`+tx(x+w/2,y+19,t,15,MB+` fill="${c}"`);
-  const hcell=(x,d,t,k,f,n,y=10,w=160)=>{const c=k==="o"?"#fff":k==="w"?"#262626":"var(--vac-ink)";return `<rect x="${x}" y="${y}" width="${w}" height="84" rx="8" fill="${k==="o"?"var(--out)":k==="w"?"var(--sc)":"none"}" stroke="${k==="o"?"var(--out)":k==="w"?"#7fabcf":"#a9a69f"}"${k==="e"?' stroke-dasharray="5 4"':""}/>`+
-    tx(x+10,y+22,d,14,`fill="${c}"`)+tx(x+10,y+48,t,17,B+` fill="${c}"`)+tx(x+10,y+74,f,14,B+` fill="${k==="w"?"var(--sc-ink)":c}"`)+tx(x+w-10,y+74,n,14,`font-weight="700" text-anchor="end" fill="${c}"`);};
-  const icb=(x,y,w,d,on)=>`<rect x="${x}" y="${y}" width="${w}" height="40" rx="8" fill="${on?"var(--accent)":"#fff"}" stroke="${on?"var(--accent)":"#a9a69f"}"/><path transform="translate(${x+w/2-12} ${y+8})" d="${d}" fill="none" stroke="${on?"#fff":"#262626"}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
-  // 引継の書くところ（.cmp と同じ形。高さ88）。t＝文、n＝名前（空なら、まだ選んでいない）。右の3つは「＋」w-83・「@」w-52・「↑」w-23
-  const red=(x,y,t,z)=>tx(x,y,t,z,MB+" "+NG),av=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="14" fill="#47607E"/>`+tx(x,y+5,n,13,MB+' fill="#fff"');
-  const cmp=(x,y,t,n,w=186)=>`<rect x="${x}" y="${y}" width="${w}" height="88" rx="16" fill="#fff" stroke="#a9a69f"/>`+tx(x+15,y+31,t,17,B)+
-    `<rect x="${x+8}" y="${y+45}" width="78" height="34" rx="17" fill="${n?"var(--gray)":"var(--accent-bg)"}"/>`+tx(x+38,y+67.5,n||"名前",16,MB+(n?"":" "+A))+chev(x+70,y+62,n?"":AC)+
-    icg(x+w-94,y+51,"plus")+tx(x+w-52,y+68,"@",19,'text-anchor="middle"')+`<circle cx="${x+w-23}" cy="${y+62}" r="16" ${A}/><path d="M${x+w-23} ${y+69}v-14m-6 6l6-6 6 6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
-  // 「＋」で出る3つ（カメラ・写真・ベル）。w＝1つの幅
-  const adds=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w*4+34}" height="60" rx="16" fill="#fff" stroke="#a9a69f"/>`+[PH_CAM,PH_LIB,PH_BEL,WS_IC].map((p,i)=>`<rect x="${x+8+i*(w+6)}" y="${y+8}" width="${w}" height="44" rx="12" fill="var(--gray)"/><g transform="translate(${x+8+i*(w+6)+w/2-12} ${y+18})" fill="none" stroke="#262626" stroke-width="2" stroke-linejoin="round">${p.replace(/<\/?svg[^>]*>/g,"")}</g>`).join("");
-  const xm=(x,y)=>`<path d="M${x-4} ${y-4}l8 8m0-8l-8 8" stroke="#807d76" stroke-width="1.8" stroke-linecap="round"/>`; // 欄の右の小さい×
-  const talk=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#EBE9E3"/>`,bub=(x,y,w,t)=>`<rect x="${x}" y="${y}" width="${w}" height="36" rx="12" fill="#fff"/>`+tx(x+w/2,y+24,t,16,MB);
-  const wsph=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${c||"#b9c2bd"}"/><rect x="${x+w*.33}" y="${y+h*.25}" width="${w*.34}" height="${h*.62}" rx="${w*.12}" fill="#c4442f"/>`;
-  const wstag=(x,y,w,t,f,c)=>`<rect x="${x}" y="${y}" width="${w}" height="24" rx="6" fill="${f}"/>`+tx(x+w/2,y+17,t,14,MB+` fill="${c}"`);
-  const wsrow=(x,y,tg,e)=>`<rect x="${x}" y="${y}" width="250" height="84" rx="8" fill="${e?"#fff":"var(--out)"}" stroke="${e?"#a9a69f":"var(--out)"}"${e?' stroke-dasharray="5 4"':""}/>`+wsph(x+8,y+8,68,68)+
-    tx(x+86,y+26,"#1226-302",16,B+` fill="${e?"var(--vac-ink)":"#fff"}"`)+tx(x+86,y+50,"302号室",18,B+` fill="${e?"var(--vac-ink)":"#fff"}"`)+tx(x+86,y+73,"12/26 退室",14,`fill="${e?"var(--vac-ink)":"#fff"}"`)+(tg||"");
-  HELP.ws=
-   H(1,"＋を押して、写真・部屋番号・退室日を入れる")+svg(126,"プラスを押し、写真を撮って、部屋番号と退室日を選び、保存を押す",icb(10,34,60,"M12 5v14M5 12h14",1)+hand(56,62)+ar(84,54,20)+wsph(114,14,90,90)+ar(214,58,20)+box(244,20,120,36)+tx(304,44,"302号室",17,MB)+box(244,64,120,36)+tx(304,88,"12/26",17,MB)+ar(376,58,22)+pill(408,38,118,"保存",1)+hand(498,66))+
-   H(2,"番号を袋に書く")+svg(96,"番号は退室日と部屋番号でできている。12月26日の302号室は1226-302。同じ日の同じ部屋の2つ目は1226-302-2",
-    `<rect x="14" y="14" width="200" height="68" rx="8" fill="var(--note)" stroke="#c9b27a"/>`+tx(114,57,"#1226-302",24,MB)+tx(234,42,"12/26 ＋ 302号室",17,B)+tx(234,72,"2つ目は #1226-302-2",17,B))+
-   H(3,"返したら、開いて「返却済にする」を長押し")+svg(124,"一覧の忘れ物を開き、返却済にするか処分済にするを3秒長押しして、確認で同じ字を押すと点線になる。まちがえたら下に出る元に戻すか、開いて保管中に戻すを長押しする。返却・処分して3か月たつと写真は消える",wsrow(10,18)+hand(200,76)+ar(268,60,22)+pill(292,40,146,"返却済にする")+`<rect x="286" y="34" width="158" height="52" rx="12" fill="none" stroke="var(--accent)" stroke-width="4"/>`+tx(365,112,"3秒",15,MB)+hand(406,68)+ar(442,60,12)+`<rect x="460" y="26" width="66" height="68" rx="8" fill="#fff" stroke="#a9a69f" stroke-dasharray="5 4"/>`+tx(493,66,"返却済",14,MB))+
-   H(4,WS_SPAN+"を超えると知らせる")+svg(188,"保管が"+WS_SPAN+"を超えると、保管"+(WS_KEEP_DAYS+1)+"日のように出て、タブに件数、引継の上に黄色い知らせが出る。返却済か処分済にすると消える。スマホへの通知は出ない",
-    wsrow(10,8,wstag(172,40,74,"保管"+(WS_KEEP_DAYS+1)+"日","var(--danger)","#fff"))+tx(330,36,"忘れ物",18,MB)+`<circle cx="372" cy="30" r="11" ${NG}/>`+tx(372,35,"1",14,MB+' fill="#fff"')+
-    `<rect x="14" y="112" width="512" height="62" rx="10" fill="var(--note)" stroke="#c9b27a"/>`+wsph(26,121,44,44)+tx(84,139,"保管"+WS_SPAN+"を超えた忘れ物 1件",17,B)+tx(84,162,"#1212-305",15,B))+
-   H(5,"引継とつなぐ")+svg(250,"引継を書くとき、プラスの中の袋の絵を押して忘れ物を選ぶと、番号が文に入る。番号を打ってもよい。引継の番号を押すと忘れ物が開き、忘れ物の中の引継を押すとその引継が開く。つないだ忘れ物には対応中と出る",
-    adds(14,8,60)+hand(262,50)+ar(304,38,30)+wsph(348,8,60,60)+pill(424,18,90,"付ける",1)+hand(498,46)+
-    `<rect x="14" y="92" width="300" height="52" rx="14" fill="#EBE9E3"/>`+tx(30,124,"お客様から電話。",16)+wstag(160,106,104,"#1226-302","var(--accent-bg)",A.match(/var\([^)]+\)/)[0])+hand(244,130)+ar(330,118,30)+wsph(380,88,66,60)+
-    wsrow(10,158,wstag(182,190,64,"対応中","#fff","var(--accent)"))+tx(284,192,"忘れ物を開くと、",17,B)+tx(284,222,"つないだ引継が出る",17,B))+
-   (LITE?"":H(6,"削除する")+svg(70,"まちがえて登録したものは、開いて削除を2回押す",pill(14,14,100,"削除")+hand(96,42)+ar(130,34,30)+pill(176,14,170,"もう一度で削除")+hand(326,42)));
-  HELP.hk=
-   H(1,"＋を押して書き、名前を選んで送る")+svg(126,"プラスを押して内容を書き、自分の名前を選んで、上向きの矢印を押す",icb(10,34,60,"M12 5v14M5 12h14",1)+hand(56,62)+ar(84,54,20)+cmp(114,10,"配達は裏口へ","")+hand(178,86)+ar(308,54,24)+cmp(342,10,"配達は裏口へ","田中")+hand(512,86))+
-   H(2,"マスの色")+svg(128,"濃い色はいますること、水色は日が来るまで待つ予定、点線は終わったもの",hcell(14,"12/15 9:00","配達は裏口へ","o","","田中")+tx(94,118,"いま",17,MB)+hcell(190,"12/20 9:00","部品が届く","w","12/29 9:00","林")+tx(270,118,"予定",17,MB)+hcell(366,"12/18 9:00","在庫を数える","e","12/21 完了","佐藤")+tx(446,118,"完了",17,MB))+
-   H(3,"する日があれば、＋からリマインドを選ぶ")+svg(372,"プラスを押してベルを押し、日と時刻を選んで、チェックを押す。予定に入り、その日時になると上に出る。時刻は選ばなくてもよい。日付の横のバツを押すと、リマインドなしになる。毎週を選ぶと、ふだんは下の「毎週 1件」の1行にしまわれ、その曜日になるといちばん上に出る",
-    cmp(10,10,"部品が届く","林")+hand(122,84)+ar(208,54,26)+adds(248,24,60)+hand(428,66)+
-    ar(8,173,22)+box(44,125,172,98)+box(52,133,88,34)+tx(84,156,"12/29",17,MB)+xm(127,150)+box(146,133,62,34)+tx(170,156,"9:00",17,MB)+xm(199,150)+tx(96,241,"× で消せる",15,MB)+`<rect x="52" y="175" width="156" height="40" rx="8" ${A}/><path d="M121 195l6 6 12-12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`+hand(168,201)+
-    ar(228,169,18)+hcell(256,"12/20 9:00","部品が届く","w","12/29 9:00","林",127,124)+ar(388,169,18)+hcell(414,"12/20 9:00","部品が届く","o","今日 9:00","林",127,116)+tx(396,234,"その日時になると、上に出る",15,MB)+`<path d="M14 254h512" stroke="#ccc"/>`+pill(14,292,120,"毎週 月",1)+ar(150,312,26)+box(188,290,142,44)+`<path d="M204 303l9 9-9 9" fill="none" stroke="#262626" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+tx(226,318,"毎週 1件",17,B)+ar(344,312,44)+tx(338,358,"月曜になると",15,MB)+hcell(408,"12/20 9:00","ゴミを出す","o","毎週月曜","林",270,124))+
-   H(4,"押して開いて、続きを書く")+svg(186,"一覧のマスを押すと会話が開く。下に続きを書いて、上向きの矢印を押す",hcell(12,"12/20 9:00","部品が届く","o","今日","林",36,150)+hand(136,104)+ar(174,78,24)+talk(212,8,316,166)+av(236,38,"林")+bub(258,20,112,"部品が届く")+cmp(222,74,"取り付けた","田中",296)+hand(500,146))+
-   H(5,"終わったら、マスを3秒長押し")+svg(162,"マスを、まわりの線が1周するまで3秒押し続けると、完了にするか聞かれる。完了にするを押すと、点線のマスになる。完了のマスも同じように押すと、元に戻せる",hcell(12,"12/20 9:00","部品が届く","o","今日","林",20,142)+`<rect x="8" y="16" width="150" height="92" rx="11" fill="none" stroke="#D6D3CC" stroke-width="5"/><path d="M19 16h128a11 11 0 0 1 11 11v70a11 11 0 0 1-11 11h-50" fill="none" stroke="var(--accent)" stroke-width="5"/>`+hand(104,72)+ar(170,62,18)+`<rect x="204" y="14" width="150" height="96" rx="12" fill="#fff" stroke="#D6D3CC"/>`+tx(279,42,"完了にしますか？",14,MB)+pill(219,56,120,"完了にする",1)+hand(326,82)+ar(366,62,18)+hcell(396,"12/20 9:00","部品が届く","e","12/24 完了","林",20,136)+`<path d="M464 110v14q0 8-8 8H84q-8 0-8-8v-6m-6 6l6-7 6 7" fill="none" stroke="${AC}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`+tx(270,153,"もう一度3秒で、元に戻せる",15,MB))+
-   H(6,"@ でする人を決める")+svg(126,"＠を押して名前を選ぶ。マスの右上にその名前が出る",cmp(10,10,"合鍵を返送する","田中")+hand(151,86)+ar(206,54,20)+`<rect x="236" y="35" width="84" height="38" rx="19" fill="var(--accent-bg)"/>`+tx(278,60,"@佐藤",17,MB+" "+A)+hand(312,68)+ar(332,54,20)+hcell(364,"12/24","合鍵を返送する","o","","田中",12,164)+`<rect x="458" y="18" width="62" height="24" rx="6" fill="#fff"/>`+tx(489,36,"@佐藤",15,MB+" "+A))+
-   H(7,"送ったものは消せない。もう一度書いて送る")+svg(84,"送ったあとは直せない。まちがえたら正しい内容をもう一度送る",box(14,20,190,46)+tx(30,49,"25日に届く",17,B)+ar(222,43,34)+box(276,20,250,46)+tx(292,49,"訂正：26日に届く",17,B))+
-   H(8,"＋から写真を付ける")+svg(126,"プラスを押し、撮るときはカメラ、撮ってあるものは写真を押す。付けた写真を押すと大きく見られる",cmp(10,10,"302 エアコン","田中")+hand(122,84)+ar(206,54,20)+adds(236,24,48)+hand(284,67)+ar(418,54,18)+box(446,10,84,88)+`<path d="M452 92l24-34 16 20 12-12 20 26z" fill="#a9a69f"/><circle cx="508" cy="30" r="7" fill="#a9a69f"/>`)+
-   H(9,"お客様の名前は書かない・写さない")+svg(84,"お客様の名前は書かず、部屋番号で書く。名前やパスポートの写真も付けない",tx(20,50,"山田様　忘れ物",19,B+' fill="var(--sub)"')+`<path d="M14 60L160 28" stroke="var(--danger)" stroke-width="4" stroke-linecap="round"/>`+ar(190,43,40)+box(256,14,240,58)+tx(376,50,"302　忘れ物",20,MB))+
-   H(10,"隠れ連泊の知らせが出たら、お客様に確かめて答える")+svg(196,"同じお名前の予約が続いていると、上に黄色い知らせが出る。押して、お客様に確かめてから答える。隠れ連泊を押すと、メイク表のOUT清掃が連泊になる。部屋を移るお客様は、隠れ連泊ではないを押す。OUT清掃のまま残る。まちがえたら、下に出る元に戻すを押す",
-    `<rect x="10" y="14" width="250" height="60" rx="10" fill="var(--note)" stroke="#c9b27a"/><rect x="20" y="24" width="44" height="40" rx="6" fill="var(--out)"/>`+tx(42,50,"307",16,MB+' fill="#fff"')+tx(74,50,"隠れ連泊かもしれません",15,B)+hand(236,44)+ar(272,44,24)+
-    box(308,8,218,140)+`<rect x="320" y="18" width="78" height="34" rx="6" fill="var(--out)"/><rect x="398" y="18" width="116" height="34" rx="6" fill="var(--sc)"/>`+tx(359,41,"今 2泊",15,MB+' fill="#fff"')+tx(456,41,"次 3泊",15,MB)+pill(322,60,190,"隠れ連泊",1)+pill(322,104,190,"隠れ連泊ではない")+hand(507,84)+
-    room(20,102,"307","OUT清掃","out")+ar(128,134,24)+room(166,102,"307","連泊","")+tx(140,188,"メイク表も変わる",15,MB))+
-   (LITE?"":H(11,"削除はこの隠している画面だけ")+svg(128,"隠している画面で会話を開くと、1つずつ、または全部を削除できる。ふだんの画面には出ない",talk(10,8,280,112)+`<rect x="180" y="16" width="100" height="34" rx="8" fill="#fff" stroke="#D6D3CC"/>`+red(230,39,"全部削除",16)+av(34,86,"林")+bub(56,68,112,"部品が届く")+red(200,86,"削除",16)+tx(200,104,"9:00",13,'text-anchor="middle" fill="var(--sub)"')+hand(228,90)+ar(304,62,30)+`<rect x="350" y="42" width="168" height="40" rx="8" ${NG}/>`+tx(434,68,"もう一度で削除",17,MB+' fill="#fff"')+hand(500,70)));
-  const cbox=(x,y,on)=>`<circle cx="${x+13}" cy="${y+13}" r="12" fill="${on?"var(--accent)":"#fff"}" stroke="${on?"var(--accent)":"#a9a69f"}" stroke-width="2"/>`+(on?`<path d="M${x+7} ${y+14}l4.5 4.5 8-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`:"");
-  HELP.ck=
-   H(1,"終わったら押す")+svg(88,"行を押すと印がつき、時刻が残る。もう一度押すと外れる",box(10,12,214,58)+cbox(24,28,0)+tx(64,48,"ロビーの掃除",18,B)+hand(196,48)+ar(238,42,34)+box(286,12,244,58)+cbox(300,28,1)+tx(340,48,"ロビーの掃除",18,B+' fill="var(--sub)"')+tx(518,47,"9:12",16,'text-anchor="end" fill="#66635E"'))+
-   H(2,"昨日の分も見られる")+svg(86,"左の昨日を押すと、昨日の表が見られる",`<rect x="14" y="12" width="288" height="50" rx="11" fill="var(--gray)"/><rect x="158" y="16" width="140" height="42" rx="8" fill="#fff"/>`+tx(86,44,"昨日 12/23",18,MB+' fill="var(--sub)"')+tx(228,44,"今日 12/24",18,MB)+hand(112,46))+
-   (LITE?"":H(3,"鉛筆を押してから、＋を押して書く")+svg(142,"鉛筆を押してからプラスを押すと、空の行が出る。そのまま書いて改行すると、続けて足せる",box(14,14,214,104)+tx(30,46,"鍵の確認",18,B)+icg(194,29,"dots",SB)+`<path d="M30 64h182" stroke="#dcd9d3"/>`+icg(30,80,"plus",AC)+hand(52,102)+ar(250,64,34)+box(310,14,214,104)+tx(326,46,"鍵の確認",18,B)+icg(490,29,"dots",SB)+`<path d="M326 64h182" stroke="#dcd9d3"/>`+tx(326,94,"ロビーの掃除",18,B)+`<path d="M326 106h182" stroke="var(--accent)" stroke-width="2.5"/><path d="M440 78v20" stroke="var(--ink)" stroke-width="1.8"/>`)+
-   H(4,"鉛筆を押してから、長押しして動かす")+svg(150,"鉛筆を押してから、行を長押しして、浮いたらそのまま動かす",box(14,10,220,130)+["鍵の確認","ロビーの掃除","レジの確認"].map((t,i)=>tx(30,40+i*44,t,18,B)+icg(200,23+i*44,"dots",SB)).join("")+hand(170,84)+ar(250,74,34)+box(300,10,226,130)+tx(316,40,"鍵の確認",18,B)+icg(492,23,"dots",SB)+`<rect x="308" y="54" width="210" height="42" rx="8" fill="var(--gray)"/>`+tx(316,128,"レジの確認",18,B)+`<rect x="316" y="68" width="204" height="44" rx="9" fill="#fff" stroke="#a9a69f"/>`+tx(330,97,"ロビーの掃除",18,B)+hand(494,94))+
-   H(5,"鉛筆を押してから、行を押す")+svg(132,"行を押すと、編集、上へ、下へ、削除のメニューが出る",box(14,36,220,54)+tx(30,70,"ロビーの掃除",18,B)+icg(200,53,"dots",SB)+hand(204,72)+ar(254,64,34)+box(310,6,150,120)+["編集","上へ","下へ","削除"].map((t,i)=>tx(328,32+i*28,t,18,B+(i===3?" "+NG:""))).join(""))+
-   H(6,"Excel からまとめて足す")+svg(112,"エクセルの列をコピーして、プラスで出した行に貼ると、1行が1つの項目になる",[0,1,2].map(i=>`<rect x="20" y="${8+i*32}" width="150" height="32" fill="#fff" stroke="#23845f"/>`+tx(30,30+i*32,["鍵の確認","ロビーの掃除","レジの確認"][i],16,B)).join("")+ar(186,56,28)+box(230,26,112,60)+icg(242,45,"plus",AC)+`<path d="M274 70h56" stroke="${AC}" stroke-width="2.5"/>`+hand(262,64)+ar(358,56,34)+[0,1,2].map(i=>cbox(414,6+i*34,0)+`<path d="M452 ${19+i*34}h70" stroke="#a9a69f" stroke-width="5" stroke-linecap="round"/>`).join("")));
-  HELP.stf=
-   H(1,"名前を入れて追加する")+svg(88,"フロントかメイクの欄に名前を入れて、プラスを押す",box(60,16,220,44)+tx(76,45,"田中",18,B)+icl(292,18,"plus")+hand(328,48))+
-   H(2,"名前を押して、直す・削除する")+svg(92,"名前を押すと、名前と仕事を直せる。やめた人は削除する。過ぎた日の名前は残る",box(14,20,190,50)+tx(30,52,"田中",18,B)+hand(170,52)+ar(222,46,34)+pill(276,26,120,"保存",1)+icn(410,26,"trash"))+
-   H(3,"フロントは引継の名前に出る")+svg(126,"引継を書くとき、名前を押して、フロントの中から選ぶ",tx(12,60,"引継",19,B)+ar(62,54,24)+cmp(100,10,"","")+hand(164,86)+ar(298,54,26)+box(336,10,160,100)+["田中","佐藤","林"].map((t,i)=>tx(354,39+i*29,t,18,B)).join(""))+
-   H(4,"メイクは日付を押して選ぶ")+dsPic;
-  HELP.log=
-   H(1,"いつ・どの端末が・何を変えたかを見る")+svg(84,"上の段に時刻、種類、対象日、端末の名前。下の段に部屋と、前の状態から後の状態",box(70,6,400,72)+tx(90,34,"20:33:05",15,'fill="#66635E"')+tx(170,34,"メイク表",15,'fill="#66635E"')+tx(236,34,"対象 12/23",15,'fill="#66635E"')+tx(454,34,"iPhone",15,'fill="#66635E" text-anchor="end"')+tx(90,64,"301",18,B)+tx(134,64,"OUT清掃",18)+ar(220,58,24)+tx(258,64,"空室",18,B))+
-   H(2,"検索する")+svg(116,"文字を入れるか、種類、端末、日を選ぶ。ばつで全部にもどる",box(14,8,512,42)+tx(30,35,"301",18,B)+pill(14,64,140,"引継")+pill(164,64,140,"iPhone")+pill(314,64,140,"12/23")+icn(478,64,"x")+hand(92,34))+
-   H(3,"押すと明細が出る")+svg(130,"記録を押すと、対象日、全部の変更、操作した時刻が出る",box(14,6,512,118)+tx(30,34,"自動割当　18室",18,B)+hand(340,32)+[["対象日","12/23（水）"],["変更 18件","301・303 担当 なし → 1"],["操作した時刻","12/22（火） 20:33:05"]].map(([a,b],i)=>tx(30,64+i*24,a,15,'fill="#66635E"')+tx(170,64+i*24,b,15)).join(""))+
-   H(4,"1つだけ取り消す")+svg(150,"記録を押して、これだけ取り消すを押すと、その部屋だけ前にもどる",box(8,10,250,40)+tx(22,36,"301　OUT清掃 → 空室",17,B)+hand(230,34)+pill(8,84,170,"これだけ取り消す",1)+hand(160,112)+ar(268,82,30)+room(320,18,"301","OUT清掃","out")+room(428,18,"302","連泊","")+tx(369,108,"もどる",16,MB)+tx(477,108,"そのまま",16,MB))+
-   H(5,"その時点にまとめて戻す")+svg(112,"この時点に戻すを押し、その日だけか、すべての日かを選ぶ",pill(8,30,160,"この時点に戻す")+hand(150,58)+ar(192,50,30)+`<rect x="240" y="26" width="286" height="48" rx="10" fill="var(--gray)"/><rect x="244" y="30" width="139" height="40" rx="7" fill="#fff"/>`+tx(313,56,"12/23 だけ",17,MB)+tx(455,56,"すべての日",17,MB))+
-   H(6,"PINを入れて決める")+svg(80,"PINを入れてから、取り消すか戻すを押す",box(60,14,150,40)+tx(135,42,"● ● ● ●",17,MB)+ar(226,34,30)+pill(272,14,104,"取り消す",1)+tx(396,40,"か",17,MB)+pill(416,14,84,"戻す",1)+hand(484,40))+
-   H(7,"パソコンに、いつも1つだけ控えを残す")+svg(96,"右上の下向きの矢印を押して保存先を選ぶと、記録が変わるたびに同じファイルに上書きする。ブラウザに聞かれたら、アクセスするたびに許可するを選ぶ",icn(14,26,"bak")+hand(48,56)+ar(74,48,26)+pill(110,26,140,"保存先を選ぶ",1)+hand(236,54)+ar(262,48,26)+box(300,16,226,64)+tx(413,55,"保存済み 12/27 9:00",18,MB+' fill="var(--ok)"'))+
-   H(8,"消えた記録を、控えから戻す")+svg(96,"バックアップから戻すを押してファイルを選ぶ。いまない記録だけが足される。いまある記録は変わらない",pill(14,26,200,"バックアップから戻す")+hand(196,56)+ar(226,48,26)+pill(262,26,84,"戻す",1)+hand(332,54)+ar(358,48,26)+tx(460,55,"ない記録だけ足す",17,MB))+
-   H(9,"やめた人の端末を切る")+svg(150,"上の同期済みを押し、つながっている端末を開く。やめた人の右のばつを押して、切るを押す。その端末はつながらなくなり、ほかの端末はそのまま使える",pill(14,12,140,"同期済み")+hand(140,38)+ar(168,34,26)+pill(204,12,190,"つながっている端末")+hand(380,38)+
-     tx(22,110,"やめた人",17,B)+icn(112,82,"x")+hand(146,112)+ar(174,104,26)+pill(210,82,84,"切る",1)+hand(280,108)+ar(308,104,26)+tx(348,110,"その端末だけ切れる",17,B))+
-   H(10,"「アプリが古い」端末は、先に1回開く")+svg(64,"アプリが古いと出る端末は、アプリを1回開く。開かないままだと、ほかの端末を切ったときに一緒に切れる",tx(14,40,"予備 iPad",17,B)+tx(104,40,"アプリが古い",15,'fill="#66635E"')+ar(212,34,26)+pill(250,12,130,"アプリを開く")+ar(396,34,26)+`<circle cx="446" cy="34" r="10" fill="var(--accent)"/><path d="m441 34 4 4 7-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`);
-  const d=document.getElementById("helpDlg"),hb=document.getElementById("helpBody");
-  document.querySelectorAll(".helpb").forEach(b=>b.addEventListener("click",()=>{setHtml(hb,HELP[X2.tab]||HELP.make);openSheet(d);d.scrollTop=0;}));
-  // 初めて開くときに図の文字の準備で引っかからないよう、手があいたときに一度だけ見えないまま並べておく
-  setTimeout(()=>{if(d.open)return;setHtml(hb,HELP[X2.tab]||HELP.make);d.classList.add("prep");d.getBoundingClientRect();d.classList.remove("prep");},1200);
-  document.getElementById("helpClose").addEventListener("click",()=>closeSheet(d));
-})();
 // =====================================================================
 // アプリの改修（v1.70、陳さんの希望）：あとの担当者が AI に頼んで直せるように、プログラムとデータの場所、AI への最初のメッセージを出す。隠している画面だけ
 // ・リポジトリは公開なので、データベースの住所はここに書かない。つないである端末が持っているもの（FB.db）を出す。連携コードは出さない
@@ -5274,7 +5043,7 @@ Rules
 - Before opening a pull request, run the app at phone and desktop widths with made-up data you load yourself, never the hotel's live data. Tell me what you could not test.
 - Never put guest names, the database URL, the sync code (連携コード) or passwords in code, commits or pull requests.
 - Before deleting data or changing data formats, storage keys, the room list or Firebase rules, explain what will happen and wait for my OK.
-- With every change, update APP_VER, CHANGELOG.md and HANDOFF.md. When a screen or button changes, update its pictures in the ？ help too.`;
+- With every change, update APP_VER, CHANGELOG.md and HANDOFF.md.`;
 (function(){const $=i=>document.getElementById(i),d=$("devDlg"),st=$("devSt");
   const text={devGh:devRepo,devFb:()=>"https://"+FB.db,devP:devPrompt};
   $("btnDev").addEventListener("click",()=>{
@@ -5291,9 +5060,9 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.87";
+const APP_VER="1.88";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
-  document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
+  document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
 render();showTab(KEEPTAB||(TAB0&&TAB0.t)||(!LITE&&(X2.tms||hasExt())?"full":"make"));tabBoot=false;if(!LITE)importTms();fbStart();
 setTimeout(()=>{if(!LITE)autoDaily();},0); // 下の関数ができてから
