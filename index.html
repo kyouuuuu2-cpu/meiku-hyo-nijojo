@@ -214,7 +214,7 @@ body.ed #p-make #floors{box-shadow:0 0 0 2px var(--accent)}
 body:not(.ed) #floors .room{cursor:default}
 /* OUT の部屋を長押し＝退室チェック（鍵を返してもらった）。左上のアイコンと同じく、大きくなって震える */
 #floors .room{touch-action:manipulation;-webkit-touch-callout:none} #floors .room.out{transition:transform .22s var(--e-ui)}
-#floors .room.hold{transform:scale(1.3);z-index:4;transition:transform .5s cubic-bezier(.3,.6,.4,1)}
+#floors .room.hold{transform:scale(1.3);z-index:4;transition:transform .27s cubic-bezier(.3,.6,.4,1)}
 @media (prefers-reduced-motion:no-preference){#floors .room.hold{animation:rmz .11s linear infinite}}
 @keyframes rmz{25%{translate:-.8px .5px;rotate:-1.6deg}75%{translate:.8px -.5px;rotate:1.6deg}}
 #floors .room .co{position:absolute;display:none;pointer-events:none} #floors .room.co .co{display:block}
@@ -4589,7 +4589,7 @@ function edHint(no){if(coCan(no)){hkToast(coOn(no)?"長押しでチェックを�
   if(makeRO(dateVal)||calm())return;edB.animate([{transform:"none"},{transform:"scale(1.12)"},{transform:"none"},{transform:"scale(1.12)"},{transform:"none"}],{duration:520,easing:"ease-in-out"});}
 // ---- 退室チェック（v1.94、陳さんの希望）：鍵を返して部屋を出た OUT の部屋を長押しすると ✔。もう一度長押しで外れる。編集していないときだけ
 //   X2.co[日付][部屋] = 付けた時刻。3日より前の日は mk の k
-const CO_HOLD=600,CO_WAIT=110;let coP=null,coHeld=false; // CO_WAIT＝スクロールや短い押しで動かさないための間
+const CO_HOLD=400,CO_WAIT=110;let coP=null,coHeld=false; // CO_WAIT＝スクロールや短い押しで動かさないための間
 const coOn=no=>{const c=X2.co[dateVal];if(c&&c[no])return true;const o=pastView&&X2.mk[dateVal];return !!(o&&o.k&&!(c||X2.dr[dateVal])&&o.k[ROOMS.findIndex(r=>r[0]===no)]==="1");};
 const coCan=no=>!ED&&state[no]==="out"&&(dateVal>=today()||!LITE);
 function coSet(no,on){const d=dateVal;
