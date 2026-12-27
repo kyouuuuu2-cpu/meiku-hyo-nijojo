@@ -629,7 +629,7 @@ table.om .sh{display:none}
 .wsrmd .th{display:flex;gap:4px;flex:none} .wsrmd .wsi{width:44px;height:44px} .wsrmd small{display:block;font-size:var(--fs);font-weight:400;color:var(--sub);overflow-wrap:anywhere} .wsrmd>svg{flex:none;width:18px;height:18px;margin-left:auto;transform:rotate(-90deg)}
 /* 引継の上の知らせ：隠れ連泊・印刷したあとの変化 */
 .wsrmd>svg.ic{margin:0 0 0 auto} .wsrmd.fold{display:none}
-.kri{flex:none;width:44px;height:44px;border-radius:6px;background:var(--out);color:#fff;display:grid;place-items:center;font-variant-numeric:tabular-nums} .kri.nw{background:#ffd84a;color:var(--ink)} .kri svg{width:24px;height:24px}
+.kri{flex:none;width:44px;height:44px;border-radius:6px;background:var(--out);color:#fff;display:grid;place-items:center;font-variant-numeric:tabular-nums} .kri.nw{background:#ffd84a;color:var(--ink)}
 .ntm{margin:-6px 0 6px;padding:0 4px}
 .krs{display:grid;grid-template-columns:var(--c);gap:6px 0;margin:18px 0 0;font-variant-numeric:tabular-nums;font-size:var(--fs);line-height:1.4;text-align:center} .krs>*{min-width:0}
 .krs .b{min-height:52px;display:grid;place-content:center;border-radius:8px 0 0 8px;background:var(--out);color:#fff;font-weight:700} .krs .b.n{border-radius:0 8px 8px 0;background:var(--sc);color:var(--ink);border:1px solid #7fabcf;border-left:2px dashed #fff}
@@ -1104,7 +1104,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
     <button type="button" class="tl" id="btnDev" aria-haspopup="dialog" hidden><svg aria-hidden="true"><use href="#i-dev"/></svg><span>改修</span></button><button id="btnTms" type="button"></button></div>
 </nav>
 <!-- ボタンの記号（v1.43）。HTML は <use href="#i-…">、JS は ic() -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-dev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.6 4.6 0 0 1 5.9-1.2l-3.2 3.2 2.3 2.3 1.1-1.1M20.8 9.5a4.7 4.7 0 0 1-6.6 3.4l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a4.7 4.7 0 0 1 3.5-6.6"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></symbol><symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z M14 6.5l3.5 3.5"/></symbol><symbol id="i-s0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18.5h18M7 18.5a5 5 0 0 1 10 0M12 5.5v3M4.6 10.6l1.9 1.6M19.4 10.6l-1.9 1.6"/></symbol><symbol id="i-s1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.2 12a4.2 4.2 0 1 1-8.4 0a4.2 4.2 0 1 1 8.4 0M12 2.8v1.8M12 19.4v1.8M2.8 12h1.8M19.4 12h1.8M5.5 5.5l1.3 1.3M17.2 17.2l1.3 1.3M18.5 5.5l-1.3 1.3M6.8 17.2l-1.3 1.3"/></symbol><symbol id="i-s2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 14.4A8 8 0 0 1 9.6 4.4a8 8 0 1 0 10 10z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></symbol><symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-dots" viewBox="0 0 24 24" fill="currentColor"><path d="M7.4 12a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0M13.9 12a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0M20.4 12a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0"/></symbol><symbol id="i-bak" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M7.8 10.2 12 14.4l4.2-4.2M4.5 15.5V19a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-3.5"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3A4.5 4.5 0 0 0 13 4.6l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 19.4l1-1"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.1 5.3L10.4 2.5L13.6 2.5L13.9 5.3L15.5 5.9L17.5 4.2L19.8 6.5L18.1 8.5L18.7 10.1L21.5 10.4L21.5 13.6L18.7 13.9L18.1 15.5L19.8 17.5L17.5 19.8L15.5 18.1L13.9 18.7L13.6 21.5L10.4 21.5L10.1 18.7L8.5 18.1L6.5 19.8L4.2 17.5L5.9 15.5L5.3 13.9L2.5 13.6L2.5 10.4L5.3 10.1L5.9 8.5L4.2 6.5L6.5 4.2L8.5 5.9z M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-dev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.6 4.6 0 0 1 5.9-1.2l-3.2 3.2 2.3 2.3 1.1-1.1M20.8 9.5a4.7 4.7 0 0 1-6.6 3.4l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a4.7 4.7 0 0 1 3.5-6.6"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></symbol><symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z M14 6.5l3.5 3.5"/></symbol><symbol id="i-s0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18.5h18M7 18.5a5 5 0 0 1 10 0M12 5.5v3M4.6 10.6l1.9 1.6M19.4 10.6l-1.9 1.6"/></symbol><symbol id="i-s1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.2 12a4.2 4.2 0 1 1-8.4 0a4.2 4.2 0 1 1 8.4 0M12 2.8v1.8M12 19.4v1.8M2.8 12h1.8M19.4 12h1.8M5.5 5.5l1.3 1.3M17.2 17.2l1.3 1.3M18.5 5.5l-1.3 1.3M6.8 17.2l-1.3 1.3"/></symbol><symbol id="i-s2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 14.4A8 8 0 0 1 9.6 4.4a8 8 0 1 0 10 10z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></symbol><symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-dots" viewBox="0 0 24 24" fill="currentColor"><path d="M7.4 12a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0M13.9 12a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0M20.4 12a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0"/></symbol><symbol id="i-bak" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M7.8 10.2 12 14.4l4.2-4.2M4.5 15.5V19a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-3.5"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.1 5.3L10.4 2.5L13.6 2.5L13.9 5.3L15.5 5.9L17.5 4.2L19.8 6.5L18.1 8.5L18.7 10.1L21.5 10.4L21.5 13.6L18.7 13.9L18.1 15.5L19.8 17.5L17.5 19.8L15.5 18.1L13.9 18.7L13.6 21.5L10.4 21.5L10.1 18.7L8.5 18.1L6.5 19.8L4.2 17.5L5.9 15.5L5.3 13.9L2.5 13.6L2.5 10.4L5.3 10.1L5.9 8.5L4.2 6.5L6.5 4.2L8.5 5.9z M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></symbol></svg>
 <dialog class="sht" id="pdfDlg" aria-labelledby="pdfH"><div class="fbox pwa">
   <div class="fhd"><h3 id="pdfH">PDFができました</h3><button type="button" class="x ib" id="pdfClose" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <p id="pdfMsg">「印刷する」を押して、出てきたメニューから「プリント」を選んでください。</p>
@@ -4139,14 +4139,13 @@ function ntPrint(){const o=[],td=today();for(const d of Object.keys(X2.dr).sort(
   return o;}
 let ntOpen=false,krC=null;
 function renderNt(){const go='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',ws=$h("wsRmd"),
-    l=[...(rkDue()?[`<button type="button" class="wsrmd" data-rk aria-haspopup="dialog"><span class="kri nw" aria-hidden="true">${ic("link")}</span><span>連携のリンクを1か月変えていません<small>${rkWas()}</small></span>${go}</button>`]:[]),...ntPrint().map(p=>`<button type="button" class="wsrmd" data-pr="${p.d}"><span class="kri nw" aria-hidden="true">新</span><span>印刷後にOUT清掃が増えました<small>${mdS(p.d)}　${p.l.join("・")}</small></span>${go}</button>`),
+    l=[...ntPrint().map(p=>`<button type="button" class="wsrmd" data-pr="${p.d}"><span class="kri nw" aria-hidden="true">新</span><span>印刷後にOUT清掃が増えました<small>${mdS(p.d)}　${p.l.join("・")}</small></span>${go}</button>`),
       ...krList().map(c=>`<button type="button" class="wsrmd" data-kr="${krKey(c.no,c.m)}" aria-haspopup="dialog"><span class="kri">${c.no}</span><span>隠れ連泊かもしれません<small>${mdS(c.m)}から同じお名前の予約${c.to?`（${esc(c.to)}号室）`:""}${c.df?`<br>部屋タイプ：${esc(c.df[0])}→${esc(c.df[1])}`:""}</small></span>${go}</button>`)],
     n=l.length+(ws.hidden?0:1),more=n-2,m=$h("hkNtM");
   setHtml($h("hkNt"),(ntOpen?l:l.slice(0,2)).join(""));ws.classList.toggle("fold",!ntOpen&&l.length>=2);
   m.hidden=more<1;m.setAttribute("aria-expanded",ntOpen);m.textContent=ntOpen?"閉じる":`ほか ${more}件`;}
 $h("hkNtM").addEventListener("click",()=>hkFlip(()=>{ntOpen=!ntOpen;renderNt();}));
 $h("hkNt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if("rk" in b.dataset){rkAsk();return;}
   if(b.dataset.pr){const d=b.dataset.pr;showTab("make");if(pastView||dateVal!==d)gotoDate(d);scrollTo(0,0);return;}
   const c=krC=krList().find(c=>krKey(c.no,c.m)===b.dataset.kr);if(!c){renderNt();return;}
   const w=krWhy(c),S=$h("krS");$h("krH").textContent=`${c.no}号室は隠れ連泊ですか？`;
@@ -4745,12 +4744,11 @@ async function applyTms(t){ // 待つのは古い拡張機能のとき（日ご�
 // ・ほかの端末：読み書きを断られたら mv を見る（mvAsk）。自分の分があれば、そのままつなぎ替える（base を残すので、まだ送っていない変更も失わない）。なければこの端末の中身を消す（mvCut）
 // ・何か月も開かなかった端末も、mv をたどって順に新しいコードへ行ける。だから mv だけは消さない
 // =====================================================================
-const RKK="makehyo-nijojo-rk-v1",DVK="makehyo-nijojo-dev-v1",CUTK="makehyo-nijojo-cut-v1",RK_DAYS=30,DV_OLD=60;
+const RKK="makehyo-nijojo-rk-v1",DVK="makehyo-nijojo-dev-v1",CUTK="makehyo-nijojo-cut-v1",DV_OLD=60;
 const lsJ=k=>{try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}},lsJPut=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}};
-let RK=lsJ(RKK),DV=lsJ(DVK),rkBusy=false,rkT=0,mvBusy=false,mvN=0,extOld=false; // RK={db, key, ok:1, at:前に替えた時刻, p:{s:0|1, from, to, t}}
+let RK=lsJ(RKK),DV=lsJ(DVK),rkBusy=false,rkT=0,mvBusy=false,mvN=0,extOld=false; // RK={db, key, ok:1, p:{s:0|1, from, to, t}}
 const rkSave=()=>lsJPut(RKK,RK),rkMine=()=>!!(RK&&RK.ok&&FB&&RK.db===FB.db);
 const rkCode=()=>[...crypto.getRandomValues(new Uint8Array(24))].map(x=>"abcdefghijkmnpqrstuvwxyz23456789"[x&31]).join(""); // 拡張の newCode と同じ
-const rkDue=()=>rkMine()&&!RK.p&&Date.now()-RK.at>RK_DAYS*864e5;
 const cutHas=c=>(lsJ(CUTK)||[]).includes(c)||!!(FB&&(FB.was||[]).includes(c)),cutAdd=l=>lsJPut(CUTK,[...new Set([...(lsJ(CUTK)||[]),...l])].slice(-20));
 // 安全ルール。はじめて貼ったときだけは、一覧がまだないので、いまのコードをそのまま通す
 const rkRules=(key,code)=>{const l="root.child('a/"+key+"/c/'+$code).val()",i=`($code === '${code}' && !root.child('a/${key}/c').exists())`,
@@ -4866,7 +4864,7 @@ async function rkEnd(){const p=RK.p;
     if(FB&&FB.code===p.from)mvMove(p.to);
     await rkC({[p.from]:2,[p.to]:1});
     for(const s of ["d","log","p"])await rkReq("DELETE",`s/${p.from}/${s}.json`);
-    delete RK.p;RK.at=Date.now();rkSave();return "done";
+    delete RK.p;rkSave();return "done";
   }catch(e){clearTimeout(rkT);if(/ 40[13]$/.test(e.message)){RK=null;try{localStorage.removeItem(RKK);}catch(x){}return "gone";} // ほかの端末で準備し直した
     rkT=setTimeout(rkResume,30000);return "wait";}}
 async function rkResume(){clearTimeout(rkT);if(rkBusy||!RK||!RK.ok||!RK.p||document.hidden)return;
@@ -4879,7 +4877,6 @@ function rkTell(r,cut){fbKick(0);renderNt();if($h("rkDlg").open){if(r==="done")c
 addEventListener("online",()=>rkResume());document.addEventListener("visibilitychange",()=>{if(!document.hidden)rkResume();});
 // ---- 画面
 const rkAgo=t=>{if(!t)return "";const n=Math.round((Date.parse(today())-Date.parse(ymd(new Date(t))))/864e5);return n<=0?"今日":n===1?"昨日":n+"日前";};
-const rkWas=()=>FB&&(FB.was||[]).length?`前に変えた日 ${mdS(ymd(new Date(RK.at)))}`:"まだ変えたことがありません"; // 準備しただけのときは RK.at＝準備した時刻
 function rkDraw(){const on=rkMine(),l=devList();
   $h("rkSet").hidden=on;$h("rkOn").hidden=!on;$h("rkErr").hidden=true;
   if(!on){let w=null;try{w=JSON.parse(fbSrv.get("meta/rk")||"null");}catch(e){}$h("rkWho").hidden=!w;$h("rkWho").textContent=w?`いまは「${w.n}」で変えられます。ここで準備すると、この端末に替わります。`:"";return;}
@@ -4901,17 +4898,17 @@ $h("rkDone").addEventListener("click",async()=>{const b=$h("rkDone"),er=t=>{$h("
     if(r.status===401||r.status===403){er("まだ変わっていません。貼り付けて「公開」を押したか確かめてください");return;}
     if(!r.ok)throw 0;
     await rkC({...Object.fromEntries((FB.was||[]).map(c=>[c,2])),[FB.code]:1});await rkReq("GET",`s/${FB.code}/d/meta.json`,undefined,30000);
-    delete RK.for;RK.ok=1;RK.at=Date.now();rkSave();await devPush();
+    delete RK.for;RK.ok=1;rkSave();await devPush();
     const w=JSON.stringify({id:DV&&DV.id,n:devName()});await rkReq("PUT",`s/${FB.code}/d/meta/rk.json?print=silent`,w,30000).catch(()=>{});
     b.disabled=false;rkDraw();hkToast("準備ができました");
   }catch(e){er("つながりません。電波を確かめてください");}});
-// 1台を切る（id。名簿の「×」）か、だれも切らずにリンクだけ替える（毎月の知らせを押したとき。名簿にはボタンを置かない、陳さんの希望）。どちらも中では同じこと：コードを1つにしているので、1台だけを断るには全部を新しいコードへ移す
+// 1台を切る（名簿の「×」）。コードを1つにしているので、1台だけを断るには全部を新しいコードへ移す
 async function rkAsk(id){const l=devList();if(!l.some(o=>o.me&&o.k)||fbErr||RK.p){popSay("いまはできません\n上に「同期済み」と出てから、もう一度押してください。");return;}
-  const x=l.find(o=>o.id===id),old=l.filter(o=>!o.k&&o!==x),keep=new Set(l.filter(o=>o.k&&o!==x).map(o=>o.id));
+  const x=l.find(o=>o.id===id);if(!x)return;
+  const old=l.filter(o=>!o.k&&o!==x),keep=new Set(l.filter(o=>o.k&&o!==x).map(o=>o.id));
   const also=old.length?`${old.map(o=>`「${o.n}」`).join("")}はアプリが古いので、一緒に切れます。先に1回開くと残せます。\n`:"";
-  if(!await popAsk(x?`「${x.n}」を切りますか？\nもうつながらなくなります。中の記録は、次に開いたときに消えます。\n${also}ほかの${keep.size}台は、そのまま使えます。`
-    :`リンクを新しくしますか？\n${also}${also?"ほかの":""}${keep.size}台は、そのまま使えます。つなぎ直しはいりません。`,x?"切る":"新しくする"))return;
-  rkGo(keep,x&&x.n);}
+  if(!await popAsk(`「${x.n}」を切りますか？\nもうつながらなくなります。中の記録は、次に開いたときに消えます。\n${also}ほかの${keep.size}台は、そのまま使えます。`,"切る"))return;
+  rkGo(keep,x.n);}
 
 // =====================================================================
 // バックアップ（v1.80、陳さんの希望）。隠している画面の操作ログの右上
