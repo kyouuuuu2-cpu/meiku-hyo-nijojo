@@ -1352,7 +1352,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   </div>
 </div>
 <dialog class="sht hkq" id="lnDq" aria-labelledby="lnDqH"><div><h3 id="lnDqH"></h3><div class="lnq" id="lnDqB"></div>
-  <div class="bs"><button type="button" class="ok" id="lnDqY" autofocus>決める</button><button type="button" id="lnDqR"></button><button type="button" id="lnDqD">この日を外す</button><button type="button" data-x>やめる</button></div></div></dialog></div>
+  <div class="bs"><button type="button" class="ok" id="lnDqY" autofocus>決める</button><button type="button" id="lnDqD">この日を外す</button><button type="button" data-x>やめる</button></div></div></dialog></div>
 
 <!-- 忘れ物 -->
 <div class="panel" id="p-ws" hidden><div class="pnl">
@@ -2363,14 +2363,13 @@ function lnDqOpen(T){const d=lnCalc(lnDateVal).days.find(d=>d.T===T);if(!d||docu
   $("lnDqH").textContent=`${mdw(T)}の清掃`;
   $("lnDqB").innerHTML=LN_ORDER.map(t=>{const st=n=>`<button type="button" class="stb" tabindex="-1" data-stp="${n}" data-ty="${t}" aria-label="${TNAME[t]}を1室${n>0?"ふやす":"へらす"}">${n>0?"＋":"−"}</button>`;
     return `<div><span>${TNAME[t]}</span><span class="stp">${st(-1)}<input type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" maxlength="3" data-ty="${t}" data-max="${LN_MAX[t]}" value="${d.ok?d.clean[t]:""}" placeholder="0" aria-label="${TNAME[t]}の部屋数">${st(1)}</span></div>`;}).join("")+`<p>合計<b id="lnDqN"></b>室</p>`;
-  $("lnDqR").hidden=!d.hand||!d.tms;if(d.tms)$("lnDqR").textContent=`TMSの数に戻す（${LN_ORDER.map(t=>d.tms[t]).join("・")}）`;$("lnDqD").hidden=!d.add;
+  $("lnDqD").hidden=!d.add;
   lnDqSum();openSheet($("lnDq"));}
 {const $=i=>document.getElementById(i),q=$("lnDq"),o=$("lnTypes"),at=e=>e.target.closest(".lndb"),day=e=>at(e).parentElement.dataset.day;
   const go=async f=>{if(q.hasAttribute("data-closing"))return;const X=lnDateVal,T=lnDqT,m=lnDy(X,T);f(X,T,m);await closeSheet(q);};
   const ok=()=>go((X,T,m)=>{const v={},d=lnCalc(X).days.find(d=>d.T===T);for(const el of q.querySelectorAll("input"))v[el.dataset.ty]=Math.min(+el.dataset.max,Math.round(+el.value.normalize("NFKC").replace(/\D/g,""))||0);
     const same=d&&d.tms&&LN_ORDER.every(t=>d.tms[t]===v[t]);lnDySet(X,T,{...(m.x?{x:1}:{}),...(same?{}:v)});}); // TMSと同じ数なら、手直しにしない（あとで予約が変わればついていく）
   $("lnDqY").addEventListener("click",ok);
-  $("lnDqR").addEventListener("click",()=>go((X,T,m)=>lnDySet(X,T,m.x?{x:1}:null)));
   $("lnDqD").addEventListener("click",()=>go((X,T)=>lnDySet(X,T,null)));
   q.querySelector("[data-x]").addEventListener("click",()=>closeSheet(q));
   q.addEventListener("input",lnDqSum);
