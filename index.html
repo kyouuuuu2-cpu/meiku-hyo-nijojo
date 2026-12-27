@@ -616,6 +616,14 @@ table.om .sh{display:none}
 /* 引継の上の知らせ：保管が長くなった忘れ物 */
 .wsrmd{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:10px 12px;border:1px solid var(--note-l);border-radius:8px;background:var(--note);color:var(--ink);font:inherit;font-size:var(--fs);font-weight:700;line-height:1.45;text-align:left;cursor:pointer}
 .wsrmd .th{display:flex;gap:4px;flex:none} .wsrmd .wsi{width:44px;height:44px} .wsrmd small{display:block;font-size:var(--fs);font-weight:400;color:var(--sub);overflow-wrap:anywhere} .wsrmd>svg{flex:none;width:18px;height:18px;margin-left:auto;transform:rotate(-90deg)}
+/* 引継の上の知らせ：隠れ連泊・印刷したあとの変化 */
+.wsrmd>svg.ic{margin:0 0 0 auto} .wsrmd.fold{display:none}
+.kri{flex:none;width:44px;height:44px;border-radius:6px;background:var(--out);color:#fff;display:grid;place-items:center;font-variant-numeric:tabular-nums} .kri.nw{background:#ffd84a;color:var(--ink)}
+.ntm{margin:-6px 0 6px;padding:0 4px}
+.krs{display:grid;grid-template-columns:var(--c);gap:6px 0;margin:18px 0 0;font-variant-numeric:tabular-nums;font-size:var(--fs);line-height:1.4;text-align:center} .krs>*{min-width:0}
+.krs .b{min-height:52px;display:grid;place-content:center;border-radius:8px 0 0 8px;background:var(--out);color:#fff;font-weight:700} .krs .b.n{border-radius:0 8px 8px 0;background:var(--sc);color:var(--ink);border:1px solid #7fabcf;border-left:2px dashed #fff}
+.krs .d{grid-column:1/-1;display:flex;justify-content:space-between;color:var(--sub);position:relative} .krs .d b{position:absolute;left:var(--p);translate:-50% 0;color:var(--ink)}
+.hkq .krx{display:block;overflow:visible;margin:14px 0 0;background:var(--note);box-shadow:inset 0 0 0 1px var(--note-l);font-weight:700;text-align:center;text-wrap:balance;word-break:auto-phrase} .hkq #krB{margin-top:20px} .hkq .bs .lt{border:0;background:none;color:var(--sub)}
 /* 引継の文の中の番号 */
 .wsn{font:inherit;font-weight:700;display:inline-block;padding:0 7px;border:0;border-radius:6px;background:var(--accent-bg);color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;line-height:1.6}
 /* 小窓：登録・くわしく・引継に付ける */
@@ -1227,6 +1235,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <ul class="wsl" id="wsPl" style="margin-top:8px"></ul><p class="hkn" id="wsP0" hidden></p>
   <button type="button" class="act" id="wsPok" style="margin-top:12px" disabled>付ける</button>
 </div></dialog>
+<dialog class="sht hkq" id="krQ" aria-labelledby="krH" aria-describedby="krX"><div><h3 id="krH"></h3><div class="krs" id="krS"></div><p class="krx" id="krX"></p><div class="bs" id="krB"></div></div></dialog>
 <div class="hktoast" id="hkToast" hidden><span role="status" id="hkToastT"></span><button type="button" id="hkToastB">元に戻す</button></div>
 <div class="tmsbar"><div class="tmsr" id="tmsr" hidden></div><div class="syncbar" id="syncBar" role="status" hidden><b></b><button type="button" id="syncRetry">つなぎ直す</button></div></div>
 
@@ -1240,7 +1249,9 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
     <div class="btns"><button class="primary" type="button" id="hkNew" aria-haspopup="dialog" aria-label="新しく書く"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
   </div>
   <div class="phn" id="phNote" role="status" hidden>写真を送れていません<button type="button" class="hkb">準備する</button></div>
+  <div id="hkNt"></div>
   <button type="button" class="wsrmd" id="wsRmd" hidden></button>
+  <button type="button" class="hkmore ntm" id="hkNtM" aria-expanded="false" hidden></button>
   <div class="hkw"><ul class="hkl" id="hkL"></ul><p class="hkn" id="hkL0" hidden>まだ何もありません</p><button type="button" class="act more" id="hkM" aria-label="もっと見る" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
 </div></div>
 
@@ -1881,7 +1892,7 @@ const KEY2="makehyo-nijojo-ext-v1";
 let tmsLog=[]; // 拡張機能の読み取り記録 [{t:時刻, s:"ok"|"login"|"fail", n:日数, a:1＝自動, re:1＝やり直し}]
 const tmsAtBtn=()=>{document.getElementById("tmsAt").disabled=!tmsLog.length;};
 //   arc・hkx : 古い記録を月ごとにしまった先の索引（形は「古い記録」）。読んで重ねた分（arU）は X2 には入るが、端末には残さない
-let X2={tms:null,fullc:{},lin:{},lcf:{},hist:{},mk:{},dr:{},hk:{},hkn:{},hkx:{},arc:{},ckt:{},ckd:{},ckc:{},stf:{},dst:{},ws:{},tab:"make"};
+let X2={tms:null,fullc:{},lin:{},lcf:{},hist:{},mk:{},dr:{},hk:{},hkn:{},hkx:{},arc:{},ckt:{},ckd:{},ckc:{},stf:{},dst:{},ws:{},kr:{},tab:"make"};
 const arU=new Map(); // 重ねて見せている古い記録："hist/日付"・"hk/id" → {s,d,k:月, b・j:読んだときの中身（平らな形・X2 のままの形）}
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const addD=(s,n)=>{const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return ymd(d);};
@@ -1924,6 +1935,7 @@ function tmsMap(days){const cnt={};
   for(const d in days)for(const r of days[d].rows)if(r.r&&TYPE_OF[r.r]&&r.t){(cnt[r.t]=cnt[r.t]||{})[TYPE_OF[r.r]]=(cnt[r.t][TYPE_OF[r.r]]||0)+1;}
   const map={};for(const k in cnt)map[k]=Object.keys(cnt[k]).sort((a,b)=>cnt[k][b]-cnt[k][a])[0];
   return map;}
+const tmsRow=r=>({r:r.r||"",n:r.n||"",t:r.t||"",...(r.h===undefined?{}:{h:r.h})}); // 拡張機能の sync.js と同じ形
 function saveTmsDays(t){
   // 読んだ日だけ入れ替える（ほかの日は前に読んだまま残す）。読めなかった日は前のデータを残す
   const bt=bizToday(),prevDays=(X2.tms&&X2.tms.days)||{};
@@ -1934,7 +1946,7 @@ function saveTmsDays(t){
   const days={};
   for(const k in prevDays)if(k>=bt)days[k]=prevDays[k];
   for(const x of t.days){if(!x.ok&&days[x.d]&&days[x.d].ok)continue;
-    days[x.d]={ok:!!x.ok,at:Date.now(),rows:(x.rows||[]).map(r=>({r:r.r||"",n:r.n||"",t:r.t||""}))};}
+    days[x.d]={ok:!!x.ok,at:Date.now(),rows:(x.rows||[]).map(tmsRow)};}
   // 読む範囲より先の一覧（リネンで先の日を見たとき・60日読んでいたころの分）は、もう新しくならないので1日で消す
   const re=readEnd(bt);for(const k in days)if(k>re&&(days[k].at||0)<Date.now()-864e5)delete days[k];
   const map=tmsMap(days);
@@ -1949,15 +1961,34 @@ function saveTmsDays(t){
 }
 function rowType(x){if(x.r&&TYPE_OF[x.r])return TYPE_OF[x.r];const m=(X2.tms&&X2.tms.map)||{};return m[x.t]||guessType(x.t)||"?";}
 const nN=x=>x.n.split("/").map(Number);
+// ---- 隠れ連泊（v1.81、陳さんの希望）：続いた2つの予約に分かれている同じお客様
+//   見つけるのは拡張機能（background.js の pairNames）。最後の夜の行の h＝{k:次の予約の泊数,t:タイプの文字,r:決まっていれば部屋}、0＝同じ人はいない、なし＝くらべていない。お名前は来ない
+//   答え X2.kr["307_2026-12-26"（部屋_予約の変わる日）]={y:"in"連泊にした|"mv"部屋を移動|"no"別のお客様, s:はじめの日, e:次の予約の終わり, k,t}、同期の道 d/kr/<鍵>
+//   TMSのデータ（X2.tms）は書きかえず、読むときに krRows でつなげる。TMSで部屋が変わった・予約が消えたら、つなげるのをやめてOUTにもどる（清掃もれを出さないため）
+const krKey=(no,m)=>no+"_"+m;
+function krOn(no,m){const r=X2.kr[krKey(no,m)];if(!r||r.y!=="in")return null;
+  const day=X2.tms&&X2.tms.days[addD(m,-1)];if(!day||!day.ok)return r; // 過ぎた日
+  const x=day.rows.find(x=>{const q=nN(x);return x.r===no&&q[0]&&q[0]===q[1];});
+  if(!x||x.h===0||(x.h&&x.h.r&&x.h.r!==no))return null;
+  return x.h?{...r,k:x.h.k,t:x.h.t}:r;}
+// その夜の一覧。連泊にした予約は1つにつなげ、まだ決まっていない次の予約の部屋もうめる
+function krRows(d){const l=X2.tms.days[d].rows,ks=Object.keys(X2.kr).filter(k=>X2.kr[k].y==="in");if(!ks.length)return l;
+  const used=new Set();
+  return l.map(x=>{const [i,m]=nN(x);if(!i||!m)return x;let s=addD(d,1-i),e=addD(s,m),no=x.r,r,g=0;
+    if(!no){const k=ks.find(k=>{const [n,c]=k.split("_"),r=c===s&&!used.has(k)&&krOn(n,c);return r&&r.k===m&&r.t===x.t&&!l.some(y=>y.r===n);});
+      if(!k)return x;used.add(k);no=k.split("_")[0];}
+    while(g++<9&&(r=krOn(no,e)))e=addD(e,r.k);
+    while(g++<20&&(r=krOn(no,s)))s=r.s;
+    return {...x,r:no,n:(daySpan(s,d)+1)+"/"+daySpan(s,e)};});}
 // 日付 X のOUT（X-1 の一覧で 何泊目＝何泊）。データがなければ null
 function outsOn(X){const day=X2.tms&&X2.tms.days[addD(X,-1)];if(!day||!day.ok)return null;
   const r={by:{},n:0,rooms:[],unk:[]};for(const t of LN_ORDER)r.by[t]=0;
-  for(const x of day.rows){const q=nN(x);if(!q[0]||q[0]!==q[1])continue;
+  for(const x of krRows(addD(X,-1))){const q=nN(x);if(!q[0]||q[0]!==q[1])continue;
     const t=rowType(x);r.n++;if(x.r)r.rooms.push(x.r);if(t==="?")r.unk.push(x.t||"（なし）");else r.by[t]++;}
   return r;}
 // 日付 X に連泊している部屋（X-1 の一覧で 何泊目＜何泊）→ {部屋:"n/N"}（X の日の何泊目に直す）
 function staysOn(X){const day=X2.tms&&X2.tms.days[addD(X,-1)];if(!day||!day.ok)return null;
-  const r={};for(const x of day.rows){const q=nN(x);if(x.r&&q[0]&&q[0]<q[1])r[x.r]=(q[0]+1)+"/"+q[1];}return r;}
+  const r={};for(const x of krRows(addD(X,-1))){const q=nN(x);if(x.r&&q[0]&&q[0]<q[1])r[x.r]=(q[0]+1)+"/"+q[1];}return r;}
 // その日の連泊（{部屋:"n/N"}）とOUT。TMSの今のデータ → なければ残しておいた記録（hist）
 function dayView(d){const st=staysOn(d);
   if(st){const o=outsOn(d);return {st,o:o?o.rooms:[],n:o?o.n:0};}
@@ -2176,7 +2207,7 @@ function lnDay(T,m={}){ // m＝手直し（lnDy）
   const clean={},stay={};for(const t of LN_ORDER){clean[t]=o?o.by[t]:0;stay[t]=0;}
   const oset=new Set(o?o.rooms:[]);
   for(const no of fs)if(!oset.has(no)&&TYPE_OF[no])clean[TYPE_OF[no]]++;
-  if(o)for(const x of day.rows){const q=nN(x);if(!q[0]||q[0]>=q[1]||(x.r&&fs.has(x.r)))continue;
+  if(o)for(const x of krRows(addD(T,-1))){const q=nN(x);if(!q[0]||q[0]>=q[1]||(x.r&&fs.has(x.r)))continue;
     const t=rowType(x);if(t!=="?")stay[t]++;}
   const hand=LN_ORDER.every(t=>Number.isInteger(m[t])&&m[t]>=0),tms=o?{...clean}:null;if(hand)for(const t of LN_ORDER)clean[t]=m[t];
   return {T,ok:!!o||hand,clean,stay,hand,tms,add:!!m.x,unk:o&&!hand?o.unk:[]};}
@@ -2806,11 +2837,12 @@ function fbFlat(){const m=new Map();
   if(X2.ckc.t)m.set("ckc/t",X2.ckc.t);
   for(const id in X2.stf)m.set("stf/"+id,JSON.stringify(X2.stf[id]));
   for(const id in X2.ws){const x=X2.ws[id];m.set(`ws/${id}/b`,JSON.stringify(x.b));if(x.e)m.set(`ws/${id}/e`,JSON.stringify(x.e));}
+  for(const k in X2.kr)m.set("kr/"+k,JSON.stringify(X2.kr[k]));
   if(X2.tms){for(const d in X2.tms.days){const x=X2.tms.days[d];if(x.ok)m.set("tms/d/"+d,JSON.stringify({at:x.at||0,rows:x.rows}));} // 拡張機能の fbUpload と同じ形
     if(X2.tms.at)m.set("tms/at",X2.tms.at);if(X2.tms.a60)m.set("tms/a60",X2.tms.a60);}
   return m;}
 function fbRead(m){
-  const n={dr:{},fullc:{},lin:{},lcf:{},hist:{},mk:{},hk:{},hkn:{},hkx:{},arc:{},ckt:{},ckd:{},ckc:{},stf:{},dst:{},ws:{}},t={days:{},at:0,a60:0};
+  const n={dr:{},fullc:{},lin:{},lcf:{},hist:{},mk:{},hk:{},hkn:{},hkx:{},arc:{},ckt:{},ckd:{},ckc:{},stf:{},dst:{},ws:{},kr:{}},t={days:{},at:0,a60:0};
   const js=v=>{try{return JSON.parse(v);}catch(e){return null;}};
   for(const [p,v] of m){const [s,d,f,k]=p.split("/");
     if(s==="dr"){const x=n.dr[d]=n.dr[d]||{state:{},assign:{},sheets:[],auto:{},c:{}};
@@ -2832,6 +2864,7 @@ function fbRead(m){
     else if(s==="stf"){const y=js(v);if(y&&typeof y.n==="string"&&y.n&&(y.r==="f"||y.r==="m"))n.stf[d]=y;}
     else if(s==="dst"){if(isYmd(d)&&f&&v)(n.dst[d]=n.dst[d]||{})[f]=String(v).slice(0,10);}
     else if(s==="ws"){const x=n.ws[d]=n.ws[d]||{},y=js(v);if(f==="b"&&y&&typeof y.no==="string"&&typeof y.r==="string"&&isYmd(y.d)&&y.t)x.b=y;else if(f==="e"&&y&&y.t)x.e=y;}
+    else if(s==="kr"){const y=js(v);if(y&&/^\d{3}_\d{4}-\d\d-\d\d$/.test(d)&&/^(in|no|mv)$/.test(y.y)&&isYmd(y.s)&&isYmd(y.e)&&y.k>0)n.kr[d]=y;}
     else if(s==="tms"){if(d==="d"){const y=js(v);if(y&&Array.isArray(y.rows))t.days[f]={ok:true,at:y.at,rows:y.rows};}else t[d]=+v||0;}}
   for(const id in n.ws)if(!n.ws[id].b)delete n.ws[id];
   for(const id in n.hk)if(!n.hk[id].b)delete n.hk[id]; // ほかの端末が削除した件に、行きちがいで届いた追記など
@@ -2873,7 +2906,7 @@ function fbMerge(L){
   for(const p of [...out.keys()])if(p.startsWith("hk/")&&!out.has(fbUnit(p)+"/b"))out.delete(p); // いま手元で消した件に届いた追記
   out.srvHas=d=>S.has(`dr/${d}/t`);
   return out;}
-const FB_SECS=/^(dr|fullc|lin|lcf|hist|mk|tms|hk|hkn|hkx|arc|ckt|ckd|ckc|stf|dst|ws)\//;
+const FB_SECS=/^(dr|fullc|lin|lcf|hist|mk|tms|hk|hkn|hkx|arc|ckt|ckd|ckc|stf|dst|ws|kr)\//;
 function fbDiff(L){const o={};
   for(const [p,v] of L)if(fbSrv.get(p)!==v)o[p]=v;
   for(const p of fbSrv.keys())if(FB_SECS.test(p)&&!L.has(p)&&!p.startsWith("arc/")&&!hkLone(p))o[p]=null; // しまった先の索引を消すのは arRun だけ
@@ -3372,7 +3405,7 @@ function logBye(){if(!FB||!logBase)return;logCap("","now");logSend(true);}
 addEventListener("pagehide",logBye);
 
 // ---- 言葉にする
-const L_KIND={reset:"リセット",auto:"自動割当",clear:"割当クリア",del:"スタッフを削除",floor:"階をまとめて割当",tms:"TMSで上書き",add:"TMSの変化を反映",addas:"追加分を割当",print:"印刷",order:"発注書を印刷",undo:"取り消し",back:"この時点に戻した",join:"端末をつないだ",read:"TMSを読んだ",hkdel:"削除",ckdel:"項目を削除",stfdel:"スタッフを削除",
+const L_KIND={reset:"リセット",auto:"自動割当",clear:"割当クリア",del:"スタッフを削除",floor:"階をまとめて割当",tms:"TMSで上書き",add:"TMSの変化を反映",addas:"追加分を割当",print:"印刷",order:"発注書を印刷",undo:"取り消し",back:"この時点に戻した",join:"端末をつないだ",read:"TMSを読んだ",hkdel:"削除",krin:"隠れ連泊を連泊にした",krmv:"隠れ連泊：部屋を移動",krno:"隠れ連泊：別のお客様",krback:"隠れ連泊の答えを取り消し",ckdel:"項目を削除",stfdel:"スタッフを削除",
   hk:"新しく書いた",hkadd:"追記",hkend:"完了",hkopen:"完了を取り消し",hkrem:"リマインドを変更",hkback:"削除を取り消し",
   ckon:"チェック",ckoff:"チェックを外した",ckadd:"項目を追加",ckedit:"項目を変更",ckmove:"並べ替え",ckback:"削除を取り消し",cktime:"設定を変更",
   stfadd:"スタッフを追加",stfedit:"スタッフを変更",stfback:"削除を取り消し",dst:"出勤を変更",
@@ -3380,7 +3413,7 @@ const L_KIND={reset:"リセット",auto:"自動割当",clear:"割当クリア",d
   bak:"バックアップから戻した",leave:"端末の同期を切った",arc:"古い記録を月ごとにまとめた",dev:"端末の名前を変更",pin:"PINを決めた",pinng:"PINを5回まちがえた",open:"管理用の画面を開いた"};
 const L_CATS=["メイク表","連泊清掃","リネン発注","引継","忘れ物","チェックリスト","店舗スタッフ","復元","端末・TMS"];
 const L_NG=new Set(["reset","clear","del","tms","hkdel","ckdel","stfdel","wsdel","leave","pinng"]); // 消す・上書きするものは赤
-const logCat=e=>e.k==="room"&&e.c&&Object.keys(e.c).some(p=>p.startsWith("fullc/"))?"連泊清掃":/^(lin|lcf|order)$/.test(e.k)?"リネン発注":/^hk/.test(e.k)?"引継":/^ws/.test(e.k)?"忘れ物":/^ck/.test(e.k)?"チェックリスト":/^(stf|dst)/.test(e.k)?"店舗スタッフ":
+const logCat=e=>e.k==="room"&&e.c&&Object.keys(e.c).some(p=>p.startsWith("fullc/"))?"連泊清掃":/^(lin|lcf|order)$/.test(e.k)?"リネン発注":/^(hk|kr)/.test(e.k)?"引継":/^ws/.test(e.k)?"忘れ物":/^ck/.test(e.k)?"チェックリスト":/^(stf|dst)/.test(e.k)?"店舗スタッフ":
   /^(undo|back|bak)$/.test(e.k)?"復元":/^(join|leave|arc|dev|pin|pinng|open|read)$/.test(e.k)?"端末・TMS":"メイク表";
 const LN_NAME=k=>([...Object.keys(X2.lcf).sort().reverse().flatMap(d=>X2.lcf[d].it),...LN_OLD].find(i=>i.k===k)||{nm:"消した品目"}).nm.replace(/　/g,"");
 const stName=v=>LABEL[v||""]||"連泊";
@@ -3685,7 +3718,7 @@ function renderHk(){hkTd=hkKey();hkReC=undefined;
       li.firstChild.textContent=`毎週 ${wks.length}件`;li.firstChild.setAttribute("aria-expanded",hkWkOpen);if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);return;}if(!li){li=document.createElement("li");li.dataset.id=id;li.innerHTML='<div class="hkr"></div>';hkEls.set(id,li);}
     li.className="hki"+(h.e?" e":hkWait(h)?" w":"")+(hkOn&&id===hkCur?" cur":"")+(li===hkIn?" in":"");setHtml(li.firstChild,hkRow(h,li===hkIn));if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);});
   $h("hkM").hidden=end.length<=hkMax&&!ar.l.length;hkEnds=end.length;
-  $h("hkL0").hidden=!!l.length;wsBadge();
+  $h("hkL0").hidden=!!l.length;wsBadge();renderNt();
   if(hkOn)hkDetail();}
 // マスが動いたことが見えるように：残るマスは新しい場所へすべり、新しいマスは薄く出る
 function hkFlip(mutate,ul="hkL",tab="hk"){
@@ -4050,6 +4083,55 @@ function wsBadge(){const l=wsAll().filter(([,x])=>wsOld(x)),b=$h("wsBdg"),r=$h("
   b.hidden=!l.length;const n=String(l.length);if(b.textContent!==n)b.textContent=n;b.setAttribute("aria-label",`保管${WS_SPAN}超え${n}件`);
   r.hidden=!l.length;if(!l.length)return;
   setHtml(r,`<span class="th">${l.slice(0,2).map(([,x])=>wsThumb(x)).join("")}</span><span>保管${WS_SPAN}を超えた忘れ物 ${l.length}件<small>${l.slice(0,3).map(([,x])=>"#"+esc(x.b.no)).join("、")}${l.length>3?" ほか":""}</small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`);}
+// ---- 引継の上の知らせ（v1.81）：システムが見つけ、済ませると消えるもの。上から 印刷したあとの変化・隠れ連泊・忘れ物。2つまで出し、あとは「ほか N件」
+// いま泊まっている（今夜チェックインする）お客様で、まだ答えていない隠れ連泊
+function krList(){const bt=bizToday(),o=[];if(!X2.tms)return o;
+  for(const d of Object.keys(X2.tms.days).sort()){if(d<bt||!X2.tms.days[d].ok)continue;
+    for(const x of krRows(d)){const [i,a]=nN(x);if(!x.h||i!==a||!TYPE_OF[x.r])continue;
+      const m=addD(d,1),s=addD(m,-a),r=X2.kr[krKey(x.r,m)];if(s>bt||(r&&r.y!=="in"))continue; // "in" でここに来る＝あとから別の部屋に決まった
+      const ty=rowType({r:x.h.r,t:x.h.t});
+      o.push({no:x.r,s,m,a,k:x.h.k,t:x.h.t,e:addD(m,x.h.k),to:x.h.r&&x.h.r!==x.r?x.h.r:"",df:ty!==TYPE_OF[x.r]?[TNAME[TYPE_OF[x.r]],TNAME[ty]||x.h.t||"？"]:null});}}
+  return o;}
+const krWhy=c=>[c.to?`次の予約は${c.to}号室です`:"",c.df?`次の予約は部屋タイプがちがいます（${c.df[0]}→${c.df[1]}）`:""].filter(Boolean).join("\n");
+// 印刷したあとに増えて、まだ「確認」していないOUT清掃（今日以降の表）
+function ntPrint(){const o=[],td=today();for(const d of Object.keys(X2.dr).sort()){const x=X2.dr[d];if(d<td||x.nw||!x.c)continue;
+    const l=Object.keys(x.c).filter(no=>x.c[no].p&&!x.c[no].k&&x.c[no].b==="out"&&cleanS(x.state[no])).sort();if(l.length)o.push({d,l});}
+  return o;}
+let ntOpen=false,krC=null;
+function renderNt(){const go='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',ws=$h("wsRmd"),
+    l=[...ntPrint().map(p=>`<button type="button" class="wsrmd" data-pr="${p.d}"><span class="kri nw" aria-hidden="true">新</span><span>印刷後にOUT清掃が増えました<small>${mdS(p.d)}　${p.l.join("・")}</small></span>${go}</button>`),
+      ...krList().map(c=>`<button type="button" class="wsrmd" data-kr="${krKey(c.no,c.m)}" aria-haspopup="dialog"><span class="kri">${c.no}</span><span>隠れ連泊かもしれません<small>${mdS(c.m)}から同じお名前の予約${c.to?`（${esc(c.to)}号室）`:""}${c.df?`<br>部屋タイプ：${esc(c.df[0])}→${esc(c.df[1])}`:""}</small></span>${go}</button>`)],
+    n=l.length+(ws.hidden?0:1),more=n-2,m=$h("hkNtM");
+  setHtml($h("hkNt"),(ntOpen?l:l.slice(0,2)).join(""));ws.classList.toggle("fold",!ntOpen&&l.length>=2);
+  m.hidden=more<1;m.setAttribute("aria-expanded",ntOpen);m.textContent=ntOpen?"閉じる":`ほか ${more}件`;}
+$h("hkNtM").addEventListener("click",()=>hkFlip(()=>{ntOpen=!ntOpen;renderNt();}));
+$h("hkNt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.pr){const d=b.dataset.pr;showTab("make");if(pastView||dateVal!==d)gotoDate(d);scrollTo(0,0);return;}
+  const c=krC=krList().find(c=>krKey(c.no,c.m)===b.dataset.kr);if(!c){renderNt();return;}
+  const w=krWhy(c),S=$h("krS");$h("krH").textContent=`${c.no}号室は隠れ連泊ですか？`;
+  const f=Math.min(.7,Math.max(.3,c.a/(c.a+c.k)));S.style.setProperty("--c",`${f}fr ${1-f}fr`);S.style.setProperty("--p",f*100+"%"); // 泊数が大きくちがっても字が入る幅にする
+  S.innerHTML=`<div class="b">今 ${c.a}泊</div><div class="b n">次 ${c.k}泊</div><div class="d"><span>${mdS(c.s)}</span><b>${mdS(c.m)}</b><span>${mdS(c.e)}</span></div>`;
+  $h("krX").hidden=!w;$h("krX").textContent=w;
+  // 部屋タイプがちがうときは部屋を移ることが多いので、そちらを先に。別の部屋に決まっているときは連泊にできない（清掃もれになるため）
+  const st=`${w?"同じ部屋で":""}連泊にする（${mdS(c.e)}まで）`,B=(y,t,k="")=>`<button type="button" data-y="${y}" class="${k}">${t}</button>`;
+  $h("krB").innerHTML=(w?B("mv","部屋を移動する","ok")+(c.to?"":B("in",st)):B("in",st,"ok"))+B("no","別のお客様")+B("","キャンセル","lt");
+  openSheet($h("krQ"));});
+$h("krB").addEventListener("click",async e=>{const b=e.target.closest("button"),c=krC,d=$h("krQ");if(!b||!c||d.hasAttribute("data-closing"))return;
+  await closeSheet(d);if(b.dataset.y)krSet(c,b.dataset.y);});
+// 答えを残す。連泊にしたら、その日の表（人が手を入れたもの）の OUT清掃 も連泊に直す。手つかずの表（nw）は freshNew がTMSのデータから作り直す
+function krSet(c,y){if(!lsOk())return;const key=krKey(c.no,c.m),old=X2.kr[key],no=c.no;
+  if(!krList().some(x=>krKey(x.no,x.m)===key)){hkToast("もう答えてあります");renderHk();return;} // ほかの端末が先に答えた
+  const put=(st,as,au)=>{const x=X2.dr[c.m];if(!x||x.nw)return;const on=(o,k,v)=>{if(v)o[k]=v;else delete o[k];};
+    on(x.state,no,st);on(x.assign,no,as);on(x.auto=x.auto||{},no,au);if(x.c)delete x.c[no];const nb=tmsBase(c.m);if(nb&&x.b)x.b=nb;
+    const L=pastView?pastView.live:{date:dateVal};if(L.date!==c.m)return;
+    const z=JSON.parse(JSON.stringify({state:x.state,assign:x.assign,auto:x.auto}));if(pastView)Object.assign(L,z);else({state,assign,auto}=z);};
+  const x=X2.dr[c.m],was=y==="in"&&x&&!x.nw&&x.state[no]==="out"?[x.state[no],x.assign[no],(x.auto||{})[no]]:null;
+  const done=()=>{lsFit(KEY,JSON.stringify(liveData()));saveX();freshNew();if(pastView)showPastBar();render();hkFlip(renderHk);};
+  const lim=addD(today(),-30);for(const k in X2.kr)if(X2.kr[k].e<lim)delete X2.kr[k];
+  X2.kr[key]={y,s:c.s,e:c.e,k:c.k,t:c.t};if(was)put((X2.fullc[c.m]||[]).includes(no)?"sc":"");
+  done();logEvt("kr"+y,c.m,`${no}号室`);
+  hkToast(y==="in"?`${no}を${mdS(c.e)}まで連泊にしました`:y==="mv"?`${no}は部屋の移動にしました`:`${no}は別のお客様にしました`,()=>{
+    if(old)X2.kr[key]=old;else delete X2.kr[key];if(was)put(...was);setTimeout(()=>{done();logEvt("krback",c.m,`${no}号室`);});});}
 $h("wsRmd").addEventListener("click",()=>{showTab("ws");scrollTo(0,0);});
 setInterval(()=>{if(wsKey!==today()){wsBadge();if(X2.tab==="ws")renderWs();}},60000);
 // ---- 一覧
@@ -4624,7 +4706,7 @@ const bkNg=()=>!!bk.h&&!!bkSt;
 const bkDb=f=>new Promise((ok,ng)=>{const q=indexedDB.open("makehyo-nijojo-bak",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onerror=()=>ng(q.error);
   q.onsuccess=()=>{const t=q.result.transaction("k","readwrite"),r=f(t.objectStore("k"));t.oncomplete=()=>{q.result.close();ok(r.result);};t.onerror=t.onabort=()=>{q.result.close();ng(t.error);};};});
 const bkKeep=()=>bkDb(o=>bk.h?o.put(bk,"bk"):o.delete("bk")).catch(()=>{});
-const BK_SEC=[["hk","引継"],["ws","忘れ物"],["ckt","チェックリスト"],["ckd","チェックの記録"],["stf","スタッフ"],["fullc","連泊清掃"],["dr","メイク表"],["mk","メイク表"],["dst","出勤"],["lin","リネン発注"],["lcf","リネンの設定"],["hist","OUT数"],["arc","前の月の記録"]];
+const BK_SEC=[["hk","引継"],["kr","隠れ連泊"],["ws","忘れ物"],["ckt","チェックリスト"],["ckd","チェックの記録"],["stf","スタッフ"],["fullc","連泊清掃"],["dr","メイク表"],["mk","メイク表"],["dst","出勤"],["lin","リネン発注"],["lcf","リネンの設定"],["hist","OUT数"],["arc","前の月の記録"]];
 const bkUnits=m=>new Set([...m.keys()].map(fbUnit)),bkCount=us=>{const n={};for(const u of us){const s=u.split("/")[0];n[s]=(n[s]||0)+1;}return n;};
 const bkFlat=()=>new Map([...fbFlat()].filter(([p])=>!/^(tms|hkx)\//.test(p)).sort((a,b)=>a[0]<b[0]?-1:1));
 const bkSum=m=>{let a=5381,b=52711;for(const [p,v] of m){const x=p+"="+v+";";for(let i=0;i<x.length;i++){const c=x.charCodeAt(i);a=a*33^c;b=b*31+c|0;}}return (a>>>0).toString(36)+(b>>>0).toString(36)+m.size;};
@@ -4902,7 +4984,11 @@ if("serviceWorker" in navigator&&isSecureContext&&/^https?:$/.test(location.prot
    H(7,"送ったものは消せない。もう一度書いて送る")+svg(84,"送ったあとは直せない。まちがえたら正しい内容をもう一度送る",box(14,20,190,46)+tx(30,49,"25日に届く",17,B)+ar(222,43,34)+box(276,20,250,46)+tx(292,49,"訂正：26日に届く",17,B))+
    H(8,"＋から写真を付ける")+svg(126,"プラスを押し、撮るときはカメラ、撮ってあるものは写真を押す。付けた写真を押すと大きく見られる",cmp(10,10,"302 エアコン","田中")+hand(122,84)+ar(206,54,20)+adds(236,24,48)+hand(284,67)+ar(418,54,18)+box(446,10,84,88)+`<path d="M452 92l24-34 16 20 12-12 20 26z" fill="#a9a69f"/><circle cx="508" cy="30" r="7" fill="#a9a69f"/>`)+
    H(9,"お客様の名前は書かない・写さない")+svg(84,"お客様の名前は書かず、部屋番号で書く。名前やパスポートの写真も付けない",tx(20,50,"山田様　忘れ物",19,B+' fill="var(--sub)"')+`<path d="M14 60L160 28" stroke="var(--danger)" stroke-width="4" stroke-linecap="round"/>`+ar(190,43,40)+box(256,14,240,58)+tx(376,50,"302　忘れ物",20,MB))+
-   (LITE?"":H(10,"削除はこの隠している画面だけ")+svg(128,"隠している画面で会話を開くと、1つずつ、または全部を削除できる。ふだんの画面には出ない",talk(10,8,280,112)+`<rect x="180" y="16" width="100" height="34" rx="8" fill="#fff" stroke="#D6D3CC"/>`+red(230,39,"全部削除",16)+av(34,86,"林")+bub(56,68,112,"部品が届く")+red(200,86,"削除",16)+tx(200,104,"9:00",13,'text-anchor="middle" fill="var(--sub)"')+hand(228,90)+ar(304,62,30)+`<rect x="350" y="42" width="168" height="40" rx="8" ${NG}/>`+tx(434,68,"もう一度で削除",17,MB+' fill="#fff"')+hand(500,70)));
+   H(10,"隠れ連泊の知らせが出たら、お客様に確かめて答える")+svg(196,"同じお名前の予約が続いていると、上に黄色い知らせが出る。押して、お客様に確かめてから答える。連泊にするを押すと、メイク表のOUT清掃が連泊になる。部屋タイプがちがうときは、部屋を移動するも選べる。まちがえたら、下に出る元に戻すを押す",
+    `<rect x="10" y="14" width="250" height="60" rx="10" fill="var(--note)" stroke="#c9b27a"/><rect x="20" y="24" width="44" height="40" rx="6" fill="var(--out)"/>`+tx(42,50,"307",16,MB+' fill="#fff"')+tx(74,50,"隠れ連泊かもしれません",15,B)+hand(236,44)+ar(272,44,24)+
+    box(308,8,218,140)+`<rect x="320" y="18" width="78" height="34" rx="6" fill="var(--out)"/><rect x="398" y="18" width="116" height="34" rx="6" fill="var(--sc)"/>`+tx(359,41,"今 2泊",15,MB+' fill="#fff"')+tx(456,41,"次 3泊",15,MB)+pill(322,60,190,"連泊にする",1)+pill(322,104,190,"別のお客様")+hand(492,88)+
+    room(20,102,"307","OUT清掃","out")+ar(128,134,24)+room(166,102,"307","連泊","")+tx(140,188,"メイク表も変わる",15,MB))+
+   (LITE?"":H(11,"削除はこの隠している画面だけ")+svg(128,"隠している画面で会話を開くと、1つずつ、または全部を削除できる。ふだんの画面には出ない",talk(10,8,280,112)+`<rect x="180" y="16" width="100" height="34" rx="8" fill="#fff" stroke="#D6D3CC"/>`+red(230,39,"全部削除",16)+av(34,86,"林")+bub(56,68,112,"部品が届く")+red(200,86,"削除",16)+tx(200,104,"9:00",13,'text-anchor="middle" fill="var(--sub)"')+hand(228,90)+ar(304,62,30)+`<rect x="350" y="42" width="168" height="40" rx="8" ${NG}/>`+tx(434,68,"もう一度で削除",17,MB+' fill="#fff"')+hand(500,70)));
   const cbox=(x,y,on)=>`<circle cx="${x+13}" cy="${y+13}" r="12" fill="${on?"var(--accent)":"#fff"}" stroke="${on?"var(--accent)":"#a9a69f"}" stroke-width="2"/>`+(on?`<path d="M${x+7} ${y+14}l4.5 4.5 8-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`:"");
   HELP.ck=
    H(1,"終わったら押す")+svg(88,"行を押すと印がつき、時刻が残る。もう一度押すと外れる",box(10,12,214,58)+cbox(24,28,0)+tx(64,48,"ロビーの掃除",18,B)+hand(196,48)+ar(238,42,34)+box(286,12,244,58)+cbox(300,28,1)+tx(340,48,"ロビーの掃除",18,B+' fill="var(--sub)"')+tx(518,47,"9:12",16,'text-anchor="end" fill="#66635E"'))+
@@ -4976,7 +5062,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.80";
+const APP_VER="1.81";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
@@ -5129,7 +5215,7 @@ function storeTake(m){
   const st=m.st||{},ks=Object.keys(m.days||{});if(Array.isArray(m.log)){tmsLog=m.log;tmsAtBtn();}
   if(ks.length){
     if(!X2.tms)X2.tms={at:0,base:bizToday(),days:{},map:{},a60:0};
-    for(const k of ks){const x=m.days[k],c=X2.tms.days[k];if(!c||!c.ok||(c.at||0)<x.at)X2.tms.days[k]={ok:true,at:x.at,rows:x.rows.map(r=>({r:r.r||"",n:r.n||"",t:r.t||""}))};
+    for(const k of ks){const x=m.days[k],c=X2.tms.days[k];if(!c||!c.ok||(c.at||0)<x.at)X2.tms.days[k]={ok:true,at:x.at,rows:x.rows.map(tmsRow)};
       X2.tmsSince=Math.max(X2.tmsSince||0,x.at);}
     saveTmsDays({days:[],mode:"out",at:st.okAt,a60:st.fullAt}); // 過ぎた日は hist に移る
     freshNew();render();renderTabs();}
