@@ -215,6 +215,7 @@ body:not(.ed) #floors .room{cursor:default}
 @keyframes rmz{25%{translate:-.8px .5px;rotate:-1.6deg}75%{translate:.8px -.5px;rotate:1.6deg}}
 #floors .room.out{transition:transform .22s var(--e-ui),background-color .22s,border-color .22s} #floors .room.co{background:var(--ok);border-color:var(--ok)} #floors .room.co .st{visibility:hidden} /* 緑に変え、「OUT」の所を ✔ にする */
 #floors .room .co{display:none;grid-area:st;pointer-events:none} #floors .room.co .co{display:block} #floors .room .co svg{display:block;width:20px;height:20px;margin:-3px 0 -3px -1px;fill:none;stroke:#fff;stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round}
+#floors{position:relative} .cfx{position:absolute;z-index:6;width:0;height:0;pointer-events:none} .cfx i{position:absolute;left:0;top:0;opacity:0;border-radius:1.5px} /* ✔ のあとの紙ふぶき */
 #floors .room .draw{transform-origin:10px 50%;animation:cop .34s cubic-bezier(.3,1.5,.5,1) backwards} @keyframes cop{from{transform:scale(.2);opacity:0}}
 .syncbar{display:flex;align-items:center;gap:10px;background:var(--note);border:1px solid var(--note-l);border-radius:8px;padding:6px 6px 6px 12px;font-size:var(--fs)}
 .syncbar button{margin-left:auto;font:inherit;font-weight:700;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
@@ -2799,7 +2800,7 @@ function fbStep(force){
   if(!FB||!fbReady||(document.hidden&&force!==true)||!lsOk())return; // 見えていないあいだは、届いたものを fbSrv にためておくだけ
   const nv=fbSrv.get("meta/v");
   if(nv&&verGt(nv,APP_VER)&&newerReload(nv))return; // ほかの端末が新しい版：古いページのまま書かない
-  let L=fbFlat();const m=fbMerge(L);fbSync=false;
+  let L=fbFlat();const m=fbMerge(L),cp="co/"+dateVal+"/",pop=fbSync?[...m.keys()].filter(p=>p.startsWith(cp)&&!L.has(p)&&Math.abs(Date.now()-m.get(p))<60e3):[];fbSync=false; // pop＝つながっている間に、ほかの端末がいま付けた ✔
   if(force!==true&&fbHold()){ // 画面はそのままにして、この端末で変えた分だけ先に送る
     const o=FB.base?fbDiff(m):{};if(Object.keys(o).length)fbPush(o);
     fbKick(1500);return;}
@@ -2811,7 +2812,7 @@ function fbStep(force){
   for(const u in FB.am)if(first||Date.now()-FB.am[u][0]>120e3)delete FB.am[u];
   if(ch){x2Save();lsFit(KEY,JSON.stringify(liveData()));}
   if(ch||bs)fbSave(); // 変わらないのに書くと、同じ端末のほかの窓が読み直してしまう
-  if(ch){fbRoll();fbPaint();L=fbFlat();}
+  if(ch){fbRoll();fbPaint();pop.forEach(p=>coFar(p.slice(cp.length)));L=fbFlat();}
   else if(freshNew()){render();renderTabs();} // 届いた中身は前と同じでも、見ている表がまだ空のとき
   if(first){fbHello();logStart();if(FB.lean)delete FB.lean;else logEvt("join");phMove();arMove();}
   logSend();logPrune();phSend();phSweep();arSoon();devPush();
@@ -4571,7 +4572,21 @@ function coSet(no,on){const d=dateVal;
   else{const c=X2.co[d]=X2.co[d]||{};if(on)c[no]=Date.now();else delete c[no];if(!Object.keys(c).length)delete X2.co[d];if(d<today()&&X2.mk[d]&&X2.mk[d].f){delete X2.mk[d].k;Object.assign(X2.mk[d],mkCo(d));}}
   if(pastView)pastView.k=pastKey(d);}
 function coGo(no){const on=!coOn(no),b=document.getElementById("r"+no),c=b.querySelector(".co");coSet(no,on);saveX();render();
-  c.classList.toggle("draw",on);if(on)setTimeout(()=>c.classList.remove("draw"),400);}
+  c.classList.toggle("draw",on);if(on){coPop(b);setTimeout(()=>c.classList.remove("draw"),400);}}
+// ✔ のあとの紙ふぶき（v1.96、陳さんが5つの候補から選んだ）：部屋の枠のふちから出て、落ちて消える。約1秒。真ん中からは出さないので、部屋番号は隠れない。ほかの端末では coFar
+const CFX=["var(--ok)","#D9A02B",SHEETC[1],SHEETC[0],"#C9632E"];
+function coPop(b){if(calm())return;
+  const o=document.getElementById("floors"),q=o.getBoundingClientRect(),r=b.getBoundingClientRect(),w=r.width/2,h=r.height/2,fx=document.createElement("div"),N=26,rnd=(a,z)=>a+Math.random()*(z-a),T=(x,y,m)=>`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) ${m}`,l=[];
+  fx.className="cfx";fx.setAttribute("aria-hidden","true");fx.style.left=r.left-q.left+w+"px";fx.style.top=r.top-q.top+h+"px";
+  for(let i=0;i<N;i++){const a=(i+rnd(.1,.9))/N*Math.PI*2,c=Math.cos(a),s=Math.sin(a),t=Math.min(w/Math.abs(c||1e-6),h/Math.abs(s||1e-6)),x=c*t,y=s*t,v=rnd(16,38),X=x+c*v,Y=y+s*v-rnd(4,14),g=rnd(-400,400),e=document.createElement("i");
+    e.style.cssText=`width:${i%3?5:7}px;height:${i%3?8:5}px;margin:-4px -3px;background:${CFX[i%5]}`;fx.append(e);
+    l.push([e,[{opacity:1,transform:T(x,y,"rotate(0deg) scale(.4)"),easing:"cubic-bezier(.12,.72,.3,1)"},{opacity:1,transform:T(X,Y,`rotate(${g*.6}deg) scale(1)`),offset:.38,easing:"cubic-bezier(.45,0,.9,.6)"},{opacity:0,transform:T(X+rnd(-5,5),Y+rnd(26,44),`rotate(${g}deg) scale(.9)`)}],rnd(850,1050)]);}
+  o.append(fx);Promise.allSettled(l.map(([e,k,d])=>e.animate(k,{duration:d,fill:"backwards"}).finished)).then(()=>fx.remove());}
+// ほかの端末が付けた ✔（v1.96、陳さんの希望）：メイク表を見ているときだけ、同じように震えてから緑になり、紙ふぶきが出る。
+//   開いたとき・つなぎ直したときにまとめて届く前の分では出さない（fbStep の pop）
+function coFar(no){const b=document.getElementById("r"+no);if(!b||X2.tab!=="make"||calm()||!b.classList.contains("co")||(coP&&coP.b===b))return;
+  b.classList.remove("co");b.classList.add("hold");
+  setTimeout(()=>{b.classList.remove("hold");if(!coOn(no)||state[no]!=="out")return;b.classList.add("co");coPop(b);const c=b.querySelector(".co");c.classList.add("draw");setTimeout(()=>c.classList.remove("draw"),400);},CO_HOLD-CO_WAIT);}
 function coOff(){const p=coP;if(!p)return;coP=null;clearTimeout(p.t);p.b.classList.remove("hold");}
 {const o=document.getElementById("floors");let last=0;
   o.addEventListener("pointerdown",e=>{coOff();coHeld=false;last=Date.now();const b=e.target.closest(".room");if(!b||e.button||!e.isPrimary||!coCan(b.dataset.no))return;
@@ -5004,7 +5019,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.95";
+const APP_VER="1.96";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
