@@ -556,3 +556,4 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   upload().then(() => reply(true));
   return true;
 });
+importScripts("backup.js"); // 自動バックアップ。上の oneAtATime・limit を使う

@@ -23,6 +23,11 @@ const Hidden = (() => {
       await chrome.offscreen.createDocument({ url: "hidden.html", reasons: ["DOM_SCRAPING"], justification: "TMSの予約一覧を、ウィンドウを出さずに読むため" });
       return Array.from({ length: n }, (_, i) => "h" + i);
     },
+    async openBak() { // バックアップのファイルを作るとき（backup.js）。TMS は開かない
+      await close();
+      await chrome.offscreen.createDocument({ url: "hidden.html", reasons: ["BLOBS"], justification: "記録のバックアップのファイルを作るため" });
+    },
+    bak: (o) => send({ op: "bak", ...o }),
     close,
     go: (id, url) => send({ op: "go", id, url }),
     info: (id) => send({ op: "info", id }),

@@ -45,3 +45,18 @@ chrome.storage.onChanged.addListener((c, area) => {
   const k = (x) => (x ? x.db + "/" + x.code : "");
   if (k(c.fb.oldValue) !== k(c.fb.newValue)) sendSync().catch(() => {});
 });
+// 自動バックアップ（v4.2、backup.js）：ページの「バックアップ」の小窓とやりとりする
+//   ページ → MAKEHYO_BAK_ASK｜MAKEHYO_BAK_SET {on}｜MAKEHYO_BAK_NOW {force}　　返事・変わったとき → MAKEHYO_BAK {on, at, st:""|"drop"|"err"|"net"|"ask", busy}
+function sendBak(b) {
+  const x = b || {};
+  window.postMessage({ type: "MAKEHYO_BAK", on: !!x.on, at: x.at || 0, st: x.st || "", busy: Date.now() - (x.busy || 0) < 5 * 60e3 }, location.origin);
+}
+window.addEventListener("message", async (e) => {
+  if (e.source !== window || !e.data) return;
+  try {
+    if (e.data.type === "MAKEHYO_BAK_SET") await chrome.runtime.sendMessage({ type: "BAK_SET", on: !!e.data.on });
+    if (e.data.type === "MAKEHYO_BAK_ASK" || e.data.type === "MAKEHYO_BAK_SET") sendBak((await chrome.storage.local.get("bak")).bak);
+    if (e.data.type === "MAKEHYO_BAK_NOW") await chrome.runtime.sendMessage({ type: "BAK_NOW", force: !!e.data.force });
+  } catch (x) {}
+});
+chrome.storage.onChanged.addListener((c, area) => { if (area === "local" && c.bak) sendBak(c.bak.newValue); });
