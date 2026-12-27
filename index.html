@@ -266,7 +266,7 @@ nav.tabs .tl{font:inherit;position:relative;display:inline-flex;align-items:cent
 #histBody{font-size:var(--fs-l);padding:4px 14px 14px} #histBody p,#histBody .seg button{font-size:var(--fs-l)}
 #histBody h4{font-size:var(--fs-l);margin:0} #histBody>p:first-child{margin:12px 0 0}
 #histBody .dy{display:flex;align-items:baseline;gap:8px;padding:16px 0 6px} #histBody .dy span{font-weight:400;color:var(--sub);font-variant-numeric:tabular-nums}
-.pnl .row .dev{flex:0 1 auto;min-width:0;gap:8px;margin-left:auto;font-size:var(--fs-l)} .dev+.helpb{margin-left:0}
+.pnl .row .dev{flex:0 1 auto;min-width:0;gap:8px;margin-left:auto;font-size:var(--fs-l)} .dev~.helpb{margin-left:0}
 .pnl.logp .row{flex-wrap:nowrap} .logp h2{flex:none} .dev{white-space:nowrap}
 .dev input{width:9.5em;min-width:0;flex:0 1 auto;min-height:36px;box-sizing:border-box;font:inherit;font-size:16px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
 .pin{box-sizing:border-box;min-height:44px;font:inherit;font-size:max(16px,var(--fs));padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
@@ -353,8 +353,14 @@ nav.tabs #btnTms.busy svg{animation:spin 1s linear infinite}
 @media (max-width:900px){#p-linen .two{grid-template-columns:minmax(0,1fr)} #p-linen .hbox:has(.hnone){display:none}}
 @media (max-width:900px){.pnl .sumv .lnd{order:3;flex:1 1 100%}}
 /* 2日分の清掃する部屋数 */
-.lnd{list-style:none;margin:0;padding:0 0 4px;display:flex;gap:6px 32px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
-.lnd li{font-size:var(--fs);color:var(--sub)} .lnd b{font-size:var(--fs-t);color:var(--ink);margin:0 2px 0 8px} .lnd .u{color:var(--ink);font-weight:700;margin-right:10px} .lnd i{font-style:normal}
+.lnd{list-style:none;margin:0;padding:0;flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.lnd li{position:relative;display:grid} .lnd b{font-size:var(--fs-t);color:var(--ink);margin:0 2px 0 8px} .lnd .u{color:var(--ink);font-weight:700} .lnd i{font-style:normal}
+/* 1日＝1つのボタン。長押しで部屋数を直す（線は引継のマスと同じ .hkg）。手で直した数は、発注数と同じ赤 */
+.lndb{display:flex;align-items:baseline;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--sub);font:inherit;font-size:var(--fs);line-height:26px;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.lndb .ty{margin-left:12px} .lnd .ov :is(b,.u,i){color:var(--danger)}
+@media (hover:hover){.lndb:hover{border-color:var(--accent)}}
+.lnq{display:grid;gap:10px;margin:18px 0 20px;font-size:var(--fs);font-variant-numeric:tabular-nums} .lnq>div{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}
+.lnq .stp{height:44px;width:180px} .lnq input{font:inherit;font-size:max(16px,var(--fs));flex:1 1 0;min-width:0;text-align:center;border:1px solid var(--line);background:var(--paper);color:var(--ink)} .hkq .lnq p{display:block;margin:4px 0 0;padding:10px 0 0;border-top:1px solid var(--hair);border-radius:0;background:none;text-align:right;color:var(--sub)} .lnq p b{margin:0 2px 0 8px;font-size:var(--fs-t);color:var(--ink)}
 #lnHist select{font:inherit;font-size:max(16px,var(--fs));width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
 #lnHist .hmeta{margin:10px 0 4px;font-size:var(--fs)}
 #lnHist .hnone{color:var(--sub);font-size:var(--fs);margin:6px 0}
@@ -881,7 +887,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   .pnl .row label .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .pnl .row label{flex:1 1 0;min-width:0} .pnl .row input[type=date]{min-width:0;max-width:100%}
   .pnl .btns{align-self:flex-end}
-  .lnd{order:3;width:100%;flex-direction:column;gap:2px;padding:0}
+  .lnd{order:3;width:100%;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px} .lnd li:not(.pls){grid-column:1} .lnd .pls{grid-column:2} .lndb{padding:8px 10px} .lndb .ty{margin-left:8px} .lndb .u+.ty{margin-left:auto}
   .cday{gap:10px 14px} .orooms{gap:5px} .orooms span{padding:3px 7px}
   .omhd .calhd{gap:2px} .omhd .calhd b{min-width:6.4em;font-size:var(--fs)}
   .msum{margin-left:0;flex-basis:100%} .omhd .otyp{text-align:left}
@@ -891,7 +897,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   .cal .dy{padding:3px 2px 3px 3px;min-height:66px;gap:0}
   .cal .dy b{line-height:21px} .cal .dy .oc{font-size:var(--fs);line-height:21px;letter-spacing:-.03em} .cal .dy.today b{padding:0 3px;margin-left:-1px}
   .cal .dy .fc{gap:0 6px}
-  @media (max-width:360px){.cal{gap:3px} #p-full .row{gap:6px} #p-full .row h2{letter-spacing:-.03em} #p-full .row .primary{padding:0 10px} .cal .dy{padding:3px 2px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr} .lnd li{font-size:var(--fs-f)} .lnd .u{margin-right:6px} .lnd b{margin-left:5px}}
+  @media (max-width:360px){.cal{gap:3px} #p-full .row{gap:6px} #p-full .row h2{letter-spacing:-.03em} #p-full .row .primary{padding:0 10px} .cal .dy{padding:3px 2px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr} .lndb{font-size:var(--fs-f);padding:8px} .lndb .ty{margin-left:6px} .lnd b{margin-left:5px}}
   .cal .dy .fc:has(i:nth-of-type(4)) i:nth-of-type(n+3){display:none} .cal .dy .fc:has(i:nth-of-type(4))::after{content:"他" attr(data-r);font-size:var(--fs-s)} /* 4室からは2室と残りの数 */
 }
 /* 指で使う端末（iPad・スマホ）：押すところは 44px。入力欄は 16px（小さいと iPhone が画面を拡大する） */
@@ -1079,7 +1085,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
     <button type="button" class="tl" id="btnDev" aria-haspopup="dialog" hidden><svg aria-hidden="true"><use href="#i-dev"/></svg><span>改修</span></button><button id="btnTms" type="button"></button></div>
 </nav>
 <!-- ボタンの記号（v1.43）。HTML は <use href="#i-…">、JS は ic() -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-dev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.6 4.6 0 0 1 5.9-1.2l-3.2 3.2 2.3 2.3 1.1-1.1M20.8 9.5a4.7 4.7 0 0 1-6.6 3.4l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a4.7 4.7 0 0 1 3.5-6.6"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></symbol><symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z M14 6.5l3.5 3.5"/></symbol><symbol id="i-s0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18.5h18M7 18.5a5 5 0 0 1 10 0M12 5.5v3M4.6 10.6l1.9 1.6M19.4 10.6l-1.9 1.6"/></symbol><symbol id="i-s1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.2 12a4.2 4.2 0 1 1-8.4 0a4.2 4.2 0 1 1 8.4 0M12 2.8v1.8M12 19.4v1.8M2.8 12h1.8M19.4 12h1.8M5.5 5.5l1.3 1.3M17.2 17.2l1.3 1.3M18.5 5.5l-1.3 1.3M6.8 17.2l-1.3 1.3"/></symbol><symbol id="i-s2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 14.4A8 8 0 0 1 9.6 4.4a8 8 0 1 0 10 10z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></symbol><symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-dots" viewBox="0 0 24 24" fill="currentColor"><path d="M7.4 12a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0M13.9 12a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0M20.4 12a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.1 5.3L10.4 2.5L13.6 2.5L13.9 5.3L15.5 5.9L17.5 4.2L19.8 6.5L18.1 8.5L18.7 10.1L21.5 10.4L21.5 13.6L18.7 13.9L18.1 15.5L19.8 17.5L17.5 19.8L15.5 18.1L13.9 18.7L13.6 21.5L10.4 21.5L10.1 18.7L8.5 18.1L6.5 19.8L4.2 17.5L5.9 15.5L5.3 13.9L2.5 13.6L2.5 10.4L5.3 10.1L5.9 8.5L4.2 6.5L6.5 4.2L8.5 5.9z M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-dev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.6 4.6 0 0 1 5.9-1.2l-3.2 3.2 2.3 2.3 1.1-1.1M20.8 9.5a4.7 4.7 0 0 1-6.6 3.4l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a4.7 4.7 0 0 1 3.5-6.6"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></symbol><symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></symbol><symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z M14 6.5l3.5 3.5"/></symbol><symbol id="i-s0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18.5h18M7 18.5a5 5 0 0 1 10 0M12 5.5v3M4.6 10.6l1.9 1.6M19.4 10.6l-1.9 1.6"/></symbol><symbol id="i-s1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.2 12a4.2 4.2 0 1 1-8.4 0a4.2 4.2 0 1 1 8.4 0M12 2.8v1.8M12 19.4v1.8M2.8 12h1.8M19.4 12h1.8M5.5 5.5l1.3 1.3M17.2 17.2l1.3 1.3M18.5 5.5l-1.3 1.3M6.8 17.2l-1.3 1.3"/></symbol><symbol id="i-s2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.6 14.4A8 8 0 0 1 9.6 4.4a8 8 0 1 0 10 10z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></symbol><symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-dots" viewBox="0 0 24 24" fill="currentColor"><path d="M7.4 12a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0M13.9 12a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0M20.4 12a1.9 1.9 0 1 1-3.8 0a1.9 1.9 0 1 1 3.8 0"/></symbol><symbol id="i-bak" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M7.8 10.2 12 14.4l4.2-4.2M4.5 15.5V19a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-3.5"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.1 5.3L10.4 2.5L13.6 2.5L13.9 5.3L15.5 5.9L17.5 4.2L19.8 6.5L18.1 8.5L18.7 10.1L21.5 10.4L21.5 13.6L18.7 13.9L18.1 15.5L19.8 17.5L17.5 19.8L15.5 18.1L13.9 18.7L13.6 21.5L10.4 21.5L10.1 18.7L8.5 18.1L6.5 19.8L4.2 17.5L5.9 15.5L5.3 13.9L2.5 13.6L2.5 10.4L5.3 10.1L5.9 8.5L4.2 6.5L6.5 4.2L8.5 5.9z M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></symbol></svg>
 <dialog class="sht" id="pdfDlg" aria-labelledby="pdfH"><div class="fbox pwa">
   <div class="fhd"><h3 id="pdfH">PDFができました</h3><button type="button" class="x ib" id="pdfClose" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <p id="pdfMsg">「印刷する」を押して、出てきたメニューから「プリント」を選んでください。</p>
@@ -1111,6 +1117,14 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
     <button class="act" id="syncGo">つなぐ</button>
   </form>
   <div id="syncOn"><button type="button" class="act" id="syncShare">リンクを共有</button><button type="button" class="act sub" id="syncQrB" aria-expanded="false" aria-controls="syncQr">QRコードを出す</button><div id="syncQr" role="img" aria-label="連携リンクのQRコード" hidden></div><button type="button" class="act sub" id="syncCopy">連携リンクをコピー</button><button type="button" class="act sub" id="syncOff">この端末の連携を切る</button></div>
+</div></dialog>
+<dialog class="sht" id="bkDlg" aria-labelledby="bkH"><div class="fbox pwa">
+  <div class="fhd"><h3 id="bkH">バックアップ</h3><button type="button" class="x ib" id="bkX" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <p class="syncnow" id="bkNow" role="status"></p>
+  <button type="button" class="act" id="bkGo"></button>
+  <button type="button" class="act sub" id="bkCh">保存先を変える</button>
+  <button type="button" class="act sub" id="bkUp">バックアップから戻す</button><input type="file" id="bkFile" accept=".json,application/json" hidden>
+  <button type="button" class="act sub" id="bkOff">自動保存をやめる</button>
 </div></dialog>
 <dialog class="sht" id="devDlg" aria-labelledby="devH"><div class="fbox pwa">
   <div class="fhd"><h3 id="devH">アプリの改修</h3><button type="button" class="x ib" id="devX" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -1336,7 +1350,9 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
       <div id="lnHist"></div>
     </div>
   </div>
-</div></div>
+</div>
+<dialog class="sht hkq" id="lnDq" aria-labelledby="lnDqH"><div><h3 id="lnDqH"></h3><div class="lnq" id="lnDqB"></div>
+  <div class="bs"><button type="button" class="ok" id="lnDqY" autofocus>決める</button><button type="button" id="lnDqR"></button><button type="button" id="lnDqD">この日を外す</button><button type="button" data-x>やめる</button></div></div></dialog></div>
 
 <!-- 忘れ物 -->
 <div class="panel" id="p-ws" hidden><div class="pnl">
@@ -1378,6 +1394,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 <div class="panel" id="p-log" hidden><div class="pnl logp">
   <div class="row"><h2>操作ログ</h2>
     <label class="dev">この端末<input id="devName" type="text" maxlength="20" autocomplete="off" aria-label="この端末の名前"></label>
+    <button type="button" class="hkme ib" id="bkBtn" aria-label="バックアップ" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-bak"/></svg></button>
     <button type="button" class="helpb" aria-label="使い方" aria-haspopup="dialog">？</button></div>
   <div class="lgf" id="logBar" role="search" hidden>
     <input id="logFq" type="search" placeholder="検索" aria-label="記録を検索" autocomplete="off" enterkeyhint="search">
@@ -2145,25 +2162,32 @@ function lnOrdDel(O,V){for(let i=1;i<=7;i++){const D=addD(O,i);if(lnCfg(D,V).dv.
 const lnDelOrd=(D,V)=>{if(!lnIsDel(D,V))return "";const O=addD(D,-lnCfg(D,V).dv.lead);return lnOrdDel(O,V)===D?O:"";}; // 納品日 D の発注日
 function lnNextDel(D,V){for(let i=1;i<=60;i++){const d=addD(D,i);if(lnDelOrd(d,V))return d;}return addD(D,1);}
 function lnNextOrd(O,V){for(let i=0;i<=60;i++){const d=addD(O,i);if(lnOrdDel(d,V))return d;}return "";} // O をふくめて、次の発注日
-function lnEnd(X){const D=lnOrdDel(lnNextOrd(addD(X,1))||addD(X,1));return D?lnNextDel(D):addD(X,3);} // 計算に使う最後の日
+function lnEnd(X){const D=lnOrdDel(lnNextOrd(addD(X,1))||addD(X,1));return [D?lnNextDel(D):addD(X,3),...lnAdded(X)].sort().pop();} // 計算に使う最後の日
+// 清掃の日ごとの手直し（v1.80）。X2.lin[X].dy[T] = {x:1（＋で足した日）, W:室数, T:室数（手で直したとき。なければTMSの数）}
+//   作った夜 X ごとに持つので、次の日の発注書はまた納品日どおりの日だけから始まる
+const LN_DMAX=14; // 1枚の発注書で数える日数の上限
+const lnDy=(X,T)=>((X2.lin[X]||{}).dy||{})[T]||{};
+const lnAdded=X=>{const o=(X2.lin[X]||{}).dy||{};return Object.keys(o).filter(T=>isYmd(T)&&o[T]&&o[T].x).sort();};
 function linRec(X){return X2.lin[X]||(X2.lin[X]={typ:{},come:{},cnt:{},ov:{}});}
 // その日（T）に掃除する部屋＝OUT＋連泊清掃（タイプ別）と、連泊（清掃なし）の部屋（タイプ別）。データがなければ ok=false
 // 連泊も OUT と同じく、まだ部屋が決まっていない予約はプランからタイプを決めて数える
-function lnDay(T){
+function lnDay(T,m={}){ // m＝手直し（lnDy）
   const o=outsOn(T),fs=new Set(X2.fullc[T]||[]),day=X2.tms&&X2.tms.days[addD(T,-1)];
   const clean={},stay={};for(const t of LN_ORDER){clean[t]=o?o.by[t]:0;stay[t]=0;}
   const oset=new Set(o?o.rooms:[]);
   for(const no of fs)if(!oset.has(no)&&TYPE_OF[no])clean[TYPE_OF[no]]++;
   if(o)for(const x of day.rows){const q=nN(x);if(!q[0]||q[0]>=q[1]||(x.r&&fs.has(x.r)))continue;
     const t=rowType(x);if(t!=="?")stay[t]++;}
-  return {T,ok:!!o,clean,stay,unk:o?o.unk:[]};}
+  const hand=LN_ORDER.every(t=>Number.isInteger(m[t])&&m[t]>=0),tms=o?{...clean}:null;if(hand)for(const t of LN_ORDER)clean[t]=m[t];
+  return {T,ok:!!o||hand,clean,stay,hand,tms,add:!!m.x,unk:o&&!hand?o.unk:[]};}
 const up0=v=>Math.ceil(v-1e-9);
 const lnRooms=(it,c)=>c.W*it.a[0]+c.T*it.a[1]; // c＝タイプ別の室数
 function lnCalc(X,V=X2.lcf){
   const O=addD(X,1),D=lnOrdDel(O,V);
   if(!D)return {X,O,D,none:true,days:[],pend:[],ok:false,rows:[],unk:[]}; // 発注のない日
   const L=X2.lin[X]||{come:{},cnt:{},ov:{}},cf=lnCfg(D,V),E=lnNextDel(D,V),days=[],pend=[];
-  for(let d=addD(X,2);d<=E;d=addD(d,1))days.push(lnDay(d)); // その日の分は、前の日の夜に各階へ用意する
+  for(let d=addD(X,2);d<=E;d=addD(d,1))days.push(lnDay(d,{...lnDy(X,d),x:0})); // その日の分は、前の日の夜に各階へ用意する
+  for(const d of lnAdded(X))if(d>E&&days.length<LN_DMAX)days.push(lnDay(d,lnDy(X,d))); // ＋で足した日
   for(let d=O;d<D;d=addD(d,1)){const o=lnDelOrd(d,V);if(o&&o<O)pend.push({d,rec:X2.lin[addD(o,-1)]});} // 頼んであって、まだ届いていない分
   const ok=days.every(d=>d.ok);
   const rows=cf.it.map(it=>{const k=it.k,r={it,fix:it.f!==null,n:null,st:0,spare:null,need:null};
@@ -2213,7 +2237,8 @@ function buildLinen(){
   if(pr&&!c.none){const d=new Date(pr);info.push(`${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")} 印刷済み`);}
   document.getElementById("lnInfo").innerHTML=info.join("<br>");
   // タイプ別
-  document.getElementById("lnTypes").innerHTML=c.days.map((d,i)=>`<li>${mdS(d.T)}の清掃<b id="lnTypSum${i+1}"></b><span class="u">室</span>${LN_ORDER.map(t=>`${TNAME[t]} <i data-typ="${t}" data-d="${i+1}"></i>`).join("　")}</li>`).join(""); // OUT＋連泊清掃
+  setHtml(document.getElementById("lnTypes"),c.days.map((d,i)=>`<li data-day="${d.T}"${d.hand?' class="ov"':""}><button type="button" class="lndb" aria-haspopup="dialog" aria-label="${mdS(d.T)}の清掃の部屋数を直す"><span>${mdS(d.T)}の清掃</span><b id="lnTypSum${i+1}"></b><span class="u">室</span>${LN_ORDER.map(t=>`<span class="ty">${TNAME[t]} <i data-typ="${t}" data-d="${i+1}"></i></span>`).join("")}</button></li>`).join("")+
+    (!c.none&&c.days.length<LN_DMAX?`<li class="pls">${ib("plus","清掃の日を足す",'class="hkme ib" id="lnAdd"')}</li>`:"")); // OUT＋連泊清掃。長押しで直す
   // 在庫を数えるものと、いつも同じ数のものに分ける（発注書の並びは設定のまま）
   const both=c.rows.some(r=>r.fix)&&c.rows.some(r=>!r.fix),hand=!c.ok||c.unk.length>0; // hand＝計算できないので、発注数を表でそのまま打つ
   const T=document.getElementById("lnTable");T.classList.toggle("nocome",!c.pend.length);
@@ -2303,6 +2328,7 @@ function updLinen(all,persist){ // 入力中の欄はさわらずに数字だけ
   p.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
     if(b.dataset.nx){lnGo(addD(b.dataset.nx,-1)).then(()=>document.getElementById("lnDate").focus({preventScroll:true}));return;}
     if(b.classList.contains("rs")){const L=linRec(lnDateVal);if(L[b.dataset.g])delete L[b.dataset.g][b.dataset.k];updLinen(true,true);}
+    if(b.dataset.stp&&b.dataset.ty){if(held)return;const el=document.getElementById("lnDqB").querySelector(`input[data-ty="${b.dataset.ty}"]`);el.value=Math.min(+el.dataset.max,Math.max(0,(Math.round(+el.value)||0)+(+b.dataset.stp)));lnDqSum();return;} // 清掃の日の小窓
     if(b.dataset.stp&&!held){ // 在庫の − ＋：1単位（その品の「n枚単位」）ずつふやす・へらす
       const el=p.querySelector(`input[data-g="cnt"][data-k="${b.dataset.k}"]`);if(!el)return;
       const u=+b.dataset.u||1,v=Math.max(0,Math.round(+el.value)||0);
@@ -2327,6 +2353,42 @@ function updLinen(all,persist){ // 入力中の欄はさわらずに数字だけ
   p.addEventListener("click",e=>{if(e.target===nf)nf.select();nf=null;});
   document.getElementById("lnDate").addEventListener("change",e=>{if(e.target.value)lnGo(addD(e.target.value,-1));}); // 画面の日付は発注日。中では作った夜の日で持つ
 })();
+// ---- 清掃の日（v1.80、陳さんの希望）：長押しで部屋数を直す。＋で次の日を足す
+const LN_MAX=Object.fromEntries(LN_ORDER.map(t=>[t,ROOMS.filter(r=>TYPE_OF[r[0]]===t).length])),LN_HOLD=1000;let lnDqT="";
+const lnDyT=m=>LN_ORDER.map(t=>`${TNAME[t]} ${m[t]}`).join("・");
+function lnDySet(X,T,v){const L=linRec(X),o=L.dy=L.dy||{};if(v&&Object.keys(v).length)o[T]=v;else delete o[T];if(!Object.keys(o).length)delete L.dy;
+  lnPersist(X);if(lnDateVal===X)buildLinen();}
+function lnDqSum(){const v=[...document.querySelectorAll("#lnDqB input")].map(el=>Math.round(+el.value.normalize("NFKC").replace(/\D/g,""))||0);document.getElementById("lnDqN").textContent=v.reduce((a,b)=>a+b,0);}
+function lnDqOpen(T){const d=lnCalc(lnDateVal).days.find(d=>d.T===T);if(!d||document.querySelector("dialog[open]"))return;const $=i=>document.getElementById(i);lnDqT=T;
+  $("lnDqH").textContent=`${mdw(T)}の清掃`;
+  $("lnDqB").innerHTML=LN_ORDER.map(t=>{const st=n=>`<button type="button" class="stb" tabindex="-1" data-stp="${n}" data-ty="${t}" aria-label="${TNAME[t]}を1室${n>0?"ふやす":"へらす"}">${n>0?"＋":"−"}</button>`;
+    return `<div><span>${TNAME[t]}</span><span class="stp">${st(-1)}<input type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" maxlength="3" data-ty="${t}" data-max="${LN_MAX[t]}" value="${d.ok?d.clean[t]:""}" placeholder="0" aria-label="${TNAME[t]}の部屋数">${st(1)}</span></div>`;}).join("")+`<p>合計<b id="lnDqN"></b>室</p>`;
+  $("lnDqR").hidden=!d.hand||!d.tms;if(d.tms)$("lnDqR").textContent=`TMSの数に戻す（${LN_ORDER.map(t=>d.tms[t]).join("・")}）`;$("lnDqD").hidden=!d.add;
+  lnDqSum();openSheet($("lnDq"));}
+{const $=i=>document.getElementById(i),q=$("lnDq"),o=$("lnTypes"),at=e=>e.target.closest(".lndb"),day=e=>at(e).parentElement.dataset.day;
+  const go=async f=>{if(q.hasAttribute("data-closing"))return;const X=lnDateVal,T=lnDqT,m=lnDy(X,T);f(X,T,m);await closeSheet(q);};
+  const ok=()=>go((X,T,m)=>{const v={},d=lnCalc(X).days.find(d=>d.T===T);for(const el of q.querySelectorAll("input"))v[el.dataset.ty]=Math.min(+el.dataset.max,Math.round(+el.value.normalize("NFKC").replace(/\D/g,""))||0);
+    const same=d&&d.tms&&LN_ORDER.every(t=>d.tms[t]===v[t]);lnDySet(X,T,{...(m.x?{x:1}:{}),...(same?{}:v)});}); // TMSと同じ数なら、手直しにしない（あとで予約が変わればついていく）
+  $("lnDqY").addEventListener("click",ok);
+  $("lnDqR").addEventListener("click",()=>go((X,T,m)=>lnDySet(X,T,m.x?{x:1}:null)));
+  $("lnDqD").addEventListener("click",()=>go((X,T)=>lnDySet(X,T,null)));
+  q.querySelector("[data-x]").addEventListener("click",()=>closeSheet(q));
+  q.addEventListener("input",lnDqSum);
+  q.addEventListener("focusin",e=>{if(e.target.matches("input"))e.target.select();});
+  q.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229&&e.target.matches("input")){e.preventDefault();ok();}});
+  q.addEventListener("click",e=>{if(e.detail&&Date.now()<hkNoC){e.stopPropagation();e.preventDefault();}},true); // 長押しの指を離しただけでは押さない
+  let last=0;
+  o.addEventListener("pointerdown",e=>{last=Date.now();const b=at(e),T=b&&day(e);if(b&&!e.button&&e.isPrimary)hkHold(b.parentElement,e.clientX,e.clientY,()=>lnDqOpen(T),LN_HOLD);});
+  o.addEventListener("touchmove",e=>{if(hkHd&&hkHd.on&&e.cancelable)e.preventDefault();},{passive:false});
+  o.addEventListener("contextmenu",e=>{if(!at(e))return;e.preventDefault();if(e.pointerType!=="touch"&&!hkHd&&(e.button===2||Date.now()-last>1000))lnDqOpen(day(e));});
+  o.addEventListener("click",e=>{
+    if(at(e)){if(!e.detail)lnDqOpen(day(e));else if(Date.now()>=hkNoC)hkToast("長押しすると直せます");hkNoC=0;return;} // キーボードの Enter は、すぐ開く
+    if(!e.target.closest("#lnAdd"))return;
+    const X=lnDateVal,c=lnCalc(X),T=addD(c.days[c.days.length-1].T,1);
+    lnDySet(X,T,{...lnDy(X,T),x:1});
+    const li=o.querySelector(`[data-day="${T}"]`);if(li&&!calm())li.animate([{opacity:0},{opacity:1}],{duration:T_IN,easing:EUI});
+    if(!lnCalc(X).days.find(d=>d.T===T).ok)lnDqOpen(T); // まだTMSにない日は、そのまま数を入れてもらう
+    else hkToast(`${mdS(T)}の清掃を足しました`,()=>setTimeout(()=>lnDySet(X,T,null)));});}
 // 発注日を替える。しまってある月なら、読んでから出す（読む前に書きこむと、しまってある分とぶつかるため）。8日前＝まだ届いていない分の発注
 let lnGoN=0;
 async function lnGo(X){const n=++lnGoN,ok=await arWait([arKey("lin",X),arKey("lin",addD(X,-8))]);if(n!==lnGoN)return;if(ok)lnDateVal=X;buildLinen();}
@@ -2956,8 +3018,8 @@ function fbText(){
 //   none＝ふだんの画面で、どこともつながっていない端末。ここに書いたものはほかの人に見えないのに、画面はふつうに見えてしまうため
 //   （Safari は7日使わないサイトの保存を消すので、前につないだ端末でも起きる）。拡張機能のあるパソコンは、拡張機能からつながるので出さない
 //   full＝この端末の保存場所に入りきらない（lsPut。v1.69）。書いたものが残らないので、待たずに出す
-const FB_NG={bad:"連携が切れています",none:"この端末はつながっていません",full:"この端末に保存できません"},FB_GO={none:"つなぐ",full:"くわしく"};
-const fbNg=()=>lsBad.size?"full":FB?(document.hidden?"":fbErr):LITE&&!hasExt()?"none":"";
+const FB_NG={bad:"連携が切れています",none:"この端末はつながっていません",full:"この端末に保存できません",bak:"バックアップが止まっています"},FB_GO={none:"つなぐ",full:"くわしく",bak:"くわしく"};
+const fbNg=()=>lsBad.size?"full":FB?(document.hidden?"":fbErr||(bkNg()?"bak":"")):LITE&&!hasExt()?"none":"";
 function fbBar(){const bar=document.getElementById("syncBar");
   const put=()=>{const k=fbNg();if(!k)return false;bar.querySelector("b").textContent=FB_NG[k]||"同期できていません";document.getElementById("syncRetry").textContent=FB_GO[k]||"つなぎ直す";return true;};
   if(!fbNg()){clearTimeout(fbBarT);fbBarT=0;if(!bar.hidden)reveal(bar,false);}
@@ -3031,7 +3093,7 @@ function fbDlg(){
     if(!FB||!d.open)return;qr.innerHTML=qrSvg(fbLink());qb.textContent="QRコードを隠す";qb.setAttribute("aria-expanded","true");reveal(qr,true);});
   off.addEventListener("click",()=>{if(!off.classList.contains("armed")){off.classList.add("armed");off.textContent="もう一度押すと切ります";t=setTimeout(calmOff,4000);return;}
     calmOff();qrHide();fbLeave();fbDlg();});
-  $("syncRetry").addEventListener("click",()=>{
+  $("syncRetry").addEventListener("click",()=>{if(fbNg()==="bak"){bkOpen();return;}
     if(fbNg()==="full"){popSay("この端末の保存場所がいっぱいです\n"+(FB&&!fbErr?"つながっているあいだに書いたものは、ほかの端末に残ります。電波のないところで書いたものは、画面を閉じると消えます。":"ここで書いたものは、画面を閉じると消えます。ほかの端末で書いてください。"));return;}
     if(!FB){sync();return;}fbTry=0;fbOpen();});})();
 const verGt=(a,b)=>{const x=String(a).split(".").map(Number),y=String(b).split(".").map(Number);
@@ -3316,11 +3378,11 @@ const L_KIND={reset:"リセット",auto:"自動割当",clear:"割当クリア",d
   ckon:"チェック",ckoff:"チェックを外した",ckadd:"項目を追加",ckedit:"項目を変更",ckmove:"並べ替え",ckback:"削除を取り消し",cktime:"設定を変更",
   stfadd:"スタッフを追加",stfedit:"スタッフを変更",stfback:"削除を取り消し",dst:"出勤を変更",
   ws:"登録",wsdel:"削除",wsend:"返却・処分",wsopen:"保管中に戻した",wsback:"削除を取り消し",
-  leave:"端末の同期を切った",arc:"古い記録を月ごとにまとめた",dev:"端末の名前を変更",pin:"PINを決めた",pinng:"PINを5回まちがえた",open:"管理用の画面を開いた"};
+  bak:"バックアップから戻した",leave:"端末の同期を切った",arc:"古い記録を月ごとにまとめた",dev:"端末の名前を変更",pin:"PINを決めた",pinng:"PINを5回まちがえた",open:"管理用の画面を開いた"};
 const L_CATS=["メイク表","連泊清掃","リネン発注","引継","忘れ物","チェックリスト","店舗スタッフ","復元","端末・TMS"];
 const L_NG=new Set(["reset","clear","del","tms","hkdel","ckdel","stfdel","wsdel","leave","pinng"]); // 消す・上書きするものは赤
 const logCat=e=>e.k==="room"&&e.c&&Object.keys(e.c).some(p=>p.startsWith("fullc/"))?"連泊清掃":/^(lin|lcf|order)$/.test(e.k)?"リネン発注":/^hk/.test(e.k)?"引継":/^ws/.test(e.k)?"忘れ物":/^ck/.test(e.k)?"チェックリスト":/^(stf|dst)/.test(e.k)?"店舗スタッフ":
-  /^(undo|back)$/.test(e.k)?"復元":/^(join|leave|arc|dev|pin|pinng|open|read)$/.test(e.k)?"端末・TMS":"メイク表";
+  /^(undo|back|bak)$/.test(e.k)?"復元":/^(join|leave|arc|dev|pin|pinng|open|read)$/.test(e.k)?"端末・TMS":"メイク表";
 const LN_NAME=k=>([...Object.keys(X2.lcf).sort().reverse().flatMap(d=>X2.lcf[d].it),...LN_OLD].find(i=>i.k===k)||{nm:"消した品目"}).nm.replace(/　/g,"");
 const stName=v=>LABEL[v||""]||"連泊";
 // 変更 {道:[前,後]} → [{d, x:見出し, a:前, b:後}]。部屋の状態と連泊清掃は同じことなので1行にする
@@ -3335,6 +3397,8 @@ function logLines(c){const o=[];
       else A.forEach((y,i)=>{const z=B[i]||{};if(y.name!==z.name)o.push({d,x:"名前",a:y.name||"なし",b:z.name||"なし"});
         if((y.cp??1)!==(z.cp??1))o.push({d,x:(z.name||"")+" 枚数",a:y.cp??1,b:z.cp??1});});}
     else if(s==="lin"&&(x==="cnt"||x==="come"||x==="ov"))o.push({d:addD(d,1),x:({cnt:"在庫",come:"納品",ov:"発注数"})[x]+" "+LN_NAME(no),a:a??"なし",b:b??"なし"});
+    else if(s==="lin"&&x==="dy"){const w=v=>{try{const m=JSON.parse(v);return m?Number.isInteger(m.W)?lnDyT(m):"TMSの数":"";}catch(e){return "";}},ad=v=>/"x":1/.test(v||"");
+      o.push({d:addD(d,1),x:`${mdS(no)}の清掃`,a:w(a)||(ad(b)?"なし":"TMSの数"),b:w(b)||(ad(a)?"なし":"TMSの数")});}
     else if(s==="lcf"){const j=v=>{try{return lnClean(JSON.parse(v));}catch(e){return null;}},B=j(b),A=j(a)||lnCfg(addD(d,-1)),h=mdS(d)+"から ";
       if(!B)o.push({d,x:mdS(d)+"からの設定",a:"あり",b:"なし"});else{const l=lcDiff(A,B);if(!l.length&&!j(a))l.push({x:"設定",a:"なし",b:"前と同じ"});for(const y of l)o.push({d,...y,x:h+y.x});}}}
   return o;}
@@ -4547,6 +4611,126 @@ async function applyTms(t){ // 待つのは古い拡張機能のとき（日ご�
   for(const n in assign)if(!isClean(n)){delete assign[n];delete auto[n];}
   t.v=v;save();X2.dr[dateVal].b=tmsBase(dateVal)||NOBASE();X2.dr[dateVal].c={};saveX();logCap("tms");render();renderTabs();showTms(t,true);
 }
+// =====================================================================
+// バックアップ（v1.80、陳さんの希望）。隠している画面の操作ログの右上
+//   パソコンの Chrome・Edge：はじめに保存先を1回選ぶと、そのファイル1つにいつも上書きする（File System Access）。ほかの端末：押したときだけファイルに保存
+//   ファイル = {app, v:1, ver, at, d:{道:値}（TMSの一覧はのぞく）, arc:{本文の id:中身}（しまった月）, ph:{写真の id:{s,f}}}。連携コード・PIN・操作ログは入れない
+// ・保存先とこれまでの様子は IndexedDB（ファイルの印は localStorage に入らない）：bk = {h:ファイル, at, n:種類ごとの件数, sum:中身の印}
+// ・サーバーとそろっているとき（fbSync）だけ書く。急に減ったとき（bkDrop）は書かない：消えたあとの空の中身で、たった1つの控えをつぶさないため
+// ・戻すとき：いまないものだけを足す。いまある日・件にはさわらないので、新しい記録は消えない
+// =====================================================================
+const BK_APP="meiku-hyo-nijojo",BK_GAP=600e3,BK_FS=!!window.showSaveFilePicker;
+let bk={},bkSt="",bkBusy=false,bkDone=0; // bkSt：""｜"ask"＝もう一度許可がいる｜"drop"＝急に減った｜"err"＝書けない
+const bkNg=()=>!!bk.h&&!!bkSt;
+const bkDb=f=>new Promise((ok,ng)=>{const q=indexedDB.open("makehyo-nijojo-bak",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onerror=()=>ng(q.error);
+  q.onsuccess=()=>{const t=q.result.transaction("k","readwrite"),r=f(t.objectStore("k"));t.oncomplete=()=>{q.result.close();ok(r.result);};t.onerror=t.onabort=()=>{q.result.close();ng(t.error);};};});
+const bkKeep=()=>bkDb(o=>bk.h?o.put(bk,"bk"):o.delete("bk")).catch(()=>{});
+const BK_SEC=[["hk","引継"],["ws","忘れ物"],["ckt","チェックリスト"],["ckd","チェックの記録"],["stf","スタッフ"],["fullc","連泊清掃"],["dr","メイク表"],["mk","メイク表"],["dst","出勤"],["lin","リネン発注"],["lcf","リネンの設定"],["hist","OUT数"],["arc","前の月の記録"]];
+const bkUnits=m=>new Set([...m.keys()].map(fbUnit)),bkCount=us=>{const n={};for(const u of us){const s=u.split("/")[0];n[s]=(n[s]||0)+1;}return n;};
+const bkFlat=()=>new Map([...fbFlat()].filter(([p])=>!/^(tms|hkx)\//.test(p)).sort((a,b)=>a[0]<b[0]?-1:1));
+const bkSum=m=>{let a=5381,b=52711;for(const [p,v] of m){const x=p+"="+v+";";for(let i=0;i<x.length;i++){const c=x.charCodeAt(i);a=a*33^c;b=b*31+c|0;}}return (a>>>0).toString(36)+(b>>>0).toString(36)+m.size;};
+// 前の控えより急に減ったか。しまった月（arc）が増えたときは、その分だけ減るのがふつう
+function bkDrop(n){const o=bk.n;if(!o)return false;
+  if(["ckt","stf"].some(s=>(o[s]||0)>3&&(n[s]||0)<o[s]/2)||(n.arc||0)<(o.arc||0)-1)return true;
+  const t=x=>Object.keys(x).reduce((a,s)=>s==="dr"||s==="arc"?a:a+x[s],0);return (n.arc||0)<=(o.arc||0)&&t(o)>9&&t(n)<t(o)/2;}
+// ファイルの中身（Blob）。写真・しまった月は手元の Cache から、なければ1度だけ読む。読めないものがあっても、ほかは残す（miss）
+async function bkMake(m){const j=JSON.stringify,out=[`{"app":"${BK_APP}","v":1,"ver":"${APP_VER}","at":${Date.now()},"d":${j(Object.fromEntries(m))},"arc":{`];let c="",miss=0;
+  for(const k of Object.keys(X2.arc)){const id=(arIdx(k)||{}).id;if(!id)continue;try{await arDoc(id,true);}catch(e){}const f=await arHave(id);if(!f){miss++;continue;}out.push(`${c}${j(id)}:${j(f)}`);c=",";}
+  out.push('},"ph":{');c="";
+  for(const id of phUsed()){const o={};for(const z of ["s","f"]){const had=phMem.has(id+"/"+z);try{const v=await phLoad(id,z);if(v)o[z]=v;}catch(e){}if(!had&&z==="f")phMem.delete(id+"/f");} // 大きい絵は、覚えたままにしない
+    if(!o.s||!o.f){miss++;continue;}out.push(`${c}${j(id)}:${j(o)}`);c=",";}
+  out.push("}}");return {b:new Blob(out,{type:"application/json"}),miss};}
+// 自動。force＝人が押したとき
+async function bkRun(force){
+  if(!bk.h||bkBusy||!FB||!fbSync||document.hidden||(!force&&Date.now()-bkDone<BK_GAP))return;
+  if(!navigator.locks)return bkWrite(force);
+  return navigator.locks.request("makehyo-nijojo-bak",{ifAvailable:true},l=>l&&bkWrite(force));} // 2つ開いていても、書くのは1つ
+async function bkWrite(force){bkBusy=true;bkShow();
+  try{const o=await bkDb(s=>s.get("bk"));if(o&&o.h)bk=o; // ほかの窓が書いた分
+    if(await bk.h.queryPermission({mode:"readwrite"})!=="granted"){bkSt="ask";return;}
+    const m=bkFlat(),n=bkCount(bkUnits(m)),sum=bkSum(m);
+    if(!force&&sum===bk.sum){bkSt="";bkDone=Date.now();return;}
+    if(!force&&bkDrop(n)){bkSt="drop";return;}
+    const {b,miss}=await bkMake(m);if(!force&&!fbSync)return; // 読んでいる間に切れた
+    const w=await bk.h.createWritable();try{await w.write(b);await w.close();}catch(e){try{await w.abort();}catch(x){}throw e;} // 閉じるまで前の控えが残る
+    Object.assign(bk,{at:Date.now(),n,sum:miss?"":sum});bkSt="";bkDone=Date.now();await bkKeep();
+  }catch(e){bkSt="err";bkDone=Date.now();}
+  finally{bkBusy=false;bkShow();}}
+function bkShow(){fbBar();const $=$h;if(!$("bkDlg").open)return;
+  const on=!!bk.h,now=$("bkNow"),go=$("bkGo"),set=(t,c)=>{now.textContent=t;now.className="syncnow "+(c||"");};
+  if(bkBusy)set("保存しています");
+  else if(!BK_FS)set("自動保存はパソコンだけ");
+  else if(!on)set("自動保存なし");
+  else if(bkSt==="ask")set("止まっています","bad");
+  else if(bkSt==="drop")set("記録が急に減ったので、前の分を残しています","bad");
+  else if(bkSt==="err")set("ファイルに保存できません","bad");
+  else set(bk.at?`保存済み ${mdS(ymd(new Date(bk.at)))} ${fbHm(bk.at)}`:"まだ保存していません",bk.at?"ok":"");
+  go.textContent=!BK_FS?"ファイルに保存":!on?"保存先を選ぶ":bkSt==="ask"?"もう一度許可する":bkSt==="drop"?"いまの内容で保存する":"いま保存する";go.disabled=bkBusy;
+  $("bkCh").hidden=$("bkOff").hidden=!on;}
+function bkOpen(){openSheet($h("bkDlg"));bkShow();}
+const bkName="SPI二条城前_バックアップ.json";
+async function bkPick(){let h;try{h=await showSaveFilePicker({id:"spi-nijojo-bak",suggestedName:bkName,types:[{description:"バックアップ",accept:{"application/json":[".json"]}}]});}catch(e){return;}
+  bk={h};bkSt="";await bkKeep();if(!fbSync)bkSt="";await bkRun(true);}
+{const $=$h;
+  $("bkBtn").addEventListener("click",bkOpen);$("bkX").addEventListener("click",()=>closeSheet($("bkDlg")));
+  $("bkCh").addEventListener("click",bkPick);
+  $("bkOff").addEventListener("click",async()=>{bk={};bkSt="";await bkKeep();bkShow();});
+  $("bkGo").addEventListener("click",async()=>{
+    if(!FB||!fbSync){popSay("つながっていないので、保存できません");return;}
+    if(!BK_FS){bkBusy=true;bkShow();try{const {b}=await bkMake(bkFlat()),a=document.createElement("a"),f=new File([b],bkName,{type:b.type});
+        if(IOS&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});}catch(e){if(e.name==="NotAllowedError")popSay("準備ができました\nもう一度「ファイルに保存」を押してください。");}}
+        else{a.href=URL.createObjectURL(b);a.download=bkName;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60e3);}}
+      catch(e){popSay("保存できません");}bkBusy=false;bkShow();return;}
+    if(!bk.h)return bkPick();
+    if(bkSt==="ask"){let r="";try{r=await bk.h.requestPermission({mode:"readwrite"});}catch(e){}if(r!=="granted")return;bkSt="";bkDone=0;await bkRun();return;} // 許可だけ。急に減っていれば、ここでも止まる
+    await bkRun(true);});
+  $("bkUp").addEventListener("click",()=>$("bkFile").click());
+  $("bkFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(f)await bkBack(f);});}
+// ---- 戻す
+function bkParse(t){let o;try{o=JSON.parse(t);}catch(e){return null;}
+  const obj=x=>x&&typeof x==="object"&&!Array.isArray(x);if(!obj(o)||o.app!==BK_APP||o.v!==1||!obj(o.d)||!Number.isFinite(o.at))return null;
+  const d=new Map(Object.entries(o.d).filter(([p,v])=>FB_SECS.test(p)&&!/^(tms|hkx)\//.test(p)&&/^[a-z]+(\/[^/.#$[\]\u0000-\u001f]+){1,3}$/.test(p)&&(typeof v==="string"||typeof v==="number")));
+  const arc={},ph={};if(obj(o.arc))for(const id in o.arc)if(AR_OK.test(id)&&typeof o.arc[id]==="string"&&arMap(o.arc[id]))arc[id]=o.arc[id];
+  if(obj(o.ph))for(const id in o.ph){const x=o.ph[id];if(PH_OK.test(id)&&x&&PH_IMG.test(x.s)&&PH_IMG.test(x.f))ph[id]={s:x.s,f:x.f};}
+  return {at:o.at,d,arc,ph};}
+// いまないものだけ：{add:足す道, arcs:戻す月, n:種類ごとの件数}
+function bkPlan(o){const cur=bkUnits(new Map([...fbFlat(),...fbSrv])),add=new Map(),arcs=[],hk=fbRead(o.d).n.hk;
+  for(const [p,v] of o.d){const [s,d]=p.split("/"),u=s==="ckd"||s==="dst"?p:fbUnit(p);
+    if(s==="arc"){const a=arRead(String(v));if(!(d in X2.arc)&&a&&o.arc[a.id]&&!arOld(d))arcs.push([d,String(v),a.id]);continue;}
+    if(u===p&&(s==="ckd"||s==="dst")?fbSrv.has(p):cur.has(u))continue;
+    if(s==="dr"&&d<today())continue; // 過ぎた表は mk にある
+    if(AR_RE.test(p)){const k=arKey(s,d,hk[d]);if(k&&k in X2.arc)continue;} // もうしまってある月
+    add.set(p,v);}
+  const us=new Set([...add.keys()].map(fbUnit)),n=bkCount(us);if(arcs.length)n.arc=arcs.length;return {add,arcs,n};}
+async function bkBack(f){
+  if(!FB||!fbSync){popSay("つながっていないので、戻せません");return;}
+  let o=null;try{o=bkParse(await f.text());}catch(e){}
+  if(!o){popSay("このファイルは使えません\nこのアプリのバックアップを選んでください。");return;}
+  const at=new Date(o.at),h=`${mdS(ymd(at))} ${fbHm(o.at)}`,n=bkPlan(o).n,by=new Map();for(const [s,t] of BK_SEC)if(n[s])by.set(t,(by.get(t)||0)+n[s]);
+  if(!by.size){popSay(`足りない記録はありません\n${h} のバックアップの中身は、全部あります。`);return;}
+  if(!await popAsk(`${h} のバックアップから戻しますか？\n${[...by].map(([t,c])=>`${t} ${c}件`).join("、")}を足します。\nいまある記録は変わりません。`,"戻す"))return;
+  if(!fbSync||!lsOk()){popSay("つながっていないので、戻せません");return;}
+  busyShow(true,"","バックアップから戻しています");let ok=true;
+  try{const pl=bkPlan(o); // 聞いている間に変わった分
+    for(const [k,v,id] of pl.arcs){await arPut(id,o.arc[id]);
+      if(!(await arFetch("p/"+id,{method:"PUT",body:JSON.stringify({t:{".sv":"timestamp"},f:o.arc[id]})})).ok||!(await arFetch("d",{method:"PATCH",body:JSON.stringify({["arc/"+k]:v})})).ok)throw 0;}
+    if(pastView)leavePast();logCap("","now");
+    const m=fbFlat();for(const [p,v] of pl.add)m.set(p,v);m.srvHas=d=>fbSrv.has(`dr/${d}/t`);
+    fbAdopt(m);save(true);saveX();fbPaint();if(logBase)logBase=logFlat();
+    const c=[...by].map(([t,c])=>`${t} ${c}件`).join("、");logEvt("bak","",`${h}　${c}`);
+    let has={};try{const r=await fetch(fbUrl("p")+"?shallow=true",{cache:"no-store"});if(r.ok)has=await r.json()||{};}catch(e){}
+    for(let i=0;i<60&&pl.arcs.some(([k])=>!(k in X2.arc));i++)await sleep(250); // しまった月の写真は、索引が届くまで「使っていない」ように見える
+    const u=phUsed(),l=[];
+    for(const id in o.ph)if(u.has(id)&&!(id in has)){for(const z of ["s","f"])await phPut(id+"/"+z,o.ph[id][z]);phMem.delete(id+"/f");l.push("+"+id);}
+    if(l.length){phQ(q=>[...new Set([...q,...l])]);phSend();}
+    fbKick(0);
+  }catch(e){ok=false;}
+  busyShow(false);if(ok){await closeSheet($h("bkDlg"));hkToast("バックアップから戻しました");}else popSay("途中で止まりました\nインターネットを確かめて、もう一度戻してください。もう戻った分は、二重になりません。");}
+if(BK_FS&&window.indexedDB){bkDb(o=>o.get("bk")).then(o=>{if(o&&o.h){bk=o;setTimeout(bkRun,30e3);}}).catch(()=>{});setInterval(()=>bkRun(),60e3);}
+
+// つながらないときも開けるように（v1.80）。中身は sw.js
+if("serviceWorker" in navigator&&isSecureContext&&/^https?:$/.test(location.protocol))addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});});
+
 // バージョン（変えたら CHANGELOG.md にも書く）。拡張のバージョンは content.js が入れる
 // ---- 使い方（絵）：画面と同じ色・形の SVG をここで描く。画面の色や手順を変えたら、ここも直す
 (function(){
@@ -4645,16 +4829,20 @@ async function applyTms(t){ // 待つのは古い拡張機能のとき（日ご�
    H(3,"発注数の計算")+svg(196,"次の納品日までに使う分、連泊の交換分、予備を足して、在庫とまだ届いていない分を引く",
     sum(14,206,"次の納品日まで","使う分")+op(240,58,"＋")+sum(260,110,"連泊","交換分")+op(390,58,"＋")+sum(410,116,"予備","設定の割合")+
     `<g transform="translate(0 92)">`+op(30,58,"−")+sum(50,130,"いまの","在庫")+op(198,58,"−")+sum(216,130,"まだ","届いていない分")+op(366,58,"＝")+`<rect x="388" y="20" width="138" height="58" rx="8" fill="var(--accent)"/>`+tx(457,56,"発注数",21,MB+' fill="#fff"')+"</g>")+
-   H(4,"品名を押すと、計算の中身が出る")+svg(150,"品名を押すと、必要数と足りない数の計算が開く。その中で納品の数と発注数を直せる",
+   H(4,"清掃の日を長押しすると、部屋数を直せる")+svg(160,"清掃の日を、まわりの線が1周するまで1秒押し続けると、部屋数を直せる。直した数は赤くなる。プラスを押すと次の日の分も足せる。次の日はまた元の日数にもどる",
+    box(10,16,196,48)+`<rect x="4" y="10" width="208" height="60" rx="12" fill="none" stroke="var(--accent)" stroke-width="5"/>`+tx(24,47,"12/29の清掃",17,'fill="var(--sub)"')+tx(136,47,"15室",20,B)+hand(150,58)+ar(222,40,28)+
+    tx(264,47,"ツイン",17,B)+stp(326,18,"13")+ar(480,40,20)+tx(506,47,"17",20,MB+' fill="var(--danger)"')+
+    icn(162,94,"plus")+hand(196,124)+ar(222,116,28)+box(264,92,196,48)+tx(278,123,"12/30の清掃",17,'fill="var(--sub)"')+tx(390,123,"13室",20,B))+
+   H(5,"品名を押すと、計算の中身が出る")+svg(150,"品名を押すと、必要数と足りない数の計算が開く。その中で納品の数と発注数を直せる",
     box(10,44,190,56)+tx(24,79,"シーツ S",19,B)+tx(178,79,"30",22,MB)+hand(88,92)+ar(212,72,34)+
     `<rect x="258" y="6" width="272" height="138" rx="10" fill="var(--bg)"/>`+["必要","在庫","納品"].map((t,i)=>tx(274,34+i*28,t,17,B)).join("")+tx(514,34,"71",18,'text-anchor="end"')+tx(514,62,"− 0",18,'text-anchor="end"')+tx(514,90,"− 50",18,'text-anchor="end"')+
     `<path d="M274 100h240" stroke="#66635E"/>`+tx(274,128,"足りない 21",17,B)+ar(388,122,24)+tx(514,129,"30枚",20,'text-anchor="end" font-weight="800"'+A))+
-   H(5,"発注書を印刷する")+svg(96,"発注書を印刷を押すと、データを読み直してから印刷する",pill(100,26,150,"発注書を印刷",1)+hand(234,52)+ar(274,46,40)+box(348,8,62,80)+tx(379,30,"発注書",14,MB)+`<path d="M358 42h42M358 54h42M358 66h42M358 78h26" stroke="#a9a69f" stroke-width="2"/>`)+
-   (LITE?"":H(6,"納品日と会社を変える")+svg(116,"歯車を押し、曜日を選んで、納品の曜日を押す。毎日や、何日ごとにもできる。カレンダーの納品日を押すと、その日だけ休みになる",
+   H(6,"発注書を印刷する")+svg(96,"発注書を印刷を押すと、データを読み直してから印刷する",pill(100,26,150,"発注書を印刷",1)+hand(234,52)+ar(274,46,40)+box(348,8,62,80)+tx(379,30,"発注書",14,MB)+`<path d="M358 42h42M358 54h42M358 66h42M358 78h26" stroke="#a9a69f" stroke-width="2"/>`)+
+   (LITE?"":H(7,"納品日と会社を変える")+svg(116,"歯車を押し、曜日を選んで、納品の曜日を押す。毎日や、何日ごとにもできる。カレンダーの納品日を押すと、その日だけ休みになる",
     icn(10,38,"gear")+hand(44,68)+ar(66,58,22)+`<rect x="100" y="12" width="304" height="36" rx="9" fill="var(--gray)"/><rect x="202" y="15" width="100" height="30" rx="7" fill="#fff"/>`+["毎日","曜日","◯日ごと"].map((t,i)=>tx(151+i*101,36,t,16,MB)).join("")+
     ["月","火","水","木","金","土","日"].map((t,i)=>dvc(100+i*44,60,t,[0,2,5].includes(i))).join("")+ar(414,58,24)+dvc(456,10,"30",1)+hand(492,40)+`<rect x="456" y="66" width="40" height="40" rx="7" fill="none" stroke="#a9a69f" stroke-dasharray="4 3"/>`+tx(476,92,"休み",15,MB))+
-   H(7,"計算の数を変える")+svg(112,"歯車の中の計算を開き、1部屋の枚数や倍率を直すと、必要数がその場で変わる。使い始める納品日を選んで保存する",
-    tx(10,30,"バスタオル",18,B)+tx(10,72,"ツイン",16,B)+box(66,48,56,38)+tx(94,74,"3",20,MB)+hand(116,72)+ar(142,64,24)+tx(240,72,"必要 52 → 78",17,MB)+ar(312,64,26)+box(350,46,84,40)+tx(392,72,"12/30",18,MB)+pill(446,46,86,"保存する",1)))+upd(LITE?6:8);
+   H(8,"計算の数を変える")+svg(112,"歯車の中の計算を開き、1部屋の枚数や倍率を直すと、必要数がその場で変わる。使い始める納品日を選んで保存する",
+    tx(10,30,"バスタオル",18,B)+tx(10,72,"ツイン",16,B)+box(66,48,56,38)+tx(94,74,"3",20,MB)+hand(116,72)+ar(142,64,24)+tx(240,72,"必要 52 → 78",17,MB)+ar(312,64,26)+box(350,46,84,40)+tx(392,72,"12/30",18,MB)+pill(446,46,86,"保存する",1)))+upd(LITE?7:9);
   const orow=(y,d,n,o,f)=>`<path d="M100 ${y+12}h340" stroke="#ddd"/>`+tx(120,y,d,18,B)+tx(260,y,n,20,MB)+tx(330,y,o,18,'text-anchor="middle"')+tx(405,y,f,18,'text-anchor="middle"');
   HELP.full+=
    H(7,"合計は OUT と連泊清掃")+svg(150,"合計はOUTと連泊清掃を足した部屋数。横棒はまだデータがない日",
@@ -4735,7 +4923,9 @@ async function applyTms(t){ // 待つのは古い拡張機能のとき（日ご�
    H(3,"押すと明細が出る")+svg(130,"記録を押すと、対象日、全部の変更、操作した時刻が出る",box(14,6,512,118)+tx(30,34,"自動割当　18室",18,B)+hand(340,32)+[["対象日","12/23（水）"],["変更 18件","301・303 担当 なし → 1"],["操作した時刻","12/22（火） 20:33:05"]].map(([a,b],i)=>tx(30,64+i*24,a,15,'fill="#66635E"')+tx(170,64+i*24,b,15)).join(""))+
    H(4,"1つだけ取り消す")+svg(150,"記録を押して、これだけ取り消すを押すと、その部屋だけ前にもどる",box(8,10,250,40)+tx(22,36,"301　OUT清掃 → 空室",17,B)+hand(230,34)+pill(8,84,170,"これだけ取り消す",1)+hand(160,112)+ar(268,82,30)+room(320,18,"301","OUT清掃","out")+room(428,18,"302","連泊","")+tx(369,108,"もどる",16,MB)+tx(477,108,"そのまま",16,MB))+
    H(5,"その時点にまとめて戻す")+svg(112,"この時点に戻すを押し、その日だけか、すべての日かを選ぶ",pill(8,30,160,"この時点に戻す")+hand(150,58)+ar(192,50,30)+`<rect x="240" y="26" width="286" height="48" rx="10" fill="var(--gray)"/><rect x="244" y="30" width="139" height="40" rx="7" fill="#fff"/>`+tx(313,56,"12/23 だけ",17,MB)+tx(455,56,"すべての日",17,MB))+
-   H(6,"PINを入れて決める")+svg(80,"PINを入れてから、取り消すか戻すを押す",box(60,14,150,40)+tx(135,42,"● ● ● ●",17,MB)+ar(226,34,30)+pill(272,14,104,"取り消す",1)+tx(396,40,"か",17,MB)+pill(416,14,84,"戻す",1)+hand(484,40));
+   H(6,"PINを入れて決める")+svg(80,"PINを入れてから、取り消すか戻すを押す",box(60,14,150,40)+tx(135,42,"● ● ● ●",17,MB)+ar(226,34,30)+pill(272,14,104,"取り消す",1)+tx(396,40,"か",17,MB)+pill(416,14,84,"戻す",1)+hand(484,40))+
+   H(7,"パソコンに、いつも1つだけ控えを残す")+svg(96,"右上の下向きの矢印を押して保存先を選ぶと、記録が変わるたびに同じファイルに上書きする。ブラウザに聞かれたら、アクセスするたびに許可するを選ぶ",icn(14,26,"bak")+hand(48,56)+ar(74,48,26)+pill(110,26,140,"保存先を選ぶ",1)+hand(236,54)+ar(262,48,26)+box(300,16,226,64)+tx(413,55,"保存済み 12/27 9:00",18,MB+' fill="var(--ok)"'))+
+   H(8,"消えた記録を、控えから戻す")+svg(96,"バックアップから戻すを押してファイルを選ぶ。いまない記録だけが足される。いまある記録は変わらない",pill(14,26,200,"バックアップから戻す")+hand(196,56)+ar(226,48,26)+pill(262,26,84,"戻す",1)+hand(332,54)+ar(358,48,26)+tx(460,55,"ない記録だけ足す",17,MB));
   const d=document.getElementById("helpDlg"),hb=document.getElementById("helpBody");
   document.querySelectorAll(".helpb").forEach(b=>b.addEventListener("click",()=>{setHtml(hb,HELP[X2.tab]||HELP.make);openSheet(d);d.scrollTop=0;}));
   // 初めて開くときに図の文字の準備で引っかからないよう、手があいたときに一度だけ見えないまま並べておく
@@ -4787,7 +4977,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.79";
+const APP_VER="1.80";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
