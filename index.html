@@ -423,7 +423,7 @@ table.lt td.z{color:var(--vac-ink)}
 @media (max-width:600px){#p-linen .row{flex-wrap:wrap} #p-linen .row label{order:3;flex:1 0 100%} #lcBtn{margin-left:auto} #lcBtn:not([hidden])+.helpb{margin-left:0}} /* 日付が切れないように下の行へ */
 #lnTable.nocome .cm{visibility:hidden}
 .lnno>b{font-size:var(--fs-t)} .lnno p{margin:8px 0 14px;font-size:var(--fs)}
-.lcn span{display:block} .fbox.pwa .lcn.bad{color:var(--danger)}
+.lcn span{display:block} .fbox.pwa .lcn.bad,.lcn .sh{color:var(--danger)}
 /* 発注ルール（小窓。v1.80 までの名前は「リネン発注の設定」）。納品日のカレンダーがまんなか：納品の日だけ色が付き、押すとその日だけ「休み」。納品でない日を押すと、その日だけ「追加」 */
 @media (min-width:760px){.sht.lcd{--from:translateX(100%);inset:0 0 0 auto;width:min(560px,92vw);height:100dvh;max-height:none;margin:0;border-radius:18px 0 0 18px}}
 .lcd fieldset{margin-top:22px} .lcd legend{font-size:var(--fs)}
@@ -431,7 +431,6 @@ table.lt td.z{color:var(--vac-ink)}
 .lcd .lci{display:block;font-size:var(--fs);color:var(--sub);margin-top:8px} .lcd .lci :is(input,select){display:block;width:100%;margin-top:2px}
 .lcd .lc2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
 .lcd .lcr{display:flex;align-items:center;gap:8px;font-size:var(--fs);margin:12px 0} .lcd .lcr input{width:5em;text-align:right} .lcd .lcr input[type=date]{width:auto;margin-left:auto;text-align:left}
-.lcd .lcf{margin-top:0;padding-top:18px;border-top:1px solid var(--line);font-weight:700}
 .lcd input[type=number]{appearance:textfield;-moz-appearance:textfield} .lcd input::-webkit-inner-spin-button,.lcd input::-webkit-outer-spin-button{appearance:none;margin:0}
 .lcw,.lcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .lcw label{position:relative;display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:8px;font-size:var(--fs);cursor:pointer;transition:background-color var(--t-fb),border-color var(--t-fb)}
@@ -440,17 +439,17 @@ table.lt td.z{color:var(--vac-ink)}
 .lcal{margin-top:14px;text-align:center;font-variant-numeric:tabular-nums} .lcal .dw{font-size:var(--fs-s);font-weight:700;color:var(--sub)} .lcal .dw.su{color:var(--danger)} .lcal .dw.sa{color:#2f6fb0}
 .lcal .c{font:inherit;font-size:var(--fs);min-height:44px;padding:0;border:1px solid transparent;border-radius:8px;background:none;color:var(--sub);display:grid;place-content:center;line-height:1.15}
 .lcal .c small{font-size:var(--fs-s);font-weight:700} .lcal .c.old{opacity:.45}
-.lcal button.c{cursor:pointer;background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:700} .lcal button.c.of{background:none;border:1px dashed #a9a69f;color:var(--sub);font-weight:500} .lcal button.c.no{background:none;border-color:transparent;color:var(--sub);font-weight:400} .lcal button.c.ad{background:var(--accent);color:#fff}
+.lcal button.c:disabled{cursor:default;opacity:.6} .lcal button.c:not(:disabled){cursor:pointer} .lcal button.c{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:700} .lcal button.c.of{background:none;border:1px dashed #a9a69f;color:var(--sub);font-weight:500} .lcal button.c.no{background:none;border-color:transparent;color:var(--sub);font-weight:400} .lcal button.c.ad{background:var(--accent);color:#fff}
 .fbox.pwa .lcn{margin:10px 0 0;font-size:var(--fs);font-weight:700;font-variant-numeric:tabular-nums}
 .lcl{list-style:none;margin:8px 0 10px;padding:0;position:relative} .lcl li{background:var(--paper)}
 #lcI li{display:flex;align-items:center;gap:4px;padding:3px 0} #lcI .nm{flex:1 1 0;padding:4px 8px} #lcI .u{width:3em;padding:4px 8px;text-align:right} #lcI span{font-size:var(--fs);color:var(--sub);white-space:nowrap}
 .lcb{flex:none;width:32px;height:44px;padding:0;border:0;background:none;color:var(--sub);font:inherit;font-size:var(--fs-t);cursor:pointer} .lcb:disabled{opacity:.25;cursor:default}
-.lcfs{margin-top:22px}
+.lcfs{margin:22px 0 20px;border-bottom:1px solid var(--line)}
 .hkmore.lcm{display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid var(--line)} .hkmore.lcm b{flex:none;min-width:4.6em} .hkmore.lcm span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;color:var(--sub)} .hkmore.lcm::before{order:3;flex:none;margin:0 6px 0 0}
 .lcb2{padding-bottom:16px} .lcb2>:first-child{margin-top:0}
 .lcl2{margin-top:12px} .lcl2 label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid var(--line);font-size:var(--fs);font-weight:700}
 .lcl2 select{width:11.6em;font:inherit;font-size:max(16px,var(--fs));font-weight:400;min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
-.fbox.pwa .lch{margin:10px 0 0;font-size:var(--fs);line-height:1.6;color:var(--sub)} .fbox.pwa .lcp{margin-top:20px} .fbox.pwa .lcg2{margin:0 0 18px}
+.fbox.pwa .lch{margin:10px 0 0;font-size:var(--fs);line-height:1.6;color:var(--sub)} .fbox.pwa .lcp{margin-top:20px}
 @media (max-width:600px){.lcal .md{font-size:var(--fs-l);letter-spacing:-.02em}}
 #lcK li{padding:12px 0;border-top:1px solid var(--hair)}
 .lck{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .lck b{font-size:var(--fs)} .lck select{margin-left:auto;padding:4px 6px}
@@ -1182,7 +1181,6 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 <datalist id="hkNl"></datalist>
 <dialog class="sht hkd lcd" id="lcDlg" aria-labelledby="lcH"><div class="fbox pwa">
   <div class="fhd"><h3 id="lcH">発注ルール</h3><button type="button" class="x ib" id="lcX" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-  <div class="seg" id="lcV" role="group" aria-label="どの設定を直すか" hidden></div>
   <form id="lcF" novalidate>
     <fieldset><legend>いつ届きますか</legend>
       <div class="seg s3"><label><input type="radio" name="m" value="d">毎日</label><label><input type="radio" name="m" value="w">曜日</label><label><input type="radio" name="m" value="n">◯日ごと</label></div>
@@ -1211,12 +1209,9 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
         <button type="button" class="hkb" id="lcRs">計算を最初の数に戻す</button>
       </div>
     </div>
-    <label class="lcr lcf">いつの納品から変えるか<input type="date" name="from" required></label>
-    <p class="lch lcg2">それより前の納品は、いまのルールのままです</p>
     <p class="err" id="lcE" role="alert" hidden></p>
     <button class="act">保存</button>
     <button type="button" class="act sub" id="lcUn">変更をやめる</button>
-    <button type="button" class="act sub" id="lcDel" hidden>この予定を消す</button>
     <p class="lch lcp">印刷する発注書の形は、ファーストリネンサプライの用紙に合わせてあります。紙の形を変えたいときは、AIエージェントに頼んでください。</p>
   </form>
 </div></dialog>
@@ -2472,7 +2467,7 @@ function renderOrderPrint(hx){ // 発注書.docx と同じ見た目。hx＝発�
 // =====================================================================
 // 発注ルール（v1.29、v1.82 で名前と画面を変えた）。X2.lcf[使い始める納品日] = LN_DEF と同じ形をまるごと1つ
 //   同期の道：d/lcf/<日付>。1つの設定は1つの値なので、2台で同時に直すと後の方になる（保存の前に、ほかの端末で変わっていないか見る）
-// ・「使い始める納品日」ごとに分けて持つ：会社が変わる前に入れておける。前の発注書は、印刷したときの会社のまま（snap.sup）
+// ・「使い始める納品日」ごとに分けて持つのは、もう頼んだ分の計算を変えないため。日付は `fromD` が決め、画面では聞かない。前の発注書は、印刷したときの会社のまま（snap.sup）
 // ・画面で直しているもの（lc.d）は、保存するまでどこにも書かない。閉じても、ページを開いている間は残る
 // =====================================================================
 function lnPrune(old){const l=Object.keys(X2.lcf).filter(d=>d<=old).sort();l.pop();for(const d of l)delete X2.lcf[d];} // 60日前にもう使っていない設定
@@ -2493,23 +2488,22 @@ function lcDiff(A,B){const o=[],p=(x,a,b)=>{if(String(a)!==String(b))o.push({x,a
   const $=i=>document.getElementById(i),dlg=$("lcDlg"),F=$("lcF"),E=F.elements,copy=o=>JSON.parse(JSON.stringify(o)),mem=()=>JSON.stringify(X2.lcf);
   let lc=null; // {key:直している予定の日（"" ＝いまの設定）, d:直している中身, base:はじめの中身, from, from0, srv:開いたときの X2.lcf}
   const num=el=>el.value.trim()===""||!isFinite(+el.value)?null:+el.value;
-  const nextD=()=>{ // まだ印刷していない、いちばん近い発注の納品日
-    let O=autoDay();for(let i=0;i<30;i++){O=lnNextOrd(O);if(!O)break;const r=X2.lin[addD(O,-1)];if(!(r&&r.printed))return lnOrdDel(O);O=addD(O,1);}
-    return addD(autoDay(),1);};
-  const soon=()=>{const n=nextD();return Object.keys(X2.lcf).filter(k=>k>n).sort();}; // これから使う設定
+  // 保存したらすぐ効く（v1.82、陳さんの希望）。変わるのは、まだ頼んでいない納品から：もう頼んだ分（印刷した・発注日が過ぎた）は、頼んだときのルールのまま
+  function fromD(){const O=autoDay();let r=O;for(let i=1;i<=14;i++){const D=addD(O,i),o=lnDelOrd(D);if(o&&(o<O||(X2.lin[addD(o,-1)]||{}).printed))r=D;}return addD(r,1);}
+  const firstO=V=>{let O=autoDay();for(let i=0;i<30&&O;i++){O=lnNextOrd(O,V);if(!O||!(X2.lin[addD(O,-1)]||{}).printed)return O;O=addD(O,1);}return "";}; // まだ印刷していない、いちばん近い発注日
+  const lastK=()=>Object.keys(X2.lcf).sort().pop()||""; // いちばん新しいもの＝いまのルール
+  const withC=c=>{const F=fromD(),o={};for(const k in X2.lcf)if(k<F)o[k]=X2.lcf[k];o[F]=c;return o;}; // 保存したあとの X2.lcf
   const mdT=t=>typeof t==="string"?`<span class="md">${t}</span>`:t; // 12/27 は長いので、枠に当たらないように少し小さく
   const nrm=c=>JSON.stringify(lnClean(c)||c); // 見た目が同じなら「直した」にしない
-  function load(key){const from=key||nextD(),c=copy(key?X2.lcf[key]:lnCfg(from));
+  function load(){const c=copy(X2.lcf[lastK()]||LN_DEF);
     c.dv.off=c.dv.off.filter(d=>d>=today());if(c.dv.add)c.dv.add=c.dv.add.filter(d=>d>=today());
-    lc={key,d:c,base:nrm(c),from,from0:from,srv:mem()};fill();}
-  const dirty=()=>nrm(lc.d)!==lc.base||lc.from!==lc.from0;
-  function fill(){const c=lc.d,v=c.dv,sn=soon();
-    $("lcV").hidden=!sn.length;$("lcV").style.gridTemplateColumns=`repeat(${sn.length+1},minmax(0,1fr))`;
-    $("lcV").innerHTML=["",...sn].map(k=>`<button type="button" data-v="${k}" aria-pressed="${k===lc.key}">${k?mdS(k)+" から":"いま"}</button>`).join("");
+    lc={d:c,base:nrm(c),srv:mem()};fill();}
+  const dirty=()=>nrm(lc.d)!==lc.base;
+  function fill(){const c=lc.d,v=c.dv;
     E.n.value=c.sup.n;E.tel.value=c.sup.tel;E.fax.value=c.sup.fax;E.m.value=v.m;E.dn.value=v.n;E.ds.value=v.s;E.sp.value=c.sp;
     $("lcW").querySelectorAll("input").forEach(x=>{x.checked=v.w.includes(+x.value);});
     $("lcW").hidden=v.m!=="w";$("lcN").hidden=v.m!=="n";leads(true);
-    E.from.min=today();E.from.value=lc.from;$("lcDel").hidden=!lc.key;disarm();say("");
+    say("");
     items();calcs();paint();}
   // ---- 発注の日：曜日で届くときは曜日ごと、ほかは1つ（k＝"b"）。曜日のときの "b" は、カレンダーで足した日の分
   function leads(now){const v=lc.d.dv,W=v.m==="w";
@@ -2544,39 +2538,38 @@ function lcDiff(A,B){const o=[],p=(x,a,b)=>{if(String(a)!==String(b))o.push({x,a
   // ---- 結果：カレンダー・次の発注・必要数の前と後
   const safe=()=>{const c=copy(lc.d);c.sup.n=c.sup.n.trim()||"-";c.sp=c.sp||0;c.it.forEach(i=>{i.nm=i.nm.trim()||"-";i.u=Math.round(i.u)||1;for(const g of [0,1])i.a[g]=i.a[g]||0;i.x=i.x||0;i.s=i.s||0;if(i.f!==null)i.f=Math.max(0,Math.round(i.f)||0);});return lnClean(c);}; // 空の欄は0として見せる
   function paint(){
-    const td=today(),c=safe(),V=c&&{"0000-00-00":c},st=addD(td,-wdOf(td));let h="";
+    const td=today(),fd=fromD(),c=safe(),V=c&&{"0000-00-00":c},st=addD(td,-wdOf(td));let h="";
     for(let i=0;i<7;i++)h+=`<span class="dw${i===0?" su":i===6?" sa":""}">${WD[i]}</span>`;
-    for(let i=0;i<35;i++){const d=addD(st,i),on=V&&lnSched(d,V),off=lc.d.dv.off.includes(d),ad=(lc.d.dv.add||[]).includes(d),t=i&&+d.slice(8)!==1?+d.slice(8):mdS(d);
-      h+=V&&d>=td?`<button type="button" class="c${on?off?" of":"":ad?" ad":" no"}" data-d="${d}" aria-label="${mdw(d)} ${on?off?"納品は休み":"納品":ad?"納品を追加":"納品なし"}">${mdT(t)}${on&&off?"<small>休み</small>":!on&&ad?"<small>追加</small>":""}</button>`:`<span class="c${d<td?" old":""}">${mdT(t)}</span>`;}
+    // fd より前＝もう頼んだ日：前のルールのまま見せて、押せなくする
+    for(let i=0;i<35;i++){const d=addD(st,i),U=d<fd?X2.lcf:V,dv=d<fd?lnCfg(d).dv:lc.d.dv,on=U&&lnSched(d,U),off=dv.off.includes(d),ad=(dv.add||[]).includes(d),t=i&&+d.slice(8)!==1?+d.slice(8):mdS(d);
+      h+=V&&d>=td?`<button type="button" class="c${on?off?" of":"":ad?" ad":" no"}" data-d="${d}"${d<fd?" disabled":""} aria-label="${mdw(d)} ${on?off?"納品は休み":"納品":ad?"納品を追加":"納品なし"}">${mdT(t)}${on&&off?"<small>休み</small>":!on&&ad?"<small>追加</small>":""}</button>`:`<span class="c${d<td?" old":""}">${mdT(t)}</span>`;}
     setHtml($("lcCal"),h);
-    const see=W=>{const O=W&&lnNextOrd(autoDay(),W);return O?lnCalc(addD(O,-1),W):null;},A=see(X2.lcf),B=see(V),w=d=>`${mdS(d)}（${WD[wdOf(d)]}）`,cl=V&&clash(V);
-    let jo="";if(V&&!cl)for(let i=1,p="";i<35&&!jo;i++){const D=addD(td,i);if(!lnIsDel(D,V))continue;if(lnDelOrd(D,V))p=D;else if(p)jo=`<span>${w(D)}の分は、${w(p)}の納品にまとめて発注</span>`;}
+    const see=W=>{const O=firstO(W);return O?lnCalc(addD(O,-1),W):null;},W=V&&withC(c),A=see(X2.lcf),B=W&&see(W),w=d=>`${mdS(d)}（${WD[wdOf(d)]}）`,cl=V&&clash(V);
+    let jo="";if(V&&!cl)for(let i=0,p="";i<35&&!jo;i++){const D=addD(fd,i);if(!lnIsDel(D,V))continue;if(lnDelOrd(D,V))p=D;else if(p)jo=`<span>${w(D)}の分は、${w(p)}の納品にまとめて発注</span>`;}
+    // 納品の間隔をのばすと、印刷ずみの発注書が次の納品まで持たないことがある
+    let sh="";if(W&&!cl)for(let i=7;i>=-7&&!sh;i--){const X=addD(autoDay(),i-1);if(!(X2.lin[X]||{}).printed)continue;const p=lnCalc(X),q=lnCalc(X,W);if(!p.none&&!q.none&&q.E>p.E&&q.E>=td){const f=mdS(addD(p.E,1)),g=mdS(q.E);sh=`<span class="sh">印刷ずみの ${mdS(p.O)}の発注書には、${f}${f===g?"":"〜"+g}の清掃の分が入っていません</span>`;}break;}
     $("lcNx").classList.toggle("bad",!!cl);
-    setHtml($("lcNx"),cl?`<span>${w(cl[1])}の分の発注が、${w(cl[0])}の分より先になっています</span>`:B?`<span>次は ${w(B.O)}に発注</span><span>${w(B.D)}に届き、${mdS(B.days[0].T)}${B.E>B.days[0].T?"〜"+mdS(B.E):""}の清掃の${dayN(B.days[0].T,B.E)+1}日分</span>${jo}`:"納品の曜日を選んでください");
+    setHtml($("lcNx"),cl?`<span>${w(cl[1])}の分の発注が、${w(cl[0])}の分より先になっています</span>`:B?`<span>次は ${w(B.O)}に発注</span><span>${w(B.D)}に届き、${mdS(B.days[0].T)}${B.E>B.days[0].T?"〜"+mdS(B.E):""}の清掃の${dayN(B.days[0].T,B.E)+1}日分</span>${jo}${sh}`:"納品の曜日を選んでください");
     const sm={lcS:lc.d.sup.n,lcT:lc.d.it.length+"種類",lcC:`予備 ${lc.d.sp==null?0:lc.d.sp}％`};for(const b of F.querySelectorAll(".lcm"))b.lastElementChild.textContent=sm[b.getAttribute("aria-controls")];
     for(const li of $("lcK").children){const k=li.dataset.k,g=C=>{const r=C&&C.rows.find(r=>r.it.k===k);return r?(r.fix?r.it.f:r.need):null;},a=g(A),b=g(B),fx=itOf(li).f!==null,ch=a!==null&&b!==null&&a!==b;
       li.querySelector(".lco").className="lco"+(ch?" ch":"");
       setHtml(li.querySelector(".lco"),b===null?"データなし":`${fx?"発注":"必要"} ${ch?`<s>${a}</s> <i aria-label="から">→</i> `:""}<b>${b}</b> 枚`);}
     $("lcUn").hidden=!dirty();}
   const say=(t,el)=>{$("lcE").textContent=t;$("lcE").hidden=!t;if(el){const c=el.closest(".lcb2");if(c&&c.hidden){F.querySelector(`[aria-controls=${c.id}]`).setAttribute("aria-expanded","true");c.hidden=false;}el.focus();}};
-  let armT=0;const disarm=()=>{clearTimeout(armT);$("lcDel").classList.remove("armed");$("lcDel").textContent="この予定を消す";};
 
   // ---- 部品を並べる
   $("lcW").innerHTML=[1,2,3,4,5,6,0].map(w=>`<label><input type="checkbox" value="${w}">${WD[w]}</label>`).join("");
   E.dn.innerHTML=Array.from({length:13},(_,i)=>`<option value="${i+2}">${i+2}日ごと</option>`).join("");
   $("lcL").innerHTML=[1,2,3,4,5,6,0,"b"].map(w=>`<label data-k="${w}"><span>${w==="b"?"":WD[w]+"曜の納品"}</span><select data-ld="${w}">${Array.from({length:7},(_,i)=>`<option value="${i+1}">${w==="b"?`${i+1}日前に発注`:`${i===6?"前の週の":""}${WD[(w+6-i)%7]}曜に発注`}</option>`).join("")}</select></label>`).join("");
   $("lcBtn").addEventListener("click",()=>{
-    if(!lc||lc.srv!==mem()||!dirty())load("");else fill(); // 直しかけは残す。ほかの端末で変わっていたら読み直す
+    if(!lc||lc.srv!==mem()||!dirty())load();else fill(); // 直しかけは残す。ほかの端末で変わっていたら読み直す
     openSheet(dlg);});
   $("lcX").addEventListener("click",()=>closeSheet(dlg));
-  $("lcV").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b||b.dataset.v===lc.key)return;
-    if(dirty()){say("直しかけがあります。保存するか、変更をやめてから切り替えてください");$("lcE").scrollIntoView({block:"center"});return;}load(b.dataset.v);});
   F.addEventListener("input",e=>{const el=e.target,c=lc.d,n=el.name,i=itOf(el);say("");
     if(n==="n"||n==="tel"||n==="fax")c.sup[n]=el.value;
     else if(n==="m"){c.dv.m=el.value;reveal($("lcW"),el.value==="w");reveal($("lcN"),el.value==="n");leads();}
     else if(n==="dn")c.dv.n=+el.value;else if(n==="ds"){if(isYmd(el.value))c.dv.s=el.value;}
     else if(el.dataset.ld){const v=c.dv,k=el.dataset.ld;if(v.m==="w"&&!v.wl)v.wl=Array(7).fill(v.lead);if(k==="b")v.lead=+el.value;else v.wl[k]=+el.value;}else if(n==="sp")c.sp=num(el);
-    else if(n==="from")lc.from=el.value;
     else if(el.closest("#lcW"))c.dv.w=[...$("lcW").querySelectorAll(":checked")].map(x=>+x.value).sort(),leads();
     else if(i&&el.classList.contains("nm")){i.nm=el.value;const b=$("lcK").querySelector(`li[data-k="${i.k}"] b`);if(b)b.textContent=el.value||"（名前なし）";}
     else if(i&&el.classList.contains("u"))i.u=num(el);
@@ -2591,9 +2584,7 @@ function lcDiff(A,B){const o=[],p=(x,a,b)=>{if(String(a)!==String(b))o.push({x,a
     else if(b.id==="lcAdd"){if(c.it.length>=20){say("種類は20までです");return;}const i={k:"i"+logId(),nm:"",u:10,f:null,a:[1,1],x:1,s:0};c.it.push(i);const li=liI(i);flip(()=>$("lcI").append(li));ends();calcs();paint();li.querySelector(".nm").focus();}
     else if(b.classList.contains("lcm")){const on=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",on);reveal($(b.getAttribute("aria-controls")),on);}
     else if(b.id==="lcRs"){c.sp=LN_DEF.sp;for(const i of c.it){const d=LN_DEF.it.find(x=>x.k===i.k);if(d)Object.assign(i,{f:d.f,a:[...d.a],x:d.x,s:d.s});}E.sp.value=c.sp;calcs();paint();}
-    else if(b.id==="lcUn"){load(lc.key&&X2.lcf[lc.key]?lc.key:"");dlg.scrollTo({top:0});}
-    else if(b.id==="lcDel"){if(!b.classList.contains("armed")){b.classList.add("armed");b.textContent="もう一度押すと消す";armT=setTimeout(disarm,4000);return;}
-      disarm();put(o=>{delete o[lc.key];},"予定を消しました");}});
+    else if(b.id==="lcUn"){load();dlg.scrollTo({top:0});}});
   // 書きこみ：ほかの窓・ほかの端末で変わっていたら書かない
   function put(fn,msg){
     if(!lsOk())return;
@@ -2605,13 +2596,12 @@ function lcDiff(A,B){const o=[],p=(x,a,b)=>{if(String(a)!==String(b))o.push({x,a
   F.addEventListener("submit",e=>{e.preventDefault();
     const bad=[...F.querySelectorAll("input,select")].find(x=>!x.checkValidity()&&!x.closest("#lcN[hidden]"));
     if(lc.d.dv.m==="w"&&!lc.d.dv.w.length)return say("納品の曜日を選んでください",$("lcW").querySelector("input"));
-    if(bad)return say(bad.name==="from"?"いつの納品から変えるかは、今日からあとの日にしてください":bad.classList.contains("nm")?"種類の名前を入れてください":bad.name==="n"?"会社名を入れてください":"数字を確かめてください",bad);
+    if(bad)return say(bad.classList.contains("nm")?"種類の名前を入れてください":bad.name==="n"?"会社名を入れてください":"数字を確かめてください",bad);
     const c=lnClean(lc.d);if(!c)return say("入れた内容を確かめてください");
     if(clash({"0000-00-00":c}))return say("先に届く分を、先に発注するようにしてください",$("lcL").querySelector("label:not([hidden]) select"));
     if(!dirty()){closeSheet(dlg);return;}
-    const {key,from}=lc;
-    if(from!==key&&X2.lcf[from]&&key)return say(`${mdS(from)} から使う設定がもうあります`,E.from);
-    put(o=>{if(key)delete o[key];o[from]=c;},`${mdS(from)} の納品から使います`);});
+    const o=withC(c),O=firstO(o),w=O?`${mdS(O)}（${WD[wdOf(O)]}）の発注から変わります`:"保存しました";
+    put(x=>{for(const k in x)delete x[k];Object.assign(x,withC(c));},w);});
 })();
 
 // ---- ② 連泊清掃記録：カレンダー（OUT数と連泊清掃。v1.33 で2つのタブを1つにした）
@@ -4960,8 +4950,8 @@ if("serviceWorker" in navigator&&isSecureContext&&/^https?:$/.test(location.prot
    (LITE?"":H(7,"納品日と発注の日を変える")+svg(166,"歯車を押し、曜日を選んで、納品の曜日を押し、いつ発注するかを選ぶ。毎日や、何日ごとにもできる。カレンダーの日を押すと、その日だけ休みや追加になる",
     icn(10,38,"gear")+hand(44,68)+ar(66,58,22)+`<rect x="100" y="12" width="304" height="36" rx="9" fill="var(--gray)"/><rect x="202" y="15" width="100" height="30" rx="7" fill="#fff"/>`+["毎日","曜日","◯日ごと"].map((t,i)=>tx(151+i*101,36,t,16,MB)).join("")+
     ["月","火","水","木","金","土","日"].map((t,i)=>dvc(100+i*44,60,t,[0,2,5].includes(i))).join("")+ar(414,58,24)+dvc(456,10,"30",1)+hand(492,40)+`<rect x="456" y="66" width="40" height="40" rx="7" fill="none" stroke="#a9a69f" stroke-dasharray="4 3"/>`+tx(476,92,"休み",15,MB)+`<rect x="456" y="116" width="40" height="40" rx="7" fill="var(--accent)"/>`+tx(476,142,"追加",15,MB+' fill="#fff"')+tx(100,143,"月曜の納品",16,B)+box(250,118,154,38)+tx(318,143,"土曜に発注",16,MB)+`<path d="m384 133 5 6 5-6" fill="none" stroke="currentColor" stroke-width="2"/>`)+
-   H(8,"会社・種類・計算を変える")+svg(112,"歯車の中の供給会社・種類・計算は、押すと開く。1部屋の枚数や倍率を直すと、必要数がその場で変わる。いつの納品から変えるかを選んで保存する",
-    tx(10,30,"バスタオル",18,B)+tx(10,72,"ツイン",16,B)+box(66,48,56,38)+tx(94,74,"3",20,MB)+hand(116,72)+ar(142,64,24)+tx(240,72,"必要 52 → 78",17,MB)+ar(312,64,26)+box(350,46,84,40)+tx(392,72,"12/30",18,MB)+pill(446,46,86,"保存",1)))+upd(LITE?7:9);
+   H(8,"会社・種類・計算を変える")+svg(112,"歯車の中の供給会社・種類・計算は、押すと開く。1部屋の枚数や倍率を直すと、必要数がその場で変わる。保存を押すと、次の発注から変わる",
+    tx(10,30,"バスタオル",18,B)+tx(10,72,"ツイン",16,B)+box(66,48,56,38)+tx(94,74,"3",20,MB)+hand(116,72)+ar(142,64,24)+tx(240,72,"必要 52 → 78",17,MB)+ar(312,64,26)+pill(362,46,96,"保存",1)+hand(436,74)))+upd(LITE?7:9);
   const orow=(y,d,n,o,f)=>`<path d="M100 ${y+12}h340" stroke="#ddd"/>`+tx(120,y,d,18,B)+tx(260,y,n,20,MB)+tx(330,y,o,18,'text-anchor="middle"')+tx(405,y,f,18,'text-anchor="middle"');
   HELP.full+=
    H(7,"合計は OUT と連泊清掃")+svg(150,"合計はOUTと連泊清掃を足した部屋数。横棒はまだデータがない日",
