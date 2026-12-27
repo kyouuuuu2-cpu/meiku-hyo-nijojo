@@ -632,7 +632,7 @@ table.om .sh{display:none}
 .krs{display:grid;grid-template-columns:var(--c);gap:6px 0;margin:18px 0 0;font-variant-numeric:tabular-nums;font-size:var(--fs);line-height:1.4;text-align:center} .krs>*{min-width:0}
 .krs .b{min-height:52px;display:grid;place-content:center;border-radius:8px 0 0 8px;background:var(--out);color:#fff;font-weight:700} .krs .b.n{border-radius:0 8px 8px 0;background:var(--sc);color:var(--ink);border:1px solid #7fabcf;border-left:2px dashed #fff}
 .krs .d{grid-column:1/-1;display:flex;justify-content:space-between;color:var(--sub);position:relative} .krs .d b{position:absolute;left:var(--p);translate:-50% 0;color:var(--ink)}
-.hkq .krx{display:block;white-space:pre-line;overflow:visible;margin:14px 0 0;background:var(--note);box-shadow:inset 0 0 0 1px var(--note-l);font-weight:700;text-align:center;text-wrap:balance;word-break:auto-phrase} .hkq #krB{margin-top:20px} .hkq .bs .lt{border:0;background:none;color:var(--sub)}
+#krQ{width:min(380px,100vw - 40px)} .hkq .krx{display:block;padding-inline:8px;white-space:pre-line;overflow:visible;margin:14px 0 0;background:var(--note);box-shadow:inset 0 0 0 1px var(--note-l);color:var(--sub);font-weight:400;text-align:center;text-wrap:balance;word-break:auto-phrase} .krx b{color:var(--ink);font-weight:700;white-space:nowrap} .krx .no{margin:0 3px;font-size:var(--fs-t);line-height:1;font-variant-numeric:tabular-nums} .hkq #krB{margin-top:20px} .hkq .bs .lt{border:0;background:none;color:var(--sub)}
 /* 引継の文の中の番号 */
 .wsn{font:inherit;font-weight:700;display:inline-block;padding:0 7px;border:0;border-radius:6px;background:var(--accent-bg);color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;line-height:1.6}
 /* 小窓：登録・くわしく・引継に付ける */
@@ -4120,7 +4120,7 @@ function krList(){const bt=bizToday(),o=[];if(!X2.tms)return o;
       const ty=rowType({r:x.h.r,t:x.h.t});
       o.push({no:x.r,s,m,a,k:x.h.k,t:x.h.t,e:addD(m,x.h.k),to:x.h.r&&x.h.r!==x.r?x.h.r:"",df:ty!==TYPE_OF[x.r]?[TNAME[TYPE_OF[x.r]],TNAME[ty]||x.h.t||"？"]:null});}}
   return o;}
-const krWhy=c=>[c.to?`次の予約は${c.to}号室です\n${c.no}号室のままなら、先にTMSを直してください`:"",c.df?`次の予約は部屋タイプがちがいます（${c.df[0]}→${c.df[1]}）`:""].filter(Boolean).join("\n");
+const krWhy=c=>[c.to?`次の予約は<b class="no">${esc(c.to)}</b>にアサインされています\n隠れ連泊で間違いなければ、\nアサインを<b class="no">${c.no}</b>に直してください`:"",c.df?`次の予約は部屋タイプがちがいます\n<b>${esc(c.df[0])}→${esc(c.df[1])}</b>`:""].filter(Boolean).join("\n");
 // 印刷したあとに増えて、まだ「確認」していないOUT清掃（今日以降の表）
 function ntPrint(){const o=[],td=today();for(const d of Object.keys(X2.dr).sort()){const x=X2.dr[d];if(d<td||x.nw||!x.c)continue;
     const l=Object.keys(x.c).filter(no=>x.c[no].p&&!x.c[no].k&&x.c[no].b==="out"&&cleanS(x.state[no])).sort();if(l.length)o.push({d,l});}
@@ -4139,7 +4139,7 @@ $h("hkNt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
   const w=krWhy(c),S=$h("krS");$h("krH").textContent=`${c.no}号室は隠れ連泊ですか？`;
   const f=Math.min(.7,Math.max(.3,c.a/(c.a+c.k)));S.style.setProperty("--c",`${f}fr ${1-f}fr`);S.style.setProperty("--p",f*100+"%"); // 泊数が大きくちがっても字が入る幅にする
   S.innerHTML=`<div class="b">今 ${c.a}泊</div><div class="b n">次 ${c.k}泊</div><div class="d"><span>${mdS(c.s)}</span><b>${mdS(c.m)}</b><span>${mdS(c.e)}</span></div>`;
-  $h("krX").hidden=!w;$h("krX").textContent=w;
+  $h("krX").hidden=!w;$h("krX").innerHTML=w;
   // 部屋を移るお客様は「隠れ連泊ではない」（陳さんの決まり）。別の部屋に決まっているときは連泊にできない（清掃もれになるため）
   const B=(y,t,k="")=>`<button type="button" data-y="${y}" class="${k}">${t}</button>`;
   $h("krB").innerHTML=(c.to?"":B("in","隠れ連泊","ok"))+B("no","隠れ連泊ではない")+B("","キャンセル","lt");
