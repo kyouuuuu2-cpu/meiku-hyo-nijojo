@@ -5,10 +5,11 @@
   const up = typeof window === "object" && window !== window.top && location.ancestorOrigins && location.ancestorOrigins[0] || "";
   if (typeof window === "object" && !up.startsWith("chrome-extension://")) return;
 
-  // TMSのページの中で動く関数（画面の表を読むだけ）。部屋番号・何泊目/何泊・部屋タイプだけ
+  // TMSのページの中で動く関数（画面の表を読むだけ）。部屋番号・何泊目/何泊・部屋タイプと、隠れ連泊を見つけるためのお名前（w）
+  // w は background.js の pairNames が前後の日とくらべたら、すぐ捨てる。保存も送信もしない。nc＝お名前の列（分かっていれば）
   // 最小化したウィンドウでは setTimeout が1秒に1回まで遅くされるので、時間で待たずに
   // 「TMSの通信が終わった（jQuery の ajaxStop）」「画面が変わった（MutationObserver）」で次へ進む。setTimeout は保険だけ
-  async function readInPage(want) {
+  async function readInPage(want, nc) {
     const $ = window.jQuery;
     const tick = () => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
     const busy = () => !!($ && $.active > 0);
@@ -26,14 +27,25 @@
       let t; const mo = new MutationObserver(() => { if (document.querySelector(sel)) { mo.disconnect(); clearTimeout(t); r(); } });
       mo.observe(document.documentElement, { childList: true, subtree: true }); t = setTimeout(() => { mo.disconnect(); r(); }, ms);
     });
-    const rd = () => [...document.querySelectorAll("tr.search_res_list")].map((tr) => {
-      const c = [...tr.children].map((x) => x.textContent.trim());
+    // お名前の列：部屋番号より右で、半分より多い行に文字が2つ以上入っている、いちばん左の列
+    const most = (l) => { const m = {}; for (const x of l) m[x] = (m[x] || 0) + 1; return +Object.keys(m).sort((a, b) => m[b] - m[a])[0]; };
+    const nameCol = (l) => {
+      const q = l.map((c) => c.findIndex((x) => /^\d{3}$/.test(x))).filter((i) => i >= 0);
+      if (!q.length) return -1;
+      for (let i = most(q) + 1; i < Math.max(...l.map((c) => c.length)); i++) {
+        const t = l.map((c) => c[i] || "").filter((x) => /\p{L}.*\p{L}/su.test(x));
+        if (t.length * 2 > l.length) return t.some((x) => /^\[|決済|^(Expedia|Booking\.com|Agoda)$/i.test(x)) ? -1 : i; // 支払い・予約元・プランの列に来たら、お名前はない
+      }
+      return -1;
+    };
+    const rd = () => { const all = [...document.querySelectorAll("tr.search_res_list")].map((tr) => [...tr.children].map((x) => x.textContent.trim())); if (!(nc > 0)) nc = nameCol(all); return all.map((c) => {
       return {
+        w: nc > 0 ? c[nc] || "" : "",
         r: c.find((x) => /^\d{3}$/.test(x)) || "",
         n: c.find((x) => /^\d+\/\d+$/.test(x)) || "",
         t: ((c.find((x) => /\[.+?\]/.test(x)) || "").match(/\[(.+?)\]/) || [])[1] || ""
       };
-    });
+    }); };
     if (location.pathname.indexOf("/lgn") === 0) return { ok: false, error: "login" };
     await waitEl("#status_resv", 10000);
     const b1 = document.querySelector("#status_resv"), b2 = document.querySelector("#status_cin");
@@ -42,7 +54,7 @@
     await clickWait(b1); const A = rd();
     await clickWait(b2); const B = rd().map((x) => Object.assign(x, { c: 1 })); // c＝チェックイン済み
     const d = ($ && $("input[name='current_date']").val()) || want || "";
-    return { ok: true, d, rows: A.concat(B).filter((x) => x.n) };
+    return { ok: true, d, nc, rows: A.concat(B).filter((x) => x.n) };
   }
 
   // ログイン画面の中で動く関数。形がはっきりしないとき（欄が多い・見つからない）は何も送らない

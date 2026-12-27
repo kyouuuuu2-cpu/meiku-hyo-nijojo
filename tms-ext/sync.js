@@ -54,7 +54,7 @@ const Sync = (() => {
       for (const k in all) {
         if (!k.startsWith("d:") || k.slice(2) < from || all[k].at <= sent) continue;
         last = Math.max(last, all[k].at);
-        body["tms/d/" + k.slice(2)] = JSON.stringify({ at: all[k].at, rows: all[k].rows.map((r) => ({ r: r.r || "", n: r.n || "", t: r.t || "" })) }); // ページの fbFlat と同じ形
+        body["tms/d/" + k.slice(2)] = JSON.stringify({ at: all[k].at, rows: all[k].rows.map((r) => ({ r: r.r || "", n: r.n || "", t: r.t || "", ...(r.h === undefined ? {} : { h: r.h }) })) }); // ページの fbFlat と同じ形
       }
       if (last === sent) return;
       const st = all.st || {};
