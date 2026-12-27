@@ -1,24 +1,31 @@
-// 自動バックアップ（v4.2、陳さんの希望）。メイク表のページを閉じていても、1時間ごとに記録を「ダウンロード」の中の1つのファイルへ保存する。
+// 自動バックアップ（v4.2、陳さんの希望）。メイク表のページを閉じていても、30分ごとに記録を「ダウンロード/SPIバックアップ」へ保存する。
 //   ファイルの形はページの bkMake と同じ（戻すのはページの「バックアップから戻す」）。中身を作るのは見えないページ（hidden-bak.js）
 //   chrome.storage.local の "bak" = {on, at:最後に保存した時刻, n:種類ごとの件数, sum:中身の印, st:""|"drop"|"err"|"net"|"ask", busy:始めた時刻}
-// ・いつも同じファイルに上書きする。だから急に減ったとき（drop）・空のときは書かない：消えたあとの中身で、たった1つの控えをつぶさないため
+// ・残す数はどの端末も同じ（陳さんの決定）：24時間は30分ごとの全部、その前は1日1つ（その日の最後）で30日
+//   いちばん新しいもの＋「24時間/時刻」48個＋「30日/日にち」31個。名前を使い回して上書きするので、古いものを消す手間がいらない（消すには履歴を残す必要がある）
+//   変わっていなければ書かないので、前の日の同じ時刻のものが残っていることがある。いつのものかは、更新日時と中の at でわかる
+// ・急に減ったとき（drop）・空のときは書かない：消えたあとの中身で控えをつぶさないため
 // ・ダウンロードの吹き出しを出さない（downloads.ui）。履歴からも消す
-// ・Chrome の設定「ダウンロード前に各ファイルの保存場所を確認する」がオンだと、拡張からは止められず、毎回聞く窓が出る。1回で取り消して "ask" にし、人が押すまでもう試さない（毎時間、窓が出ないように）
+// ・Chrome の設定「ダウンロード前に各ファイルの保存場所を確認する」がオンだと、拡張からは止められず、毎回聞く窓が出る。1回で取り消して "ask" にし、人が押すまでもう試さない（30分ごとに窓が出ないように）
 // ・入り切りと様子を出すのはページの「バックアップ」の小窓（content.js の MAKEHYO_BAK）
-const BAK_FILE = "SPIバックアップ/SPI二条城前_バックアップ.json", BAK_MS = 5 * 60e3, BAK_DAY = 24 * 3600e3;
+const bakFiles = (d = new Date()) => {
+  const z = (n) => String(n).padStart(2, "0"), f = (p) => `SPIバックアップ/${p}.json`;
+  return [f(`24時間/${z(d.getHours())}時${d.getMinutes() < 30 ? "00" : "30"}分`), f(`30日/${z(d.getDate())}日`), f("SPI二条城前_バックアップ")];
+};
+const BAK_MS = 5 * 60e3, BAK_DAY = 24 * 3600e3;
 const bakGet = async () => (await chrome.storage.local.get("bak")).bak || {};
 let bakQ = Promise.resolve();
 const bakSet = (o) => (bakQ = bakQ.catch(() => {}).then(async () => chrome.storage.local.set({ bak: { ...await bakGet(), ...o } }))); // 同時に書いて、片方が消えないように
 async function ensureBak() {
   const { on } = await bakGet();
   if (!on) await chrome.alarms.clear("bak");
-  else if (!await chrome.alarms.get("bak")) await chrome.alarms.create("bak", { delayInMinutes: 1, periodInMinutes: 60 });
+  else if (!await chrome.alarms.get("bak")) await chrome.alarms.create("bak", { delayInMinutes: 1, periodInMinutes: 30 });
 }
-async function saveFile(url) {
+async function saveFile(url, filename) {
   await chrome.downloads.setUiOptions({ enabled: false }).catch(() => {});
   let id;
   try {
-    id = await chrome.downloads.download({ url, filename: BAK_FILE, conflictAction: "overwrite", saveAs: false });
+    id = await chrome.downloads.download({ url, filename, conflictAction: "overwrite", saveAs: false });
     for (const t = Date.now(); ;) {
       const [x] = await chrome.downloads.search({ id });
       if (!x || x.state === "interrupted") throw new Error(x && x.error || "gone");
@@ -48,7 +55,7 @@ async function backup({ now = false, force = false } = {}) {
           await Hidden.openBak();
           const x = await Hidden.bak({ base: `https://${fb.db}/s/${fb.code}/`, ver: "ext-" + chrome.runtime.getManifest().version, n: b.n || null, sum: now || force || Date.now() - (b.at || 0) > BAK_DAY ? "" : b.sum || "", force }); // 1日に1回は、同じ中身でも書く（ファイルを消されたときのため）
           if (!x.url || !(await bakGet()).on) return x;
-          try { await saveFile(x.url); } catch (e) { return { st: e.message === "ask" ? "ask" : "err" }; }
+          try { for (const f of bakFiles()) await saveFile(x.url, f); } catch (e) { return { st: e.message === "ask" ? "ask" : "err" }; }
           return x;
         })(), BAK_MS);
       } catch (e) { r = { st: "net" }; }
