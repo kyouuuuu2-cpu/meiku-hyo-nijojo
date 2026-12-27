@@ -4914,7 +4914,7 @@ async function rkAsk(id){const l=devList();if(!l.some(o=>o.me&&o.k)||fbErr||RK.p
 // =====================================================================
 const BK_APP="meiku-hyo-nijojo",BK_GAP=600e3,BK_HR=3600e3,BK_DAYS=7,BK_FS=!!window.showSaveFilePicker;
 let bk={},bkSt="",bkBusy=false,bkDone=0; // bkSt：""｜"ask"＝もう一度許可がいる｜"drop"＝急に減った｜"err"＝書けない
-const bkOn=()=>!!(bk.h||bk.app),bkNg=()=>bkXon()?/^(drop|err)$/.test(bkX.st):bkOn()&&!!bkSt;
+const bkOn=()=>!!(bk.h||bk.app),bkNg=()=>bkXon()?/^(ask|drop|err)$/.test(bkX.st):bkOn()&&!!bkSt;
 const bkDb=f=>new Promise((ok,ng)=>{if(staleR&&!FB){ng(0);return;}const q=indexedDB.open("makehyo-nijojo-bak",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onerror=()=>ng(q.error);
   q.onsuccess=()=>{const t=q.result.transaction("k","readwrite"),r=f(t.objectStore("k"));t.oncomplete=()=>{q.result.close();ok(r.result);};t.onerror=t.onabort=()=>{q.result.close();ng(t.error);};};});
 const bkKeep=()=>bkDb(o=>bkOn()?o.put(bk,"bk"):o.delete("bk")).catch(()=>{});
@@ -4939,7 +4939,7 @@ const bkXon=()=>!!(bkX&&bkX.on);
 const bkXs=(type,o)=>window.postMessage({type,...o},location.origin);
 const bkXset=on=>new Promise(r=>{bkXw=r;bkXs("MAKEHYO_BAK_SET",{on});setTimeout(()=>r(false),4000);}); // 返事がなければ、切り替わらなかったとみなす
 addEventListener("message",e=>{const d=e.data;if(e.source!==window||!d||d.type!=="MAKEHYO_BAK")return;
-  bkX={on:d.on===true,at:+d.at||0,st:/^(drop|err|net)$/.test(d.st)?d.st:"",busy:d.busy===true};if(bkXw){bkXw(true);bkXw=null;}bkShow();});
+  bkX={on:d.on===true,at:+d.at||0,st:/^(ask|drop|err|net)$/.test(d.st)?d.st:"",busy:d.busy===true};if(bkXw){bkXw(true);bkXw=null;}bkShow();});
 // 自動。force＝人が押したとき
 async function bkRun(force){
   if(!bkOn()||bkXon()||bkBusy||!FB||!fbSync||staleR||document.hidden||(!force&&(Date.now()-bkDone<BK_GAP||(bk.app&&bk.at&&Math.abs(Date.now()-bk.at)<BK_HR&&bk.db===FB.db))))return;
@@ -4982,15 +4982,15 @@ function bkShow(){fbBar();const $=$h;if(!$("bkDlg").open)return;
   const X=bkXon(),on=X||bkOn(),st=X?bkX.st:bkSt,at=X?bkX.at:bk.at,busy=bkBusy||(X&&bkX.busy),now=$("bkNow"),go=$("bkGo"),set=(t,c)=>{now.textContent=t;now.className="syncnow "+(c||"");},hm=t=>`${mdS(ymd(new Date(t)))} ${fbHm(t)}`;
   if(busy)set("保存しています");
   else if(!on)set("自動バックアップなし");
-  else if(st==="ask")set("止まっています","bad");
+  else if(st==="ask")set(X?"Chromeの設定で「ダウンロード前に各ファイルの保存場所を確認する」をオフにしてください":"止まっています","bad"); // 拡張機能の ask：この設定が入だと、毎回きかれて裏で保存できない
   else if(st==="drop")set("記録が急に減ったので、前の分を残しています","bad");
   else if(st==="net")set("つながったら保存します");
   else if(st==="err")set(bk.app?"この端末に保存できません":"ファイルに保存できません","bad");
   else set(at?`保存済み ${hm(at)}`:"まだ保存していません",at?"ok":"");
-  $("bkHow").textContent=X||(bkX&&!bk.h)?"1時間ごとに、ダウンロードフォルダに保存します":BK_FS?"選んだファイルに保存します":"1時間ごとに、この端末の中に保存します";
+  $("bkHow").textContent=X||(bkX&&!bk.h)?"1時間ごとに、ダウンロードに保存します":BK_FS?"選んだファイルに保存します":"1時間ごとに、この端末の中に保存します";
   $("bkOn").checked=on;$("bkOn").disabled=busy;
   setHtml($("bkL"),(bk.l||[]).map(x=>`<li><span>${hm(x.at)}</span><button type="button" data-k="${x.k}" aria-label="${hm(x.at)}のバックアップから戻す">戻す</button></li>`).join(""));
-  go.hidden=BK_FS&&!on;go.textContent=!BK_FS&&!X?"ファイルに保存":st==="ask"?"もう一度許可する":st==="drop"?"いまの内容で保存":"いま保存";go.disabled=busy;
+  go.hidden=BK_FS&&!on;go.textContent=!BK_FS&&!X?"ファイルに保存":st==="ask"&&!X?"もう一度許可する":st==="drop"?"いまの内容で保存":"いま保存";go.disabled=busy;
   const c=$("bkCh"),dr=!!bk.app&&st==="drop";c.hidden=X||(!bk.h&&!dr);c.textContent=dr?"いまの内容で保存":"保存先を変える";c.disabled=busy;}
 function bkOpen(){openSheet($h("bkDlg"));bkShow();if(hasExt())bkXs("MAKEHYO_BAK_ASK");}
 const bkName="SPI二条城前_バックアップ.json";
