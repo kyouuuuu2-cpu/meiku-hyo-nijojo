@@ -1253,7 +1253,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 </div></dialog>
 <dialog class="sht hkd wsd" id="wsPick" aria-labelledby="wsPickH"><div class="fbox pwa">
   <div class="fhd"><h3 id="wsPickH">引き継ぎ事項に付ける</h3><button type="button" class="x ib" data-x aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-  <input type="search" id="wsPq" placeholder="部屋番号・番号でさがす" aria-label="部屋番号・番号でさがす" autocomplete="off">
+  <input type="search" id="wsPq" placeholder="部屋番号・番号で検索" aria-label="部屋番号・番号で検索" autocomplete="off">
   <ul class="wsl" id="wsPl" style="margin-top:8px"></ul><p class="hkn" id="wsP0" hidden></p>
   <button type="button" class="act" id="wsPok" style="margin-top:12px" disabled>付ける</button>
 </div></dialog>
@@ -1395,7 +1395,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
     <ul class="lgd"><li class="o"><i></i>保管中 <b id="wsN1">0</b></li><li class="v"><i></i>返却・処分 <b id="wsN2">0</b></li></ul>
     <div class="btns"><button class="primary" type="button" id="wsAdd" aria-haspopup="dialog" aria-label="忘れ物を登録"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
   </div>
-  <input type="search" class="wsq" id="wsQ" placeholder="部屋番号・番号でさがす" aria-label="部屋番号・番号でさがす" autocomplete="off">
+  <input type="search" class="wsq" id="wsQ" placeholder="部屋番号・番号で検索" aria-label="部屋番号・番号で検索" autocomplete="off">
   <div class="hkw"><ul class="wsl" id="wsL"></ul><p class="hkn" id="wsL0" hidden></p><button type="button" class="act more" id="wsM" aria-label="もっと見る" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
 </div></div>
 
@@ -5291,7 +5291,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.86";
+const APP_VER="1.87";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
