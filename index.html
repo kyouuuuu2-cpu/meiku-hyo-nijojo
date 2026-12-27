@@ -525,18 +525,18 @@ body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset
 /* 連泊清掃記録：上に今日、左に月のカレンダー（OUT数・連泊清掃・メイク）、右にこれからの連泊清掃と1日1行。色はメイク表と同じ（濃い色＝OUT、水色＝連泊清掃） */
 #p-full .row{gap:8px;flex-wrap:nowrap} #p-full .row h2{letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums} #p-full .row .btns{flex:none} #p-full .row .primary{min-width:0;min-height:44px;padding:0 clamp(14px,3vw,36px)}
 .k{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs);font-weight:700;color:var(--sub);white-space:nowrap} .k i{flex:none;width:13px;height:13px;border-radius:4px;background:var(--out)} .k.s i{background:var(--sc);box-shadow:inset 0 0 0 1px #7fabcf}
-.cday{display:grid;grid-template-columns:auto minmax(0,1fr) 90px 292px;gap:10px 18px;align-items:start}
-.cnum .n{display:flex;align-items:baseline;font-variant-numeric:tabular-nums} .cnum b{display:inline-block;font-size:var(--fs-n);font-weight:800;line-height:1.15;letter-spacing:-.02em} .cnum small{font-size:var(--fs);font-weight:700;margin-left:4px}
-.crm{display:flex;flex-direction:column;gap:6px;min-width:0} .crm .otyp{margin:0} .cday .crm:last-child{padding-top:calc(var(--fs)*1.5 + 6px)}
-@media (max-width:900px){.cday{grid-template-columns:auto minmax(0,1fr)}
-  /* 連泊清掃が0室の日は、見出しと数を1行にして場所を取らない */
-  .cday:has(#otS:empty) .cnum:has(.s){grid-column:1/-1;display:flex;align-items:baseline;gap:10px} .cday:has(#otS:empty) .cnum:has(.s) b{font-size:var(--fs-t)} .cday .crm:has(#otS:empty){display:none}}
+/* 今日：1つを1行に（見出し・数・内わけ）。広い画面は左右に分け、連泊清掃を右の列の頭にそろえる。狭い画面は上下2行で列をそろえる */
+.cday{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:2px 12px}
+.cdg{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:0 16px;align-items:baseline}
+.cnum{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums} .cnum b{display:inline-block;font-size:var(--fs-n);font-weight:800;line-height:1.15;letter-spacing:-.02em} .cnum small{font-size:var(--fs);font-weight:700;margin-left:4px}
+.ctyp{display:flex;flex-wrap:wrap;gap:0 1em;font-size:var(--fs);color:var(--sub);font-variant-numeric:tabular-nums} .ctyp span{white-space:nowrap}
+@media (max-width:900px){.cday{grid-template-columns:auto auto minmax(0,1fr);gap:2px 16px;align-items:baseline} .cdg{display:contents}}
 /* iPad 縦：印刷・リセットを数字と同じ行に、凡例を次の行に（スマホと同じ並び） */
 @media (min-width:601px) and (max-width:900px){#p-make .lgd{order:3;width:100%}}
 .msum{display:flex;flex-wrap:wrap;gap:2px 16px;margin-left:auto} .msum b{display:inline-block;font-size:var(--fs-t);font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
 .otyp{font-size:var(--fs);color:var(--sub);margin:2px 0 10px;font-variant-numeric:tabular-nums}
 .orooms{display:flex;flex-wrap:wrap;gap:6px}
-.orooms span{font-size:var(--fs);font-weight:700;padding:3px 9px;border-radius:6px;background:var(--out);color:#fff;font-variant-numeric:tabular-nums} .orooms.s span{background:var(--sc);color:var(--sc-ink)}
+.orooms span{font-size:var(--fs);font-weight:700;padding:3px 9px;border-radius:6px;background:var(--sc);color:var(--sc-ink);font-variant-numeric:tabular-nums}
 .omhd{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;margin-bottom:10px}
 .omhd .otyp{margin:0;flex-basis:100%;text-align:right}
 .calhd button{touch-action:manipulation}
@@ -905,7 +905,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   .pnl .row label{flex:1 1 0;min-width:0} .pnl .row input[type=date]{min-width:0;max-width:100%}
   .pnl .btns{align-self:flex-end}
   .lnd{order:3;width:100%;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px} .lnd li:not(.pls){grid-column:1} .lnd .pls{grid-column:2} .lndb{padding:8px 10px} .lndb .ty{margin-left:8px} .lndb .u+.ty{margin-left:auto}
-  .cday{gap:10px 14px} .orooms{gap:5px} .orooms span{padding:3px 7px}
+  .cday{gap:2px 9px} .ctyp{gap:0 .5em} .orooms{gap:5px} .orooms span{padding:3px 7px}
   .omhd .calhd{gap:2px} .omhd .calhd b{min-width:6.4em;font-size:var(--fs)}
   .msum{margin-left:0;flex-basis:100%} .omhd .otyp{text-align:left}
   .staffhead #btnPrintSt{flex:1 1 100%;min-height:50px;font-size:var(--fs)}
@@ -1283,10 +1283,8 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <div class="row"><h2 id="otDay"></h2>
     <div class="btns"><button class="primary" type="button" id="btnOutPr" aria-haspopup="dialog">印刷</button></div></div>
   <div class="cday">
-    <div class="cnum"><span class="k o"><i></i>OUT</span><span class="n"><b id="otN">0</b><small>室</small></span></div>
-    <div class="crm"><span class="otyp" id="otT"></span><div class="orooms" id="otR"></div></div>
-    <div class="cnum"><span class="k s"><i></i>連泊清掃</span><span class="n"><b id="otF">0</b><small>室</small></span></div>
-    <div class="crm"><div class="orooms s" id="otS"></div></div>
+    <div class="cdg"><span class="k o"><i></i>OUT</span><span class="cnum"><b id="otN">0</b><small>室</small></span><div class="ctyp" id="otT"></div></div>
+    <div class="cdg"><span class="k s"><i></i>連泊清掃</span><span class="cnum"><b id="otF">0</b><small>室</small></span><div class="orooms" id="otS"></div></div>
   </div>
   <div class="calw">
     <div class="box"><div class="omhd"><div class="calhd"><button type="button" id="calPrev" aria-label="前の月">‹</button><b id="calTitle"></b><button type="button" id="calNext" aria-label="次の月">›</button></div>
@@ -2621,9 +2619,9 @@ function renderFull(){
   if(!selDay)selDay=dateVal||addD(td,1);
   if(!calYM)calYM=td.slice(0,7);
   // 今日
-  const o=outsAny(td),fs=X2.fullc[td]||[],chips=l=>[...l].sort().map(x=>`<span>${esc(x)}</span>`).join("");
-  $("otDay").textContent=`今日 ${mdw(td)}`;$("otT").textContent=o?outTypes([o]):"データなし";rollTo($("otN"),o?o.n:"―");rollTo($("otF"),fs.length);
-  setHtml($("otR"),o?chips(o.rooms):"");setHtml($("otS"),chips(fs));
+  const o=outsAny(td),fs=X2.fullc[td]||[],sp=l=>l.map(x=>`<span>${esc(x)}</span>`).join("");
+  $("otDay").textContent=`今日 ${mdw(td)}`;setHtml($("otT"),sp(o?outTypes([o]).split("　"):["データなし"]));rollTo($("otN"),o?o.n:"―");rollTo($("otF"),fs.length);
+  setHtml($("otS"),sp([...fs].sort()));
   // 月
   const wt=arWant("r"+arMon(calYM)),[y,m]=calYM.split("-").map(Number),nd=new Date(y,m,0).getDate(),l=[];let nm=0,no=0;
   if(!wt&&calYM<td.slice(0,7))arPull("r"+arMon(addD(calYM+"-01",-1)),true); // さかのぼって見ているとき：もう1つ前の月も読んでおくと、次に押したとき待たない
@@ -5089,7 +5087,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.92";
+const APP_VER="1.93";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
