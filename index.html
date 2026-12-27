@@ -1963,7 +1963,7 @@ function rowType(x){if(x.r&&TYPE_OF[x.r])return TYPE_OF[x.r];const m=(X2.tms&&X2
 const nN=x=>x.n.split("/").map(Number);
 // ---- 隠れ連泊（v1.81、陳さんの希望）：続いた2つの予約に分かれている同じお客様
 //   見つけるのは拡張機能（background.js の pairNames）。最後の夜の行の h＝{k:次の予約の泊数,t:タイプの文字,r:決まっていれば部屋}、0＝同じ人はいない、なし＝くらべていない。お名前は来ない
-//   答え X2.kr["307_2026-12-26"（部屋_予約の変わる日）]={y:"in"連泊にした|"mv"部屋を移動|"no"別のお客様, s:はじめの日, e:次の予約の終わり, k,t}、同期の道 d/kr/<鍵>
+//   答え X2.kr["307_2026-12-26"（部屋_予約の変わる日）]={y:"in"連泊にした|"mv"部屋を移動|"no"隠れ連泊ではない, s:はじめの日, e:次の予約の終わり, k,t}、同期の道 d/kr/<鍵>
 //   TMSのデータ（X2.tms）は書きかえず、読むときに krRows でつなげる。TMSで部屋が変わった・予約が消えたら、つなげるのをやめてOUTにもどる（清掃もれを出さないため）
 const krKey=(no,m)=>no+"_"+m;
 function krOn(no,m){const r=X2.kr[krKey(no,m)];if(!r||r.y!=="in")return null;
@@ -3405,7 +3405,7 @@ function logBye(){if(!FB||!logBase)return;logCap("","now");logSend(true);}
 addEventListener("pagehide",logBye);
 
 // ---- 言葉にする
-const L_KIND={reset:"リセット",auto:"自動割当",clear:"割当クリア",del:"スタッフを削除",floor:"階をまとめて割当",tms:"TMSで上書き",add:"TMSの変化を反映",addas:"追加分を割当",print:"印刷",order:"発注書を印刷",undo:"取り消し",back:"この時点に戻した",join:"端末をつないだ",read:"TMSを読んだ",hkdel:"削除",krin:"隠れ連泊を連泊にした",krmv:"隠れ連泊：部屋を移動",krno:"隠れ連泊：別のお客様",krback:"隠れ連泊の答えを取り消し",ckdel:"項目を削除",stfdel:"スタッフを削除",
+const L_KIND={reset:"リセット",auto:"自動割当",clear:"割当クリア",del:"スタッフを削除",floor:"階をまとめて割当",tms:"TMSで上書き",add:"TMSの変化を反映",addas:"追加分を割当",print:"印刷",order:"発注書を印刷",undo:"取り消し",back:"この時点に戻した",join:"端末をつないだ",read:"TMSを読んだ",hkdel:"削除",krin:"隠れ連泊を連泊にした",krmv:"隠れ連泊：部屋を移動",krno:"隠れ連泊ではない",krback:"隠れ連泊の答えを取り消し",ckdel:"項目を削除",stfdel:"スタッフを削除",
   hk:"新しく書いた",hkadd:"追記",hkend:"完了",hkopen:"完了を取り消し",hkrem:"リマインドを変更",hkback:"削除を取り消し",
   ckon:"チェック",ckoff:"チェックを外した",ckadd:"項目を追加",ckedit:"項目を変更",ckmove:"並べ替え",ckback:"削除を取り消し",cktime:"設定を変更",
   stfadd:"スタッフを追加",stfedit:"スタッフを変更",stfback:"削除を取り消し",dst:"出勤を変更",
@@ -4113,8 +4113,8 @@ $h("hkNt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
   S.innerHTML=`<div class="b">今 ${c.a}泊</div><div class="b n">次 ${c.k}泊</div><div class="d"><span>${mdS(c.s)}</span><b>${mdS(c.m)}</b><span>${mdS(c.e)}</span></div>`;
   $h("krX").hidden=!w;$h("krX").textContent=w;
   // 部屋タイプがちがうときは部屋を移ることが多いので、そちらを先に。別の部屋に決まっているときは連泊にできない（清掃もれになるため）
-  const st=`${w?"同じ部屋で":""}連泊にする（${mdS(c.e)}まで）`,B=(y,t,k="")=>`<button type="button" data-y="${y}" class="${k}">${t}</button>`;
-  $h("krB").innerHTML=(w?B("mv","部屋を移動する","ok")+(c.to?"":B("in",st)):B("in",st,"ok"))+B("no","別のお客様")+B("","キャンセル","lt");
+  const B=(y,t,k="")=>`<button type="button" data-y="${y}" class="${k}">${t}</button>`;
+  $h("krB").innerHTML=(w?B("mv","隠れ連泊（部屋を移動）","ok")+(c.to?"":B("in","隠れ連泊（同じ部屋のまま）")):B("in","隠れ連泊","ok"))+B("no","隠れ連泊ではない")+B("","キャンセル","lt");
   openSheet($h("krQ"));});
 $h("krB").addEventListener("click",async e=>{const b=e.target.closest("button"),c=krC,d=$h("krQ");if(!b||!c||d.hasAttribute("data-closing"))return;
   await closeSheet(d);if(b.dataset.y)krSet(c,b.dataset.y);});
@@ -4130,7 +4130,7 @@ function krSet(c,y){if(!lsOk())return;const key=krKey(c.no,c.m),old=X2.kr[key],n
   const lim=addD(today(),-30);for(const k in X2.kr)if(X2.kr[k].e<lim)delete X2.kr[k];
   X2.kr[key]={y,s:c.s,e:c.e,k:c.k,t:c.t};if(was)put((X2.fullc[c.m]||[]).includes(no)?"sc":"");
   done();logEvt("kr"+y,c.m,`${no}号室`);
-  hkToast(y==="in"?`${no}を${mdS(c.e)}まで連泊にしました`:y==="mv"?`${no}は部屋の移動にしました`:`${no}は別のお客様にしました`,()=>{
+  hkToast(y==="in"?`${no}を${mdS(c.e)}まで連泊にしました`:y==="mv"?`${no}は部屋の移動にしました`:`${no}は隠れ連泊ではないと記録しました`,()=>{
     if(old)X2.kr[key]=old;else delete X2.kr[key];if(was)put(...was);setTimeout(()=>{done();logEvt("krback",c.m,`${no}号室`);});});}
 $h("wsRmd").addEventListener("click",()=>{showTab("ws");scrollTo(0,0);});
 setInterval(()=>{if(wsKey!==today()){wsBadge();if(X2.tab==="ws")renderWs();}},60000);
@@ -4984,9 +4984,9 @@ if("serviceWorker" in navigator&&isSecureContext&&/^https?:$/.test(location.prot
    H(7,"送ったものは消せない。もう一度書いて送る")+svg(84,"送ったあとは直せない。まちがえたら正しい内容をもう一度送る",box(14,20,190,46)+tx(30,49,"25日に届く",17,B)+ar(222,43,34)+box(276,20,250,46)+tx(292,49,"訂正：26日に届く",17,B))+
    H(8,"＋から写真を付ける")+svg(126,"プラスを押し、撮るときはカメラ、撮ってあるものは写真を押す。付けた写真を押すと大きく見られる",cmp(10,10,"302 エアコン","田中")+hand(122,84)+ar(206,54,20)+adds(236,24,48)+hand(284,67)+ar(418,54,18)+box(446,10,84,88)+`<path d="M452 92l24-34 16 20 12-12 20 26z" fill="#a9a69f"/><circle cx="508" cy="30" r="7" fill="#a9a69f"/>`)+
    H(9,"お客様の名前は書かない・写さない")+svg(84,"お客様の名前は書かず、部屋番号で書く。名前やパスポートの写真も付けない",tx(20,50,"山田様　忘れ物",19,B+' fill="var(--sub)"')+`<path d="M14 60L160 28" stroke="var(--danger)" stroke-width="4" stroke-linecap="round"/>`+ar(190,43,40)+box(256,14,240,58)+tx(376,50,"302　忘れ物",20,MB))+
-   H(10,"隠れ連泊の知らせが出たら、お客様に確かめて答える")+svg(196,"同じお名前の予約が続いていると、上に黄色い知らせが出る。押して、お客様に確かめてから答える。連泊にするを押すと、メイク表のOUT清掃が連泊になる。部屋タイプがちがうときは、部屋を移動するも選べる。まちがえたら、下に出る元に戻すを押す",
+   H(10,"隠れ連泊の知らせが出たら、お客様に確かめて答える")+svg(196,"同じお名前の予約が続いていると、上に黄色い知らせが出る。押して、お客様に確かめてから答える。隠れ連泊を押すと、メイク表のOUT清掃が連泊になる。部屋タイプがちがうときは、部屋を移動するか、同じ部屋のままかを選ぶ。部屋を移動するときは、OUT清掃のまま残る。まちがえたら、下に出る元に戻すを押す",
     `<rect x="10" y="14" width="250" height="60" rx="10" fill="var(--note)" stroke="#c9b27a"/><rect x="20" y="24" width="44" height="40" rx="6" fill="var(--out)"/>`+tx(42,50,"307",16,MB+' fill="#fff"')+tx(74,50,"隠れ連泊かもしれません",15,B)+hand(236,44)+ar(272,44,24)+
-    box(308,8,218,140)+`<rect x="320" y="18" width="78" height="34" rx="6" fill="var(--out)"/><rect x="398" y="18" width="116" height="34" rx="6" fill="var(--sc)"/>`+tx(359,41,"今 2泊",15,MB+' fill="#fff"')+tx(456,41,"次 3泊",15,MB)+pill(322,60,190,"連泊にする",1)+pill(322,104,190,"別のお客様")+hand(492,88)+
+    box(308,8,218,140)+`<rect x="320" y="18" width="78" height="34" rx="6" fill="var(--out)"/><rect x="398" y="18" width="116" height="34" rx="6" fill="var(--sc)"/>`+tx(359,41,"今 2泊",15,MB+' fill="#fff"')+tx(456,41,"次 3泊",15,MB)+pill(322,60,190,"隠れ連泊",1)+pill(322,104,190,"隠れ連泊ではない")+hand(492,88)+
     room(20,102,"307","OUT清掃","out")+ar(128,134,24)+room(166,102,"307","連泊","")+tx(140,188,"メイク表も変わる",15,MB))+
    (LITE?"":H(11,"削除はこの隠している画面だけ")+svg(128,"隠している画面で会話を開くと、1つずつ、または全部を削除できる。ふだんの画面には出ない",talk(10,8,280,112)+`<rect x="180" y="16" width="100" height="34" rx="8" fill="#fff" stroke="#D6D3CC"/>`+red(230,39,"全部削除",16)+av(34,86,"林")+bub(56,68,112,"部品が届く")+red(200,86,"削除",16)+tx(200,104,"9:00",13,'text-anchor="middle" fill="var(--sub)"')+hand(228,90)+ar(304,62,30)+`<rect x="350" y="42" width="168" height="40" rx="8" ${NG}/>`+tx(434,68,"もう一度で削除",17,MB+' fill="#fff"')+hand(500,70)));
   const cbox=(x,y,on)=>`<circle cx="${x+13}" cy="${y+13}" r="12" fill="${on?"var(--accent)":"#fff"}" stroke="${on?"var(--accent)":"#a9a69f"}" stroke-width="2"/>`+(on?`<path d="M${x+7} ${y+14}l4.5 4.5 8-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`:"");
@@ -5062,7 +5062,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.81";
+const APP_VER="1.83";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
