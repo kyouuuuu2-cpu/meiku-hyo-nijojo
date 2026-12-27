@@ -222,7 +222,7 @@ table.ln td.z{color:var(--vac-ink)}
 #syncVid{display:block;width:min(100%,320px);aspect-ratio:1;margin:12px auto 4px;object-fit:cover;border-radius:8px;background:#262626}
 #syncQr svg{display:block;width:min(100%,280px);margin:12px auto 4px;border-radius:8px} #syncCopy{margin-top:8px} #syncOn #syncOff{margin-top:24px}
 #rkL{list-style:none;margin:4px 0 0;padding:0;font-size:var(--fs);line-height:1.45} #rkL li{display:flex;align-items:center;gap:12px;min-height:52px} #rkL li+li{border-top:1px solid var(--hair)}
-#rkL .tx{flex:1;min-width:0;overflow-wrap:anywhere} #rkL .by{color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums} #rkL .ib,#rkL .sp{flex:none;width:44px;height:44px;margin-right:-10px} #rkL .ib{border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer} #rkL .ib:disabled{opacity:.35;cursor:default} .fbox.pwa #rkAt{margin:12px 0;color:var(--sub);font-variant-numeric:tabular-nums}
+#rkL .tx{flex:1;min-width:0;overflow-wrap:anywhere} #rkL .by{color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums} #rkL .ib,#rkL .sp{flex:none;width:44px;height:44px;margin-right:-10px} #rkL .ib{border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer} #rkL .ib:disabled{opacity:.35;cursor:default}
 .syncnow.ok{color:var(--ok)} .syncnow.bad,.fbox.pwa .err{color:var(--danger)}
 #syncForm label{display:block;font-weight:700;margin-bottom:6px}
 #syncForm input{width:100%;box-sizing:border-box;min-height:48px;font:inherit;font-size:max(16px,var(--fs));padding:8px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
@@ -1142,7 +1142,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <div id="rkSet"><p id="rkWho" hidden></p><p>はじめに1回だけ、Firebase のルールを貼り直します。</p>
     <ol class="phsteps"><li><button type="button" class="hkb sn" id="rkCopy">ルールをコピー</button></li><li><a class="hkb" target="_blank" rel="noopener" href="https://console.firebase.google.com/project/_/database">Firebaseを開く</a><br>データベースの「ルール」へ</li><li>全部消して貼り付け、「公開」</li></ol>
     <p class="err" id="rkErr" role="alert" hidden></p><button type="button" class="act" id="rkDone">公開したので確かめる</button></div>
-  <div id="rkOn" hidden><ul id="rkL"></ul><p id="rkAt"></p><button type="button" class="act" id="rkGoB">リンクを新しくする</button></div>
+  <div id="rkOn" hidden><ul id="rkL"></ul></div>
 </div></dialog>
 <dialog class="sht" id="bkDlg" aria-labelledby="bkH"><div class="fbox pwa">
   <div class="fhd"><h3 id="bkH">バックアップ</h3><button type="button" class="x ib" id="bkX" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -4146,7 +4146,7 @@ function renderNt(){const go='<svg class="ic" viewBox="0 0 24 24" aria-hidden="t
   m.hidden=more<1;m.setAttribute("aria-expanded",ntOpen);m.textContent=ntOpen?"閉じる":`ほか ${more}件`;}
 $h("hkNtM").addEventListener("click",()=>hkFlip(()=>{ntOpen=!ntOpen;renderNt();}));
 $h("hkNt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if("rk" in b.dataset){rkOpen();return;}
+  if("rk" in b.dataset){rkAsk();return;}
   if(b.dataset.pr){const d=b.dataset.pr;showTab("make");if(pastView||dateVal!==d)gotoDate(d);scrollTo(0,0);return;}
   const c=krC=krList().find(c=>krKey(c.no,c.m)===b.dataset.kr);if(!c){renderNt();return;}
   const w=krWhy(c),S=$h("krS");$h("krH").textContent=`${c.no}号室は隠れ連泊ですか？`;
@@ -4884,8 +4884,7 @@ function rkDraw(){const on=rkMine(),l=devList();
   $h("rkSet").hidden=on;$h("rkOn").hidden=!on;$h("rkErr").hidden=true;
   if(!on){let w=null;try{w=JSON.parse(fbSrv.get("meta/rk")||"null");}catch(e){}$h("rkWho").hidden=!w;$h("rkWho").textContent=w?`いまは「${w.n}」で変えられます。ここで準備すると、この端末に替わります。`:"";return;}
   setHtml($h("rkL"),l.map(o=>`<li><span class="tx">${esc(o.n)}</span><span class="by">${o.me?"この端末":o.k?rkAgo(o.a):"アプリが古い"}</span>${o.me?'<span class="sp"></span>':ib("x",esc(o.n)+"を切る",`class="ib" data-id="${esc(o.id)}"`)}</li>`).join(""));
-  for(const b of $h("rkL").querySelectorAll("button"))b.disabled=!!RK.p;
-  $h("rkAt").textContent=rkWas();$h("rkGoB").disabled=!!RK.p||!l.some(o=>o.me&&o.k);}
+  for(const b of $h("rkL").querySelectorAll("button"))b.disabled=!!RK.p;}
 async function rkOpen(){if(!FB)return;if($h("syncDlg").open)await closeSheet($h("syncDlg"));devPush();rkDraw();openSheet($h("rkDlg"));
   if(rkMine()&&!RK.p)try{const r=await fetch(`https://${RK.db}/a/${RK.key}/c.json`,{cache:"no-store"});if(r.status===401||r.status===403){RK=null;try{localStorage.removeItem(RKK);}catch(e){}rkDraw();}}catch(e){}} // ほかの端末で準備し直した
 $h("rkL").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b&&!b.disabled)rkAsk(b.dataset.id);});
@@ -4906,13 +4905,13 @@ $h("rkDone").addEventListener("click",async()=>{const b=$h("rkDone"),er=t=>{$h("
     const w=JSON.stringify({id:DV&&DV.id,n:devName()});await rkReq("PUT",`s/${FB.code}/d/meta/rk.json?print=silent`,w,30000).catch(()=>{});
     b.disabled=false;rkDraw();hkToast("準備ができました");
   }catch(e){er("つながりません。電波を確かめてください");}});
-// 1台を切る（id）か、だれも切らずにリンクだけ替える。どちらも中では同じこと：コードを1つにしているので、1台だけを断るには全部を新しいコードへ移す
-async function rkAsk(id){const l=devList(),x=l.find(o=>o.id===id),old=l.filter(o=>!o.k&&o!==x),keep=new Set(l.filter(o=>o.k&&o!==x).map(o=>o.id));
+// 1台を切る（id。名簿の「×」）か、だれも切らずにリンクだけ替える（毎月の知らせを押したとき。名簿にはボタンを置かない、陳さんの希望）。どちらも中では同じこと：コードを1つにしているので、1台だけを断るには全部を新しいコードへ移す
+async function rkAsk(id){const l=devList();if(!l.some(o=>o.me&&o.k)||fbErr||RK.p){popSay("いまはできません\n上に「同期済み」と出てから、もう一度押してください。");return;}
+  const x=l.find(o=>o.id===id),old=l.filter(o=>!o.k&&o!==x),keep=new Set(l.filter(o=>o.k&&o!==x).map(o=>o.id));
   const also=old.length?`${old.map(o=>`「${o.n}」`).join("")}はアプリが古いので、一緒に切れます。先に1回開くと残せます。\n`:"";
   if(!await popAsk(x?`「${x.n}」を切りますか？\nもうつながらなくなります。中の記録は、次に開いたときに消えます。\n${also}ほかの${keep.size}台は、そのまま使えます。`
-    :`リンクを新しくしますか？\n${also}${also?"ほかの":""}${keep.size}台は、そのまま使えます。`,x?"切る":"新しくする"))return;
+    :`リンクを新しくしますか？\n${also}${also?"ほかの":""}${keep.size}台は、そのまま使えます。つなぎ直しはいりません。`,x?"切る":"新しくする"))return;
   rkGo(keep,x&&x.n);}
-$h("rkGoB").addEventListener("click",()=>rkAsk());
 
 // =====================================================================
 // バックアップ（v1.80、陳さんの希望）。隠している画面の操作ログの右上
