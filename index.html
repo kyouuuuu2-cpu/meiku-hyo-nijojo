@@ -499,9 +499,9 @@ body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset
 .fbox.busy p{margin:4px 0;font-size:var(--fs);font-variant-numeric:tabular-nums}
 .fbox.busy .spin{width:34px;height:34px;margin:0 auto;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin 1s linear infinite}
 @media (prefers-reduced-motion:reduce){.fbox.busy .spin{animation:none}}
-.fbox .fhd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+:is(.fbox,#krQ) .fhd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .fbox .fhd h3{margin:0;font-size:var(--fs);color:var(--ink)}
-.fbox .fhd .x{margin:0 -10px 0 auto;border:0;background:none;border-radius:8px;cursor:pointer;color:var(--ink)}
+:is(.fbox,#krQ) .fhd .x{margin:0 -10px 0 auto;border:0;background:none;border-radius:8px;cursor:pointer;color:var(--ink)}
 .fbox .floors{padding:0;gap:14px;box-shadow:none;border-radius:0}
 .fbox .floor{grid-template-columns:36px minmax(0,1fr)}
 .fbox .floor h2{font-size:var(--fs)}
@@ -632,7 +632,7 @@ table.om .sh{display:none}
 .krs{display:grid;grid-template-columns:var(--c);gap:6px 0;margin:18px 0 0;font-variant-numeric:tabular-nums;font-size:var(--fs);line-height:1.4;text-align:center} .krs>*{min-width:0}
 .krs .b{min-height:52px;display:grid;place-content:center;border-radius:8px 0 0 8px;background:var(--out);color:#fff;font-weight:700} .krs .b.n{border-radius:0 8px 8px 0;background:var(--sc);color:var(--ink);border:1px solid #7fabcf;border-left:2px dashed #fff}
 .krs .d{grid-column:1/-1;display:flex;justify-content:space-between;color:var(--sub);position:relative} .krs .d b{position:absolute;left:var(--p);translate:-50% 0;color:var(--ink)}
-#krQ{width:min(380px,100vw - 40px)} #krQ h3{padding:0 26px} #krXx{position:absolute;top:15px;right:10px;border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer} .hkq .krx{display:block;padding-inline:8px;white-space:pre-line;overflow:visible;margin:14px 0 0;background:var(--note);box-shadow:inset 0 0 0 1px var(--note-l);color:var(--sub);font-weight:400;text-align:center;text-wrap:balance;word-break:auto-phrase} .krx b{color:var(--ink);font-weight:700;white-space:nowrap} .krx .no{margin:0 3px;font-size:var(--fs-t);line-height:1;font-variant-numeric:tabular-nums} .hkq #krB{margin-top:20px}
+#krQ{width:min(380px,100vw - 40px)} #krQ>div{padding-top:12px} #krQ h3{text-align:left} #krS{margin-top:8px} .hkq .krx{display:block;padding-inline:8px;white-space:pre-line;overflow:visible;margin:14px 0 0;background:var(--note);box-shadow:inset 0 0 0 1px var(--note-l);color:var(--sub);font-weight:400;text-align:center;text-wrap:balance;word-break:auto-phrase} .krx b{color:var(--ink);font-weight:700;white-space:nowrap} .krx .no{margin:0 3px;font-size:var(--fs-t);line-height:1;font-variant-numeric:tabular-nums} .hkq #krB{margin-top:20px}
 /* 引継の文の中の番号 */
 .wsn{font:inherit;font-weight:700;display:inline-block;padding:0 7px;border:0;border-radius:6px;background:var(--accent-bg);color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;line-height:1.6}
 /* 小窓：登録・くわしく・引継に付ける */
@@ -1247,7 +1247,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <ul class="wsl" id="wsPl" style="margin-top:8px"></ul><p class="hkn" id="wsP0" hidden></p>
   <button type="button" class="act" id="wsPok" style="margin-top:12px" disabled>付ける</button>
 </div></dialog>
-<dialog class="sht hkq" id="krQ" aria-labelledby="krH" aria-describedby="krX"><div><h3 id="krH"></h3><div class="krs" id="krS"></div><p class="krx" id="krX"></p><div class="bs" id="krB"></div><button type="button" class="x ib" id="krXx" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div></dialog>
+<dialog class="sht hkq" id="krQ" aria-labelledby="krH" aria-describedby="krX"><div><div class="fhd"><h3 id="krH"></h3><button type="button" class="x ib" id="krXx" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="krs" id="krS"></div><p class="krx" id="krX"></p><div class="bs" id="krB"></div></div></dialog>
 <div class="hktoast" id="hkToast" hidden><span role="status" id="hkToastT"></span><button type="button" id="hkToastB">元に戻す</button></div>
 <div class="tmsbar"><div class="tmsr" id="tmsr" hidden></div><div class="syncbar" id="syncBar" role="status" hidden><b></b><button type="button" id="syncRetry">つなぎ直す</button></div></div>
 
