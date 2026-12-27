@@ -118,12 +118,12 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .chbar .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chbar button{font:inherit;font-size:var(--fs);font-weight:700;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--accent);background:var(--paper);color:var(--accent);cursor:pointer}
 .chbar button.p{background:var(--accent-bg);border-color:transparent}
-.mc.nwr,.stf .chips .nwr{box-shadow:0 0 0 2.5px #ffd84a}
+.mc.nwr{box-shadow:0 0 0 2.5px #ffd84a}
 .staffwrap{min-width:0;display:flex;flex-direction:column;gap:12px;margin-top:8px}
 .staffhead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .staffhead h3{margin:0 8px 0 0;font-size:var(--fs)}
 /* ボタン：角はどれも8px。塗りつぶしは「印刷」だけ、次によく使うものは薄い色、ほかは文字だけ */
-.staffhead button,.btns button,.stf .tog{font:inherit;font-size:var(--fs);min-height:44px;padding:0 16px;border-radius:8px;border:1px solid transparent;background:none;color:var(--ink);cursor:pointer}
+.staffhead button,.btns button{font:inherit;font-size:var(--fs);min-height:44px;padding:0 16px;border-radius:8px;border:1px solid transparent;background:none;color:var(--ink);cursor:pointer}
 .staffhead #autoAs{background:var(--accent-bg);color:var(--accent);font-weight:700}
 .staffhead #btnPrintSt{border-color:var(--accent);background:var(--paper);color:var(--accent);font-weight:700}
 .staffhead #addStaff{margin-left:auto;border-color:var(--line);background:var(--paper);color:var(--accent)}
@@ -136,10 +136,6 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .stf .kn{flex:none;width:26px;height:26px;border-radius:13px;color:#fff;font-size:var(--fs);font-weight:700;display:grid;place-items:center}
 .stf .nm{font:inherit;font-size:max(16px,var(--fs));font-weight:700;border:1px solid transparent;border-radius:8px;padding:5px 6px;flex:1;min-width:0;color:var(--ink);background:transparent;transition:border-color var(--t-fb),background-color var(--t-fb)}
 .stf .nm:hover,.stf select.nm{border-color:var(--line)} .stf .nm:focus{border-color:var(--accent);background:var(--paper)}
-.stf .chips{display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.stf .chips span{font-size:var(--fs);font-weight:700;color:#fff;border-radius:6px;padding:4px 9px;font-variant-numeric:tabular-nums}
-.stf .chips small{font-size:var(--fs-s);margin-left:2px}
-.stf .tog,.stf .sum .cps{display:none}
 .stf .cpr{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:var(--fs-s)}
 .stf .cpr button{font:inherit;font-size:var(--fs);width:30px;height:28px;border-radius:7px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
 .stf .cpr button:disabled{opacity:.35;cursor:default}
@@ -160,7 +156,7 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .mc.me{color:#fff;font-weight:700;border-color:transparent}
 .stf .sum{font-size:var(--fs);color:var(--sub);line-height:1.4}
 .stf .ed{padding-bottom:10px}
-.stf .sum b{color:var(--ink)}
+.stf .sum b{color:var(--ink);margin-right:1em}
 .room,.blank{border-radius:8px;min-width:0}
 /* 部屋：四隅に 番号／担当、状態／タイプ。色は状態だけに使う */
 .room{appearance:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:5px 10px;font:inherit;cursor:pointer;text-align:left;
@@ -883,13 +879,16 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   .floors .room{overflow:visible;position:relative}
   .floors .room .chg{min-width:17px;height:17px;line-height:17px;padding:0 3px;border-radius:5px;top:-9px;left:-5px;box-shadow:0 0 0 1.5px #fff}
   .floors .room .bd{grid-area:auto;position:absolute;top:-5px;right:-4px;min-width:17px;height:17px;line-height:17px;font-size:var(--fs-s);padding:0 3px;box-shadow:0 0 0 1.5px #fff}
-  /* スタッフ：自分の部屋だけ並べる。鉛筆で全部の部屋の表が開く */
+  /* スタッフ：いつも開いたまま、横に2つ（v1.89、陳さんの希望）。幅が352pxより狭いスマホだけ1つ。階の名前は部屋の上に置いて、マスの幅をかせぐ。.staffs を付けるのは、下の (pointer:coarse) より強くするため */
   .staffhead h3{margin-right:4px} .staffhead #unas{flex:1 1 40%} .staffhead #addStaff{margin-left:0} .staffhead button{padding:0 10px}
-  .staffs{gap:8px} .stf{padding:10px 12px 12px}
-  .stf .chips:not(:empty){display:flex}
-  .stf .tog{display:block;flex:none;padding:0 10px;color:var(--accent);font-weight:700}
-  .stf .sum .cps{display:inline}
-  .stf:not(.open) .del{display:none}
+  .staffs{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px} .staffs>div{padding:8px 6px 10px;min-width:0}
+  .staffs .top{gap:4px;margin-bottom:4px} .staffs .kn{width:24px;height:24px} .staffs .nm{padding:5px 2px 5px 6px}
+  .staffs .del{min-width:36px;padding:4px 6px}
+  .staffs .mg{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px 2px}
+  .staffs .fl{grid-area:auto/1/auto/-1;min-height:26px}
+  .staffs .mg .mc{height:40px} .staffs .mc small{display:block;margin:2px 0 0}
+  .staffs .gp{display:none} .staffs .cpr{justify-content:center;gap:4px;white-space:nowrap} .staffs .cpr button{width:36px;height:40px}
+  .staffs .sum{padding:0 2px} .staffs .sum span{display:block}
   .pnl .box{padding:14px 12px}
   nav.tabs:not([hidden]) .tmsw{padding:0}
   .pnl .row label .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -1616,12 +1615,6 @@ function buildScreen(){
 }
 // ---- メイクスタッフ用の表（最大6人）
 const MAX_STAFF=6;
-// スマホでは、スタッフの部屋の表をたたんでおく（自分の部屋だけ並べて見せる）。鉛筆で開く
-const PHONE=matchMedia("(max-width:600px)"),OPEN=new WeakSet();
-function staffFold(d,move){const open=OPEN.has(d._sh),ed=d.querySelector(".ed"),tg=d.querySelector(".tog"),show=!PHONE.matches||open;
-  d.classList.toggle("open",open);tg.setAttribute("aria-expanded",open);tg.innerHTML=ic(open?"up":"pen");
-  if(move)reveal(ed,show);else ed.hidden=!show;}
-PHONE.addEventListener("change",()=>document.querySelectorAll(".stf").forEach(d=>staffFold(d)));
 function staffStat(k){
   const r={rooms:0,beds:0,fb:{},ln:{}};
   for(const f of FLOOR_ORDER)r.fb[f]=0;
@@ -1643,8 +1636,7 @@ function buildStaffs(){
   const w=document.getElementById("staffs");w.innerHTML="";
   sheets.forEach((sh,i)=>{const k=i+1;
     const d=document.createElement("div");d.className="stf";d._sh=sh;
-    d.innerHTML=`<div class="top"><span class="kn" style="background:${SHEETC[i]}">${k}</span><input class="nm"><button class="del ib" type="button" aria-label="スタッフを削除">${ic("trash")}</button><button class="tog ib" type="button" aria-label="担当の部屋を変更" aria-expanded="false" aria-controls="ed${k}">${ic("pen")}</button></div><div class="chips"></div><div class="ed" id="ed${k}"><div class="mg"></div><div class="cpr">印刷 <button class="cm" type="button" aria-label="減らす">−</button><b class="cv"></b>枚 <button class="cpp" type="button" aria-label="増やす">＋</button></div></div><div class="sum"></div>`;
-    d.querySelector(".tog").addEventListener("click",()=>{if(OPEN.has(sh))OPEN.delete(sh);else OPEN.add(sh);staffFold(d,true);});staffFold(d);
+    d.innerHTML=`<div class="top"><span class="kn" style="background:${SHEETC[i]}">${k}</span><input class="nm"><button class="del ib" type="button" aria-label="スタッフを削除">${ic("trash")}</button></div><div class="ed"><div class="mg"></div><div class="cpr">印刷 <button class="cm" type="button" aria-label="減らす">−</button><b class="cv"></b>枚 <button class="cpp" type="button" aria-label="増やす">＋</button></div></div><div class="sum"></div>`;
     staffName(d,i);
     d.addEventListener("input",e=>{if(!e.target.matches(".nm"))return;sh.name=e.target.value;save();renderStaffs();renderPrint();});
     d.querySelector(".cm").addEventListener("click",()=>{const v=cpOf(sh);if(v>0){sh.cp=v-1;save();render();}});
@@ -1658,7 +1650,7 @@ function buildStaffs(){
     const mg=d.querySelector(".mg");
     FLOOR_SCREEN.forEach((f,fi)=>{
       if(fi)mg.insertAdjacentHTML("beforeend",'<div class="gp"></div>');
-      const lb=document.createElement("div");lb.className="fl";lb.textContent=f;lb.style.gridRow="span 2";
+      const lb=document.createElement("div");lb.className="fl";lb.textContent=f;
       lb.addEventListener("click",()=>{ // その階の未割当をまとめて割当（全部自分のときは解除）
         const rs=OR[f].filter(e=>e&&isClean(e[0])).map(e=>e[0]);
         const free=rs.filter(n=>!assign[n]);
@@ -1724,10 +1716,8 @@ function renderStaffs(){const nw=pastView?{}:chMarks();
       b.style.background=(cl&&a===k)?SHEETC[i]:"";
       const h=no+(cl&&state[no]==="sc"?"<small>連</small>":"");if(b._h!==h)b.innerHTML=b._h=h;});
     const st=staffStat(k);
-    d.querySelector(".sum").innerHTML=`<b>${st.rooms}室・${st.beds} Bed</b>　`+FLOOR_SCREEN.filter(f=>st.fb[f]).map(f=>`${f} ${st.fb[f]}`).join("・")+(st.rooms&&cpOf(sheets[i])!==1?`<span class="cps">　印刷 ${cpOf(sheets[i])}枚</span>`:"");
+    d.querySelector(".sum").innerHTML=`<b>${st.rooms}室・${st.beds} Bed</b><span>${FLOOR_SCREEN.filter(f=>st.fb[f]).map(f=>`${f} ${st.fb[f]}`).join("・")}</span>`;
     staffName(d,i);
-    const ch=FLOOR_SCREEN.flatMap(f=>OR[f].filter(e=>e&&isClean(e[0])&&assign[e[0]]===k).map(e=>e[0]).sort()).map(no=>`<span${nw[no]?' class="nwr"':""} style="background:${SHEETC[i]}">${no}${state[no]==="sc"?"<small>連</small>":""}</span>`).join("");
-    const cb=d.querySelector(".chips");if(cb._h!==ch)cb.innerHTML=cb._h=ch;
   });
   const tot=cpTotal();
   document.querySelectorAll(".stf").forEach((d,i)=>{const sh=sheets[i],has=staffStat(i+1).rooms>0,v=cpOf(sh);
@@ -5060,7 +5050,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.88";
+const APP_VER="1.89";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
