@@ -188,7 +188,7 @@ table.bd th,table.bd td{padding:3px 2px;border-bottom:1px solid var(--hair);text
 table.bd th:first-child,table.bd td:first-child{text-align:left}
 table.bd thead th{color:var(--sub);font-weight:600;font-size:var(--fs-s)}
 .btns{margin-left:auto;display:flex;gap:6px}
-.btns #btnReset{color:var(--sub)}
+.btns #btnReset{color:var(--sub);border-color:var(--line);background:var(--paper);padding:0 12px;white-space:nowrap}
 .btns .primary{background:var(--accent);border-color:var(--accent);color:#fff;font-size:var(--fs);font-weight:700;min-width:180px;min-height:50px}
 .btns #btnReset.armed{background:var(--danger);border-color:var(--danger);color:#fff;font-weight:700}
 .linen{min-width:0}
@@ -203,11 +203,11 @@ table.ln td.z{color:var(--vac-ink)}
 /* 前の日付のメイク表：上の黄色い知らせ（.wsrmd）と同じ形。どこを押しても今の表に戻る（v1.94） */
 .pastbar.pastbar{flex:1 0 100%;width:auto;min-height:48px;margin:0} .pastbar .bk{margin-left:auto;display:flex;align-items:center;gap:4px} .pastbar .bk svg{width:20px;height:20px}
 /* 編集：押すと部屋を変えられる。「完了」で閉じ、左の丸が回って、保存できたら ✔ */
-.eds{display:flex;align-items:center;gap:8px} .eds[hidden]{display:none} #p-make .btns{min-height:50px;align-items:center}
-.btns #btnEd{font-weight:700;min-width:180px;min-height:50px;border-color:var(--accent);background:var(--paper);color:var(--accent)}
-#btnPrint{font:inherit;font-size:var(--fs);font-weight:700;min-width:68px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer} #btnPrint:disabled{opacity:.4;cursor:default}
+.eds{display:flex;align-items:center;gap:8px} .eds[hidden]{display:none} #p-make .sumv{align-items:center} #p-make .btns{min-height:44px;align-items:center;gap:8px}
+.btns #btnEd{font-weight:700;min-width:76px;padding:0 14px;border-color:var(--accent);background:var(--paper);color:var(--accent)}
+#btnPrint{font:inherit;font-size:var(--fs);font-weight:700;min-width:76px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer} #btnPrint:disabled{opacity:.4;cursor:default}
 body.ed .btns #btnEd{background:var(--accent);color:#fff}
-.edst{position:relative;flex:none;width:22px;height:22px;color:var(--ok)} .edst svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.edst:empty{display:none} .edst{position:relative;flex:none;width:22px;height:22px;color:var(--ok)} .edst svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .edst .sp{color:var(--accent);animation:edsp .8s linear infinite} .edst .sp circle:first-child{stroke:var(--line)} @keyframes edsp{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){.edst .sp{animation-duration:2.4s}}
 .ckp{stroke-dasharray:1;stroke-dashoffset:0} .draw .ckp{animation:ckd .3s var(--e-ui) backwards} @keyframes ckd{from{stroke-dashoffset:1}}
@@ -848,7 +848,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   nav.tabs .tmsat{min-height:0;line-height:1.4;padding:0} nav.tabs .cst{line-height:1.4} nav.tabs #btnTms.rq{min-height:32px}
   header.top{gap:8px}
   header.top .date{flex:1 1 0;min-width:112px}
-  @media (max-width:374px){#p-make header.top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}} /* 印刷のボタンも1行に入れる。名前は上のタブにある */
+  @media (max-width:374px){.btns #btnReset{padding:0 6px} #p-make header.top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}} /* 印刷のボタンも1行に入れる。名前は上のタブにある */
   header.top .date span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* 場所がないので読み上げだけに残す */
   header.top .date input{min-width:0;max-width:100%}
   .date input,.pnl input[type=date]{min-height:44px}
@@ -858,7 +858,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   .ftot small{margin:0 clamp(5px,2vw,10px) 0 2px}
   .btns{flex:1;gap:6px}
   .btns .primary{flex:1;min-width:0;padding:0 6px}
-  .btns #btnReset{padding:0 6px;font-size:var(--fs)} .btns .eds{flex:1} .btns #btnEd{flex:1;min-width:0;padding:0 6px}
+  #p-make .btns{justify-content:flex-end}
   .lgd{order:3;width:100%;gap:4px;justify-content:space-between;padding:0}
   .lgd li{gap:4px} .lgd i{width:13px;height:13px;border-radius:4px}
   .floors{padding:12px 10px;gap:14px}
@@ -4578,7 +4578,7 @@ async function edEnd(quiet){if(!ED)return;ED=false;clearTimeout(edIt);edPaint();
   if(quiet)return;
   const n=++edN,t0=Date.now();edS.innerHTML='<svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 9 9"/></svg><span class="vh">保存しています</span>';
   fbKick(0);let ok=false;
-  do{await sleep(150);if(n!==edN)return;ok=!lsBad.size&&edSent();}while(Date.now()-t0<600||(!ok&&!lsBad.size&&Date.now()-t0<8000));
+  do{await sleep(150);if(n!==edN)return;ok=!lsBad.size&&edSent();}while(Date.now()-t0<900||(!ok&&!lsBad.size&&Date.now()-t0<8000));
   if(!ok){edS.innerHTML="";hkToast(lsBad.size?"保存できませんでした":"この端末に保存しました。つながったら送ります");return;}
   edS.innerHTML='<svg class="draw" viewBox="0 0 24 24" aria-hidden="true"><path class="ckp" pathLength="1" d="M4.5 12.5l5 5L19.5 7"/></svg><span class="vh">保存しました</span>';
   await sleep(2400);if(n!==edN)return;const v=edS.firstElementChild;
