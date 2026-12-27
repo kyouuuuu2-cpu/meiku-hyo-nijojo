@@ -221,7 +221,8 @@ table.ln td.z{color:var(--vac-ink)}
 #syncForm #syncPaste{margin-bottom:20px} #syncCamErr{margin:12px 0 4px!important}
 #syncVid{display:block;width:min(100%,320px);aspect-ratio:1;margin:12px auto 4px;object-fit:cover;border-radius:8px;background:#262626}
 #syncQr svg{display:block;width:min(100%,280px);margin:12px auto 4px;border-radius:8px} #syncCopy{margin-top:8px} #syncOn #syncOff{margin-top:24px}
-#rkDlg{--c:var(--accent);--ckr:52px} #rkL{margin:4px 0 0} #rkL .ckb[aria-checked=true] .tx{color:var(--ink)} #rkL .ckb:disabled .bx{opacity:.45} .fbox.pwa #rkAt{margin:12px 0;color:var(--sub);font-variant-numeric:tabular-nums}
+#rkL{list-style:none;margin:4px 0 0;padding:0;font-size:var(--fs);line-height:1.45} #rkL li{display:flex;align-items:center;gap:12px;min-height:52px} #rkL li+li{border-top:1px solid var(--hair)}
+#rkL .tx{flex:1;min-width:0;overflow-wrap:anywhere} #rkL .by{color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums} #rkL .ib,#rkL .sp{flex:none;width:44px;height:44px;margin-right:-10px} #rkL .ib{border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer} #rkL .ib:disabled{opacity:.35;cursor:default} .fbox.pwa #rkAt{margin:12px 0;color:var(--sub);font-variant-numeric:tabular-nums}
 .syncnow.ok{color:var(--ok)} .syncnow.bad,.fbox.pwa .err{color:var(--danger)}
 #syncForm label{display:block;font-weight:700;margin-bottom:6px}
 #syncForm input{width:100%;box-sizing:border-box;min-height:48px;font:inherit;font-size:max(16px,var(--fs));padding:8px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
@@ -1141,7 +1142,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <div id="rkSet"><p id="rkWho" hidden></p><p>はじめに1回だけ、Firebase のルールを貼り直します。</p>
     <ol class="phsteps"><li><button type="button" class="hkb sn" id="rkCopy">ルールをコピー</button></li><li><a class="hkb" target="_blank" rel="noopener" href="https://console.firebase.google.com/project/_/database">Firebaseを開く</a><br>データベースの「ルール」へ</li><li>全部消して貼り付け、「公開」</li></ol>
     <p class="err" id="rkErr" role="alert" hidden></p><button type="button" class="act" id="rkDone">公開したので確かめる</button></div>
-  <div id="rkOn" hidden><ul class="ckl" id="rkL"></ul><p id="rkAt"></p><button type="button" class="act" id="rkGoB">リンクを新しくする</button></div>
+  <div id="rkOn" hidden><ul id="rkL"></ul><p id="rkAt"></p><button type="button" class="act" id="rkGoB">リンクを新しくする</button></div>
 </div></dialog>
 <dialog class="sht" id="bkDlg" aria-labelledby="bkH"><div class="fbox pwa">
   <div class="fhd"><h3 id="bkH">バックアップ</h3><button type="button" class="x ib" id="bkX" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -4746,7 +4747,7 @@ async function applyTms(t){ // 待つのは古い拡張機能のとき（日ご�
 // =====================================================================
 const RKK="makehyo-nijojo-rk-v1",DVK="makehyo-nijojo-dev-v1",CUTK="makehyo-nijojo-cut-v1",RK_DAYS=30,DV_OLD=60;
 const lsJ=k=>{try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}},lsJPut=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}};
-let RK=lsJ(RKK),DV=lsJ(DVK),rkBusy=false,rkOut=null,rkT=0,mvBusy=false,mvN=0,extOld=false; // RK={db, key, ok:1, at:前に替えた時刻, p:{s:0|1, from, to, t}}　rkOut＝はずす端末
+let RK=lsJ(RKK),DV=lsJ(DVK),rkBusy=false,rkT=0,mvBusy=false,mvN=0,extOld=false; // RK={db, key, ok:1, at:前に替えた時刻, p:{s:0|1, from, to, t}}
 const rkSave=()=>lsJPut(RKK,RK),rkMine=()=>!!(RK&&RK.ok&&FB&&RK.db===FB.db);
 const rkCode=()=>[...crypto.getRandomValues(new Uint8Array(24))].map(x=>"abcdefghijkmnpqrstuvwxyz23456789"[x&31]).join(""); // 拡張の newCode と同じ
 const rkDue=()=>rkMine()&&!RK.p&&Date.now()-RK.at>RK_DAYS*864e5;
@@ -4827,9 +4828,9 @@ async function rkCopy(f,t){
   l=await miss("p");let n=0,i=0;
   await Promise.all([0,1,2].map(async()=>{while(i<l.length){const id=l[i++],x=await rkReq("GET",`s/${f}/p/${id}.json`);if(x)await rkReq("PUT",`s/${t}/p/${id}.json?print=silent`,x);rkSay(`写真と古い記録 ${++n} / ${l.length}`);}}));
   return (await miss("log")).length+(await miss("p")).length;}
-async function rkGo(keep){ // keep＝残す端末の番号
+async function rkGo(keep,cut){ // keep＝残す端末の番号　cut＝切る端末の名前（画面の言葉だけ）
   if(rkBusy||!rkMine()||RK.p)return;
-  rkBusy=true;busyShow(true,"","リンクを新しくしています");let lock=null;try{lock=await navigator.wakeLock.request("screen");}catch(e){}
+  rkBusy=true;busyShow(true,"",cut?`「${cut}」を切っています`:"リンクを新しくしています");let lock=null;try{lock=await navigator.wakeLock.request("screen");}catch(e){}
   const from=FB.code,to=rkCode(),t=Date.now();let res="";
   try{
     if(!await fbSettle())throw new Error("sync");
@@ -4852,7 +4853,7 @@ async function rkGo(keep){ // keep＝残す端末の番号
     res=await rkEnd();
   }catch(e){console.warn("rk",e.message);res=RK.p?await rkEnd():"back";}
   if(lock)lock.release().catch(()=>{});
-  rkBusy=false;await closeSheet(busyDlg);rkTell(res);}
+  rkBusy=false;await closeSheet(busyDlg);rkTell(res,cut);}
 // 決まったかどうかをサーバーに聞いて、続きをするか、元に戻す。"done" | "back" | "wait"（つながらない。あとで続き）
 async function rkEnd(){const p=RK.p;
   try{
@@ -4870,23 +4871,24 @@ async function rkEnd(){const p=RK.p;
     rkT=setTimeout(rkResume,30000);return "wait";}}
 async function rkResume(){clearTimeout(rkT);if(rkBusy||!RK||!RK.ok||!RK.p||document.hidden)return;
   rkBusy=true;const r=await rkEnd();rkBusy=false;if(r!=="wait")rkTell(r);}
-function rkTell(r){fbKick(0);renderNt();if($h("rkDlg").open){if(r==="done")closeSheet($h("rkDlg"));else rkDraw();}
-  if(r==="done"){hkToast("リンクを新しくしました");logEvt("rk");}
+function rkTell(r,cut){fbKick(0);renderNt();if($h("rkDlg").open){if(r==="done")closeSheet($h("rkDlg"));else rkDraw();}
+  if(r==="done"){hkToast(cut?`「${cut}」を切りました`:"リンクを新しくしました");logEvt("rk");}
   else if(r==="gone")popSay("この端末では変えられません\nほかの端末で準備し直したので、そちらで変えてください。");
-  else if(r==="back")popSay("リンクは変わっていません\n途中で止まったので、元に戻しました。インターネットを確かめて、もう一度押してください。");
+  else if(r==="back")popSay((cut?`「${cut}」は切れていません`:"リンクは変わっていません")+"\n途中で止まったので、元に戻しました。インターネットを確かめて、もう一度押してください。");
   else popSay("まだ終わっていません\nインターネットにつながると、続きをします。このアプリを開いたままにしてください。");}
 addEventListener("online",()=>rkResume());document.addEventListener("visibilitychange",()=>{if(!document.hidden)rkResume();});
 // ---- 画面
 const rkAgo=t=>{if(!t)return "";const n=Math.round((Date.parse(today())-Date.parse(ymd(new Date(t))))/864e5);return n<=0?"今日":n===1?"昨日":n+"日前";};
 const rkWas=()=>FB&&(FB.was||[]).length?`前に変えた日 ${mdS(ymd(new Date(RK.at)))}`:"まだ変えたことがありません"; // 準備しただけのときは RK.at＝準備した時刻
-function rkDraw(){const on=rkMine(),l=devList();if(!rkOut)rkOut=new Set(l.filter(o=>!o.me&&o.k&&Date.now()-o.a>DV_OLD*864e5).map(o=>o.id));
+function rkDraw(){const on=rkMine(),l=devList();
   $h("rkSet").hidden=on;$h("rkOn").hidden=!on;$h("rkErr").hidden=true;
   if(!on){let w=null;try{w=JSON.parse(fbSrv.get("meta/rk")||"null");}catch(e){}$h("rkWho").hidden=!w;$h("rkWho").textContent=w?`いまは「${w.n}」で変えられます。ここで準備すると、この端末に替わります。`:"";return;}
-  setHtml($h("rkL"),l.map(o=>`<li class="ckr"><button type="button" class="ckb" role="checkbox" data-id="${esc(o.id)}" aria-checked="${!!o.k&&!rkOut.has(o.id)}"${o.me||!o.k?" disabled":""}><span class="bx">${CK_TICK}</span><span class="tx">${esc(o.n)}</span><span class="by">${o.me?"この端末":o.k?rkAgo(o.a):"アプリが古い"}</span></button></li>`).join(""));
+  setHtml($h("rkL"),l.map(o=>`<li><span class="tx">${esc(o.n)}</span><span class="by">${o.me?"この端末":o.k?rkAgo(o.a):"アプリが古い"}</span>${o.me?'<span class="sp"></span>':ib("x",esc(o.n)+"を切る",`class="ib" data-id="${esc(o.id)}"`)}</li>`).join(""));
+  for(const b of $h("rkL").querySelectorAll("button"))b.disabled=!!RK.p;
   $h("rkAt").textContent=rkWas();$h("rkGoB").disabled=!!RK.p||!l.some(o=>o.me&&o.k);}
-async function rkOpen(){if(!FB)return;if($h("syncDlg").open)await closeSheet($h("syncDlg"));rkOut=null;devPush();rkDraw();openSheet($h("rkDlg"));
+async function rkOpen(){if(!FB)return;if($h("syncDlg").open)await closeSheet($h("syncDlg"));devPush();rkDraw();openSheet($h("rkDlg"));
   if(rkMine()&&!RK.p)try{const r=await fetch(`https://${RK.db}/a/${RK.key}/c.json`,{cache:"no-store"});if(r.status===401||r.status===403){RK=null;try{localStorage.removeItem(RKK);}catch(e){}rkDraw();}}catch(e){}} // ほかの端末で準備し直した
-$h("rkL").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b||b.disabled)return;const id=b.dataset.id;if(!rkOut.delete(id))rkOut.add(id);b.setAttribute("aria-checked",String(!rkOut.has(id)));});
+$h("rkL").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b&&!b.disabled)rkAsk(b.dataset.id);});
 $h("rkX").addEventListener("click",()=>closeSheet($h("rkDlg")));
 $h("syncDev").addEventListener("click",rkOpen);
 $h("rkCopy").addEventListener("click",async()=>{const b=$h("rkCopy");if(!FB)return;
@@ -4902,11 +4904,15 @@ $h("rkDone").addEventListener("click",async()=>{const b=$h("rkDone"),er=t=>{$h("
     await rkC({...Object.fromEntries((FB.was||[]).map(c=>[c,2])),[FB.code]:1});await rkReq("GET",`s/${FB.code}/d/meta.json`,undefined,30000);
     delete RK.for;RK.ok=1;RK.at=Date.now();rkSave();await devPush();
     const w=JSON.stringify({id:DV&&DV.id,n:devName()});await rkReq("PUT",`s/${FB.code}/d/meta/rk.json?print=silent`,w,30000).catch(()=>{});
-    b.disabled=false;rkOut=null;rkDraw();hkToast("準備ができました");
+    b.disabled=false;rkDraw();hkToast("準備ができました");
   }catch(e){er("つながりません。電波を確かめてください");}});
-$h("rkGoB").addEventListener("click",async()=>{const l=devList(),out=l.filter(o=>!o.k||rkOut.has(o.id)),keep=new Set(l.filter(o=>!out.includes(o)).map(o=>o.id));
-  if(!await popAsk(`リンクを新しくしますか？\n${out.length?`${out.map(o=>`「${o.n}」`).join("")}を切ります。次に開いたとき、中の記録も消えます。\n`:""}ほかの${keep.size}台は、そのまま使えます。`,"新しくする"))return;
-  rkGo(keep);});
+// 1台を切る（id）か、だれも切らずにリンクだけ替える。どちらも中では同じこと：コードを1つにしているので、1台だけを断るには全部を新しいコードへ移す
+async function rkAsk(id){const l=devList(),x=l.find(o=>o.id===id),old=l.filter(o=>!o.k&&o!==x),keep=new Set(l.filter(o=>o.k&&o!==x).map(o=>o.id));
+  const also=old.length?`${old.map(o=>`「${o.n}」`).join("")}はアプリが古いので、一緒に切れます。先に1回開くと残せます。\n`:"";
+  if(!await popAsk(x?`「${x.n}」を切りますか？\nもうつながらなくなります。中の記録は、次に開いたときに消えます。\n${also}ほかの${keep.size}台は、そのまま使えます。`
+    :`リンクを新しくしますか？\n${also}${also?"ほかの":""}${keep.size}台は、そのまま使えます。`,x?"切る":"新しくする"))return;
+  rkGo(keep,x&&x.n);}
+$h("rkGoB").addEventListener("click",()=>rkAsk());
 
 // =====================================================================
 // バックアップ（v1.80、陳さんの希望）。隠している画面の操作ログの右上
@@ -5227,9 +5233,9 @@ if("serviceWorker" in navigator&&isSecureContext&&/^https?:$/.test(location.prot
    H(6,"PINを入れて決める")+svg(80,"PINを入れてから、取り消すか戻すを押す",box(60,14,150,40)+tx(135,42,"● ● ● ●",17,MB)+ar(226,34,30)+pill(272,14,104,"取り消す",1)+tx(396,40,"か",17,MB)+pill(416,14,84,"戻す",1)+hand(484,40))+
    H(7,"パソコンに、いつも1つだけ控えを残す")+svg(96,"右上の下向きの矢印を押して保存先を選ぶと、記録が変わるたびに同じファイルに上書きする。ブラウザに聞かれたら、アクセスするたびに許可するを選ぶ",icn(14,26,"bak")+hand(48,56)+ar(74,48,26)+pill(110,26,140,"保存先を選ぶ",1)+hand(236,54)+ar(262,48,26)+box(300,16,226,64)+tx(413,55,"保存済み 12/27 9:00",18,MB+' fill="var(--ok)"'))+
    H(8,"消えた記録を、控えから戻す")+svg(96,"バックアップから戻すを押してファイルを選ぶ。いまない記録だけが足される。いまある記録は変わらない",pill(14,26,200,"バックアップから戻す")+hand(196,56)+ar(226,48,26)+pill(262,26,84,"戻す",1)+hand(332,54)+ar(358,48,26)+tx(460,55,"ない記録だけ足す",17,MB))+
-   H(9,"やめた人の端末を切る")+svg(172,"上の同期済みを押し、つながっている端末を開く。やめた人の端末の印を外して、リンクを新しくするを押す。ほかの端末はそのまま使え、外した端末は次に開いたときに中の記録が消える",pill(14,12,140,"同期済み")+hand(140,38)+ar(168,34,26)+pill(204,12,190,"つながっている端末")+hand(380,38)+
-     `<circle cx="28" cy="92" r="10" fill="var(--accent)"/><path d="m23 92 4 4 7-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="126" r="9" fill="#fff" stroke="var(--accent)" stroke-width="2"/>`+tx(48,98,"フロント iPad",17,B)+tx(48,132,"やめた人",17,B)+hand(32,132)+ar(178,110,24)+pill(212,88,176,"リンクを新しくする",1)+hand(374,114)+ar(398,110,20)+tx(424,98,"そのまま",17,B)+tx(424,132,"切れる",17,B))+
-   H(10,"「アプリが古い」端末は、先に1回開く")+svg(64,"アプリが古いと出る端末は、アプリを1回開くと印を付けられる。開かないままリンクを新しくすると切れる",tx(14,40,"予備 iPad",17,B)+tx(104,40,"アプリが古い",15,'fill="#66635E"')+ar(212,34,26)+pill(250,12,130,"アプリを開く")+ar(396,34,26)+`<circle cx="446" cy="34" r="10" fill="var(--accent)"/><path d="m441 34 4 4 7-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`);
+   H(9,"やめた人の端末を切る")+svg(150,"上の同期済みを押し、つながっている端末を開く。やめた人の右のばつを押して、切るを押す。その端末はつながらなくなり、ほかの端末はそのまま使える",pill(14,12,140,"同期済み")+hand(140,38)+ar(168,34,26)+pill(204,12,190,"つながっている端末")+hand(380,38)+
+     tx(22,110,"やめた人",17,B)+icn(112,82,"x")+hand(146,112)+ar(174,104,26)+pill(210,82,84,"切る",1)+hand(280,108)+ar(308,104,26)+tx(348,110,"その端末だけ切れる",17,B))+
+   H(10,"「アプリが古い」端末は、先に1回開く")+svg(64,"アプリが古いと出る端末は、アプリを1回開く。開かないままだと、ほかの端末を切ったときに一緒に切れる",tx(14,40,"予備 iPad",17,B)+tx(104,40,"アプリが古い",15,'fill="#66635E"')+ar(212,34,26)+pill(250,12,130,"アプリを開く")+ar(396,34,26)+`<circle cx="446" cy="34" r="10" fill="var(--accent)"/><path d="m441 34 4 4 7-8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`);
   const d=document.getElementById("helpDlg"),hb=document.getElementById("helpBody");
   document.querySelectorAll(".helpb").forEach(b=>b.addEventListener("click",()=>{setHtml(hb,HELP[X2.tab]||HELP.make);openSheet(d);d.scrollTop=0;}));
   // 初めて開くときに図の文字の準備で引っかからないよう、手があいたときに一度だけ見えないまま並べておく
@@ -5281,7 +5287,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.84";
+const APP_VER="1.85";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
