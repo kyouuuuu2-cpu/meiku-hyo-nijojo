@@ -1944,7 +1944,7 @@ function saveTmsDays(t){
 }
 function rowType(x){if(x.r&&TYPE_OF[x.r])return TYPE_OF[x.r];const m=(X2.tms&&X2.tms.map)||{};return m[x.t]||guessType(x.t)||"?";}
 const nN=x=>x.n.split("/").map(Number);
-// ---- 隠れ連泊（v1.80、陳さんの希望）：続いた2つの予約に分かれている同じお客様
+// ---- 隠れ連泊（v1.81、陳さんの希望）：続いた2つの予約に分かれている同じお客様
 //   見つけるのは拡張機能（background.js の pairNames）。最後の夜の行の h＝{k:次の予約の泊数,t:タイプの文字,r:決まっていれば部屋}、0＝同じ人はいない、なし＝くらべていない。お名前は来ない
 //   答え X2.kr["307_2026-12-26"（部屋_予約の変わる日）]={y:"in"連泊にした|"mv"部屋を移動|"no"別のお客様, s:はじめの日, e:次の予約の終わり, k,t}、同期の道 d/kr/<鍵>
 //   TMSのデータ（X2.tms）は書きかえず、読むときに krRows でつなげる。TMSで部屋が変わった・予約が消えたら、つなげるのをやめてOUTにもどる（清掃もれを出さないため）
@@ -4020,7 +4020,7 @@ function wsBadge(){const l=wsAll().filter(([,x])=>wsOld(x)),b=$h("wsBdg"),r=$h("
   b.hidden=!l.length;const n=String(l.length);if(b.textContent!==n)b.textContent=n;b.setAttribute("aria-label",`保管${WS_SPAN}超え${n}件`);
   r.hidden=!l.length;if(!l.length)return;
   setHtml(r,`<span class="th">${l.slice(0,2).map(([,x])=>wsThumb(x)).join("")}</span><span>保管${WS_SPAN}を超えた忘れ物 ${l.length}件<small>${l.slice(0,3).map(([,x])=>"#"+esc(x.b.no)).join("、")}${l.length>3?" ほか":""}</small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`);}
-// ---- 引継の上の知らせ（v1.80）：システムが見つけ、済ませると消えるもの。上から 印刷したあとの変化・隠れ連泊・忘れ物。2つまで出し、あとは「ほか N件」
+// ---- 引継の上の知らせ（v1.81）：システムが見つけ、済ませると消えるもの。上から 印刷したあとの変化・隠れ連泊・忘れ物。2つまで出し、あとは「ほか N件」
 // いま泊まっている（今夜チェックインする）お客様で、まだ答えていない隠れ連泊
 function krList(){const bt=bizToday(),o=[];if(!X2.tms)return o;
   for(const d of Object.keys(X2.tms.days).sort()){if(d<bt||!X2.tms.days[d].ok)continue;
@@ -4873,7 +4873,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.80";
+const APP_VER="1.81";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}　・　TMS拡張 ${ev?"v"+ev:"なし"}`;})();
 if(jumpAtStart)gotoDate(autoDay()); // 部屋のボタンを作ったあとで
