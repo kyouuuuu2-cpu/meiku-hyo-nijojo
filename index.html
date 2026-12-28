@@ -18,7 +18,7 @@
   --fs-l:13px; --fs:15px; --fs-t:19px; --fs-n:32px; --fs-s:clamp(9px,2.82vw,11px); --fs-f:clamp(11px,3.4vw,13px);
   /* 色は renga と同じ：浅い底色・白いカード・主色は深い焦糖色（「いまここ」と主なボタンだけ） */
   --bg:#F2F2EF; --paper:#ffffff; --ink:#262626; --sub:#66635E; --line:#D6D3CC; --accent:#7E4520;
-  --accent-bg:#F3E7DC; --gray:#E8E6E1; --ok:#4F7560; --ring:0 0 0 1px rgba(0,0,0,.06);
+  --accent-bg:#F3E7DC; --gray:#E8E6E1; --ok:#4F7560; --ring:0 0 0 1px rgba(0,0,0,.06); --fr:transparent;
   --out:#6b665f; --sc:#cfe3f3; --sc-ink:#1f5c8a; --vac-ink:#75716a; /* 清掃する部屋を濃く、空室は点線だけ */
   --tA:#2f6fb0; --tB:#c4416e; --dbl:#b8741a; --twn:#23845f; --q4:#7a4bb0; --ev:#4b5560;
   --danger:#A05949; /* 会話の地色（--bg）の上でも読める濃さ */
@@ -41,7 +41,7 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:var(--fs);
   -webkit-tap-highlight-color:transparent;--ver:calc(32px + env(safe-area-inset-bottom,0px));
   --pr:max(16px,env(safe-area-inset-right,0px));--pl:max(16px,env(safe-area-inset-left,0px));padding:12px var(--pr) 0 var(--pl)}
-/* ボタンは押すと少し縮む。焦点の枠はキーボード操作のときだけ */
+/* ボタンは押すと少し縮む */
 button{touch-action:manipulation;transition:transform var(--t-fb),background-color var(--t-fb),border-color var(--t-fb),color var(--t-fb),opacity var(--t-fb),filter var(--t-fb)}
 @media (prefers-reduced-motion:no-preference){button:active:not(:disabled){transform:scale(.96)}
   /* 横に長いものは縮みを小さく（同じ割合だと端が大きく動く）。1行まるごと押す所は縮めず、色だけ変える */
@@ -53,7 +53,9 @@ button{touch-action:manipulation;transition:transform var(--t-fb),background-col
   nav.tabs .tb:hover{color:var(--ink)}
   button:is(.primary,#btnPrint,.act,.hkt,.hkb,.stb,.calhd button,.dsb button,.chbar button,.pastbar,.syncbar button):hover:not(:disabled){filter:brightness(.93)}
   :is(.tsl,.hist) button:hover{background:var(--bg);box-shadow:-8px 0 var(--bg),8px 0 var(--bg)}}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:focus-visible{outline:2px solid var(--fr);outline-offset:2px}
+:root.kb{--fr:var(--sub)} /* 焦点の枠：指やマウスでは出さない。Tab キーで動いているときだけ灰色（v2.06、陳さんの希望。色は必ず --fr） */
+:is(input,select,textarea):focus{--line:#8f8b84} /* 打っている欄は、もとの細い線が少し濃くなるだけ */
 .app{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:1280px;margin:0 auto}
 header.top{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header.top h1{font-size:var(--fs-t);margin:0;letter-spacing:.05em}
@@ -139,7 +141,7 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 #staffs select.nm{padding:0 22px;background-position:right 5px center;background-size:14px;text-overflow:ellipsis} #staffs .nm.n2{border-color:var(--line)}
 #staffs .top:not(:has(.add)) select.nm{padding:0 4px;background-image:none} /* 2人のときは名前に場所を使う */
 #staffs .nm.add{flex:0 0 44px;padding:0;font-size:var(--fs-t);color:var(--accent);background-image:none} #staffs input.nm.add:focus{flex:1}
-.stf select.nm{border-color:var(--line)} @media (hover:hover){.stf .nm:hover{border-color:var(--line)}} .stf .nm:focus{border-color:var(--accent);background-color:var(--paper)} #staffs .nm.n2:focus{border-color:var(--accent)}
+.stf select.nm{border-color:var(--line)} @media (hover:hover){.stf .nm:hover{border-color:var(--line)}} .stf .nm:focus{border-color:var(--line);background-color:var(--paper)}
 .stf .del{flex:none;font:inherit;font-size:var(--fs);padding:4px 10px;min-height:32px;border-radius:8px;border:1px solid transparent;background:none;color:var(--sub);cursor:pointer}
 .stf .del.armed{background:var(--danger);border-color:var(--danger);color:#fff}
 .mg{display:grid;grid-template-columns:24px repeat(6,minmax(0,1fr));grid-auto-rows:auto;gap:2px}
@@ -174,7 +176,7 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 .room.vac{background:none;border:1px dashed #b5b1a8}
 .room.vac .no,.room.vac .st,.room.vac .tp{color:var(--vac-ink)}
 .room.vac .no{font-weight:500}
-.room:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.room:focus-visible{outline:2px solid var(--fr);outline-offset:1px}
 .box{background:var(--paper);border:0;box-shadow:var(--ring);border-radius:12px;padding:16px}
 .big{display:grid;grid-template-columns:1fr auto;row-gap:3px;align-items:baseline}
 .big span{font-size:var(--fs);color:var(--sub)} .big b{font-size:var(--fs-t);font-variant-numeric:tabular-nums;text-align:right}
@@ -235,12 +237,12 @@ dialog:focus,dialog:focus-visible{outline:none} /* iPhone では、押したボ�
 /* バックアップ：この端末で自動にするか（スイッチ）と、端末の中にある分 */
 .bksw{display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:var(--fs);line-height:1.45;cursor:pointer} .bksw span{flex:1;min-width:0} .bksw b{display:block} .bksw small{display:block;font-size:var(--fs);color:var(--sub)}
 .bksw input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:52px;height:32px;margin:0;border-radius:16px;background:#8f8b84;cursor:pointer;transition:background-color var(--t-fb)} .bksw input::before{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform var(--t-out) var(--e-ui)}
-.bksw input:checked{background:var(--accent)} .bksw input:checked::before{transform:translateX(20px)} .bksw input:focus-visible{outline:2px solid var(--accent);outline-offset:2px} .bksw input:disabled{opacity:.5}
+.bksw input:checked{background:var(--accent)} .bksw input:checked::before{transform:translateX(20px)} .bksw input:focus-visible{outline:2px solid var(--fr);outline-offset:2px} .bksw input:disabled{opacity:.5}
 .bkl{list-style:none;margin:0;padding:0;font-size:var(--fs);font-variant-numeric:tabular-nums} .bkl li{display:flex;align-items:center;justify-content:space-between;min-height:52px;border-bottom:1px solid var(--hair)}
 .bkl button{font:inherit;min-width:64px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer} #bkGo{margin-top:20px} #bkL:not(:empty){margin-top:20px;border-top:1px solid var(--line)}
 .bkl ul{list-style:none;margin:0;padding:0 0 0 22px} .bkl li.dy{display:block} .bkl ul li:last-child{border-bottom:0} .bkl li:last-child{border-bottom:0}
 .bkl .bkd{display:flex;align-items:center;width:100%;min-height:52px;padding:0;border:0;border-radius:0;background:none;text-align:left} .bkl .bkd small{margin-left:12px;font-size:var(--fs);color:var(--sub)}
-.bkl .bkd::before{content:"";flex:none;width:7px;height:7px;margin:0 12px 0 3px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform var(--t-fb)} .bkl .bkd[aria-expanded=true]::before{transform:rotate(45deg)} .bkl .bkd:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.bkl .bkd::before{content:"";flex:none;width:7px;height:7px;margin:0 12px 0 3px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform var(--t-fb)} .bkl .bkd[aria-expanded=true]::before{transform:rotate(45deg)} .bkl .bkd:focus-visible{outline:2px solid var(--fr);outline-offset:-2px}
 body.ro #floors,body.ro .staffwrap{opacity:.92}
 body.ro #addStaff,body.ro #autoAs,body.ro #clrAs{opacity:.4}
 .btns button:disabled{opacity:.4;cursor:default}
@@ -288,7 +290,7 @@ nav.tabs .tl{font:inherit;position:relative;display:inline-flex;align-items:cent
 .lgf input{flex:1 1 100%;min-width:0;min-height:40px;box-sizing:border-box;font:inherit;font-size:16px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);-webkit-appearance:none;appearance:none}
 .lgs{position:relative;display:flex;align-items:center;gap:4px;min-width:0;min-height:36px;padding:0 6px 0 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);transition:border-color var(--t-fb),background-color var(--t-fb)}
 .lgs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(9em,17vw)} .lgs svg{flex:none;width:14px;height:14px;color:var(--sub)}
-.lgs.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent);font-weight:700} .lgs:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.lgs.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent);font-weight:700} .lgs:focus-within{outline:2px solid var(--fr);outline-offset:2px}
 .lgs select{position:absolute;inset:-4px 0;width:100%;height:calc(100% + 8px);font-size:16px;opacity:0;cursor:pointer}
 .lgf .ib{min-height:0;margin:0 -4px;width:36px;height:36px;padding:0;border:0;border-radius:8px;background:none;color:var(--sub);cursor:pointer}
 .lgn{margin-left:auto;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -446,7 +448,7 @@ table.lt td.z{color:var(--vac-ink)}
 .lcw,.lcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .lcw label{position:relative;display:grid;place-items:center;min-height:44px;border:1px solid var(--line);border-radius:8px;font-size:var(--fs);cursor:pointer;transition:background-color var(--t-fb),border-color var(--t-fb)}
 .lcw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
-.lcw label:has(:checked){background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:700} .lcw label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
+.lcw label:has(:checked){background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:700} .lcw label:has(:focus-visible){outline:2px solid var(--fr);outline-offset:1px}
 .lcal{margin-top:14px;text-align:center;font-variant-numeric:tabular-nums} .lcal .dw{font-size:var(--fs-s);font-weight:700;color:var(--sub)} .lcal .dw.su{color:var(--danger)} .lcal .dw.sa{color:#2f6fb0}
 .lcal .c{font:inherit;font-size:var(--fs);min-height:44px;padding:0;border:1px solid transparent;border-radius:8px;background:none;color:var(--sub);display:grid;place-content:center;line-height:1.15}
 .lcal .c small{font-size:var(--fs-s);font-weight:700} .lcal .c.old{opacity:.45}
@@ -489,7 +491,6 @@ table.lt td.z{color:var(--vac-ink)}
 .cal .dy.today{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)} /* 今日は濃い枠でも見分ける */
 @media (min-width:901px){.cal .dy{min-height:clamp(84px,(100svh - 250px)/6,124px)}} /* 広い画面：6週の月も1画面に入る高さまで大きくする */
 @media (hover:hover){.cal .dy:not(.today):hover{border-color:var(--sub)}}
-body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset:1px}
 /* 部屋表は小窓（.sht）：後ろの日历は押せない・Escで閉じる */
 .fbox{background:var(--paper);border-radius:14px;box-shadow:0 0 0 1px rgba(0,0,0,.08);padding:10px 12px}
 .fbox.pwa{padding:16px 18px}
@@ -557,7 +558,7 @@ body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset
 @media (min-width:760px){.hkw{padding:18px} .hkl{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}}
 .hki{position:relative;min-width:0;display:grid} .hkr{display:grid;min-width:0}
 .hkt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;min-width:0;min-height:104px;padding:9px 11px;border-radius:8px;border:1px solid var(--out);background:var(--out);color:#fff;font:inherit;text-align:left;cursor:pointer}
-.hkt:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.hkt:focus-visible{outline:2px solid var(--fr);outline-offset:1px}
 .hki.w .hkt{background:var(--sc);border-color:#7fabcf;color:var(--ink)} .hki.e .hkt{background:none;border:1px dashed #b5b1a8;color:var(--vac-ink)}
 .hka,.hkf{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%;font-size:var(--fs);line-height:1.5;font-variant-numeric:tabular-nums}
 .hka svg{display:block;width:19px;height:19px}
@@ -584,7 +585,7 @@ body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset
 .wsl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px} .wsl:empty{display:none}
 .wsl li{min-width:0;display:grid}
 .wsc{display:flex;gap:10px;width:100%;min-width:0;padding:8px;border-radius:8px;border:1px solid var(--out);background:var(--out);color:#fff;font:inherit;font-size:var(--fs);line-height:1.4;text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}
-.wsc:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.wsc:focus-visible{outline:2px solid var(--fr);outline-offset:1px}
 .wsc.e{background:none;border:1px dashed #b5b1a8;color:var(--vac-ink)} .wsc.e .wsi{opacity:.45}
 .wsi{flex:none;width:88px;height:88px;border-radius:6px;overflow:hidden;background:var(--gray);color:var(--sub);display:grid;place-items:center;text-align:center;font-size:var(--fs-s)}
 .wsi img{width:100%;height:100%;object-fit:cover;display:block}
@@ -621,7 +622,7 @@ body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset
 .wsph{display:flex;flex-wrap:wrap;gap:8px}
 .wsph>span,.wsph .add{position:relative;width:96px;height:96px;border-radius:8px;overflow:hidden;background:var(--gray);display:grid;place-items:center;text-align:center;font-size:var(--fs-s)}
 .wsph img{width:100%;height:100%;object-fit:cover}
-.wsph .add{border:1px dashed #b5b1a8;background:var(--paper);color:var(--ink);cursor:pointer;margin:0} .wsph .add input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%} .wsph .add:has(input:focus-visible){outline:2px solid var(--accent)} .wsph .add svg{width:28px;height:28px}
+.wsph .add{border:1px dashed #b5b1a8;background:var(--paper);color:var(--ink);cursor:pointer;margin:0} .wsph .add input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%} .wsph .add:has(input:focus-visible){outline:2px solid var(--fr)} .wsph .add svg{width:28px;height:28px}
 .wsph .rm{position:absolute;top:2px;right:2px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font:inherit;font-size:20px;line-height:1;cursor:pointer}
 .wsnum{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0;padding:8px 12px;border:1px solid var(--note-l);border-radius:8px;background:var(--note)} .wsnum b{font-size:var(--fs-t);font-variant-numeric:tabular-nums}
 .wsbig{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -649,7 +650,7 @@ body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset
 .hkd fieldset{border:0;margin:16px 0 0;padding:0;min-width:0}
 .hkd legend{padding:0;font-size:var(--fs);font-weight:700} .hkd .seg{margin:6px 0 10px} .hkd .seg.s3{grid-template-columns:repeat(3,1fr)}
 .hkd .seg label{position:relative;display:grid;place-items:center;min-height:44px;border-radius:7px;cursor:pointer;transition:background-color var(--t-fb)}
-.hkd .seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer} .hkd .seg label:has(:checked){background:var(--paper);font-weight:700;box-shadow:0 0 0 1px var(--line)} .hkd .seg label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
+.hkd .seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer} .hkd .seg label:has(:checked){background:var(--paper);font-weight:700;box-shadow:0 0 0 1px var(--line)} .hkd .seg label:has(:focus-visible){outline:2px solid var(--fr);outline-offset:1px}
 .hkdw{position:relative} .hkdw input{-webkit-appearance:none;appearance:none;text-align:left} .hkdw input::-webkit-date-and-time-value{text-align:left}
 .hkdw.none input:not(:focus){color:transparent} .hkdw.none input:not(:focus)::-webkit-datetime-edit{opacity:0} .hkdw.none:not(:focus-within)::before{content:"日付を選ぶ";position:absolute;left:13px;top:0;line-height:44px;font-size:var(--fs);color:var(--sub);pointer-events:none}
 .hkwk{grid-column:1/-1;min-width:0}
@@ -671,7 +672,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .new #hkCf{padding:0;background:none} .new .cmp,.new .cmp:has(textarea:focus){box-shadow:0 0 0 1px rgba(0,0,0,.08),0 18px 60px rgba(20,25,23,.28)} .new #hkCx{min-height:5.5em} .new .err{padding:8px 14px;border-radius:12px;background:var(--paper)}
 .rmd{margin:12px 12px 0;min-height:36px;padding:0 14px 0 11px;display:inline-flex;align-items:center;gap:5px;border:0;border-radius:99px;background:var(--sc);color:var(--sc-ink);font:inherit;font-size:var(--fs);font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums} .rmd[hidden]{display:none} .rmd svg{width:19px;height:19px}
 @starting-style{.sht.chat[open]:not([data-closing]){opacity:0}}
-.hki::after{content:"";position:absolute;inset:-4px;border:3px solid var(--accent);border-radius:12px;pointer-events:none;opacity:0;transition:opacity .7s .5s} .hki.cur::after{opacity:1;transition:opacity var(--t-fb)}
+.hki.cur .hkt{filter:brightness(.82)} /* 足した件は、枠ではなく色が少し濃くなって戻る（hkShow） */
 /* スマホ：1件＝1本の横長（内容は2行まで、右下に名前）。押すとその場で下に開き、ほかの件を下へ押す。中に入るのは小窓と同じ .chw（hkUnfold・hkFold） */
 @media (max-width:759.98px){.hkl{grid-template-columns:minmax(0,1fr)} .hkt{min-height:64px;gap:2px;padding:9px 12px 10px}
   .hka{flex-wrap:nowrap} .hka>*{flex:none} .hka .due,.hka .end{border-radius:6px;font-weight:700} .hka .due.td,.hka .due.ng{padding:0 7px;background:var(--accent-bg);color:var(--accent)} .hka .due.ng{background:var(--danger);color:#fff;box-shadow:0 0 0 1.5px #fff} .hki.w .hka .due{color:var(--sc-ink)} .hka .end{font-weight:400}
@@ -714,7 +715,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .chl .m0{margin-top:10px} .chl .hkps{margin:0} .chl .hkps .ph{width:112px;height:112px;border-radius:14px} .chl .hkps .ph:only-child{width:184px;height:138px}
 /* 書くところ：1つの枠の中に、上＝文、下＝写真とリマインド・送る */
 #hkCf{flex:none;padding:0 12px 10px;background:var(--bg)} #hkCf .err{margin:0 6px 6px!important;font-size:var(--fs);color:var(--danger)}
-.cmp{border-radius:22px;background:var(--paper);box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-fb)} .cmp:has(textarea:focus){box-shadow:0 0 0 1.5px var(--accent)}
+.cmp{border-radius:22px;background:var(--paper);box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-fb)} .cmp:has(textarea:focus){box-shadow:0 0 0 1px #8f8b84}
 .hkd .cmp textarea{min-height:44px;max-height:30dvh;resize:none;border:0;outline:0;background:none;border-radius:22px;padding:11px 16px 4px}
 .chr{display:flex;align-items:center;gap:2px;padding:0 5px 5px 8px}
 .chw .pl{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center} .chr .pl svg{width:23px;height:23px;transition:rotate var(--t-fb)} .chr .pl[aria-expanded=true]{color:var(--accent)} .chr .pl[aria-expanded=true] svg{rotate:45deg}
@@ -728,7 +729,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .hkd .hkps .ph{width:84px;height:84px} button.ph{cursor:pointer}
 .phb .bs{display:flex;gap:6px;padding:10px 10px 2px} .phb .hkps:empty{display:none} .phb .hkps{margin:0;padding:12px 12px 0} .phb .bs .hkb{border:0;border-radius:14px;background:var(--gray)}
 .phb .hkb{position:relative;flex:1;min-width:0;padding:8px 4px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px} .phb .hkb svg{width:22px;height:22px;flex:none}
-.phb .hkb input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0} .phb .hkb:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px} .phb .hkb:has(:disabled){opacity:.45}
+.phb .hkb input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0} .phb .hkb:has(:focus-visible){outline:2px solid var(--fr);outline-offset:2px} .phb .hkb:has(:disabled){opacity:.45}
 @media (hover:hover) and (pointer:fine){.phb .cam{display:none}} /* パソコンは「撮る」を出さない（ファイルを選ぶ画面になるだけ） */
 .phb .rm{position:absolute;top:0;right:0;width:34px;height:34px;padding:0;border:0;border-radius:0 0 0 10px;background:rgba(38,38,38,.78);color:#fff;font:inherit;font-size:var(--fs-t);line-height:1;cursor:pointer}
 .phn{display:flex;align-items:center;gap:10px;background:var(--note);border:1px solid var(--note-l);border-radius:8px;padding:6px 6px 6px 14px;font-size:var(--fs);font-weight:700} .phn .hkb{margin-left:auto}
@@ -1349,6 +1350,9 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 
 <script>
 // =====================================================================
+// 焦点の枠（--fr）は Tab キーで動いているときだけ。指やマウスで押したら消す
+addEventListener("keydown",e=>{if(e.key==="Tab")document.documentElement.classList.add("kb");},true);
+addEventListener("pointerdown",()=>document.documentElement.classList.remove("kb"),true);
 // 動きの部品（smooth-table-motion）。データは先に保存し、動きは見た目だけ。最初の表が出るまで・「視差効果を減らす」のときは動かない
 const EUI="cubic-bezier(.3,.75,.1,1)",T_IN=360,T_OUT=220;
 let LIVE=false;
@@ -2529,7 +2533,6 @@ function renderFull(){
     h+=`<button type="button" class="dy${n?" has":""}${s<td?" past":""}${s===td?" today":""}" data-d="${s}" aria-haspopup="dialog"><b>${d}</b>`+
       `<span class="oc${q?"":" no"}"><span class="vh">OUT </span>${q?q.n:"―"}</span>`+(n?`<span class="fc" data-r="${n-2}"><span class="vh">連泊清掃 </span>${f.map(x=>`<i>${x}</i>`).join(" ")}</span>`:"")+msHtml(s)+`</button>`;}
   setHtml($("cal"),h);$("cal").classList.toggle("nod",!l.length);
-  $("cal").querySelectorAll(".dy").forEach(b=>b.classList.toggle("sel",b.dataset.d===selDay));
   rollTo($("omN"),l.length&&!wt?l.reduce((a,q)=>a+q.n,0):"―");rollTo($("calN"),wt?"―":nm);
   $("omT").textContent=wt||"";
   renderFday();
@@ -3791,13 +3794,12 @@ let hkEnd=false; // 次に描いたら、いちばん下まで送る
 function hkTray(on){$h("hkPl").setAttribute("aria-expanded",on);reveal($h("hkTr"),on);}
 // 会話の中身（.chw）は1つだけ。広い画面と「新しく書く」では小窓 #hkDet に、スマホで件を開いたときはその li の中に入れる
 const hkW=$h("hkDet").querySelector(".chw");
-function hkLit(){for(const [id,li] of hkEls)li.classList.toggle("cur",hkOn&&id===hkCur);}
 // 広い画面：マスのところから真ん中へ。マスがない（新しく書く・見えない）ときは、その場で少しだけ大きくなる
 function hkZoom(){const d=$h("hkDet"),li=hkEls.get(hkCur),b=li&&li.getBoundingClientRect(),o=d.open&&d.getBoundingClientRect(),w=o?o.width:Math.min(640,innerWidth-24),cx=o?o.left+o.width/2:innerWidth/2,cy=o?o.top+o.height/2:innerHeight/2;
   d.style.setProperty("--from",b&&b.width&&b.bottom>0&&b.top<innerHeight?`translate(${b.left+b.width/2-cx}px,${b.top+b.height/2-cy}px) scale(${b.width/w})`:"scale(.95)");}
 // 足した件・動いた件がどこにあるか、枠を少しのあいだ出す
-function hkShow(id){const li=hkEls.get(id)||(X2.hk[id]&&hkWkOk(X2.hk[id].b)?hkEls.get("+wk"):null);if(!li||hkOn)return;li.classList.add("cur");setTimeout(hkLit,500);const b=hkBox(li),y=b.top<12?b.top-12:Math.max(0,Math.min(b.bottom+14-innerHeight,b.top-12));if(y)scrollBy({top:y,behavior:calm()?"auto":"smooth"});}
-$h("hkDet")._bye=()=>{hkHoldOff();hkZoom();hkOn=false;hkLit();const h=X2.hk[hkCur];if(h&&!h.e&&hkWkOk(h.b)&&hkWait(h)&&!hkWkOpen)hkFlip(renderHk);};
+function hkShow(id){const li=hkEls.get(id)||(X2.hk[id]&&hkWkOk(X2.hk[id].b)?hkEls.get("+wk"):null);if(!li||hkOn)return;li.classList.add("cur");setTimeout(()=>li.classList.remove("cur"),700);const b=hkBox(li),y=b.top<12?b.top-12:Math.max(0,Math.min(b.bottom+14-innerHeight,b.top-12));if(y)scrollBy({top:y,behavior:calm()?"auto":"smooth"});}
+$h("hkDet")._bye=()=>{hkHoldOff();hkZoom();hkOn=false;const h=X2.hk[hkCur];if(h&&!h.e&&hkWkOk(h.b)&&hkWait(h)&&!hkWkOpen)hkFlip(renderHk);};
 // スマホ：その場で開く。ほかの件は hkFlip で下へすべり、開いた件は同じ速さで上から見えてくる
 const HK_CL=b=>`inset(-5px -5px ${b}px -5px)`;
 function hkUnfold(li){const h0=li.offsetHeight;
@@ -3852,7 +3854,7 @@ function hkOpen(id){const d=$h("hkDet"),li=!hkWide()&&hkEls.get(id);hkHoldOff();
   $h("hkPl").setAttribute("aria-expanded",false);$h("hkTr").hidden=true;document.querySelector(".phb .err").hidden=true;
   hkRcShow();phDraw();
   if(li)hkUnfold(li);
-  else{if(hkIn)hkFlip(()=>{hkFold(false);hkOn=false;renderHk();});d.append(hkW);hkZoom();hkOn=true;hkLit();d.classList.toggle("new",!id);openSheet(d);hkFit();hkDetail();}
+  else{if(hkIn)hkFlip(()=>{hkFold(false);hkOn=false;renderHk();});d.append(hkW);hkZoom();hkOn=true;d.classList.toggle("new",!id);openSheet(d);hkFit();hkDetail();}
   if(!id||matchMedia("(pointer:fine)").matches)$h("hkCx").focus();} // スマホは、開いただけではキーボードを出さない（新しく書くときは出す）
 function hkDetail(){
   const inl=!!hkIn,skip=inl&&LITE,h=X2.hk[hkCur],sc=$h("hkDetS"),act=(g,t,c)=>`<button type="button" class="hkb${c||""}" data-go="${g}"><span>${t}</span></button>`;
@@ -5012,7 +5014,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="2.05";
+const APP_VER="2.06";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
