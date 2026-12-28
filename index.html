@@ -637,8 +637,6 @@ body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset
 .wsref.e{background:none;border:1px dashed #b5b1a8;color:var(--vac-ink)} .wsref.w{background:var(--sc);border-color:#7fabcf;color:var(--ink)}
 .wsref>span{flex:1;min-width:0} .wsref b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere} .wsref>svg{flex:none;width:18px;height:18px;transform:rotate(-90deg)}
 .wsbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px} .wsbs .hkb{flex:1 1 40%}
-.wsh{position:relative;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.wshint{margin:12px 0 0;text-align:center;font-size:var(--fs-f);color:var(--sub)}
 .wsbs .dl{color:var(--danger)} .wsbs .dl.armed{color:#fff}
 #wsPick .wsl{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:44dvh;overflow:auto;padding:3px}
 #wsPick .wsc{flex-direction:column;gap:0;padding:0;overflow:hidden} #wsPick .wsi{width:100%;height:auto;aspect-ratio:1;border-radius:0}
@@ -3853,23 +3851,23 @@ matchMedia("(min-width:760px)").addEventListener("change",()=>{const on=hkOn,id=
 // マスの長押し：HK_HOLD 押し続けたら、完了にするか（完了のものは戻すか）を聞く。HK_WAIT までは何も出さない（ただ押した・スクロールしたとき、線がちらつかないように）
 const HK_HOLD=3000,HK_WAIT=250;let hkHd=null,hkNoC=0; // hkNoC＝この時刻までの click は、長押しの指を離しただけなので開かない
 // 長押しを始める。li＝線を回す要素（position が要る）、fn＝1周したら呼ぶ
-const hkHeld=b=>{const c=b.closest(".hki");if(c)hkAsk(c.dataset.id);else wsAsk(b.dataset.go);};
-const hkPress=(b,x,y)=>{const c=b.closest(".hki"),h=c&&X2.hk[c.dataset.id];if(c&&!(h&&hkQs(h))){hkHoldOff();return;}hkHold(c||b,x,y,()=>hkHeld(b));}; // c がなければ忘れ物のボタン
+const hkHeld=b=>hkAsk(b.closest(".hki").dataset.id);
+const hkPress=(b,x,y)=>{const c=b.closest(".hki"),h=X2.hk[c.dataset.id];if(!h||!hkQs(h)){hkHoldOff();return;}hkHold(c,x,y,()=>hkHeld(b));};
 function hkHold(li,x,y,fn){hkHoldOff();const p=hkHd={li,x,y,on:false,g:null};
   p.t=setTimeout(()=>{p.on=true;const g=p.g=document.createElementNS("http://www.w3.org/2000/svg","svg");g.setAttribute("class","hkg");g.setAttribute("aria-hidden","true");g.style.setProperty("--hk",HK_HOLD-HK_WAIT+"ms");
     g.innerHTML='<rect width="100%" height="100%" rx="11"/><rect class="p" width="100%" height="100%" rx="11" pathLength="1"/>';li.insertBefore(g,li.children[1]||null);g.getBoundingClientRect();g.classList.add("on");
     p.t=setTimeout(()=>{hkHoldOff();try{navigator.vibrate&&navigator.vibrate(40);}catch(e){}fn();},HK_HOLD-HK_WAIT);},HK_WAIT);} // iPhone・iPad の Safari には振動の命令がない
 function hkHoldOff(){const p=hkHd;if(!p)return;hkHd=null;clearTimeout(p.t);if(p.on){hkNoC=Date.now()+400;p.g.classList.remove("on");setTimeout(()=>p.g.remove(),240);}}
-for(const o of [$h("hkL"),$h("wsDetB")]){const at=e=>e.target.closest(".hkt,.wsh");let last=0;
+{const o=$h("hkL"),at=e=>e.target.closest(".hkt");let last=0;
   o.addEventListener("pointerdown",e=>{last=Date.now();const b=at(e);if(b&&!e.button&&e.isPrimary)hkPress(b,e.clientX,e.clientY);else hkHoldOff();});
   addEventListener("pointerdown",()=>{hkNoC=0;},true);
   addEventListener("pointermove",e=>{const p=hkHd;if(p&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>(p.on?30:10))hkHoldOff();},{passive:true});
   for(const k of ["pointerup","pointercancel"])addEventListener(k,()=>{last=Date.now();if(hkHd)hkHoldOff();else if(hkNoC)hkNoC=Date.now()+400;});
   o.addEventListener("touchmove",e=>{if(hkHd&&hkHd.on&&e.cancelable)e.preventDefault();},{passive:false}); // 線が出たあとは、指が少しずれてもスクロールに取られないようにする
   o.addEventListener("click",e=>{if(at(e)&&e.detail&&Date.now()<hkNoC){e.stopPropagation();e.preventDefault();}hkNoC=0;},true);
-  $h("hkQ").addEventListener("click",e=>{if(e.detail&&Date.now()<hkNoC){e.stopPropagation();e.preventDefault();}},true); // 確認は指の下に出るので、離しただけでボタンが押されないようにする
+  $h("hkQ").addEventListener("click",e=>{if(e.detail&&Date.now()<Math.max(hkNoC,hkQt)){e.stopPropagation();e.preventDefault();}},true); // 確認は指の下に出るので、離しただけ・続けて2回押しただけでボタンが押されないようにする
   o.addEventListener("contextmenu",e=>{const b=at(e);if(!b)return;e.preventDefault();if(e.pointerType!=="touch"&&!hkHd&&(e.button===2||Date.now()-last>1000))hkHeld(b);});} // 右クリックとメニューキー（キーボードでは長押しできないため）
-let hkQi="";
+let hkQi="",hkQt=0; // hkQt＝この時刻までは、確認のボタンを押せない（忘れ物で、続けて2回押したとき）
 const hkQs=h=>h.e?"back":!hkWkOk(h.b)?"done":{due:"done",done:"back",off:""}[hkWkSt(h)]; // 毎週でまだ出ていないものは、完了するものがない
 function hkAsk(id){const h=X2.hk[id],d=$h("hkQ");if(!h||!hkQs(h)||document.querySelector("dialog[open]"))return;hkQi=id;delete $h("hkQy").dataset.ws;const u=hkQs(h)==="back",w=!h.e&&hkWkOk(h.b);
   $h("hkQh").textContent=(w?"今回の分":"この件")+(u?"を未完了に戻しますか？":"を完了にしますか？");$h("hkQy").textContent=u?"未完了に戻す":"完了にする";$h("hkQy").dataset.go=hkQs(h);$h("hkQx").textContent=hkTx(h.b)||"写真";openSheet(d);}
@@ -3954,7 +3952,7 @@ setInterval(hkTick,10000);document.addEventListener("visibilitychange",()=>{if(!
 // ・並びは退室日の新しい順（返却・処分したものも同じ並び。陳さん：期限切れを上に集めない）
 // ・保管1週間を超えた（退室日から8日目）ら「保管N日」、タブに件数、引継の上に知らせ。通知（プッシュ）はない
 // ・直せない。まちがえたら保存した直後の「元に戻す」。削除は隠している画面だけ。返却・処分して3か月で写真を消し、1年で件を消す
-// ・返却・処分・保管中に戻すは、引継の完了と同じ3秒の長押し＋確認（陳さんの希望）
+// ・返却・処分・保管中に戻すは、押すと確認が出る（v2.02、陳さんの希望。前は3秒の長押し＋確認）
 // =====================================================================
 const WS_PH_DAYS=90; // 返却・処分してこの日数がたった件は、写真だけ消す（無料の保存場所を空ける）
 const WS_KEEP_DAYS=7/* 知らせるまでの日数。画面の字もここから出る */,WS_SPAN=WS_KEEP_DAYS%7?WS_KEEP_DAYS+"日":WS_KEEP_DAYS/7+"週間",WS_E={r:"返却済",d:"処分済"},WS_RE=/[#＃](\d{4}-\d{3}(?:-\d{1,2})?)(?![\d-])/g,WS_S=480;
@@ -4087,21 +4085,21 @@ $h("wsF").addEventListener("submit",e=>{e.preventDefault();if(wsBusy)return;cons
 // ---- くわしく
 let wsCur="";
 function wsDetail(){const x=X2.ws[wsCur],d=$h("wsDet");if(!x){if(d.open)closeSheet(d);return;}
-  const ph=phIds(x.b.ph),refs=wsRefs(x.b.no),b=(g,t,c)=>`<button type="button" class="hkb${/^(r|d|back)$/.test(g)?" wsh":""}${c||""}" data-go="${g}"><span>${t}</span></button>`;
+  const ph=phIds(x.b.ph),refs=wsRefs(x.b.no),b=(g,t,c)=>`<button type="button" class="hkb${c||""}" data-go="${g}"><span>${t}</span></button>`;
   $h("wsDetH").textContent="#"+x.b.no;
   const big=ph.map(id=>{const v=phMem.get(id+"/f")||phMem.get(id+"/s");return `<button type="button" data-ph="${id}" aria-label="写真を大きく見る">${v?`<img src="${v}" alt="忘れ物の写真">`:phImg(id)}</button>`;}).join("");
   setHtml($h("wsDetB"),`${ph.length?`<div class="wsbig">${big}</div>`:x.e?`<p class="wsmemo" style="color:var(--sub)">写真は返却・処分の3か月後に消しました</p>`:""}${ph.length>1?`<p class="wsdots">写真 ${ph.length}枚</p>`:""}
     <div class="wsinfo"><span class="wsrm">${esc(x.b.r)}号室</span><span>${mdS(x.b.d)} 退室　${x.e?`<b>${hkDt(x.e.t)} ${WS_E[x.e.k]||""}</b>`:wsDay(x)||"<b>保管中</b>"}</span></div>
     ${x.b.m?`<p class="wsmemo">${esc(x.b.m)}</p>`:""}<p class="wsmemo" style="color:var(--sub)">${esc(x.b.w||"")}　${hkAt(x.b.t)}</p>
     ${refs.length?`<h4>引継</h4><ul class="wsrefs">${refs.map(([id,h])=>`<li><button type="button" class="wsref${h.e?" e":hkWait(h)?" w":""}" data-hk="${esc(id)}"><span><b>${esc(hkTx(h.b)||"写真")}</b>${esc(hkBy(h.b.w))}　${hkAt(h.b.t)}${h.e?"　完了":""}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>`).join("")}</ul>`:""}
-    <div class="wsbs">${x.e?b("back","保管中に戻す"):(refs.some(([,h])=>!h.e)?"":b("write","引継に書く")+"</div><div class=\"wsbs\" style=\"margin-top:8px\">")+b("r","返却済")+b("d","処分済")}${LITE?"":b("del","削除"," dl")}</div><p class="wshint">${x.e?"保管中に戻す":"返却済・処分済"}は3秒長押し</p>`);} // 終わっていない引継があれば、続きはそちらを開いて書く（「引継に書く」は出さない）
+    <div class="wsbs">${x.e?b("back","保管中に戻す"):(refs.some(([,h])=>!h.e)?"":b("write","引継に書く")+"</div><div class=\"wsbs\" style=\"margin-top:8px\">")+b("r","返却済")+b("d","処分済")}${LITE?"":b("del","削除"," dl")}</div>`);} // 終わっていない引継があれば、続きはそちらを開いて書く（「引継に書く」は出さない）
 function wsAsk(g){const x=X2.ws[wsCur],d=$h("hkQ"),y=$h("hkQy");if(!x||d.open||(g==="back")!==!!x.e)return;
   const t=g==="back"?"保管中に戻す":WS_E[g];$h("hkQh").textContent=`#${x.b.no} を${g==="back"?"保管中に戻し":WS_E[g]+"にし"}ますか？`;
-  y.textContent=t;y.dataset.go=g;y.dataset.ws=wsCur;$h("hkQx").textContent=`${x.b.r}号室　${mdS(x.b.d)} 退室`;openSheet(d);}
+  y.textContent=t;y.dataset.go=g;y.dataset.ws=wsCur;$h("hkQx").textContent=`${x.b.r}号室　${mdS(x.b.d)} 退室`;hkQt=Date.now()+350;openSheet(d);}
 function wsOpen(id){const x=X2.ws[id],d=$h("wsDet");if(!x)return;wsCur=id;hkHoldOff();wsDetail();openSheet(d);d.scrollTop=0;
   for(const p of phIds(x.b.ph))phLoad(p,"f").then(v=>{if(v&&wsCur===id&&d.open)wsDetail();}).catch(()=>{});}
 // 開いている小窓を、同期や写真の届いたのに合わせて描き直す
-function wsRedraw(){if($h("wsNew").open)wsForm();if($h("wsDet").open&&!$h("wsDet").hasAttribute("data-closing")&&!$h("wsDet").querySelector(".armed,.hkg"))wsDetail();if(X2.tab==="ws")renderWs();else wsBadge();}
+function wsRedraw(){if($h("wsNew").open)wsForm();if($h("wsDet").open&&!$h("wsDet").hasAttribute("data-closing")&&!$h("wsDet").querySelector(".armed"))wsDetail();if(X2.tab==="ws")renderWs();else wsBadge();}
 const wsDo={
   async r(id){wsClose(id,"r");},async d(id){wsClose(id,"d");},
   back(id){const x=X2.ws[id];if(x&&x.e){wsWrite(()=>{delete x.e;});wsDetail();}},
@@ -4114,7 +4112,7 @@ const wsDo={
 async function wsClose(id,k){const x=X2.ws[id];if(!x||x.e)return;await closeSheet($h("wsDet"));
   if(wsWrite(()=>{x.e={t:Date.now(),k};}))hkToast(`#${x.b.no} を${WS_E[k]}にしました`,()=>{const y=X2.ws[id];if(y)delete y.e;setTimeout(()=>{renderWs();renderHk();});});}
 $h("wsDetB").addEventListener("click",async e=>{const p=e.target.closest("[data-ph]"),g=e.target.closest("[data-go]"),h=e.target.closest("[data-hk]");
-  if(p)phView(wsCur,p.dataset.ph);else if(g&&g.matches(".wsh")){if(!e.detail)wsAsk(g.dataset.go);else{const t=$h("wsDetB").querySelector(".wshint");if(t&&!calm())t.animate([{transform:"none"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"none"}],{duration:220,easing:EUI});}} // 短く押しただけでは動かさない（キーボードは確認を出す）
+  if(p)phView(wsCur,p.dataset.ph);else if(g&&/^(r|d|back)$/.test(g.dataset.go))wsAsk(g.dataset.go);
   else if(g)wsDo[g.dataset.go](wsCur,g);
   else if(h){const id=h.dataset.hk;await closeSheet($h("wsDet"));if(!X2.hk[id])return;
     if(hkOn&&hkCur===id&&X2.tab==="hk")return; // その件の会話から来た
@@ -5041,7 +5039,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="2.01";
+const APP_VER="2.02";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
