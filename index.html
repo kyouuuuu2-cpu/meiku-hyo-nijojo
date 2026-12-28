@@ -4588,7 +4588,7 @@ function edHint(no){if(coCan(no)){hkToast(coOn(no)?"長押しでチェックを�
   if(makeRO(dateVal)||calm())return;edB.animate([{transform:"none"},{transform:"scale(1.12)"},{transform:"none"},{transform:"scale(1.12)"},{transform:"none"}],{duration:520,easing:"ease-in-out"});}
 // ---- 退室チェック（v1.94、陳さんの希望）：鍵を返して部屋を出た OUT の部屋を長押しすると ✔。もう一度長押しで外れる。編集していないときだけ
 //   X2.co[日付][部屋] = 付けた時刻。3日より前の日は mk の k
-const CO_HOLD=400,CO_WAIT=110;let coP=null,coHeld=false; // CO_WAIT＝スクロールや短い押しで動かさないための間
+const CO_HOLD=400,CO_OFF=1000,CO_WAIT=110;let coP=null,coHeld=false; // CO_HOLD＝付ける、CO_OFF＝外す（うっかり外さないように長くする。陳さんの希望）、CO_WAIT＝スクロールや短い押しで動かさないための間
 const coOn=no=>{const c=X2.co[dateVal];if(c&&c[no])return true;const o=pastView&&X2.mk[dateVal];return !!(o&&o.k&&!(c||X2.dr[dateVal])&&o.k[ROOMS.findIndex(r=>r[0]===no)]==="1");};
 const coCan=no=>!ED&&state[no]==="out"&&(dateVal>=today()||!LITE);
 function coSet(no,on){const d=dateVal;
@@ -4616,7 +4616,7 @@ function coOff(){const p=coP;if(!p)return;coP=null;clearTimeout(p.t);p.b.classLi
   o.addEventListener("pointerdown",e=>{coOff();coHeld=false;last=Date.now();const b=e.target.closest(".room");if(!b||e.button||!e.isPrimary||!coCan(b.dataset.no))return;
     const p=coP={b,x:e.clientX,y:e.clientY,t:0};
     p.t=setTimeout(()=>{b.classList.add("hold");
-      p.t=setTimeout(()=>{coOff();coHeld=true;buzz(40);coGo(b.dataset.no);},CO_HOLD-CO_WAIT);},CO_WAIT);});
+      p.t=setTimeout(()=>{coOff();coHeld=true;buzz(40);coGo(b.dataset.no);},(coOn(b.dataset.no)?CO_OFF:CO_HOLD)-CO_WAIT);},CO_WAIT);});
   addEventListener("pointermove",e=>{if(coP&&Math.hypot(e.clientX-coP.x,e.clientY-coP.y)>(coP.b.classList.contains("hold")?24:10))coOff();},{passive:true});
   for(const k of ["pointerup","pointercancel"])addEventListener(k,coOff);
   o.addEventListener("touchmove",e=>{if(coP&&coP.b.classList.contains("hold")&&e.cancelable)e.preventDefault();},{passive:false});
@@ -5043,7 +5043,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.97";
+const APP_VER="1.98";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
