@@ -34,7 +34,8 @@
   --e-sp:linear(0,.075 5%,.228 10%,.391 15%,.537 20%,.657 25%,.751 30%,.822 35%,.874 40%,.912 45%,.939 50%,.971 60%,.987 70%,.994 80%,.998 90%,1)}}
 @media (prefers-reduced-motion:reduce){:root{--t-in:.01s;--t-out:.01s;--t-sin:.01s;--t-sout:.01s}}
 html.still *,html.still *::before,html.still *::after{transition:none!important;animation:none!important} /* 最初の表が出るまでは動かさない */
-*{box-sizing:border-box}
+*{box-sizing:border-box;touch-action:manipulation} /* 2回たたいても拡大しない（v2.00、陳さんの希望）。2本指の拡大は残る（部屋の表の上だけは止めている） */
+:root:has(#phV[open]),:root:has(#phV[open]) :is(body,#phV,#phV .st,#phV .st *){touch-action:auto} /* 写真を大きく見ているときは、2回たたいて拡大できる */
 [hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:var(--fs);
@@ -5046,7 +5047,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.99";
+const APP_VER="2.00";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
