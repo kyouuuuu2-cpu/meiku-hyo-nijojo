@@ -209,7 +209,7 @@ body.ed .btns #btnEd{background:var(--accent);color:#fff}
 body.ed #p-make #floors{box-shadow:0 0 0 2px var(--accent)}
 body:not(.ed) #floors .room{cursor:default}
 /* OUT の部屋を長押し＝退室チェック（鍵を返してもらった）。左上のアイコンと同じく、大きくなって震える */
-#floors .room{touch-action:manipulation;-webkit-touch-callout:none}
+#floors,#floors .room{touch-action:pan-x pan-y} #floors .room{-webkit-touch-callout:none}
 #floors .room.hold{transform:scale(1.3);z-index:4;transition:transform .27s cubic-bezier(.3,.6,.4,1)}
 @media (prefers-reduced-motion:no-preference){#floors .room.hold{animation:rmz .11s linear infinite}}
 @keyframes rmz{25%{translate:-.8px .5px;rotate:-1.6deg}75%{translate:.8px -.5px;rotate:1.6deg}}
@@ -1554,7 +1554,7 @@ function buildScreen(){
       const no=e[0];
       const b=document.createElement("button");b.type="button";b.className="room";b.id="r"+no;
       b.innerHTML=`<span class="no">${no}</span><i class="chg" hidden></i><span class="bd" hidden></span><span class="st"><span class="f"></span><span class="l"></span></span>${tpHtml(no)}<span class="co"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ckp" pathLength="1" d="M4.5 12.5l5 5L19.5 7"/></svg></span>`;
-      b.dataset.no=no;b.addEventListener("click",e=>{if(coHeld){coHeld=false;return;}if(!ED&&!e.detail&&coCan(no))coGo(no);else onRoom(no);}); // キーボードの Enter は、長押しのかわり
+      b.dataset.no=no;b.addEventListener("click",e=>{if(coHeld.delete(no))return;if(!ED&&!e.detail&&coCan(no))coGo(no);else onRoom(no);}); // キーボードの Enter は、長押しのかわり
       g.appendChild(b);
     }
     sec.appendChild(g);wrap.appendChild(sec);
@@ -4588,7 +4588,7 @@ function edHint(no){if(coCan(no)){hkToast(coOn(no)?"長押しでチェックを�
   if(makeRO(dateVal)||calm())return;edB.animate([{transform:"none"},{transform:"scale(1.12)"},{transform:"none"},{transform:"scale(1.12)"},{transform:"none"}],{duration:520,easing:"ease-in-out"});}
 // ---- 退室チェック（v1.94、陳さんの希望）：鍵を返して部屋を出た OUT の部屋を長押しすると ✔。もう一度長押しで外れる。編集していないときだけ
 //   X2.co[日付][部屋] = 付けた時刻。3日より前の日は mk の k
-const CO_HOLD=400,CO_OFF=1000,CO_WAIT=110;let coP=null,coHeld=false; // CO_HOLD＝付ける、CO_OFF＝外す（うっかり外さないように長くする。陳さんの希望）、CO_WAIT＝スクロールや短い押しで動かさないための間
+const CO_HOLD=400,CO_OFF=1000,CO_WAIT=110;const coP=new Map(),coHeld=new Set(); // coP＝押している指、coHeld＝長押しが終わった部屋（指を離したときの click を無視する）。CO_HOLD＝付ける、CO_OFF＝外す（うっかり外さないように長くする。陳さんの希望）、CO_WAIT＝スクロールや短い押しで動かさないための間
 const coOn=no=>{const c=X2.co[dateVal];if(c&&c[no])return true;const o=pastView&&X2.mk[dateVal];return !!(o&&o.k&&!(c||X2.dr[dateVal])&&o.k[ROOMS.findIndex(r=>r[0]===no)]==="1");};
 const coCan=no=>!ED&&state[no]==="out"&&(dateVal>=today()||!LITE);
 function coSet(no,on){const d=dateVal;
@@ -4600,7 +4600,7 @@ function coGo(no){const on=!coOn(no),b=document.getElementById("r"+no),c=b.query
 // ✔ のあとの紙ふぶき（v1.96、陳さんが5つの候補から選んだ）：部屋の枠のふちから出て、落ちて消える。約1秒。真ん中からは出さないので、部屋番号は隠れない。ほかの端末では coFar
 const CFX=["var(--ok)","#D9A02B",SHEETC[1],SHEETC[0],"#C9632E"];
 function coPop(b){if(calm())return;
-  const o=document.getElementById("floors"),q=o.getBoundingClientRect(),r=b.getBoundingClientRect(),w=r.width/2,h=r.height/2,fx=document.createElement("div"),N=26,rnd=(a,z)=>a+Math.random()*(z-a),T=(x,y,m)=>`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) ${m}`,l=[];
+  const o=document.getElementById("floors"),q=o.getBoundingClientRect(),r=b.getBoundingClientRect(),w=r.width/2,h=r.height/2,fx=document.createElement("div"),N=o.querySelectorAll(".cfx").length>2?14:26,rnd=(a,z)=>a+Math.random()*(z-a),T=(x,y,m)=>`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) ${m}`,l=[];
   fx.className="cfx";fx.setAttribute("aria-hidden","true");fx.style.left=r.left-q.left+w+"px";fx.style.top=r.top-q.top+h+"px";
   for(let i=0;i<N;i++){const a=(i+rnd(.1,.9))/N*Math.PI*2,c=Math.cos(a),s=Math.sin(a),t=Math.min(w/Math.abs(c||1e-6),h/Math.abs(s||1e-6)),x=c*t,y=s*t,v=rnd(16,38),X=x+c*v,Y=y+s*v-rnd(4,14),g=rnd(-400,400),e=document.createElement("i");
     e.style.cssText=`width:${i%3?5:7}px;height:${i%3?8:5}px;margin:-4px -3px;background:${CFX[i%5]}`;fx.append(e);
@@ -4608,19 +4608,22 @@ function coPop(b){if(calm())return;
   o.append(fx);Promise.allSettled(l.map(([e,k,d])=>e.animate(k,{duration:d,fill:"backwards"}).finished)).then(()=>fx.remove());}
 // ほかの端末が付けた ✔（v1.96、陳さんの希望）：メイク表を見ているときだけ、同じように震えてから緑になり、紙ふぶきが出る。
 //   開いたとき・つなぎ直したときにまとめて届く前の分では出さない（fbStep の pop）
-function coFar(no){const b=document.getElementById("r"+no);if(!b||X2.tab!=="make"||calm()||!b.classList.contains("co")||(coP&&coP.b===b))return;
+function coFar(no){const b=document.getElementById("r"+no);if(!b||X2.tab!=="make"||calm()||!b.classList.contains("co")||[...coP.values()].some(p=>p.b===b))return;
   b.classList.remove("co");b.classList.add("hold");
   setTimeout(()=>{b.classList.remove("hold");if(!coOn(no)||state[no]!=="out")return;b.classList.add("co");coPop(b);const c=b.querySelector(".co");c.classList.add("draw");setTimeout(()=>c.classList.remove("draw"),400);},CO_HOLD-CO_WAIT);}
-function coOff(){const p=coP;if(!p)return;coP=null;clearTimeout(p.t);p.b.classList.remove("hold");}
+function coOff(id){const p=coP.get(id);if(!p)return;coP.delete(id);clearTimeout(p.t);p.b.classList.remove("hold");}
+// 何本かの指で、同時にいくつもの部屋を押せる（v1.99、陳さんの希望）：指（pointerId）ごとに数える。表の上では2本指の拡大を止める（CSS の touch-action と下の touchmove・gesturestart）
 {const o=document.getElementById("floors");let last=0;
-  o.addEventListener("pointerdown",e=>{coOff();coHeld=false;last=Date.now();const b=e.target.closest(".room");if(!b||e.button||!e.isPrimary||!coCan(b.dataset.no))return;
-    const p=coP={b,x:e.clientX,y:e.clientY,t:0};
+  o.addEventListener("pointerdown",e=>{coOff(e.pointerId);if(e.isPrimary)coHeld.clear();last=Date.now();const b=e.target.closest(".room"),no=b&&b.dataset.no;if(!b)return;coHeld.delete(no);
+    if(e.button||!coCan(no)||[...coP.values()].some(p=>p.b===b))return;
+    const id=e.pointerId,p={b,x:e.clientX,y:e.clientY,t:0};coP.set(id,p);
     p.t=setTimeout(()=>{b.classList.add("hold");
-      p.t=setTimeout(()=>{coOff();coHeld=true;buzz(40);coGo(b.dataset.no);},(coOn(b.dataset.no)?CO_OFF:CO_HOLD)-CO_WAIT);},CO_WAIT);});
-  addEventListener("pointermove",e=>{if(coP&&Math.hypot(e.clientX-coP.x,e.clientY-coP.y)>(coP.b.classList.contains("hold")?24:10))coOff();},{passive:true});
-  for(const k of ["pointerup","pointercancel"])addEventListener(k,coOff);
-  o.addEventListener("touchmove",e=>{if(coP&&coP.b.classList.contains("hold")&&e.cancelable)e.preventDefault();},{passive:false});
-  o.addEventListener("contextmenu",e=>{const b=e.target.closest(".room");if(!b)return;e.preventDefault();if(e.pointerType!=="touch"&&!coP&&!coHeld&&(e.button===2||Date.now()-last>1000)&&coCan(b.dataset.no))coGo(b.dataset.no);});}
+      p.t=setTimeout(()=>{coOff(id);if(!coCan(no))return;coHeld.add(no);buzz(40);coGo(no);},(coOn(no)?CO_OFF:CO_HOLD)-CO_WAIT);},CO_WAIT);});
+  addEventListener("pointermove",e=>{const p=coP.get(e.pointerId);if(p&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>(p.b.classList.contains("hold")?24:10))coOff(e.pointerId);},{passive:true});
+  for(const k of ["pointerup","pointercancel"])addEventListener(k,e=>coOff(e.pointerId));
+  o.addEventListener("touchmove",e=>{if(e.cancelable&&coP.size&&(e.touches.length>1||[...coP.values()].some(p=>p.b.classList.contains("hold"))))e.preventDefault();},{passive:false});
+  o.addEventListener("gesturestart",e=>e.preventDefault());
+  o.addEventListener("contextmenu",e=>{const b=e.target.closest(".room");if(!b)return;e.preventDefault();if(e.pointerType!=="touch"&&!coP.size&&!coHeld.size&&(e.button===2||Date.now()-last>1000)&&coCan(b.dataset.no))coGo(b.dataset.no);});}
 // 印刷したとき：その日のメイク表を保存（日が過ぎたら tidy() が最後の表に置きかえ、印刷した時刻だけ残す）
 function snapMake(){if(pastView)return;const st={};for(const k in state)if(state[k])st[k]=state[k];
   X2.mk=X2.mk||{};X2.mk[dateVal]=JSON.parse(JSON.stringify({state:st,assign,sheets,at:Date.now()}));
@@ -5043,7 +5046,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.98";
+const APP_VER="1.99";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
