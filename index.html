@@ -139,7 +139,7 @@ dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
 #staffs select.nm{padding:0 22px;background-position:right 5px center;background-size:14px;text-overflow:ellipsis} #staffs .nm.n2{border-color:var(--line)}
 #staffs .top:not(:has(.add)) select.nm{padding:0 4px;background-image:none} /* 2人のときは名前に場所を使う */
 #staffs .nm.add{flex:0 0 44px;padding:0;font-size:var(--fs-t);color:var(--accent);background-image:none} #staffs input.nm.add:focus{flex:1}
-.stf .nm:hover,.stf select.nm{border-color:var(--line)} .stf .nm:focus{border-color:var(--accent);background-color:var(--paper)} #staffs .nm.n2:focus{border-color:var(--accent)}
+.stf select.nm{border-color:var(--line)} @media (hover:hover){.stf .nm:hover{border-color:var(--line)}} .stf .nm:focus{border-color:var(--accent);background-color:var(--paper)} #staffs .nm.n2:focus{border-color:var(--accent)}
 .stf .del{flex:none;font:inherit;font-size:var(--fs);padding:4px 10px;min-height:32px;border-radius:8px;border:1px solid transparent;background:none;color:var(--sub);cursor:pointer}
 .stf .del.armed{background:var(--danger);border-color:var(--danger);color:#fff}
 .mg{display:grid;grid-template-columns:24px repeat(6,minmax(0,1fr));grid-auto-rows:auto;gap:2px}
@@ -488,7 +488,7 @@ table.lt td.z{color:var(--vac-ink)}
 .cal .dy.today b{background:var(--ink);color:#fff;border-radius:6px;padding:0 6px;margin-left:-3px}
 .cal .dy.today{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)} /* 今日は濃い枠でも見分ける */
 @media (min-width:901px){.cal .dy{min-height:clamp(84px,(100svh - 250px)/6,124px)}} /* 広い画面：6週の月も1画面に入る高さまで大きくする */
-.cal .dy:not(.today):hover{border-color:var(--sub)}
+@media (hover:hover){.cal .dy:not(.today):hover{border-color:var(--sub)}}
 body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset:1px}
 /* 部屋表は小窓（.sht）：後ろの日历は押せない・Escで閉じる */
 .fbox{background:var(--paper);border-radius:14px;box-shadow:0 0 0 1px rgba(0,0,0,.08);padding:10px 12px}
@@ -785,7 +785,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .ckb .tx{flex:1;min-width:0;overflow-wrap:anywhere;transition:color var(--t-fb)} .ckb[aria-checked=true] .tx{color:var(--sub)}
 .ckb .by{flex:none;font-size:var(--fs);color:var(--sub);font-variant-numeric:tabular-nums}
 .ckb .mo{flex:none;color:#a9a69f;line-height:0} .ckb .mo svg{width:22px;height:22px}
-.ckb:hover:not(:disabled) .bx{border-color:var(--c)}
+@media (hover:hover){.ckb:hover:not(:disabled) .bx{border-color:var(--c)}} /* 指では、押したあと色が残って「印がついた」ように見えるので、マウスだけ */
 @media (prefers-reduced-motion:no-preference){button.ckb:active:not(:disabled){transform:none} .ckb .bx{transition:background-color var(--t-fb),border-color var(--t-fb),transform var(--t-out) var(--e-ui)} .ckb:active:not(:disabled) .bx{border-color:var(--c);transform:scale(.86)}}
 .ckn{margin:0;padding:18px 16px;border-radius:12px;background:var(--paper);box-shadow:var(--ring);color:var(--sub);font-size:var(--fs);line-height:1.7}
 /* 昨日｜今日：1本の切りかえ。白い札がすべる */
@@ -4172,11 +4172,21 @@ $h("ckW").addEventListener("click",e=>{
   const add=e.target.closest(".cka");if(add){ckAdd(+add.parentElement.dataset.s);return;}
   const b=e.target.closest(".ckb");if(!b)return;const id=b.parentElement.dataset.id;
   if(ckEdit){if(ckIn)ckInEnd(true);else if(Date.now()-ckUp>400)ckMenu(id,e.detail===0);return;}
+  ckMark(id);});
+function ckMark(id){
   if(ckShown!==ckDay()){renderCk();return;} // 開いたまま日が変わっていた
   const d=ckDay(),was=(X2.ckd[d]||{})[id];if(!X2.ckt[id])return;
   const set=v=>{const o=X2.ckd[d]=X2.ckd[d]||{};if(v)o[id]=v;else{delete o[id];if(!Object.keys(o).length)delete X2.ckd[d];}};
   if(!ckWrite(()=>set(was?null:{t:Date.now()})))return;
-  if(was)hkToast("チェックを外しました",()=>{set(was);renderCk();});});
+  if(was)hkToast("チェックを外しました",()=>{set(was);renderCk();});}
+// 指は、はなしたときにここで印をつける（v2.03）。iPhone は、押している間に画面のどこかが変わると、1回目を「のせただけ」（:hover）とみなして click を送らないことがある。
+//   preventDefault で、そのあとの click と :hover も止める。動かした指（スクロール・タブの切りかえ）では付けない。マウス・キーボード・読み上げは上の click
+const ckTs=new Map(); // 指ごと {id,x,y}
+let ckSc=0;addEventListener("scroll",()=>{ckSc=Date.now();},{capture:true,passive:true}); // 流れているスクロールを止めた指では付けない
+$h("ckW").addEventListener("touchstart",e=>{if(ckEdit||Date.now()-ckSc<120)return;for(const t of e.changedTouches){const b=t.target.closest(".ckb:not(:disabled)");if(b)ckTs.set(t.identifier,{id:b.parentElement.dataset.id,x:t.clientX,y:t.clientY});}},{passive:true});
+$h("ckW").addEventListener("touchmove",e=>{for(const t of e.changedTouches){const p=ckTs.get(t.identifier);if(p&&Math.hypot(t.clientX-p.x,t.clientY-p.y)>10)ckTs.delete(t.identifier);}},{passive:true});
+$h("ckW").addEventListener("touchcancel",e=>{for(const t of e.changedTouches)ckTs.delete(t.identifier);});
+$h("ckW").addEventListener("touchend",e=>{for(const t of e.changedTouches){const p=ckTs.get(t.identifier);ckTs.delete(t.identifier);if(!p||ckEdit||!e.cancelable)continue;e.preventDefault();ckMark(p.id);}},{passive:false});
 $h("ckDays").addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(b){ckBack=+b.dataset.b;renderCk();}});
 
 // ---- 編集
