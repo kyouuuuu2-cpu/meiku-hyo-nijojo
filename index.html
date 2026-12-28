@@ -687,15 +687,16 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .chh .due.ng{box-shadow:0 0 0 1.5px #fff}
 .chh .bk{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer;display:grid;place-items:center} .chh .bk svg{width:24px;height:24px}
 .cha{flex:none;display:flex;gap:6px} .hkb.dl{color:var(--danger)} .hkb.dl.armed{color:#fff}
-/* 会話：日付は真ん中の札、左に時刻、右に吹き出し。だれが書いたかは出さない（v2.04、陳さんの希望） */
+/* 会話：左に日付と時刻、右に吹き出し。日付はその日のはじめの行だけ太字で時刻の上に置き、日が変わるところに線を引く（v2.05、陳さんの希望）。だれが書いたかは出さない（v2.04） */
 .chb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 18px;background:var(--bg)}
 .chl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column} .chl:empty{display:none}
-.chl .m{display:grid;grid-template-columns:calc(var(--fs-s)*2.9) minmax(0,1fr);column-gap:8px;margin-top:8px} .chl .m>div{min-width:0}
-.chl .m>time{padding-top:calc(9px + (var(--fs) - var(--fs-s))*.8);font-size:var(--fs-s);line-height:1.6;color:var(--sub);text-align:right;font-variant-numeric:tabular-nums}
+.chl .m,.chl .sy{display:grid;grid-template-columns:calc(var(--fs-s)*3.5) minmax(0,1fr);column-gap:8px;margin-top:8px} .chl .m>div{min-width:0}
+.chl time{padding-top:calc(9px + (var(--fs) - var(--fs-s))*.8);font-size:var(--fs-s);line-height:1.6;color:var(--sub);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums} .chl time b{display:block;font-size:var(--fs-f);line-height:1.35;color:var(--ink)}
+.chl .d1>time{padding-top:0;line-height:1.5} .chl .m.d1>div{align-self:center} .chl .d1:not(:first-child){margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .chl .rw{display:flex;align-items:flex-end;gap:7px} .chl .rw+.rw{margin-top:6px} .chl .rw>:first-child{min-width:0}
 .chl .rw .hkb{flex:none;min-height:44px;border-color:transparent;background:none;padding:0 6px} .chl .rw .hkb.armed{background:var(--danger)}
 .chl .bb{max-width:100%;padding:9px 14px;border-radius:18px;background:var(--paper);box-shadow:var(--ring);font-size:var(--fs);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
-.chl .dt,.chl .sy{align-self:center;margin-top:18px;font-size:var(--fs-f);line-height:1.5;color:var(--sub);text-align:center;font-variant-numeric:tabular-nums} .chl .dt{padding:2px 12px;border-radius:99px;background:var(--gray);font-weight:700} .chl .dt:first-child{margin-top:0} .chl .sy{margin-top:12px} .chl .dt+.m,.chl .sy+.m{margin-top:12px}
+.chl .sy{align-items:last baseline;color:var(--sub);font-size:var(--fs-f);line-height:1.6;font-variant-numeric:tabular-nums} .chl .sy>time{padding-top:0} .chl .sy>div{grid-column:2;padding-left:14px}
 /* マスの長押し（完了・未完了に戻す）。押しているあいだ、マスのまわりを線が1周する。離すと戻る。時間は hkHold が --hk で渡す */
 .hkt{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .hkg{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);overflow:visible;pointer-events:none;z-index:1;fill:none;stroke:var(--line);stroke-width:5;opacity:0;transition:opacity var(--t-fb)} .hkg .p{stroke:var(--accent);stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .22s ease-out}
@@ -3550,9 +3551,9 @@ const hkCs=h=>Object.entries(h.c).map(([c,m])=>({c,...m})).sort((a,b)=>a.t-b.t);
 const hkMs=h=>[{c:"",...h.b},...hkCs(h).filter(m=>!m.k)]; // 人の書いたものだけ
 // 会話に出す順。はじめのリマインドの日・前の版で直した時刻・完了は、行としては持っていないのでここで足す
 function hkTl(h){const l=[...hkMs(h).slice(0,1),...hkCs(h)];
-  if((h.b.d||hkWkOk(h.b))&&!l.some(m=>m.k==="d"))l.push({k:"d",d:h.b.d,wk:h.b.wk,h:hkHm(h.b),t:h.b.t-1});if(h.b.u)l.push({k:"u",t:h.b.u});if(h.e)l.push({k:"e",t:h.e.t});
+  if((h.b.d||hkWkOk(h.b))&&!l.some(m=>m.k==="d"))l.push({k:"d",d:h.b.d,wk:h.b.wk,h:hkHm(h.b),t:h.b.t-1,n:1});if(h.b.u)l.push({k:"u",t:h.b.u});if(h.e)l.push({k:"e",t:h.e.t});
   return l.map((m,i)=>[m,i]).sort(([a,i],[b,j])=>(b.c==="")-(a.c==="")||a.t-b.t||i-j).map(([m])=>m);}
-const hkSys=m=>m.k==="d"?`リマインド ${m.d||hkWkOk(m)?hkWn(m):"なし"}`:m.k==="e"?`${hmS(m.t)} 完了`:m.k==="b"?`${hmS(m.t)} 完了を取り消した`:m.k==="u"?`${hmS(m.t)} 内容を直した`:"";
+const hkSys=m=>m.k==="d"?`リマインド ${m.d||hkWkOk(m)?hkWn(m):"なし"}`:m.k==="e"?"完了":m.k==="b"?"完了を取り消した":m.k==="u"?"内容を直した":"";
 // 1マス：はじめに書いたものだけ。1行目に時刻、つぎに内容。書いた人は出さない（v2.04）
 function hkRow(h,on){const b=h.b,wide=hkWide(),mt=hkMeta(h),tx=`<span class="hkx">${wsLink(esc(hkTx(b)||"写真"),"span")}</span>`; // スマホは横長：日の札を時刻の横に置く
   return `<button type="button" class="hkt" data-go="open" ${wide?'aria-haspopup="dialog"':`aria-expanded="${on}"`}><span class="hka"><span>${hkAt(b.t)}</span>${phIds(b.ph).length?PH_CAM+'<span class="vh">写真あり</span>':""}${wide?"":mt}</span>`+
@@ -3864,12 +3865,14 @@ function hkDetail(){
   setHtml($h("hkDetA"),!h||LITE?"":act("del","全部削除"," dl"));
   const ol=$h("hkDetB"),same=hkSeen===hkCur&&!!h&&ol.children.length>0,key=()=>[...ol.querySelectorAll(".m,.sy")],had=same?new Set(key().map(e=>e.dataset.k)):null,y0=same?ol.lastElementChild.getBoundingClientRect().bottom:0;
   let day="";
-  setHtml(ol,!h?"":hkTl(h).map(m=>{const d=ymd(new Date(m.t)),k=m.k?m.k+m.t:"m"+m.c;let o="";
-    if(skip&&m.c===""){day=d;const p=phBtns(m.ph);return p?`<li class="m0" data-k="m">${p}</li>`:"";} // その場で開いたときは、はじめの文は上のマスに全部出ているので写真だけ
-    if(d!==day){day=d;o=`<li class="dt">${hkDt(m.t)}（${WD[wdOf(d)]}）</li>`;}
-    if(m.k){const t=hkSys(m);return t?o+`<li class="sy" data-k="${k}">${t}</li>`:o;}
+  setHtml(ol,!h?"":hkTl(h).map(m=>{const d=ymd(new Date(m.t)),k=m.k?m.k+m.t:"m"+m.c;let n=0;
+    if(skip&&m.c===""){const p=phBtns(m.ph);return p?`<li class="m0" data-k="m">${p}</li>`:"";} // その場で開いたときは、はじめの文は上のマスに全部出ているので写真だけ
+    const sy=m.k?hkSys(m):"";if(m.k&&!sy)return "";
+    if(!m.n&&d!==day){day=d;n=1;} // その日のはじめの行。m.n＝はじめのリマインド（時刻を持っていないので出さない）
+    const tm=m.n?"":`<time>${n?`<b>${hkDt(m.t).replace(/^(\d{4}\/)/,"$1<br>")}</b>`:""}${hmS(m.t)}</time>`;
+    if(m.k)return `<li class="sy${n?" d1":""}" data-k="${k}">${tm}<div>${sy}</div></li>`;
     const x=hkTx(m),bb=hkMark(x),pb=phBtns(m.ph),del=LITE?"":act("cut","削除"," dl");
-    return o+`<li class="m" data-k="${esc(k)}" data-c="${esc(m.c)}"><time>${hmS(m.t)}</time><div>${x&&pb?`<div class="rw"><div class="bb">${bb}</div></div>`:""}<div class="rw">${pb||`<div class="bb">${bb}</div>`}${del}</div></div></li>`;}).join(""));
+    return `<li class="m${n?" d1":""}" data-k="${esc(k)}" data-c="${esc(m.c)}">${tm}<div>${x&&pb?`<div class="rw"><div class="bb">${bb}</div></div>`:""}<div class="rw">${pb||`<div class="bb">${bb}</div>`}${del}</div></div></li>`;}).join(""));
   if(near)sc.scrollTop=h?sc.scrollHeight:0;hkSeen=h?hkCur:"";
   // 足したものは下から入り、前からあるものは同じだけ上へすべる
   if(same&&!calm()){const add=key().filter(e=>!had.has(e.dataset.k)),dy=add.length&&near&&!inl?Math.min(160,Math.max(0,add[add.length-1].getBoundingClientRect().bottom-y0)):0;
@@ -5009,7 +5012,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="2.04";
+const APP_VER="2.05";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
