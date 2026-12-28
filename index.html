@@ -2294,20 +2294,14 @@ function updLinen(all,persist){ // 入力中の欄はさわらずに数字だけ
   p.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
     if(b.dataset.nx){lnGo(addD(b.dataset.nx,-1)).then(()=>document.getElementById("lnDate").focus({preventScroll:true}));return;}
     if(b.classList.contains("rs")){const L=linRec(lnDateVal);if(L[b.dataset.g])delete L[b.dataset.g][b.dataset.k];updLinen(true,true);}
-    if(b.dataset.stp&&b.dataset.ty){if(held)return;const el=document.getElementById("lnDqB").querySelector(`input[data-ty="${b.dataset.ty}"]`);el.value=Math.min(+el.dataset.max,Math.max(0,(Math.round(+el.value)||0)+(+b.dataset.stp)));lnDqSum();return;} // 清掃の日の小窓
-    if(b.dataset.stp&&!held){ // 在庫の − ＋：1単位（その品の「n枚単位」）ずつふやす・へらす
+    if(b.dataset.stp&&b.dataset.ty){const el=document.getElementById("lnDqB").querySelector(`input[data-ty="${b.dataset.ty}"]`);el.value=Math.min(+el.dataset.max,Math.max(0,(Math.round(+el.value)||0)+(+b.dataset.stp)));lnDqSum();return;} // 清掃の日の小窓
+    if(b.dataset.stp){ // 在庫の − ＋：1単位（その品の「n枚単位」）ずつふやす・へらす
       const el=p.querySelector(`input[data-g="cnt"][data-k="${b.dataset.k}"]`);if(!el)return;
       const u=+b.dataset.u||1,v=Math.max(0,Math.round(+el.value)||0);
       el.value=Math.max(0,v+u*(+b.dataset.stp));el.dispatchEvent(new Event("input",{bubbles:true}));}});
   // 行のあいている所（品名・数字）を押すと、計算の中身
   p.addEventListener("click",e=>{const r=e.target.closest(".lnr");if(r&&!e.target.closest(".stp,input")&&!r.parentElement.classList.contains("fx"))lnTog(r.parentElement.dataset.r);});
-  // − ＋ は押したままで続けて動く
-  let held=false,ht=0;const stop=()=>{clearTimeout(ht);ht=0;if(held)setTimeout(()=>{if(!ht)held=false;},400);}; // 離したときの click は数えない
-  p.addEventListener("pointerdown",e=>{const b=e.target.closest(".stb");held=false;stop();if(!b||e.button)return;
-    const go=()=>{held=false;b.click();held=true;ht=setTimeout(go,110);};ht=setTimeout(go,420);});
-  for(const t of ["pointerup","pointercancel","blur"])addEventListener(t,stop);
-  p.addEventListener("pointerout",e=>{if(e.target.closest(".stb")&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest(".stb")===e.target.closest(".stb")))stop();});
-  p.addEventListener("contextmenu",e=>{if(e.target.closest(".stb"))e.preventDefault();});
+  p.addEventListener("contextmenu",e=>{if(e.target.closest(".stb"))e.preventDefault();}); // − ＋ は1回押すと1つだけ（押したままで続けて動くのは v2.01 でやめた。陳さんの希望）
   p.addEventListener("keydown",e=>{const el=e.target;if(!el.matches("#lnTable input")||e.isComposing||e.keyCode===229)return;
     const l=[...p.querySelectorAll('input[data-g="cnt"]')],i=l.indexOf(el),d={Enter:e.shiftKey?-1:1,ArrowDown:1,ArrowUp:-1}[e.key];if(!d)return;
     e.preventDefault();if(i<0){if(e.key==="Enter")el.blur();return;}
@@ -2320,7 +2314,7 @@ function updLinen(all,persist){ // 入力中の欄はさわらずに数字だけ
   document.getElementById("lnDate").addEventListener("change",e=>{if(e.target.value)lnGo(addD(e.target.value,-1));}); // 画面の日付は発注日。中では作った夜の日で持つ
 })();
 // ---- 清掃の日（v1.80、陳さんの希望）：長押しで部屋数を直す。＋で次の日を足す
-const LN_MAX=Object.fromEntries(LN_ORDER.map(t=>[t,ROOMS.filter(r=>TYPE_OF[r[0]]===t).length])),LN_HOLD=1000;let lnDqT="";
+const LN_MAX=Object.fromEntries(LN_ORDER.map(t=>[t,ROOMS.filter(r=>TYPE_OF[r[0]]===t).length]));let lnDqT="";
 const lnDyT=m=>LN_ORDER.map(t=>`${TNAME[t]} ${m[t]}`).join("・");
 function lnDySet(X,T,v){const L=linRec(X),o=L.dy=L.dy||{};if(v&&Object.keys(v).length)o[T]=v;else delete o[T];if(!Object.keys(o).length)delete L.dy;
   lnPersist(X);if(lnDateVal===X)buildLinen();}
@@ -2343,7 +2337,7 @@ function lnDqOpen(T){const d=lnCalc(lnDateVal).days.find(d=>d.T===T);if(!d||docu
   q.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229&&e.target.matches("input")){e.preventDefault();ok();}});
   q.addEventListener("click",e=>{if(e.detail&&Date.now()<hkNoC){e.stopPropagation();e.preventDefault();}},true); // 長押しの指を離しただけでは押さない
   let last=0;
-  o.addEventListener("pointerdown",e=>{last=Date.now();const b=at(e),T=b&&day(e);if(b&&!e.button&&e.isPrimary)hkHold(b.parentElement,e.clientX,e.clientY,()=>lnDqOpen(T),LN_HOLD);});
+  o.addEventListener("pointerdown",e=>{last=Date.now();const b=at(e),T=b&&day(e);if(b&&!e.button&&e.isPrimary)hkHold(b.parentElement,e.clientX,e.clientY,()=>lnDqOpen(T));});
   o.addEventListener("touchmove",e=>{if(hkHd&&hkHd.on&&e.cancelable)e.preventDefault();},{passive:false});
   o.addEventListener("contextmenu",e=>{if(!at(e))return;e.preventDefault();if(e.pointerType!=="touch"&&!hkHd&&(e.button===2||Date.now()-last>1000))lnDqOpen(day(e));});
   o.addEventListener("click",e=>{
@@ -3861,10 +3855,10 @@ const HK_HOLD=3000,HK_WAIT=250;let hkHd=null,hkNoC=0; // hkNoC＝この時刻ま
 // 長押しを始める。li＝線を回す要素（position が要る）、fn＝1周したら呼ぶ
 const hkHeld=b=>{const c=b.closest(".hki");if(c)hkAsk(c.dataset.id);else wsAsk(b.dataset.go);};
 const hkPress=(b,x,y)=>{const c=b.closest(".hki"),h=c&&X2.hk[c.dataset.id];if(c&&!(h&&hkQs(h))){hkHoldOff();return;}hkHold(c||b,x,y,()=>hkHeld(b));}; // c がなければ忘れ物のボタン
-function hkHold(li,x,y,fn,ms=HK_HOLD){hkHoldOff();const p=hkHd={li,x,y,on:false,g:null};
-  p.t=setTimeout(()=>{p.on=true;const g=p.g=document.createElementNS("http://www.w3.org/2000/svg","svg");g.setAttribute("class","hkg");g.setAttribute("aria-hidden","true");g.style.setProperty("--hk",ms-HK_WAIT+"ms");
+function hkHold(li,x,y,fn){hkHoldOff();const p=hkHd={li,x,y,on:false,g:null};
+  p.t=setTimeout(()=>{p.on=true;const g=p.g=document.createElementNS("http://www.w3.org/2000/svg","svg");g.setAttribute("class","hkg");g.setAttribute("aria-hidden","true");g.style.setProperty("--hk",HK_HOLD-HK_WAIT+"ms");
     g.innerHTML='<rect width="100%" height="100%" rx="11"/><rect class="p" width="100%" height="100%" rx="11" pathLength="1"/>';li.insertBefore(g,li.children[1]||null);g.getBoundingClientRect();g.classList.add("on");
-    p.t=setTimeout(()=>{hkHoldOff();try{navigator.vibrate&&navigator.vibrate(40);}catch(e){}fn();},ms-HK_WAIT);},HK_WAIT);} // iPhone・iPad の Safari には振動の命令がない
+    p.t=setTimeout(()=>{hkHoldOff();try{navigator.vibrate&&navigator.vibrate(40);}catch(e){}fn();},HK_HOLD-HK_WAIT);},HK_WAIT);} // iPhone・iPad の Safari には振動の命令がない
 function hkHoldOff(){const p=hkHd;if(!p)return;hkHd=null;clearTimeout(p.t);if(p.on){hkNoC=Date.now()+400;p.g.classList.remove("on");setTimeout(()=>p.g.remove(),240);}}
 for(const o of [$h("hkL"),$h("wsDetB")]){const at=e=>e.target.closest(".hkt,.wsh");let last=0;
   o.addEventListener("pointerdown",e=>{last=Date.now();const b=at(e);if(b&&!e.button&&e.isPrimary)hkPress(b,e.clientX,e.clientY);else hkHoldOff();});
@@ -4100,9 +4094,9 @@ function wsDetail(){const x=X2.ws[wsCur],d=$h("wsDet");if(!x){if(d.open)closeShe
     <div class="wsinfo"><span class="wsrm">${esc(x.b.r)}号室</span><span>${mdS(x.b.d)} 退室　${x.e?`<b>${hkDt(x.e.t)} ${WS_E[x.e.k]||""}</b>`:wsDay(x)||"<b>保管中</b>"}</span></div>
     ${x.b.m?`<p class="wsmemo">${esc(x.b.m)}</p>`:""}<p class="wsmemo" style="color:var(--sub)">${esc(x.b.w||"")}　${hkAt(x.b.t)}</p>
     ${refs.length?`<h4>引継</h4><ul class="wsrefs">${refs.map(([id,h])=>`<li><button type="button" class="wsref${h.e?" e":hkWait(h)?" w":""}" data-hk="${esc(id)}"><span><b>${esc(hkTx(h.b)||"写真")}</b>${esc(hkBy(h.b.w))}　${hkAt(h.b.t)}${h.e?"　完了":""}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>`).join("")}</ul>`:""}
-    <div class="wsbs">${x.e?b("back","保管中に戻す"):(refs.some(([,h])=>!h.e)?"":b("write","引継に書く")+"</div><div class=\"wsbs\" style=\"margin-top:8px\">")+b("r","返却済にする")+b("d","処分済にする")}${LITE?"":b("del","削除"," dl")}</div><p class="wshint">${x.e?"保管中に戻す":"返却済・処分済"}は3秒長押し</p>`);} // 終わっていない引継があれば、続きはそちらを開いて書く（「引継に書く」は出さない）
+    <div class="wsbs">${x.e?b("back","保管中に戻す"):(refs.some(([,h])=>!h.e)?"":b("write","引継に書く")+"</div><div class=\"wsbs\" style=\"margin-top:8px\">")+b("r","返却済")+b("d","処分済")}${LITE?"":b("del","削除"," dl")}</div><p class="wshint">${x.e?"保管中に戻す":"返却済・処分済"}は3秒長押し</p>`);} // 終わっていない引継があれば、続きはそちらを開いて書く（「引継に書く」は出さない）
 function wsAsk(g){const x=X2.ws[wsCur],d=$h("hkQ"),y=$h("hkQy");if(!x||d.open||(g==="back")!==!!x.e)return;
-  const t=g==="back"?"保管中に戻す":WS_E[g]+"にする";$h("hkQh").textContent=`#${x.b.no} を${g==="back"?"保管中に戻し":WS_E[g]+"にし"}ますか？`;
+  const t=g==="back"?"保管中に戻す":WS_E[g];$h("hkQh").textContent=`#${x.b.no} を${g==="back"?"保管中に戻し":WS_E[g]+"にし"}ますか？`;
   y.textContent=t;y.dataset.go=g;y.dataset.ws=wsCur;$h("hkQx").textContent=`${x.b.r}号室　${mdS(x.b.d)} 退室`;openSheet(d);}
 function wsOpen(id){const x=X2.ws[id],d=$h("wsDet");if(!x)return;wsCur=id;hkHoldOff();wsDetail();openSheet(d);d.scrollTop=0;
   for(const p of phIds(x.b.ph))phLoad(p,"f").then(v=>{if(v&&wsCur===id&&d.open)wsDetail();}).catch(()=>{});}
@@ -5047,7 +5041,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="2.00";
+const APP_VER="2.01";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
