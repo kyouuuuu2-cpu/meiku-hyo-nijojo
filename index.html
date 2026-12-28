@@ -560,8 +560,8 @@ body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset
 .hkt:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
 .hki.w .hkt{background:var(--sc);border-color:#7fabcf;color:var(--ink)} .hki.e .hkt{background:none;border:1px dashed #b5b1a8;color:var(--vac-ink)}
 .hka,.hkf{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;width:100%;font-size:var(--fs);line-height:1.5;font-variant-numeric:tabular-nums}
-.hka svg{display:block;width:19px;height:19px} .hka .at{margin-left:auto;background:#fff;color:var(--accent);border-radius:6px;padding:0 7px;font-weight:700} .hki.e .hka .at{background:none;color:inherit;padding:0}
-.hkf{margin-top:auto;padding-top:4px} .hkf .n{margin-left:auto;font-weight:700} .hkf .due{border-radius:6px;font-weight:700}
+.hka svg{display:block;width:19px;height:19px}
+.hkf{margin-top:auto;padding-top:4px} .hkf .due{border-radius:6px;font-weight:700}
 .hkf .due.td,.hkf .due.ng{padding:0 7px;background:var(--accent-bg);color:var(--accent)} .hkf .due.ng{background:var(--danger);color:#fff;box-shadow:0 0 0 1.5px #fff} .hki.w .hkf .due{color:var(--sc-ink)}
 .hkm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:var(--fs);color:var(--sub);font-variant-numeric:tabular-nums}
 .hkm .due{font-weight:700;color:var(--ink);border-radius:6px;padding:2px 8px;background:var(--gray)}
@@ -577,8 +577,6 @@ body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset
 /* 文字のかわりの記号（v1.42、陳さん：なるべく「＋」のような記号に）。まちがえると困る「削除」は文字のまま。完了は ✓ の長押し */
 .ic{display:block;width:24px;height:24px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #p-hk .btns .primary{width:72px;padding:0} #phX{display:grid;place-items:center;width:48px;padding:0!important} #hkM{display:grid;place-items:center} #hkM[hidden]{display:none}
-/* 名前の丸：写真のかわり。色は人ごと（hkAv） */
-.av{flex:none;display:grid;place-items:center;align-content:center;width:2.4em;height:2.4em;border-radius:50%;background:var(--sub);color:#fff;font-size:var(--fs);line-height:1.1;text-align:center;overflow:hidden} .av b{font-size:.84em;white-space:pre} .av.l3 b{font-size:var(--fs-s)}
 /* ---------- 忘れ物（v1.78） ---------- */
 /* せまい画面は1件＝1本の横長、広い画面（760px〜）は写真を並べる。濃い＝保管中、点線＝返却・処分 */
 #p-ws .lgd{order:0;width:auto;flex:1 1 auto;justify-content:flex-start;gap:6px 16px;padding:0} #p-ws .btns{flex:0 0 auto} #p-ws .btns .primary{width:72px;padding:0} #p-ws .sumv{align-items:center}
@@ -645,7 +643,7 @@ body:has(#fov[open]) .cal .dy.sel{outline:3px solid var(--accent);outline-offset
 #wsPick .act:disabled{opacity:.45}
 /* 小窓：書く・くわしく・名前 */
 .hkd label.t,.hkd .t{display:block;font-size:var(--fs);font-weight:700;margin:14px 0 6px}
-.hkd textarea,.hkd input[type=date],.hkd input[type=time],.hkd input[type=text],#hkCn{width:100%;min-width:0;min-height:44px;font:inherit;font-size:max(16px,var(--fs));line-height:1.6;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.hkd textarea,.hkd input[type=date],.hkd input[type=time],.hkd input[type=text]{width:100%;min-width:0;min-height:44px;font:inherit;font-size:max(16px,var(--fs));line-height:1.6;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
 .hkd textarea{display:block;height:auto;min-height:5em;max-height:38dvh;field-sizing:content;resize:vertical} .hkd textarea.s{min-height:3.4em}
 .hkd [aria-invalid=true]{border-color:var(--danger)} .hkd .err{margin:6px 0 0!important}
 .hkd fieldset{border:0;margin:16px 0 0;padding:0;min-width:0}
@@ -676,8 +674,8 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .hki::after{content:"";position:absolute;inset:-4px;border:3px solid var(--accent);border-radius:12px;pointer-events:none;opacity:0;transition:opacity .7s .5s} .hki.cur::after{opacity:1;transition:opacity var(--t-fb)}
 /* スマホ：1件＝1本の横長（内容は2行まで、右下に名前）。押すとその場で下に開き、ほかの件を下へ押す。中に入るのは小窓と同じ .chw（hkUnfold・hkFold） */
 @media (max-width:759.98px){.hkl{grid-template-columns:minmax(0,1fr)} .hkt{min-height:64px;gap:2px;padding:9px 12px 10px}
-  .hka{flex-wrap:nowrap} .hka>:not(.at){flex:none} .hka .at{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .hka .due,.hka .end{border-radius:6px;font-weight:700} .hka .due.td,.hka .due.ng{padding:0 7px;background:var(--accent-bg);color:var(--accent)} .hka .due.ng{background:var(--danger);color:#fff;box-shadow:0 0 0 1.5px #fff} .hki.w .hka .due{color:var(--sc-ink)} .hka .end{font-weight:400}
-  .hkf{flex-wrap:nowrap;align-items:flex-end;gap:12px;margin:0;padding:0} .hkf .hkx{flex:1;min-width:0;-webkit-line-clamp:2} .hkf .n{flex:none}
+  .hka{flex-wrap:nowrap} .hka>*{flex:none} .hka .due,.hka .end{border-radius:6px;font-weight:700} .hka .due.td,.hka .due.ng{padding:0 7px;background:var(--accent-bg);color:var(--accent)} .hka .due.ng{background:var(--danger);color:#fff;box-shadow:0 0 0 1.5px #fff} .hki.w .hka .due{color:var(--sc-ink)} .hka .end{font-weight:400}
+  .hkf{flex-wrap:nowrap;align-items:flex-end;gap:12px;margin:0;padding:0} .hkf .hkx{flex:1;min-width:0;-webkit-line-clamp:2}
   .hki.in .hkt{border-radius:8px 8px 0 0} .hki.in .hkx{display:block;-webkit-line-clamp:none}}
 .hkin{min-width:0;background:var(--bg);border-radius:0 0 8px 8px;overflow:hidden} .hkin.gone{position:absolute;top:100%;left:0;right:0;pointer-events:none}
 .hkin .chw{height:auto} .hkin .chb{overflow:visible;padding:4px 10px 10px} .hkin form .chr .act{min-height:0}
@@ -689,16 +687,15 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .chh .due.ng{box-shadow:0 0 0 1.5px #fff}
 .chh .bk{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer;display:grid;place-items:center} .chh .bk svg{width:24px;height:24px}
 .cha{flex:none;display:flex;gap:6px} .hkb.dl{color:var(--danger)} .hkb.dl.armed{color:#fff}
-/* 会話：日付は真ん中の札、同じ人が続けて書いたら丸と名前は1回だけ。時刻は吹き出しの右下。@ のある吹き出しは色を変えて、だれかへの頼みだとわかるようにする */
+/* 会話：日付は真ん中の札、左に時刻、右に吹き出し。だれが書いたかは出さない（v2.04、陳さんの希望） */
 .chb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 18px;background:var(--bg)}
 .chl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column} .chl:empty{display:none}
-.chl .m{display:grid;grid-template-columns:calc(var(--fs)*2.4) minmax(0,1fr);column-gap:9px;margin-top:16px} .chl .m.g{margin-top:5px} .chl .m>div{grid-column:2;min-width:0}
-.chl .w{margin-bottom:4px;font-size:var(--fs);line-height:1.3;font-weight:700}
+.chl .m{display:grid;grid-template-columns:calc(var(--fs-s)*2.9) minmax(0,1fr);column-gap:8px;margin-top:8px} .chl .m>div{min-width:0}
+.chl .m>time{padding-top:calc(9px + (var(--fs) - var(--fs-s))*.8);font-size:var(--fs-s);line-height:1.6;color:var(--sub);text-align:right;font-variant-numeric:tabular-nums}
 .chl .rw{display:flex;align-items:flex-end;gap:7px} .chl .rw+.rw{margin-top:6px} .chl .rw>:first-child{min-width:0}
-.chl .tm{flex:none;display:grid;justify-items:start;font-size:var(--fs-s);line-height:1.5;color:var(--sub);font-variant-numeric:tabular-nums} .chl .tm .hkb{min-height:44px;margin-bottom:-6px;border-color:transparent;background:none;padding:0 6px} .chl .tm .hkb.armed{background:var(--danger)}
-.chl .bb{max-width:100%;padding:9px 14px;border-radius:18px;background:var(--paper);box-shadow:var(--ring);font-size:var(--fs);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere} .chl .m:not(.g) .bb{border-top-left-radius:5px}
-.chl .bb:has(.at){background:var(--accent-bg);box-shadow:none} .chl .at{color:var(--accent);font-weight:700}
-.chl .dt,.chl .sy{align-self:center;margin-top:18px;font-size:var(--fs-f);line-height:1.5;color:var(--sub);text-align:center;font-variant-numeric:tabular-nums} .chl .dt{padding:2px 12px;border-radius:99px;background:var(--gray);font-weight:700} .chl .dt:first-child{margin-top:0} .chl .sy{margin-top:12px} .chl .dt+.m{margin-top:12px}
+.chl .rw .hkb{flex:none;min-height:44px;border-color:transparent;background:none;padding:0 6px} .chl .rw .hkb.armed{background:var(--danger)}
+.chl .bb{max-width:100%;padding:9px 14px;border-radius:18px;background:var(--paper);box-shadow:var(--ring);font-size:var(--fs);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.chl .dt,.chl .sy{align-self:center;margin-top:18px;font-size:var(--fs-f);line-height:1.5;color:var(--sub);text-align:center;font-variant-numeric:tabular-nums} .chl .dt{padding:2px 12px;border-radius:99px;background:var(--gray);font-weight:700} .chl .dt:first-child{margin-top:0} .chl .sy{margin-top:12px} .chl .dt+.m,.chl .sy+.m{margin-top:12px}
 /* マスの長押し（完了・未完了に戻す）。押しているあいだ、マスのまわりを線が1周する。離すと戻る。時間は hkHold が --hk で渡す */
 .hkt{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .hkg{position:absolute;inset:-4px;width:calc(100% + 8px);height:calc(100% + 8px);overflow:visible;pointer-events:none;z-index:1;fill:none;stroke:var(--line);stroke-width:5;opacity:0;transition:opacity var(--t-fb)} .hkg .p{stroke:var(--accent);stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .22s ease-out}
@@ -714,24 +711,15 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 #nmIn[aria-invalid=true]{margin-bottom:0;border-color:var(--danger)} #nmF .err{display:block;margin:6px 0 14px;padding:0;background:none;color:var(--danger)} #nmF .err:empty{display:none}
 .hkq .bs{display:grid;gap:8px} .hkq .bs button{min-height:50px;font:inherit;font-size:var(--fs);font-weight:700;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer} .hkq .bs .ok{border-color:var(--accent);background:var(--accent);color:#fff}
 .chl .m0{margin-top:10px} .chl .hkps{margin:0} .chl .hkps .ph{width:112px;height:112px;border-radius:14px} .chl .hkps .ph:only-child{width:184px;height:138px}
-/* 書くところ：1つの枠の中に、上＝文、下＝名前・写真・@・送る */
+/* 書くところ：1つの枠の中に、上＝文、下＝写真とリマインド・送る */
 #hkCf{flex:none;padding:0 12px 10px;background:var(--bg)} #hkCf .err{margin:0 6px 6px!important;font-size:var(--fs);color:var(--danger)}
 .cmp{border-radius:22px;background:var(--paper);box-shadow:0 0 0 1px var(--line);transition:box-shadow var(--t-fb)} .cmp:has(textarea:focus){box-shadow:0 0 0 1.5px var(--accent)}
 .hkd .cmp textarea{min-height:44px;max-height:30dvh;resize:none;border:0;outline:0;background:none;border-radius:22px;padding:11px 16px 4px}
 .chr{display:flex;align-items:center;gap:2px;padding:0 5px 5px 8px}
-/* 名前：見えているのは丸と名前だけ。上に透明の select をかぶせて、押すと端末の選ぶ画面が出る */
-.who{position:relative;display:flex;align-items:center;min-width:0;margin-right:auto;border-radius:99px} .who:has(select){min-height:36px;padding-right:11px;background:var(--gray);transition:background-color var(--t-fb)}
-.who:has(select:focus-visible){outline:2px solid var(--accent);outline-offset:2px} .who #hkCa{display:flex;align-items:center;gap:7px;min-width:0;font-size:var(--fs);font-weight:700} .who .av{width:30px;height:30px;margin:3px 0 3px 3px;transition:background-color var(--t-fb)} .who .av b{font-size:var(--fs-s)}
-.who .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .who .nm+svg{flex:none;width:12px;height:12px;margin-left:-2px;opacity:.6} .who.no:has(select){background:var(--accent-bg);color:var(--accent)} .who.no .av{display:none} .who.no .nm{padding-left:14px}
-.who select#hkCn{position:absolute;inset:-4px 0;width:100%;height:44px;min-height:0;padding:0;border:0;opacity:0;cursor:pointer} .who input#hkCn{width:7em;min-height:36px;margin-left:4px;padding:2px 10px;border-radius:99px;font-weight:700}
-.who:has([aria-invalid=true]){box-shadow:0 0 0 2px var(--danger)}
-.chw .pl{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center} .chw .pl.a{font:inherit;font-size:var(--fs-t);font-weight:500;line-height:1} .chr .pl svg{width:23px;height:23px;transition:rotate var(--t-fb)} .chr .pl[aria-expanded=true]{color:var(--accent)} .chr .pl[aria-expanded=true] svg{rotate:45deg}
+.chw .pl{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center} .chr .pl svg{width:23px;height:23px;transition:rotate var(--t-fb)} .chr .pl[aria-expanded=true]{color:var(--accent)} .chr .pl[aria-expanded=true] svg{rotate:45deg}
 @media (hover:hover){.chw .pl:hover{background:var(--gray)}}
-.hkd form .chr .act{flex:none;width:40px;height:40px;margin:2px;padding:0;border:0;border-radius:50%;background:var(--accent);color:#fff;cursor:pointer;display:grid;place-items:center;position:relative;transition:transform var(--t-fb),background-color var(--t-fb),color var(--t-fb)} .chr .act::after{content:"";position:absolute;inset:-2px} .chr .act svg{width:21px;height:21px}
+.hkd form .chr .act{flex:none;width:40px;height:40px;margin:2px 2px 2px auto;padding:0;border:0;border-radius:50%;background:var(--accent);color:#fff;cursor:pointer;display:grid;place-items:center;position:relative;transition:transform var(--t-fb),background-color var(--t-fb),color var(--t-fb)} .chr .act::after{content:"";position:absolute;inset:-2px} .chr .act svg{width:21px;height:21px}
 .hkd form:has(#hkCx:placeholder-shown):not(:has(.phb .hkps .ph)) .chr .act,.hkd form .chr .act:disabled{background:var(--gray);color:var(--sub)}
-/* @：する人を名前から選ぶ */
-.mns{display:flex;flex-wrap:wrap;gap:6px;padding:6px 10px 8px} .mns .hkb{border:0;border-radius:99px;background:var(--accent-bg);color:var(--accent)}
-@media (prefers-reduced-motion:no-preference){.mns .hkb{transition:opacity var(--t-fb),transform var(--t-fb)} @starting-style{.mns .hkb{opacity:0;transform:translateY(4px)}}}
 /* 写真（引継）：一覧は小さい正方形、押すと画面いっぱい */
 .hkps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .hkps .ph{position:relative;flex:none;width:64px;height:64px;padding:0;border:0;border-radius:8px;overflow:hidden;background:var(--gray);color:var(--sub);font:inherit;font-size:var(--fs-s);font-weight:700;display:grid;place-items:center;text-align:center;line-height:1.3}
@@ -1113,11 +1101,9 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <div class="chh"><div><h3 id="hkDetH"></h3><div class="hkm" id="hkDetM"></div></div><div class="cha" id="hkDetA"></div><button type="button" class="bk" data-x aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <div class="chb" id="hkDetS" tabindex="0" role="region" aria-label="会話"><ol class="chl" id="hkDetB"></ol></div>
   <form id="hkCf" novalidate>
-    <p class="err" id="hkCne" role="alert" hidden>名前を入れてください</p>
     <div class="cmp"><button type="button" class="rmd" id="hkRc" hidden></button><div class="phb" data-w="c"></div>
       <textarea id="hkCx" rows="1" maxlength="1000" placeholder="引き継ぎ事項" aria-label="引き継ぎ事項"></textarea>
-      <div class="mns" id="hkMn" role="group" aria-label="する人" hidden></div>
-      <div class="chr"><span class="who"><span id="hkCa"></span><label class="vh" for="hkCn">名前</label><input type="text" id="hkCn" maxlength="10" list="hkNl" placeholder="名前" autocomplete="off" required aria-describedby="hkCne"></span><button type="button" class="pl" id="hkPl" aria-label="写真・リマインド" aria-expanded="false" aria-controls="hkTr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="pl a" id="hkMb" aria-label="する人を選ぶ" aria-expanded="false" aria-controls="hkMn">@</button><button class="act" aria-label="送る"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>
+      <div class="chr"><button type="button" class="pl" id="hkPl" aria-label="写真・リマインド" aria-expanded="false" aria-controls="hkTr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="act" aria-label="送る"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></div>
   </form>
 </div></dialog>
 <dialog class="sht hkq" id="hkQ" aria-labelledby="hkQh" aria-describedby="hkQx"><div><h3 id="hkQh"></h3><p id="hkQx"></p><div class="bs"><button type="button" class="ok" id="hkQy"></button><button type="button" data-x>キャンセル</button></div></div></dialog>
@@ -3503,7 +3489,7 @@ function nmAsk(){const d=document.getElementById("nmDlg");if(!nmNeed()||d.open)r
 //   いま＝リマインドの日がないもの（b.d なし）と、その日が来たもの。予定＝その日がまだのもの。完了＝e があるもの。1つの一覧に色と点線で分けて並べる（v1.37）
 //   X2.hk[id] = {b:{x:本文, d:リマインドの日, h:その時刻 "09:00"（なくてもよい、v1.57）, wk:[曜日 0＝日]＝毎週（v1.77。このとき d は空）, ws:毎週にした時刻, wt:最後に完了した時刻, w:書いた人, t:書いた時刻, u:直した時刻}, e:{t}＝完了, c:{id:{w,t,x}}＝続き}（写真は b.ph・c.ph、下の「写真」）
 //     c には人の書いたもののほかに、あったことの行も入る（v1.35、k がある）：{k:"d",d:日,h:時刻,t}＝リマインドを変えた、{k:"e",t}＝完了した、{k:"b",t}＝完了を取り消した
-//     書いた人 w は "="＋書いた名前（v1.26）。"=" がないものは v1.25 までの担当の id（X2.hkn）。読むときは hkBy
+//     書いた人 w は "="＋書いた名前（v1.26〜v2.03。v2.04 からは書かない・見せない。前のものは消さずに残す）。"=" がないものは v1.25 までの担当の id（X2.hkn）。読むときは hkBy
 //     v1.25 までの s（見た時刻）・b.uw・e.w は、もう作らない・見せない。残っていても消さない
 //     v1.22 の b.k（種類）・b.r（部屋）・p（固定）は、もう作らない。残っていても消さず、部屋だけは今までどおり見せる
 //   X2.hkn[人] = {n:名前, t:足した時刻, off:1＝外した}。v1.26 までの担当の名前。前に書いた件の名前を出すためだけに残す（新しく足さない）
@@ -3557,20 +3543,7 @@ const hkAt=t=>hkDt(t)+" "+hmS(t);
 function hkArm(b,then,t="もう一度で削除"){const l=b.firstElementChild;
   if(b.classList.contains("armed")){if(Date.now()-b._a0<400)return false;clearTimeout(b._at);b.classList.remove("armed");l.textContent=b._tx||l.textContent;return true;}
   b.classList.add("armed");b._a0=Date.now();b._tx=l.textContent;l.textContent=t;b._at=setTimeout(()=>{b.classList.remove("armed");l.textContent=b._tx;if(then)then();},4000);return false;}
-// 名前の丸。色は店舗スタッフのフロントの順に、重ならないように決める（いない人は名前から）
-const HK_COL=["#7E4520","#3F6B57","#47607E","#7A4B6B","#7D5510","#2C6572","#5C5A8A","#96443A","#55652A","#4B5560"];
-const hkHash=n=>[...n].reduce((a,c)=>(a*31+c.codePointAt(0))%9973,7)%HK_COL.length;
-function hkCol(n){const m=new Map(),u=new Set();for(const [,s] of stfOf("f")){if(m.has(s.n))continue;let i=hkHash(s.n);if(u.size<HK_COL.length)while(u.has(i))i=(i+1)%HK_COL.length;u.add(i);m.set(s.n,i);}return HK_COL[m.get(n)??hkHash(n)];}
-function hkAv(n){const c=[...(n||"？").split(/[\s　]/)[0]].slice(0,4),t=c.length===4?c.slice(0,2).join("")+"\n"+c.slice(2).join(""):c.join(""); // 4文字は2段
-  return `<span class="av${c.length>2?" l3":""}" style="background:${n?hkCol(n):"#a9a69f"}" aria-hidden="true"><b>${esc(t)}</b></span>`;}
-// @名前＝その人にしてほしいこと（v1.42）。文の中にそのまま書いてある。名前と見なすのは、フロントと、これまでに書いた人
-const hkNames=()=>[...new Set([...stfOf("f").map(([,s])=>s.n),...Object.values(X2.hk).flatMap(h=>hkMs(h).map(m=>hkBy(m.w)))])].filter(Boolean);
-let hkReC; // 名前の一覧は1回の描画のあいだ使い回す（1マスごとに集め直すと、件数の2乗で重くなる）
-const hkMnRe=()=>{if(hkReC!==undefined)return hkReC;queueMicrotask(()=>{hkReC=undefined;});
-  const l=hkNames().sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));return hkReC=l.length?new RegExp(`[@＠](${l.join("|")})`,"g"):null;};
-const hkTo=x=>{const e=hkMnRe();return e?[...new Set([...x.matchAll(e)].map(m=>m[1]))]:[];};
-const hkMark=x=>wsLink(hkAt0(x),"button");
-const hkAt0=x=>{const e=hkMnRe();if(!e)return esc(x);let o="",i=0;for(const m of x.matchAll(e)){o+=esc(x.slice(i,m.index))+`<span class="at">@${esc(m[1])}</span>`;i=m.index+m[0].length;}return o+esc(x.slice(i));};
+const hkMark=x=>wsLink(esc(x),"button");
 const hkMeta=h=>h.e?`<span class="end">${hkDt(h.e.t)} 完了</span>`:hkDue(h);
 const hkTx=m=>(m.r?m.r+" ":"")+(m.x||"");
 const hkCs=h=>Object.entries(h.c).map(([c,m])=>({c,...m})).sort((a,b)=>a.t-b.t);
@@ -3580,12 +3553,10 @@ function hkTl(h){const l=[...hkMs(h).slice(0,1),...hkCs(h)];
   if((h.b.d||hkWkOk(h.b))&&!l.some(m=>m.k==="d"))l.push({k:"d",d:h.b.d,wk:h.b.wk,h:hkHm(h.b),t:h.b.t-1});if(h.b.u)l.push({k:"u",t:h.b.u});if(h.e)l.push({k:"e",t:h.e.t});
   return l.map((m,i)=>[m,i]).sort(([a,i],[b,j])=>(b.c==="")-(a.c==="")||a.t-b.t||i-j).map(([m])=>m);}
 const hkSys=m=>m.k==="d"?`リマインド ${m.d||hkWkOk(m)?hkWn(m):"なし"}`:m.k==="e"?`${hmS(m.t)} 完了`:m.k==="b"?`${hmS(m.t)} 完了を取り消した`:m.k==="u"?`${hmS(m.t)} 内容を直した`:"";
-// 1マス：はじめに書いたものだけ。1行目に時刻、つぎに内容、右下に名前。@ はいちばん新しく書いた相手（頼む人が変わることがあるため）
-function hkRow(h,on){const b=h.b,to=hkMs(h).map(m=>hkTo(hkTx(m))).filter(l=>l.length).pop()||[],own=hkTo(hkTx(b)),e=hkMnRe();
-  const x=own.length&&own.every(n=>to.includes(n))?hkTx(b).replace(e,"").replace(/^[\s　]+/,""):hkTx(b); // 上に出した @ は、文からは省く
-  const wide=hkWide(),nm=`<span class="n">${esc(hkBy(b.w))}</span>`,tx=`<span class="hkx">${wsLink(esc(x||(to.length?"":"写真")),"span")}</span>`; // スマホは横長：日の札を時刻の横に、名前を文の右下に置く
-  return `<button type="button" class="hkt" data-go="open" ${wide?'aria-haspopup="dialog"':`aria-expanded="${on}"`}><span class="hka"><span>${hkAt(b.t)}</span>${phIds(b.ph).length?PH_CAM+'<span class="vh">写真あり</span>':""}${wide?"":hkMeta(h)}${to.length?`<span class="at">${to.map(n=>"@"+esc(n)).join(" ")}</span>`:""}</span>`+
-    (wide?tx+`<span class="hkf">${hkMeta(h)}${nm}</span>`:`<span class="hkf">${tx}${nm}</span>`)+"</button>";}
+// 1マス：はじめに書いたものだけ。1行目に時刻、つぎに内容。書いた人は出さない（v2.04）
+function hkRow(h,on){const b=h.b,wide=hkWide(),mt=hkMeta(h),tx=`<span class="hkx">${wsLink(esc(hkTx(b)||"写真"),"span")}</span>`; // スマホは横長：日の札を時刻の横に置く
+  return `<button type="button" class="hkt" data-go="open" ${wide?'aria-haspopup="dialog"':`aria-expanded="${on}"`}><span class="hka"><span>${hkAt(b.t)}</span>${phIds(b.ph).length?PH_CAM+'<span class="vh">写真あり</span>':""}${wide?"":mt}</span>`+
+    (wide?tx+(mt?`<span class="hkf">${mt}</span>`:""):`<span class="hkf">${tx}</span>`)+"</button>";}
 
 // ---- 並べる。行は id ごとに使い回す（作り直すと、押した感じ・焦点・動きがなくなる）
 const hkWide=()=>innerWidth>=760;
@@ -3597,7 +3568,7 @@ function arHk(){const l=Object.keys(X2.arc).filter(k=>k[0]==="h"&&arMiss(k)).sor
   for(const k of Object.values(X2.hkx))c[k]=(c[k]||0)+1;for(const o of arU.values())c[o.k]=(c[o.k]||0)+1;
   return {l,n:l.reduce((a,k)=>a+Math.max(0,(arIdx(k).n||0)-(c[k]||0)),0)};}
 let hkTd="";const hkKey=()=>today()+bizToday()+Object.keys(X2.hk).filter(id=>hkWait(X2.hk[id]));
-function renderHk(){hkTd=hkKey();hkReC=undefined;
+function renderHk(){hkTd=hkKey();
   const all=Object.entries(X2.hk),at=h=>h.b.d+hkHm(h.b),day=(a,b)=>at(a)<at(b)?-1:at(a)>at(b)?1:0;
   const now=all.filter(([,h])=>!h.e&&!hkWait(h)).sort(([,a],[,b])=>!hkWkOk(a.b)-!hkWkOk(b.b)||!a.b.d-!b.b.d||(a.b.d&&day(a,b))||hkLast(b)-hkLast(a)); // 毎週の当日がいちばん上、つぎに日の決まったもの、あとは新しく書かれた順
   const wait=all.filter(([,h])=>!h.e&&hkWait(h)&&!hkWkOk(h.b)).sort(([,a],[,b])=>day(a,b)||a.b.t-b.b.t),
@@ -3774,10 +3745,10 @@ async function phSweep(){ // 1日1回
 let phL=[],phHk="";
 const phI=()=>{const s=$h("phSt");return Math.max(0,Math.min(phL.length-1,Math.round(s.scrollLeft/(s.clientWidth||1))));};
 function phView(hid,id){const h=X2.hk[hid],w=X2.ws[hid];if(!h&&!w)return;phHk=hid;phL=h?phOf(h):phIds(w.b.ph).map(i=>({id:i,w:"="+w.b.w,t:w.b.t,c:""}));const s=$h("phSt");s.textContent="";
-  for(const p of phL){const d=document.createElement("div"),im=document.createElement("img");im.alt=`${hkAt(p.t)} ${hkBy(p.w)}の写真`;if(phMem.has(p.id+"/s"))im.src=phMem.get(p.id+"/s");d.append(im);s.append(d);
+  for(const p of phL){const d=document.createElement("div"),im=document.createElement("img");im.alt=`${hkAt(p.t)}の写真`;if(phMem.has(p.id+"/s"))im.src=phMem.get(p.id+"/s");d.append(im);s.append(d);
     phLoad(p.id,"f").catch(()=>"").then(x=>{if(x)im.src=x;else if(!im.src){d.textContent="まだ届いていません";}});}
   openSheet($h("phV"));s.scrollLeft=Math.max(0,phL.findIndex(p=>p.id===id))*s.clientWidth;phBar();}
-function phBar(){const i=phI(),p=phL[i],b=$h("phDel");if(!p)return;b.hidden=LITE||!!X2.ws[phHk];$h("phCap").textContent=`${hkAt(p.t)}　${hkBy(p.w)}`;$h("phNo").textContent=phL.length>1?`${i+1} / ${phL.length}`:"";
+function phBar(){const i=phI(),p=phL[i],b=$h("phDel");if(!p)return;b.hidden=LITE||!!X2.ws[phHk];$h("phCap").textContent=hkAt(p.t)+(X2.ws[phHk]?`　${hkBy(p.w)}`:"");$h("phNo").textContent=phL.length>1?`${i+1} / ${phL.length}`:"";
   $h("phPrev").disabled=!i;$h("phNext").disabled=i===phL.length-1;$h("phPrev").hidden=$h("phNext").hidden=phL.length<2;if(b._id!==p.id){b._id=p.id;clearTimeout(b._at);b.classList.remove("armed");b.firstElementChild.textContent="削除";}}
 $h("phSt").addEventListener("scroll",phBar,{passive:true});
 for(const [i,n] of [["phPrev",-1],["phNext",1]])$h(i).addEventListener("click",()=>{const s=$h("phSt");s.scrollTo({left:(phI()+n)*s.clientWidth,behavior:calm()?"auto":"smooth"});});
@@ -3816,8 +3787,6 @@ $h("hkRf").addEventListener("submit",e=>{e.preventDefault();const h=X2.hk[hkCur]
 // ---- 会話。hkCur が空＝新しく書く（送ると、そのまま新しい件の会話になる）
 let hkSeen=""; // 前に描いた件（同じ件に足したときだけ動かす）
 let hkEnd=false; // 次に描いたら、いちばん下まで送る
-const hkFace=()=>{const c=$h("hkCn"),n=c.value.trim();c.parentElement.classList.toggle("no",!n);
-  setHtml($h("hkCa"),hkAv(n)+(c.tagName==="SELECT"?`<span class="nm">${esc(n||"名前")}</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg>`:""));};
 function hkTray(on){$h("hkPl").setAttribute("aria-expanded",on);reveal($h("hkTr"),on);}
 // 会話の中身（.chw）は1つだけ。広い画面と「新しく書く」では小窓 #hkDet に、スマホで件を開いたときはその li の中に入れる
 const hkW=$h("hkDet").querySelector(".chw");
@@ -3878,7 +3847,7 @@ $h("hkQy").addEventListener("click",async()=>{const id=hkQi,g=$h("hkQy").dataset
 $h("hkQ").querySelector("[data-x]").addEventListener("click",()=>closeSheet($h("hkQ")));
 function hkOpen(id){const d=$h("hkDet"),li=!hkWide()&&hkEls.get(id);hkHoldOff();
   for(const b of hkW.querySelectorAll(".hkb.armed")){clearTimeout(b._at);b.classList.remove("armed");b.firstElementChild.textContent=b._tx;}
-  hkCur=id;hkEnd=true;$h("hkCx").value=hkDraft["c"+id]||"";hkNmSet("hkCn",hkDraft["n"+id]||hkNm0());hkFace();hkMnShow();$h("hkMb").hidden=!hkNames().length;
+  hkCur=id;hkEnd=true;$h("hkCx").value=hkDraft["c"+id]||"";
   $h("hkPl").setAttribute("aria-expanded",false);$h("hkTr").hidden=true;document.querySelector(".phb .err").hidden=true;
   hkRcShow();phDraw();
   if(li)hkUnfold(li);
@@ -3894,13 +3863,13 @@ function hkDetail(){
   $h("hkDetH").textContent=h?hkTx(h.b).replace(/\s+/g," ")||"写真":"引継";setHtml($h("hkDetM"),h?hkMeta(h):"");
   setHtml($h("hkDetA"),!h||LITE?"":act("del","全部削除"," dl"));
   const ol=$h("hkDetB"),same=hkSeen===hkCur&&!!h&&ol.children.length>0,key=()=>[...ol.querySelectorAll(".m,.sy")],had=same?new Set(key().map(e=>e.dataset.k)):null,y0=same?ol.lastElementChild.getBoundingClientRect().bottom:0;
-  let day="",who="";
+  let day="";
   setHtml(ol,!h?"":hkTl(h).map(m=>{const d=ymd(new Date(m.t)),k=m.k?m.k+m.t:"m"+m.c;let o="";
     if(skip&&m.c===""){day=d;const p=phBtns(m.ph);return p?`<li class="m0" data-k="m">${p}</li>`:"";} // その場で開いたときは、はじめの文は上のマスに全部出ているので写真だけ
-    if(d!==day){day=d;who="";o=`<li class="dt">${hkDt(m.t)}（${WD[wdOf(d)]}）</li>`;}
-    if(m.k){const t=hkSys(m);if(t)who="";return t?o+`<li class="sy" data-k="${k}">${t}</li>`:o;}
-    const n=hkBy(m.w),x=hkTx(m),bb=hkMark(x),pb=phBtns(m.ph),g=n===who;who=n;
-    return o+`<li class="m${g?" g":""}" data-k="${esc(k)}" data-c="${esc(m.c)}">${g?"":hkAv(n)}<div>${g?`<span class="vh">${esc(n)}</span>`:`<div class="w">${esc(n)}</div>`}${x&&pb?`<div class="rw"><div class="bb">${bb}</div></div>`:""}<div class="rw">${pb||`<div class="bb">${bb}</div>`}<div class="tm">${LITE?"":act("cut","削除"," dl")}<span>${hmS(m.t)}</span></div></div></div></li>`;}).join(""));
+    if(d!==day){day=d;o=`<li class="dt">${hkDt(m.t)}（${WD[wdOf(d)]}）</li>`;}
+    if(m.k){const t=hkSys(m);return t?o+`<li class="sy" data-k="${k}">${t}</li>`:o;}
+    const x=hkTx(m),bb=hkMark(x),pb=phBtns(m.ph),del=LITE?"":act("cut","削除"," dl");
+    return o+`<li class="m" data-k="${esc(k)}" data-c="${esc(m.c)}"><time>${hmS(m.t)}</time><div>${x&&pb?`<div class="rw"><div class="bb">${bb}</div></div>`:""}<div class="rw">${pb||`<div class="bb">${bb}</div>`}${del}</div></div></li>`;}).join(""));
   if(near)sc.scrollTop=h?sc.scrollHeight:0;hkSeen=h?hkCur:"";
   // 足したものは下から入り、前からあるものは同じだけ上へすべる
   if(same&&!calm()){const add=key().filter(e=>!had.has(e.dataset.k)),dy=add.length&&near&&!inl?Math.min(160,Math.max(0,add[add.length-1].getBoundingClientRect().bottom-y0)):0;
@@ -3915,22 +3884,13 @@ $h("hkNew").addEventListener("click",()=>hkOpen(""));
 $h("hkPl").addEventListener("click",()=>hkTray($h("hkPl").getAttribute("aria-expanded")!=="true"));
 $h("hkDetB").addEventListener("click",e=>{const b=e.target.closest("[data-ph]"),g=e.target.closest("[data-go]");if(b)phView(hkCur,b.dataset.ph);else if(g)hkDo[g.dataset.go](hkCur,g);});
 $h("hkDetA").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)hkDo[b.dataset.go](hkCur,b);});
-$h("hkCf").addEventListener("input",e=>{if(e.target.id!=="hkCn")return;const v=$h("hkCn").value;hkKeep("n"+hkCur,v);hkFace();if(!calm()&&e.target.tagName==="SELECT")$h("hkCa").animate([{transform:"scale(.9)",opacity:.4},{transform:"none",opacity:1}],{duration:T_OUT,easing:EUI});if(v.trim())hkErr("hkCne","hkCn");});
-$h("hkCx").addEventListener("input",()=>{hkKeep("c"+hkCur,$h("hkCx").value);hkMnShow();});
-// @：打つか「@」を押すと名前が並ぶ。選ぶと文に「@名前 」が入る
-const hkMnAt=()=>{const c=$h("hkCx"),m=/[@＠]([^\s@＠]{0,10})$/.exec(c.value.slice(0,c.selectionStart));return m&&{i:m.index,q:m[1]};};
-function hkMnShow(){const a=document.activeElement===$h("hkCx")&&hkMnAt(),l=a?hkNames().filter(n=>n!==a.q&&n.startsWith(a.q)):[],el=$h("hkMn");
-  setHtml(el,l.map(n=>`<button type="button" class="hkb" data-n="${esc(n)}">@${esc(n)}</button>`).join(""));el.hidden=!l.length;$h("hkMb").setAttribute("aria-expanded",!!l.length);}
+$h("hkCx").addEventListener("input",()=>{hkKeep("c"+hkCur,$h("hkCx").value);});
 function hkIns(i,t){const c=$h("hkCx");c.focus();c.setRangeText(t,i,c.selectionStart,"end");c.dispatchEvent(new Event("input",{bubbles:true}));}
-for(const i of ["hkMb","hkMn"])$h(i).addEventListener("pointerdown",e=>e.preventDefault()); // キーボードをしまわない
-$h("hkMb").addEventListener("click",()=>{const a=$h("hkMn").hidden?null:hkMnAt();hkIns(a?a.i:$h("hkCx").selectionStart,a?"":"@");});
-$h("hkMn").addEventListener("click",e=>{const b=e.target.closest("[data-n]"),a=hkMnAt();if(b&&a)hkIns(a.i,"@"+b.dataset.n+" ");});
-$h("hkCx").addEventListener("keydown",e=>{if(e.key==="Escape"&&!$h("hkMn").hidden){e.preventDefault();e.stopPropagation();$h("hkMn").hidden=true;$h("hkMb").setAttribute("aria-expanded",false);}});
-$h("hkCf").addEventListener("submit",e=>{e.preventDefault();const x=$h("hkCx").value.trim(),n=$h("hkCn").value.trim(),old=hkCur,ph=phPend(),h=X2.hk[old];if(old&&!h)return;
-  if(!x&&!ph.length){$h("hkCx").focus();return;}hkErr("hkCne","hkCn",!n);if(!n){$h("hkCn").focus();return;}
-  const m={x,w:"="+n,...(ph.length?{ph}:{})},id=old||hkId();hkCur=id;hkEnd=true;if(!old)hkOn=false; // 新しい件は、送ったら閉じて一覧で見せる（会話に描きかえない）
+$h("hkCf").addEventListener("submit",e=>{e.preventDefault();const x=$h("hkCx").value.trim(),old=hkCur,ph=phPend(),h=X2.hk[old];if(old&&!h)return;
+  if(!x&&!ph.length){$h("hkCx").focus();return;}
+  const m={x,...(ph.length?{ph}:{})},id=old||hkId();hkCur=id;hkEnd=true;if(!old)hkOn=false; // 新しい件は、送ったら閉じて一覧で見せる（会話に描きかえない）
   if(!hkWrite(()=>{if(h)h.c[hkId()]={...m,t:Math.max(Date.now(),hkLast(h)+1)};else X2.hk[id]={b:{...m,d:hkDr().d||"",...(hkDraft.wk?{wk:hkDr().wk,ws:Date.now()}:{}),...(hkHm(hkDr())?{h:hkDraft.h}:{}),t:Date.now()},s:{},c:{}};})){hkCur=old;hkOn=true;return;} // 端末の時計がずれていても、続きは最後に並ぶ
-  hkNmSave(n);for(const k of ["c","pc","n"])hkKeep(k+old,null);if(!old){for(const k of ["d","h","wk"])hkKeep(k,null);const b=X2.hk[id].b;if(hkWkOk(b)&&hkWait(X2.hk[id]))hkToast(`${hkWn(b)} にいちばん上に出ます`);}$h("hkCx").value="";hkMnShow();hkTray(false);phDraw();phAdd(ph);
+  for(const k of ["c","pc"])hkKeep(k+old,null);if(!old){for(const k of ["d","h","wk"])hkKeep(k,null);const b=X2.hk[id].b;if(hkWkOk(b)&&hkWait(X2.hk[id]))hkToast(`${hkWn(b)} にいちばん上に出ます`);}$h("hkCx").value="";hkTray(false);phDraw();phAdd(ph);
   if(hkIn){const y=hkBox(hkIn).bottom+14-(window.visualViewport?visualViewport.height:innerHeight);if(y>0)scrollBy({top:y,behavior:calm()?"auto":"smooth"});}else if(!old)hkShut().then(()=>hkShow(id));});
 
 $h("hkL").addEventListener("keydown",e=>{if(e.key==="Escape"&&hkIn&&!e.isComposing)hkShut();});
@@ -4091,7 +4051,7 @@ function wsDetail(){const x=X2.ws[wsCur],d=$h("wsDet");if(!x){if(d.open)closeShe
   setHtml($h("wsDetB"),`${ph.length?`<div class="wsbig">${big}</div>`:x.e?`<p class="wsmemo" style="color:var(--sub)">写真は返却・処分の3か月後に消しました</p>`:""}${ph.length>1?`<p class="wsdots">写真 ${ph.length}枚</p>`:""}
     <div class="wsinfo"><span class="wsrm">${esc(x.b.r)}号室</span><span>${mdS(x.b.d)} 退室　${x.e?`<b>${hkDt(x.e.t)} ${WS_E[x.e.k]||""}</b>`:wsDay(x)||"<b>保管中</b>"}</span></div>
     ${x.b.m?`<p class="wsmemo">${esc(x.b.m)}</p>`:""}<p class="wsmemo" style="color:var(--sub)">${esc(x.b.w||"")}　${hkAt(x.b.t)}</p>
-    ${refs.length?`<h4>引継</h4><ul class="wsrefs">${refs.map(([id,h])=>`<li><button type="button" class="wsref${h.e?" e":hkWait(h)?" w":""}" data-hk="${esc(id)}"><span><b>${esc(hkTx(h.b)||"写真")}</b>${esc(hkBy(h.b.w))}　${hkAt(h.b.t)}${h.e?"　完了":""}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>`).join("")}</ul>`:""}
+    ${refs.length?`<h4>引継</h4><ul class="wsrefs">${refs.map(([id,h])=>`<li><button type="button" class="wsref${h.e?" e":hkWait(h)?" w":""}" data-hk="${esc(id)}"><span><b>${esc(hkTx(h.b)||"写真")}</b>${hkAt(h.b.t)}${h.e?"　完了":""}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>`).join("")}</ul>`:""}
     <div class="wsbs">${x.e?b("back","保管中に戻す"):(refs.some(([,h])=>!h.e)?"":b("write","引継に書く")+"</div><div class=\"wsbs\" style=\"margin-top:8px\">")+b("r","返却済")+b("d","処分済")}${LITE?"":b("del","削除"," dl")}</div>`);} // 終わっていない引継があれば、続きはそちらを開いて書く（「引継に書く」は出さない）
 function wsAsk(g){const x=X2.ws[wsCur],d=$h("hkQ"),y=$h("hkQy");if(!x||d.open||(g==="back")!==!!x.e)return;
   const t=g==="back"?"保管中に戻す":WS_E[g];$h("hkQh").textContent=`#${x.b.no} を${g==="back"?"保管中に戻し":WS_E[g]+"にし"}ますか？`;
@@ -4354,7 +4314,7 @@ setInterval(ckTick,20000);document.addEventListener("visibilitychange",()=>{if(d
 // =====================================================================
 // 店舗スタッフ（v1.32、隠しているタブ）。足す・直す・削除するのはここだけ
 //   X2.stf[id] = {n:名前, r:"f"フロント|"m"メイク, t:足した時刻（並び順）}
-//     フロント＝引継の名前を選ぶときに出る（hkNmSet）。どちらも連泊清掃記録で日付を押すと選べる
+//     フロント＝忘れ物の名前を選ぶときに出る（hkNmSet）。どちらも連泊清掃記録で日付を押すと選べる
 //   X2.dst[日付][id] = 名前。その日のメイク。フロント（早）は id の前に "f-" を付ける（v1.93。仕事を変えたり削除したりしても、過ぎた日がどちらだったかわかる）。名前も入れておくので、やめた人を削除しても過ぎた日には残る
 //   同期の道：d/stf/<id>・d/dst/<日付>/<id>。1人ずつ送るので、2台で同時に選んでも両方残る
 // ・前の日は見るだけ（連泊清掃と同じ fRO）
@@ -5049,7 +5009,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="2.03";
+const APP_VER="2.04";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
