@@ -711,6 +711,8 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .hkq>div{padding:24px 20px 20px} .hkq h3{margin:0;font-size:var(--fs-t);line-height:1.45;text-align:center;text-wrap:balance;word-break:auto-phrase}
 .hkq p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:14px 0 20px;padding:10px 14px;border-radius:8px;background:var(--gray);font-size:var(--fs);line-height:1.5;overflow-wrap:anywhere}
 .hkq .tx{width:fit-content;margin:12px auto 20px;font-size:var(--fs);line-height:1.7;white-space:pre-line;text-wrap:pretty;word-break:auto-phrase} .hkq .tx:empty{margin:0 0 20px}
+#nmF{padding:24px 20px 20px} #nmIn{display:block;width:100%;min-height:50px;box-sizing:border-box;margin:16px 0 20px;padding:8px 14px;font:inherit;font-size:max(16px,var(--fs));border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)} #nmIn::placeholder{color:var(--sub)}
+#nmIn[aria-invalid=true]{margin-bottom:0;border-color:var(--danger)} #nmF .err{display:block;margin:6px 0 14px;padding:0;background:none;color:var(--danger)} #nmF .err:empty{display:none}
 .hkq .bs{display:grid;gap:8px} .hkq .bs button{min-height:50px;font:inherit;font-size:var(--fs);font-weight:700;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer} .hkq .bs .ok{border-color:var(--accent);background:var(--accent);color:#fff}
 .chl .m0{margin-top:10px} .chl .hkps{margin:0} .chl .hkps .ph{width:112px;height:112px;border-radius:14px} .chl .hkps .ph:only-child{width:184px;height:138px}
 /* 書くところ：1つの枠の中に、上＝文、下＝名前・写真・@・送る */
@@ -1121,6 +1123,9 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 </div></dialog>
 <dialog class="sht hkq" id="hkQ" aria-labelledby="hkQh" aria-describedby="hkQx"><div><h3 id="hkQh"></h3><p id="hkQx"></p><div class="bs"><button type="button" class="ok" id="hkQy"></button><button type="button" data-x>キャンセル</button></div></div></dialog>
 <dialog class="sht hkq" id="msgDlg" aria-labelledby="msgH" aria-describedby="msgX"><div><h3 id="msgH"></h3><div class="tx" id="msgX"></div><div class="bs"><button type="button" class="ok" id="msgOk"></button><button type="button" id="msgNo">キャンセル</button></div></div></dialog>
+<dialog class="sht hkq" id="nmDlg" aria-labelledby="nmH" closedby="none"><form id="nmF" novalidate><h3 id="nmH">この端末の名前</h3>
+  <input id="nmIn" type="text" maxlength="20" required autocomplete="off" enterkeyhint="done" aria-labelledby="nmH" aria-describedby="nmErr" autofocus><p class="err" id="nmErr" role="alert"></p>
+  <div class="bs"><button class="ok">保存</button></div></form></dialog>
 <dialog class="sht hkd" id="hkRem" aria-labelledby="hkRemH"><div class="fbox pwa">
   <div class="fhd"><h3 id="hkRemH">リマインド</h3><button type="button" class="x ib" data-x aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <form id="hkRf" novalidate><div class="rd" id="hkRd"></div><button class="act" aria-label="OK"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></form>
@@ -1392,14 +1397,14 @@ function tmsrShow(h,ms){const el=document.getElementById("tmsr");clearTimeout(tm
 function tmsrHide(){clearTimeout(tmsrT);reveal(document.getElementById("tmsr"),false);}
 // 記号だけのボタン（v1.43、陳さんの希望：字より＋×などの記号）。aria-label を必ず付ける
 const ic=n=>`<svg aria-hidden="true"><use href="#i-${n}"/></svg>`,ib=(n,t,at)=>`<button type="button" ${at} aria-label="${t}">${ic(n)}</button>`,IB_X=ib("x","閉じる",'class="x ib"');
-// 小窓：閉じるボタン・Esc・外側を押す のどれでも closeSheet。Safari は closedby がないので、押した場所で外側かどうかを見る
+// 小窓：閉じるボタン・Esc・外側を押す のどれでも closeSheet（d._must のある小窓は、入れ終わるまで閉じない）。Safari は closedby がないので、押した場所で外側かどうかを見る
 function openSheet(d){
   d.removeAttribute("data-closing");if(d.open)return;
   if(!d._wired){d._wired=true;let out=false;
     const off=e=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;};
-    d.addEventListener("cancel",e=>{if(e.target!==d)return;e.preventDefault();closeSheet(d);});
+    d.addEventListener("cancel",e=>{if(e.target!==d)return;e.preventDefault();if(!d._must)closeSheet(d);});
     d.addEventListener("pointerdown",e=>{out=e.target===d&&off(e);});
-    d.addEventListener("click",e=>{if(out&&e.target===d&&off(e))closeSheet(d);out=false;});}
+    d.addEventListener("click",e=>{if(out&&e.target===d&&off(e)&&!d._must)closeSheet(d);out=false;});}
   d.showModal();}
 async function closeSheet(d){
   if(!d.open||d.hasAttribute("data-closing"))return;
@@ -1978,6 +1983,7 @@ async function tabPush(){
   try{const r=await fetch(fbUrl("d/ui/"+tabMe.id)+"?print=silent",{method:"PUT",body:JSON.stringify(JSON.stringify({t,n:devName(),a:Date.now()})),keepalive:true});if(!r.ok)throw 0;}
   catch(e){if(tabSent===t)tabSent=was;}} // 送れなければ、次につながったときにもう一度
 function tabSync(){ // つながって、サーバーの中身が届いたとき
+  if(nmNeed()){nmAsk();return;} // 名前が決まってから
   const get=v=>{try{const x=JSON.parse(v);return x&&x.t?x:null;}catch(e){return null;}},me=get(fbSrv.get("ui/"+tabMe.id));tabSent=me?me.t:"";
   if(!TAB0&&!tabMoved&&!document.querySelector("dialog[open]")){
     const n=devName(),l=[...fbSrv].filter(([p])=>p.startsWith("ui/")).map(([,v])=>get(v)).filter(x=>x&&x.n===n&&TABS.includes(x.t)).sort((a,b)=>b.a-a.a);
@@ -2898,7 +2904,7 @@ const qrLoad=()=>window.qrcode?Promise.resolve():qrLib||(qrLib=new Promise((ok,n
 function qrSvg(text){const q=window.qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount();let d="";
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;
   return `<svg viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M0 0h${n+8}v${n+8}H0z"/><path d="${d}"/></svg>`;}
-function fbHello(){if(!fbGreet)return;fbGreet=false;
+function fbHello(){if(!fbGreet||nmNeed())return;fbGreet=false;
   // iPhone・iPad：ホーム画面のアイコンは Safari と保存場所が別（QR から開いた内蔵の画面も別）なので、そちらにもつなげるようにリンクを渡す。急に消さない
   const ios=navigator.standalone===false,el=tmsrShow(IB_X+"<b>ほかの端末とつながりました</b>"+(ios?'<button type="button" class="cp">アイコン用にリンクをコピー</button>':""),ios?60000:5000),c=el.querySelector(".cp");
   if(c)c.addEventListener("click",()=>fbCopy(c));}
@@ -3479,7 +3485,25 @@ logBody2.addEventListener("submit",ev=>{ev.preventDefault();logDo();});
 function logToggle(li){const set=(l,on)=>{l.querySelector(".hr").setAttribute("aria-expanded",on);const b=l.querySelector(".hb"),e=on&&logAll.find(x=>x.id===l.dataset.id);if(e)b.innerHTML=logDet(e);reveal(b,on);};
   const was=logOpen,cur=was&&logBody2.querySelector(`li[data-id="${was}"]`);if(cur)set(cur,false);
   logOpen=was===li.dataset.id?"":li.dataset.id;if(logOpen)set(li,true);}
-document.getElementById("devName").addEventListener("change",e=>{const v=e.target.value.trim().slice(0,20);const was=devName();try{if(v)localStorage.setItem(DEVK,v);else localStorage.removeItem(DEVK);}catch(x){}e.target.value=devName();if(was!==devName())logEvt("dev","",`${was} → ${devName()}`);});
+document.getElementById("devName").addEventListener("change",e=>{const v=e.target.value.trim().slice(0,20);if(v)devSet(v);e.target.value=devName();}); // 空にしたら前の名前のまま
+// ---- はじめて開いたときに端末の名前を決めてもらう（v1.97、陳さんの希望）。名前がないと、操作ログと「つながっている端末」でどれも「iPhone」になって見分けられない
+//   前から使っている端末も、まだ付けていなければ1回だけ出る。はずされた端末（CUTK）には、つなぎ直すまで出さない
+//   決まるまで、前のタブの復元（tabSync。名前で探す）と「つながりました」（fbHello）は待たせる
+let nmSkip=false; // 保存できない端末（プライベートブラウズなど）では、開いている間はもう聞かない
+const nmNeed=()=>{try{return !nmSkip&&!localStorage.getItem(DEVK)&&(!!FB||!lsJ(CUTK));}catch(e){return false;}};
+function devSet(v){const was=devName();try{localStorage.setItem(DEVK,v);}catch(e){return false;}
+  if(was!==v){logEvt("dev","",`${was} → ${v}`);devT=0;devPush();}return true;}
+function nmAsk(){const d=document.getElementById("nmDlg");if(!nmNeed()||d.open)return;
+  document.getElementById("nmIn").placeholder={iPhone:"例：田中のiPhone",iPad:"例：フロントのiPad",Android:"例：田中のスマホ"}[devDefault()]||"例：フロントのパソコン";
+  d._must=true;openSheet(d);}
+(function(){const $=i=>document.getElementById(i),d=$("nmDlg"),i=$("nmIn"),err=t=>{$("nmErr").textContent=t;i.setAttribute("aria-invalid",String(!!t));};err("");
+  i.addEventListener("input",()=>err(""));
+  $("nmF").addEventListener("submit",async e=>{e.preventDefault();if(d.hasAttribute("data-closing"))return;const v=i.value.trim();if(!v){err("名前を入れてください");i.focus();return;}
+    const ok=devSet(v);nmSkip=!ok;$("devName").value=devName();await closeSheet(d);
+    if(!ok)popSay("この端末に保存できません");
+    if(FB&&fbReady){tabSync();fbHello();}});
+  d.addEventListener("close",()=>{if(nmNeed())nmAsk();}); // Esc を続けて押すと、止めても閉じるブラウザがある
+  addEventListener("storage",e=>{if(e.key===DEVK&&e.newValue&&d.open)closeSheet(d);});})(); // 並べて開いた窓で決めた
 
 // =====================================================================
 // ④ 引継（v1.22、v1.23 で2種類だけに。v1.31 からふだんの画面にも出す、v1.35 で会話の形に。v1.42〜44 はノートの形だった）。1件＝1つの会話で、完了を押すまで残る
@@ -5019,7 +5043,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="1.96";
+const APP_VER="1.97";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
@@ -5325,6 +5349,7 @@ document.getElementById("pdfGo").addEventListener("click",async()=>{if(!pdfFile)
 document.getElementById("pdfClose").addEventListener("click",()=>closeSheet(document.getElementById("pdfDlg")));
 document.getElementById("btnPrint").addEventListener("click",()=>doPrint("main"));
 motionReady();
+nmAsk();
 pdfWarmOn=pdfMode();pdfWarm(); // iPad・iPhone：開いたときの表の PDF も作っておく
 
 // リセット：1回目で赤くなる → 2回目で、今見ている日の表を全部消す（日付は変えない。連泊清掃は「連泊清掃記録」にあるので残る）。5秒何もしなければ元に戻る
