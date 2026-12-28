@@ -689,7 +689,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .chh .due.ng{box-shadow:0 0 0 1.5px #fff}
 .chh .bk{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer;display:grid;place-items:center} .chh .bk svg{width:24px;height:24px}
 .cha{flex:none;display:flex;gap:6px} .hkb.dl{color:var(--danger)} .hkb.dl.armed{color:#fff}
-/* 会話：日付は真ん中の札、左に時刻、右に吹き出し。だれが書いたかは出さない（v2.02、陳さんの希望） */
+/* 会話：日付は真ん中の札、左に時刻、右に吹き出し。だれが書いたかは出さない（v2.04、陳さんの希望） */
 .chb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 18px;background:var(--bg)}
 .chl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column} .chl:empty{display:none}
 .chl .m{display:grid;grid-template-columns:calc(var(--fs-s)*2.9) minmax(0,1fr);column-gap:8px;margin-top:8px} .chl .m>div{min-width:0}
@@ -3491,7 +3491,7 @@ function nmAsk(){const d=document.getElementById("nmDlg");if(!nmNeed()||d.open)r
 //   いま＝リマインドの日がないもの（b.d なし）と、その日が来たもの。予定＝その日がまだのもの。完了＝e があるもの。1つの一覧に色と点線で分けて並べる（v1.37）
 //   X2.hk[id] = {b:{x:本文, d:リマインドの日, h:その時刻 "09:00"（なくてもよい、v1.57）, wk:[曜日 0＝日]＝毎週（v1.77。このとき d は空）, ws:毎週にした時刻, wt:最後に完了した時刻, w:書いた人, t:書いた時刻, u:直した時刻}, e:{t}＝完了, c:{id:{w,t,x}}＝続き}（写真は b.ph・c.ph、下の「写真」）
 //     c には人の書いたもののほかに、あったことの行も入る（v1.35、k がある）：{k:"d",d:日,h:時刻,t}＝リマインドを変えた、{k:"e",t}＝完了した、{k:"b",t}＝完了を取り消した
-//     書いた人 w は "="＋書いた名前（v1.26〜v2.01。v2.02 からは書かない・見せない。前のものは消さずに残す）。"=" がないものは v1.25 までの担当の id（X2.hkn）。読むときは hkBy
+//     書いた人 w は "="＋書いた名前（v1.26〜v2.03。v2.04 からは書かない・見せない。前のものは消さずに残す）。"=" がないものは v1.25 までの担当の id（X2.hkn）。読むときは hkBy
 //     v1.25 までの s（見た時刻）・b.uw・e.w は、もう作らない・見せない。残っていても消さない
 //     v1.22 の b.k（種類）・b.r（部屋）・p（固定）は、もう作らない。残っていても消さず、部屋だけは今までどおり見せる
 //   X2.hkn[人] = {n:名前, t:足した時刻, off:1＝外した}。v1.26 までの担当の名前。前に書いた件の名前を出すためだけに残す（新しく足さない）
@@ -3555,7 +3555,7 @@ function hkTl(h){const l=[...hkMs(h).slice(0,1),...hkCs(h)];
   if((h.b.d||hkWkOk(h.b))&&!l.some(m=>m.k==="d"))l.push({k:"d",d:h.b.d,wk:h.b.wk,h:hkHm(h.b),t:h.b.t-1});if(h.b.u)l.push({k:"u",t:h.b.u});if(h.e)l.push({k:"e",t:h.e.t});
   return l.map((m,i)=>[m,i]).sort(([a,i],[b,j])=>(b.c==="")-(a.c==="")||a.t-b.t||i-j).map(([m])=>m);}
 const hkSys=m=>m.k==="d"?`リマインド ${m.d||hkWkOk(m)?hkWn(m):"なし"}`:m.k==="e"?`${hmS(m.t)} 完了`:m.k==="b"?`${hmS(m.t)} 完了を取り消した`:m.k==="u"?`${hmS(m.t)} 内容を直した`:"";
-// 1マス：はじめに書いたものだけ。1行目に時刻、つぎに内容。書いた人は出さない（v2.02）
+// 1マス：はじめに書いたものだけ。1行目に時刻、つぎに内容。書いた人は出さない（v2.04）
 function hkRow(h,on){const b=h.b,wide=hkWide(),mt=hkMeta(h),tx=`<span class="hkx">${wsLink(esc(hkTx(b)||"写真"),"span")}</span>`; // スマホは横長：日の札を時刻の横に置く
   return `<button type="button" class="hkt" data-go="open" ${wide?'aria-haspopup="dialog"':`aria-expanded="${on}"`}><span class="hka"><span>${hkAt(b.t)}</span>${phIds(b.ph).length?PH_CAM+'<span class="vh">写真あり</span>':""}${wide?"":mt}</span>`+
     (wide?tx+(mt?`<span class="hkf">${mt}</span>`:""):`<span class="hkf">${tx}</span>`)+"</button>";}
@@ -5001,7 +5001,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="2.02";
+const APP_VER="2.04";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
