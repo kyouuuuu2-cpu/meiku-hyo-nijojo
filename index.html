@@ -929,6 +929,14 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .spw{padding:44px 16px;text-align:center} .spw .hkn{margin:0}
 #spX{margin-bottom:12px} #spP{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))} #spP>*{width:auto;height:auto;aspect-ratio:1} #spE{margin:10px 0 0!important}
 @media (min-width:760px){.sph{padding:18px} .spb{padding:0 18px 18px}}
+/* iPad・PC：文と室数のあいだに写真（v2.27、陳さんの希望）。写真は札を開くボタンの上に重ねる別のボタン。左端は 38% で、どの札もそろう */
+.sphd .hkps{display:none}
+@supports (grid-template-columns:subgrid){@media (min-width:760px){
+  .spi.hp .sphd{display:grid;grid-template-columns:38% minmax(0,1fr) auto auto auto}
+  .spi.hp .sph{grid-area:1/1/2/5;grid-template-columns:subgrid;gap:0;min-height:88px;padding-block:8px} .spi.hp .spn{grid-column:3;padding-left:16px} .spi.hp .sph>svg{grid-column:4;margin-left:12px} .spi.hp .spq{grid-area:1/5}
+  .spi.hp .sphd .hkps{grid-area:1/2;z-index:1;align-self:center;justify-self:start;display:flex;flex-wrap:nowrap;gap:8px;margin:0 0 0 16px;max-width:calc(100% - 16px)} .sphd .hkps .ph{flex:0 1 96px;width:96px;min-width:0;height:72px}
+  .spi.hp .spb .hkps{display:none}
+}}
 @media (max-width:600px){.spb{padding:0 10px 12px} .spb .hkps{padding:0 6px} #p-sp .spf .room.co .co svg{width:14px;height:14px;margin:-2px -1px -2px 0}}
 @media (max-width:389px){#p-sp .spf .room.co{grid-template-areas:"no" "co" "st";grid-template-columns:minmax(0,1fr)}}
 /* メイク表の帯：その日に入れて、まだ済んでいない部屋の下のふち。白（陳さんが4色から選んだ）。帯のある日だけマスをその分高くする */
@@ -4255,10 +4263,11 @@ function spState(){const d=makeDay(),x=X2.dr[d],fs=new Set(X2.fullc[d]||[]),st=d
   return no=>st[no]||(fs.has(no)?"sc":"");}
 const spGrid=()=>FLOOR_SCREEN.map(f=>`<section class="floor" data-f="${f}"><h2>${f}<small class="fr"></small></h2><div class="grid">`+OR[f].map(e=>e?`<button type="button" class="room" data-no="${e[0]}"><span class="no">${e[0]}</span><span class="st"><span class="f"></span><span class="l"></span></span>${tpHtml(e[0])}<span class="spz"></span><span class="co"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ckp" pathLength="1" d="M4.5 12.5l5 5L19.5 7"/></svg></span></button>`:'<div class="blank"></div>').join("")+"</div></section>").join("");
 function spMake(id){const li=document.createElement("li");li.className="spi";li.dataset.id=id;
-  li.innerHTML=`<div class="sphd"><button type="button" class="sph" aria-expanded="false"><span class="spx"></span><span class="spn"><b data-live>0</b> / ${ROOMS.length}室</span><svg aria-hidden="true"><use href="#i-down"/></svg></button><button type="button" class="spq" aria-label="削除" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-trash"/></svg></button></div><div class="spb" hidden><div class="hkps"></div><div class="floors spf">${spGrid()}</div></div>`;return li;}
+  li.innerHTML=`<div class="sphd"><button type="button" class="sph" aria-expanded="false"><span class="spx"></span><span class="spn"><b data-live>0</b> / ${ROOMS.length}室</span><svg aria-hidden="true"><use href="#i-down"/></svg></button><div class="hkps"></div><button type="button" class="spq" aria-label="削除" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-trash"/></svg></button></div><div class="spb" hidden><div class="hkps"></div><div class="floors spf">${spGrid()}</div></div>`;return li;}
 function spPaint(li,x,st){const dn=spDone(x),td=makeDay(),tx=li.querySelector(".spx"),v=x.b.x.trim();if(tx.textContent!==v)tx.textContent=v;
   rollTo(li.querySelector(".spn b"),spCnt(x));li.classList.toggle("dn",dn);li.classList.toggle("ad",!LITE);
-  setHtml(li.querySelector(".hkps"),phIds(x.b.ph).map(id=>`<button type="button" class="ph" data-ph="${id}" aria-label="写真を大きく見る">${phImg(id)}</button>`).join(""));
+  const ph=phIds(x.b.ph),ps=ph.map(id=>`<button type="button" class="ph" data-ph="${id}" aria-label="写真を大きく見る">${phImg(id)}</button>`).join("");li.classList.toggle("hp",!!ph.length);
+  for(const e of li.querySelectorAll(".hkps"))setHtml(e,ps); // 閉じた札の中（iPad・PC）と、開いた中（スマホ）。どちらか一方だけが見える
   for(const b of li.querySelectorAll(".room")){const no=b.dataset.no,t=x.r[no],s=st(no),d=t?spDay(t):"";
     b.className="room"+(t?" out co"+(d===td?"":" old"):s?" "+s:"")+(b.classList.contains("hold")?" hold":"");
     b.querySelector(".f").textContent=LABEL[s];b.querySelector(".l").textContent=LSHORT[s];b.querySelector(".spz").textContent=t?mdS(d):"";
@@ -5253,7 +5262,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.26";
+const APP_VER="2.27";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}　© 2026 Chin`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
