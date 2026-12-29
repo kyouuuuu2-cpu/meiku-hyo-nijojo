@@ -4445,9 +4445,9 @@ if(!hadX){ // 初めて：今のメイク表の連泊清掃をカレンダーの
   const sc=ROOMS.map(r=>r[0]).filter(no=>state[no]==="sc");if(sc.length&&dateVal)X2.fullc[dateVal]=sc;saveX();}
 const dEl=document.getElementById("date");
 function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-// メイク表の日付：日本時間の正午を過ぎたら次の日の表に自動で切り替える（先の日付を選んでいるときはそのまま）
+// メイク表の日付：開いたときは、いつも今の表（makeDay）から。先の日付を選んだまま閉じても残さない（v2.14、陳さんの希望）
 X2.dr=X2.dr||{};
-const jumpAtStart=!dateVal||dateVal<makeDay();
+const jumpAtStart=dateVal!==makeDay();
 dEl.value=dateVal;
 // TMSのデータからその日の表を作る（OUT＝OUT清掃、連泊＝連泊、どちらでもない＝空室）。データがなければ null
 function tmsState(v){const o=outsOn(v),st=staysOn(v);if(!o||!st)return null;
@@ -4532,7 +4532,9 @@ function tidy(){if((FB&&!fbSync)||!lsOk())return;const td=today();let ch=false; 
   if(ch)saveX();}
 setTimeout(tidy,8000);setInterval(tidy,60000);
 // 今日以降の日付に切り替える：今の表を残して、その日の表（なければTMSから作る）を出す
+let dayK="";const dayKey=()=>today()+makeDay(); // 日付を選んだときの「今日」と今の表。先の日付から戻すのに使う
 function gotoDate(v){
+  dayK=dayKey();
   if(ED&&v!==dateVal)edEnd(true);
   if(pastView)leavePast();
   if(v===dateVal&&X2.dr[v]){render();return;}
@@ -4579,13 +4581,13 @@ function leavePast(){if(!pastView)return;if(ED)edEnd(true);pastLog();const L=pas
   document.body.classList.remove("ro");RO_EL().forEach(el=>el.inert=false);
   buildStaffs();}
 function makeBar(){ // 上の知らせと「編集」。render() のたびに合わせる
-  const el=document.getElementById("pastBar"),on=dateVal<makeDay(),no=!!(pastView&&pastView.no);
+  const el=document.getElementById("pastBar"),on=dateVal!==makeDay(),no=!!(pastView&&pastView.no);
   if(on)setHtml(el,`<span>${mdw(dateVal)}${no?"　記録なし":""}</span><span class="bk">${ic("back")}戻る</span>`);
   if(on?el.hidden||el._rv:!el.hidden)reveal(el,on);
   document.querySelector(".eds").hidden=makeRO(dateVal);
   document.getElementById("btnPrint").disabled=no;}
 document.getElementById("pastBar").addEventListener("click",()=>{if(ED)edEnd(true);if(pastView)leavePast();const m=makeDay();
-  if(dateVal<m){gotoDate(m);return;}save(true);render();renderTabs();});
+  if(dateVal!==m){gotoDate(m);return;}save(true);render();renderTabs();});
 // ---- 編集（v1.94）。部屋は押すたびに保存している。「完了」のあとの丸は、ほかの端末に送り終わるまで回り、✔ は送れたときだけ
 const edB=document.getElementById("btnEd"),edS=document.getElementById("edSt"),ED_IDLE=180e3;let edN=0,edIt=0;
 const edIdle=()=>{clearTimeout(edIt);if(ED)edIt=setTimeout(()=>edEnd(true),ED_IDLE);}; // 閉じ忘れ：3分さわらなければ鍵をかける
@@ -5066,7 +5068,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.13";
+const APP_VER="2.14";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
@@ -5076,10 +5078,12 @@ setTimeout(()=>{if(!LITE)autoDaily();},0); // 下の関数ができてから
 if(FULLNOW==="1"){addEventListener("load",()=>setTimeout(()=>{history.scrollRestoration="auto";},500));
   if(!LITE&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.querySelectorAll("nav.tabs .tb").forEach(b=>b.animate([{opacity:0,transform:"translateX(-16px)"},{opacity:1,transform:"none"}],{duration:T_IN,easing:EUI}));}
 // 開いたまま15:30（メイク表）・正午（リネン発注）をまたいだら、日付を進める（1分ごとに確認）
-let lastAuto=autoDay(),lastMake=makeDay();
+let lastAuto=autoDay(),lastMake=makeDay(),touchT=0;for(const t of ["pointerdown","keydown"])addEventListener(t,()=>{touchT=Date.now();},{capture:true,passive:true});
 function autoTick(){const m=makeDay();
   if(m!==lastMake&&!(ED&&!LITE)){lastMake=m; // 15:30：前の日の表は閉じて、次の日の表に。隠している画面で編集中なら、終わるまで待つ
     if(!pastView&&dateVal<m){edEnd(true);gotoDate(m);if(X2.tab==="make")hkToast(`${mdw(m)}の表に切り替えました`);}}
+  // 先の日付を開いたまま日が変わった（0時か15:30）：今の表に戻す。編集中と、さわってから3分は待つ（v2.14）
+  if(!pastView&&!ED&&dateVal>m&&dayK!==dayKey()&&Date.now()-touchT>ED_IDLE){gotoDate(m);if(X2.tab==="make")hkToast(`${mdw(m)}の表に戻しました`);}
   const a=autoDay();if(a===lastAuto)return;lastAuto=a;
   lnDateVal="";if(X2.tab==="linen")buildLinen();}
 setInterval(autoTick,60000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")autoTick();});
