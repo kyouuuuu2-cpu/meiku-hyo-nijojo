@@ -63,7 +63,7 @@ header.top h1{margin:0} #btnPrint{margin-left:auto}
 /* 左上のSPIアイコン。6秒の長押しで、隠しているタブが出る・もう一度6秒で隠れる。
    3秒から決まるまで震える。iPhone・iPad は本体を震わせられず、指でも隠れるので、まわりにはみ出す大きさにして震わせる */
 .logo{position:relative;z-index:3;flex:none;width:30px;height:30px;padding:0;border:0;background:none;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.logo img{display:block;width:100%;height:100%;border-radius:7px;pointer-events:none}
+.logo img{display:block;width:100%;height:100%;border-radius:7px;box-shadow:var(--ring);pointer-events:none}
 .logo.logo.buzz{transform:scale(2.8);transform-origin:0 0;transition:transform .3s var(--e-ui)}
 @media (prefers-reduced-motion:no-preference){.logo.buzz img{animation:lgz .11s linear infinite}}
 @keyframes lgz{25%{transform:translate(-.6px,.4px) rotate(-2deg)}75%{transform:translate(.6px,-.4px) rotate(2deg)}}
@@ -5263,7 +5263,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.22";
+const APP_VER="2.24";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}　© 2026 Chin`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
