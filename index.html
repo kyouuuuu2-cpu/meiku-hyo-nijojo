@@ -1755,7 +1755,7 @@ function renderStaffs(){const nw=pastView?{}:chMarks(),wk=spWork();
       b.style.background=(cl&&a===k)?SHEETC[i]:"";
       const h=no+(state[no]==="sc"?"<small>連</small>":"")+(wk.n(no)?"<small>特</small>":"");if(b._h!==h)b.innerHTML=b._h=h;});
     const st=staffStat(k,wk);
-    rollNums(d.querySelector(".sum b"),`${st.rooms}室・${st.beds} Bed${st.sp?`・特別清掃 ${st.sp}`:""}`);rollNums(d.querySelector(".sum>span"),FLOOR_SCREEN.filter(f=>st.fb[f]).map(f=>`${f} ${st.fb[f]}`).join("・"));
+    rollNums(d.querySelector(".sum b"),`${st.rooms}室・${st.beds} Bed${st.sp?`・${st.sp} 特掃`:""}`);rollNums(d.querySelector(".sum>span"),FLOOR_SCREEN.filter(f=>st.fb[f]).map(f=>`${f} ${st.fb[f]}`).join("・"));
     staffName(d,i);
   });
   const un=ROOMS.filter(([no])=>wk.need(no)&&!(assign[no]&&sheets[assign[no]-1])).length;
@@ -1835,7 +1835,7 @@ function staffCard(sh,k){
     }
   });
   let allR=0,allB=0;for(const [no,t] of ROOMS)if(isClean(no)){allR++;allB+=BEDS[t];}
-  return `<div class="stc"><div class="sh"><div><b style="font-size:${Math.max(6.5,Math.min(14,104/nl)).toFixed(1)}pt">${esc(nm)}</b><span>${dateVal?L.ja.date(dateVal):""}</span></div><div><span class="cnt">${st.rooms}室・${st.beds} Bed${st.sp?`・特${st.sp}`:""}</span><small>全体 ${allR}室・${allB} Bed</small></div></div>
+  return `<div class="stc"><div class="sh"><div><b style="font-size:${Math.max(6.5,Math.min(14,104/nl)).toFixed(1)}pt">${esc(nm)}</b><span>${dateVal?L.ja.date(dateVal):""}</span></div><div><span class="cnt">${st.rooms}室・${st.beds} Bed${st.sp?`・${st.sp} 特掃`:""}</span><small>全体 ${allR}室・${allB} Bed</small></div></div>
     <div class="sgr">${g}</div>${spLeg(sp,true)}</div>`;
 }
 function makeCard(c){ // メイク表1枚。グレー＋太字＝清掃（OUT・連泊清掃）、○＝連泊清掃、点線＝空室
