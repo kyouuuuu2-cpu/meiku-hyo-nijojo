@@ -1939,7 +1939,7 @@ function staysOn(X){const day=X2.tms&&X2.tms.days[addD(X,-1)];if(!day||!day.ok)r
 // その日の連泊（{部屋:"n/N"}）とOUT。TMSの今のデータ → なければ残しておいた記録（hist）
 function dayView(d){const st=staysOn(d);
   if(st){const o=outsOn(d);return {st,o:o?o.rooms:[],n:o?o.n:0};}
-  const h=X2.hist&&X2.hist[d];return h?{st:h.st||{},o:h.o||[],n:h.n||0}:null;}
+  const h=X2.hist&&X2.hist[d];return h?{st:h.st||{},o:h.o||[],n:+h.n||0}:null;}
 
 // ---- タブ
 // 2026-11-24 リネン発注は一時的に隠す（直すまで同僚がさわらないように）。
@@ -2267,12 +2267,12 @@ function renderLnHist(){
   const ds=Object.keys(at).sort().reverse();
   if(!ds.length){el._h=null;el.innerHTML='<p class="hnone">まだありません</p>';return;}
   if(!(X2.lin[lnHistSel]&&X2.lin[lnHistSel].snap))lnHistSel=ds.find(d=>X2.lin[d]&&X2.lin[d].snap)||"";
-  if(!lnHistSel){setHtml(el,`<select id="lnHistSel" aria-label="発注履歴を選ぶ"><option value="">選んでください</option>${ds.map(d=>`<option value="${d}">${mdw(addD(d,1))}</option>`).join("")}</select>`);return;}
+  if(!lnHistSel){setHtml(el,`<select id="lnHistSel" aria-label="発注履歴を選ぶ"><option value="">選んでください</option>${ds.map(d=>`<option value="${esc(d)}">${mdw(addD(d,1))}</option>`).join("")}</select>`);return;}
   const s=X2.lin[lnHistSel].snap;
-  let h=`<div class="hh"><select id="lnHistSel" aria-label="発注履歴を選ぶ">${ds.map(d=>`<option value="${d}">${mdw(addD(d,1))}</option>`).join("")}</select>${ib("print","この発注書を印刷",'class="hkb ib" id="lnHistPrint"')}</div>`;
+  let h=`<div class="hh"><select id="lnHistSel" aria-label="発注履歴を選ぶ">${ds.map(d=>`<option value="${esc(d)}">${mdw(addD(d,1))}</option>`).join("")}</select>${ib("print","この発注書を印刷",'class="hkb ib" id="lnHistPrint"')}</div>`;
   h+=`<p class="hmeta">納品 <b>${mdw(s.deliv)}</b></p>`;
   h+=`<table class="lt hist"><thead><tr><th>種類</th><th>発注数</th></tr></thead><tbody>`; // 見せるのは種類と発注数だけ（保存はほかの数も）
-  for(const r of lnHistRows(lnHistSel))h+=`<tr><td>${esc(r.nm)}</td><td class="ord${r.ord===0?" o0":""}" data-rk="${lnHistSel}${r.k}">${r.ord==null?"":r.ord}</td></tr>`;
+  for(const r of lnHistRows(lnHistSel))h+=`<tr><td>${esc(r.nm)}</td><td class="ord${r.ord===0?" o0":""}" data-rk="${esc(lnHistSel+r.k)}">${esc(r.ord)}</td></tr>`;
   h+=`</tbody></table>`;
   setHtml(el,h);el.querySelector("select").value=lnHistSel;
 }
@@ -2377,7 +2377,7 @@ function renderOrderPrint(hx){ // 発注書.docx と同じ見た目。hx＝発�
   else{c=lnCalc(lnDateVal);if(c.none){document.getElementById("printOrder").innerHTML="";return;}c.sup=c.cf.sup;c.lead=lnLead(c.D);}
   const row=(a,b,v)=>`<tr><td>${a}</td><td>${b}</td><td class="n">${v}</td></tr>`;
   let t=`<tr><td>種類</td><td>発注単位</td><td>発注枚数</td></tr>`;
-  for(const r of c.rows)t+=row(esc(r.it.nm),r.it.u+"枚",r.ord==null?"":r.ord);
+  for(const r of c.rows)t+=row(esc(r.it.nm),esc(r.it.u)+"枚",esc(r.ord));
   document.getElementById("printOrder").innerHTML=`<div class="po">
     <p class="r">発注日：${ymdJa(addD(c.X,1))}　</p>
     <p class="c tt">発注書</p>
@@ -2622,7 +2622,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){calBg=Date
 const outDays=()=>daySpan(bizToday(),readEnd(bizToday()))+1;
 // その日のOUT。今のTMSデータ → なければ残しておいた記録（hist。今日の分など）
 function outsAny(d){const o=outsOn(d);if(o)return o;const h=X2.hist&&X2.hist[d];if(!h)return null;
-  const r={by:{},n:h.n||0,rooms:h.o||[],unk:[]};for(const t of LN_ORDER)r.by[t]=0;
+  const r={by:{},n:+h.n||0,rooms:h.o||[],unk:[]};for(const t of LN_ORDER)r.by[t]=0;
   for(const no of r.rooms){const t=TYPE_OF[no];if(t)r.by[t]++;else r.unk.push(no);} // この店の部屋表にない番号は「不明」に数える
   for(let i=r.rooms.length;i<r.n;i++)r.unk.push("（部屋なし）");
   return r;}
@@ -3999,7 +3999,7 @@ function krList(){const bt=bizToday(),o=[];if(!X2.tms)return o;
     for(const x of krRows(d)){const [i,a]=nN(x);if(!x.h||i!==a||!TYPE_OF[x.r])continue;
       const m=addD(d,1),s=addD(m,-a),r=X2.kr[krKey(x.r,m)];if(s>bt||(r&&r.y!=="in"))continue; // "in" でここに来る＝あとから別の部屋に決まった
       const ty=rowType({r:x.h.r,t:x.h.t});
-      o.push({no:x.r,s,m,a,k:x.h.k,t:x.h.t,e:addD(m,x.h.k),to:x.h.r&&x.h.r!==x.r?x.h.r:"",df:ty!==TYPE_OF[x.r]?[TNAME[TYPE_OF[x.r]],TNAME[ty]||x.h.t||"？"]:null});}}
+      o.push({no:x.r,s,m,a,k:+x.h.k||0,t:x.h.t,e:addD(m,x.h.k),to:x.h.r&&x.h.r!==x.r?x.h.r:"",df:ty!==TYPE_OF[x.r]?[TNAME[TYPE_OF[x.r]],TNAME[ty]||x.h.t||"？"]:null});}}
   return o;}
 const krWhy=c=>[c.to?`次の予約は<b class="no">${esc(c.to)}</b>にアサインされています\n隠れ連泊で間違いなければ、\nアサインを<b class="no">${c.no}</b>に直してください`:"",c.df?`次の予約は部屋タイプがちがいます\n<b>${esc(c.df[0])}→${esc(c.df[1])}</b>`:""].filter(Boolean).join("\n");
 // 印刷したあとに増えて、まだ「確認」していないOUT清掃（今日以降の表）
@@ -4390,7 +4390,7 @@ function dsHtml(d){const ro=fRO(d),s=X2.dst[d]||{};
     if(ro)return on.length?`<div class="dsp">${c}<div class="dsb">${on.map(([,n])=>`<span>${esc(n)}</span>`).join("")}</div></div>`:"";
     const l=stfOf(r).map(([id,x])=>[p+id,x.n]);for(const x of on)if(!l.some(y=>y[0]===x[0]))l.push(x);
     if(!l.length)return LITE?"":`<div class="dsp">${c}<div class="dsb"><button type="button" data-stf>店舗スタッフに追加する</button></div></div>`;
-    return `<div class="dsp" role="group" aria-label="${t}">${c}<div class="dsb">${l.map(([k,n])=>`<button type="button" data-ds="${k}" aria-pressed="${k in s}">${esc(n)}</button>`).join("")}</div></div>`;}).join("");}
+    return `<div class="dsp" role="group" aria-label="${t}">${c}<div class="dsb">${l.map(([k,n])=>`<button type="button" data-ds="${esc(k)}" aria-pressed="${k in s}">${esc(n)}</button>`).join("")}</div></div>`;}).join("");}
 function dsPut(d,id,n){const o={...X2.dst[d]};if(n)o[id]=n;else delete o[id];if(Object.keys(o).length)X2.dst[d]=o;else delete X2.dst[d];}
 function dsTap(e,d){
   if(e.target.closest("[data-stf]")){showTab("stf");return;}
@@ -4401,7 +4401,7 @@ fov.addEventListener("click",e=>dsTap(e,selDay));
 
 function renderStf(){for(const sec of $h("tsW").children){const l=stfOf(sec.dataset.r);
   rollNums(sec.querySelector(".c"),l.length?`${l.length}人`:"");
-  setHtml(sec.querySelector(".tsl"),l.map(([id,s])=>`<li data-k="${id}"><button type="button" aria-haspopup="dialog">${esc(s.n)}</button></li>`).join(""));}}
+  setHtml(sec.querySelector(".tsl"),l.map(([id,s])=>`<li data-k="${esc(id)}"><button type="button" aria-haspopup="dialog">${esc(s.n)}</button></li>`).join(""));}}
 function tsFlip(mutate){
   if(calm()||X2.tab!=="stf"){mutate();return;}
   const q=()=>[...$h("tsW").querySelectorAll("[data-k]")],old=new Map(q().map(e=>[e.dataset.k,e.getBoundingClientRect()]));
@@ -5066,7 +5066,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.12";
+const APP_VER="2.13";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
