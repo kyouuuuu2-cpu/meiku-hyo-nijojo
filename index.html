@@ -15,7 +15,7 @@
   /* 字の大きさはこれだけ（v1.30、陳さんの希望）。見出し --fs-t、数 --fs-n、ほかは全部 --fs。--fs-s は部屋のマス・カレンダー・表の見出しのように場所がないところだけ。
      強弱は太さと色で付ける。新しく px を書かない。入力欄は max(16px,var(--fs))（16px 未満だと iPhone が画面を拡大する）。印刷の紙は pt のまま。
      --fs-l は操作ログだけ（v1.67、陳さんの希望：たくさん並べて読む表なので小さく） */
-  --fs-l:13px; --fs:15px; --fs-t:19px; --fs-n:32px; --fs-s:clamp(9px,2.82vw,11px); --fs-f:clamp(11px,3.4vw,13px);
+  --fs-l:13px; --fs:15px; --fs-t:19px; --fs-n:32px; --fs-s:11px; --fs-f:clamp(11px,3.4vw,13px);
   /* 色は renga と同じ：浅い底色・白いカード・主色は深い焦糖色（「いまここ」と主なボタンだけ） */
   --bg:#F2F2EF; --paper:#ffffff; --ink:#262626; --sub:#66635E; --line:#D6D3CC; --accent:#7E4520;
   --accent-bg:#F3E7DC; --gray:#E8E6E1; --ok:#4F7560; --ring:0 0 0 1px rgba(0,0,0,.06); --fr:transparent;
@@ -289,7 +289,7 @@ nav.tabs button.tmsat:not(:disabled){cursor:pointer;text-decoration:underline;te
 .pin{box-sizing:border-box;min-height:44px;font:inherit;font-size:max(16px,var(--fs));padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
 /* しぼりこみ：選ぶところは、見える字の上に透明の select をかぶせる（16px 未満の select は iPhone が拡大する） */
 .lgf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:var(--fs-l)}
-.lgf input{flex:1 1 100%;min-width:0;min-height:42px;box-sizing:border-box;font:inherit;font-size:16px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);-webkit-appearance:none;appearance:none}
+.lgf input{flex:1 1 100%;min-width:0;min-height:44px;box-sizing:border-box;font:inherit;font-size:16px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);-webkit-appearance:none;appearance:none}
 .lgs{position:relative;display:flex;align-items:center;gap:4px;min-width:0;min-height:36px;padding:0 6px 0 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);transition:border-color var(--t-fb),background-color var(--t-fb)}
 .lgs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(9em,17vw)} .lgs svg{flex:none;width:14px;height:14px;color:var(--sub)}
 .lgs.on{border-color:var(--accent);background:var(--accent-bg);color:var(--accent);font-weight:700} .lgs:focus-within{outline:2px solid var(--fr);outline-offset:2px}
@@ -455,7 +455,7 @@ table.lt td.z{color:var(--vac-ink)}
 .fbox.pwa .lcn{margin:10px 0 0;font-size:var(--fs);font-weight:700;font-variant-numeric:tabular-nums}
 .lcl{list-style:none;margin:8px 0 10px;padding:0;position:relative} .lcl li{background:var(--paper)}
 #lcI li{display:flex;align-items:center;gap:4px;padding:3px 0} #lcI .nm{flex:1 1 0;padding:4px 8px} #lcI .u{width:3em;padding:4px 8px;text-align:right} #lcI span{font-size:var(--fs);color:var(--sub);white-space:nowrap}
-.lcb[data-rm]{color:var(--danger)!important} .lcb{flex:none;width:34px;height:44px;padding:0;border:0;background:none;color:var(--sub);font:inherit;font-size:var(--fs-t);cursor:pointer} .lcb:disabled{opacity:.25;cursor:default}
+.lcb{flex:none;width:34px;height:44px;padding:0;border:0;background:none;color:var(--sub);font:inherit;font-size:var(--fs-t);cursor:pointer} .lcb:disabled{opacity:.25;cursor:default} .lcb[data-rm]{width:44px;margin-left:14px;color:var(--danger)} /* 削除は矢印から離す（v2.15） */
 .lcfs{margin:22px 0 20px;border-bottom:1px solid var(--line)}
 .hkmore.lcm{display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid var(--line)} .hkmore.lcm b{flex:none;min-width:4.6em} .hkmore.lcm span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;color:var(--sub)} .hkmore.lcm::before{order:3;flex:none;margin:0 6px 0 0}
 .lcb2{padding-bottom:16px} .lcb2>:first-child{margin-top:0}
@@ -610,7 +610,8 @@ table.lt td.z{color:var(--vac-ink)}
 .krs .d{grid-column:1/-1;display:flex;justify-content:space-between;color:var(--sub);position:relative} .krs .d b{position:absolute;left:var(--p);translate:-50% 0;color:var(--ink)}
 #krQ{width:min(380px,100vw - 40px)} #krQ>div{padding-top:12px} #krQ h3{text-align:left} #krS{margin-top:8px} .hkq .krx{display:block;padding-inline:8px;white-space:pre-line;overflow:visible;margin:14px 0 0;background:var(--note);box-shadow:inset 0 0 0 1px var(--note-l);color:var(--sub);font-weight:400;text-align:center;text-wrap:balance;word-break:auto-phrase} .krx b{color:var(--ink);font-weight:700;white-space:nowrap} .krx .no{margin:0 3px;font-size:var(--fs-t);line-height:1;font-variant-numeric:tabular-nums} .hkq #krB{margin-top:20px}
 /* 引継の文の中の番号 */
-.wsn{font:inherit;font-weight:700;display:inline-block;padding:0 7px;border:0;border-radius:6px;background:var(--accent-bg);color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;line-height:1.6}
+.wsn{font:inherit;font-weight:700;display:inline-block;padding:0 7px;border:0;border-radius:6px;background:var(--accent-bg);color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer;line-height:1.6;position:relative}
+.wsn::after{content:"";position:absolute;inset:-10px 0} .hkx:has(.wsn){padding-top:10px;margin-top:-10px} /* 見た目はそのまま、上下に押せる範囲を広げて 44px。.hkx は行数を切るため overflow:hidden なので、上は余白で逃がす（下は次の行までで、最後の行の番号は 34px）（v2.15） */
 /* 小窓：登録・くわしく・引継に付ける */
 .wsd h4{margin:14px 0 6px;font-size:var(--fs)}
 .wsd select,.wsd input[type=text],.wsd input[type=date],.wsd input[type=search]{width:100%;min-width:0;min-height:44px;font:inherit;font-size:max(16px,var(--fs));padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
@@ -872,6 +873,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   .floors .room{overflow:visible;position:relative}
   .floors .room .chg{min-width:17px;height:17px;line-height:17px;padding:0 3px;border-radius:5px;top:-9px;left:-5px;box-shadow:0 0 0 1.5px #fff}
   #floors .room .co svg{width:17px;height:17px}
+  @media (max-width:389px){#floors .grid{grid-auto-rows:64px} #floors .room{grid-template-columns:minmax(0,1fr);grid-template-areas:"no" "st" "tp"} .fbox .room{padding-inline:3px}} @media (max-width:340px){.fbox .room .st{letter-spacing:-.08em}} /* 幅の狭いスマホ：状態とタイプを横に並べると字が重なるので、1行ずつ（v2.15） */
   .floors .room .bd{grid-area:auto;position:absolute;top:-5px;right:-4px;min-width:17px;height:17px;line-height:17px;font-size:var(--fs-s);padding:0 3px;box-shadow:0 0 0 1.5px #fff}
   .staffhead h3{margin-right:4px} .staffhead #unas{flex:1 1 40%} .staffhead #addStaff{margin-left:0} .staffhead button{padding:0 10px}
   .staffs{gap:8px} .stf{padding:10px 12px 12px}
@@ -1071,7 +1073,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
     <button type="button" class="act sub" id="syncPaste">コピーしたリンクでつなぐ</button>
     <label for="syncIn">連携リンク</label>
     <input id="syncIn" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="syncErr">
-    <p class="err" id="syncErr" role="alert" hidden>連携リンクが正しくありません</p>
+    <p class="err" id="syncErr" role="alert" hidden></p>
     <button class="act" id="syncGo">つなぐ</button>
   </form>
   <div id="syncOn"><div class="icr"><button type="button" class="act sub" id="syncShare" aria-label="連携リンクを共有"><svg aria-hidden="true"><use href="#i-share"/></svg></button><button type="button" class="act sub" id="syncQrB" aria-label="連携リンクのQRコード" aria-expanded="false" aria-controls="syncQr"><svg aria-hidden="true"><use href="#i-qr"/></svg></button><button type="button" class="act sub" id="syncCopy" aria-label="連携リンクをコピー"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div><p class="icm" id="syncSay" role="status"></p><div id="syncQr" role="img" aria-label="連携リンクのQRコード" hidden></div><button type="button" class="act sub" id="syncDev">つながっている端末</button><button type="button" class="act sub" id="syncOff">この端末の連携を切る</button></div>
@@ -1163,7 +1165,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
     </div>
     <p class="err" id="lcE" role="alert" hidden></p>
     <button class="act">保存</button>
-    <button type="button" class="act sub" id="lcUn">変更をやめる</button>
+    <button type="button" class="act sub" id="lcUn">変更を取り消す</button>
     <p class="lch lcp">印刷する発注書の形は、ファーストリネンサプライの用紙に合わせてあります。紙の形を変えたいときは、AIエージェントに頼んでください。</p>
   </form>
 </div></dialog>
@@ -2517,7 +2519,7 @@ function lcDiff(A,B){const o=[],p=(x,a,b)=>{if(String(a)!==String(b))o.push({x,a
   function put(fn,msg){
     if(!lsOk())return;
     if(fbOn())fbStep(true); // 入力中は待たせていた、ほかの端末の変更を先に入れる
-    if(mem()!==lc.srv){say("ほかの端末で設定が変わりました。変更をやめると、新しい設定が出ます");return;}
+    if(mem()!==lc.srv){say("ほかの端末で設定が変わりました。変更を取り消すと、新しい設定が出ます");return;}
     const o=copy(X2.lcf);fn(o);
     logAs("lcf",()=>{X2.lcf=o;saveX();});
     lc=null;buildLinen();closeSheet(dlg);hkToast(msg);}
@@ -3005,7 +3007,7 @@ function fbDlg(){
   $("cloudSt").addEventListener("click",sync);
   $("syncClose").addEventListener("click",()=>{camReset();closeSheet(d);});
   $("syncForm").addEventListener("submit",e=>{e.preventDefault();const c=fbParse($("syncIn").value);
-    err(c?"":"連携リンクが正しくありません");$("syncIn").setAttribute("aria-invalid",String(!c));if(c)fbJoin(c,"link");});
+    err(c?"":"連携リンクが正しくありません。もう一度コピーして貼り付けてください");$("syncIn").setAttribute("aria-invalid",String(!c));if(c)fbJoin(c,"link");});
   d.addEventListener("close",()=>{qrHide();camReset();}); // 開いたままのQRを次に見せない
   $("syncPaste").addEventListener("click",async()=>{let x;err("");$("syncIn").removeAttribute("aria-invalid");
     try{x=await navigator.clipboard.readText();}catch(e){$("syncIn").focus();return;} // 許可されなければ手で貼る
@@ -3647,7 +3649,7 @@ let hkTt=0,hkUndo=null,hkAct=null,hkTa=null; // hkTa＝消えていく途中の�
 function hkToast(t,undo,act){clearTimeout(hkTt);hkUndo=undo;hkAct=act||null;const el=$h("hkToast"),was=el.hidden||!!hkTa;if(hkTa){hkTa.cancel();hkTa=null;}
   $h("hkToastB").hidden=!undo&&!act;$h("hkToastB").textContent=act?act[0]:"元に戻す";el.hidden=false;$h("hkToastT").textContent=t;
   if(was&&!calm())el.animate([{opacity:0,transform:"translateY(12px)"},{opacity:1,transform:"none"}],{duration:T_OUT,easing:EUI});
-  hkTt=setTimeout(hkToastOff,6000);}
+  hkTt=setTimeout(hkToastOff,undo?12000:6000);} // 元に戻せるものは長めに出す（v2.15、陳さんの希望）
 function hkToastOff(){clearTimeout(hkTt);hkUndo=hkAct=null;const el=$h("hkToast");if(el.hidden||hkTa)return;if(calm()){el.hidden=true;return;}
   const a=hkTa=el.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(12px)"}],{duration:T_OUT,easing:EUI,fill:"forwards"});
   a.onfinish=()=>{if(hkTa!==a)return;hkTa=null;el.hidden=true;a.cancel();};}
@@ -5066,7 +5068,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.13";
+const APP_VER="2.15";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
