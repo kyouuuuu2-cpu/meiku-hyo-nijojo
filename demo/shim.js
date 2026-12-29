@@ -60,9 +60,8 @@ new MutationObserver(()=>{const s=document.documentElement.dataset;if("tmsExt" i
 
 // ---- 隠している画面（同期・改修など）は出さない：左上のアイコンを押しても何も起きない
 for(const t of ["touchstart","pointerdown","keydown"])addEventListener(t,e=>{if(e.target.closest&&e.target.closest("#logo")){stop(e);if(t==="touchstart")e.preventDefault();}},{capture:true,passive:false});
-document.addEventListener("DOMContentLoaded",()=>{const l=document.getElementById("logo");if(!l)return;
-  const b=document.createElement("span");b.textContent="お試し";b.className="demoB";l.after(b);l.tabIndex=-1;
-  const s=document.createElement("style");s.textContent=".demoB{flex:none;align-self:center;font-size:var(--fs-s);font-weight:700;line-height:1;white-space:nowrap;color:#fff;background:var(--accent);border-radius:999px;padding:5px 8px}";document.head.append(s);});
+document.addEventListener("DOMContentLoaded",()=>{const l=document.getElementById("logo");if(l)l.tabIndex=-1;
+  const s=document.createElement("style");s.textContent="#syncBar{display:none!important}";document.head.append(s);}); // 「この端末はつながっていません」（10秒後に出る）は、お試しでは出さない
 
 // ---- 開いたまま30分はなれて戻ったら、はじめの中身にもどす（スマホは、閉じても裏に残っていることがある）
 let away=0;
