@@ -1135,7 +1135,6 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <div class="fhd"><h3 id="hkRemH">リマインド</h3><button type="button" class="x ib" data-x aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <form id="hkRf" novalidate><div class="rd" id="hkRd"></div><button class="act" aria-label="OK"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></form>
 </div></dialog>
-<datalist id="hkNl"></datalist>
 <dialog class="sht hkd lcd" id="lcDlg" aria-labelledby="lcH"><div class="fbox pwa">
   <div class="fhd"><h3 id="lcH">発注ルール</h3><button type="button" class="x ib" id="lcX" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <form id="lcF" novalidate>
@@ -1187,8 +1186,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <form id="wsF" novalidate>
     <div class="wsph" id="wsPh"></div>
     <div class="two"><label>部屋番号<select id="wsR"></select></label><label>退室日<input type="date" id="wsD"></label></div>
-    <label>メモ（なくてもよい）<input type="text" id="wsMemo" maxlength="80" autocomplete="off"></label>
-    <label>名前<input type="text" id="wsW" autocomplete="off"></label><p class="err" id="wsWe" hidden></p>
+    <label>メモ<input type="text" id="wsMemo" maxlength="80" autocomplete="off"></label>
     <div class="wsnum" id="wsNum" role="status"></div>
     <p class="err" id="wsE" role="alert" hidden></p>
     <button class="act">保存</button>
@@ -3519,24 +3517,12 @@ function nmAsk(){const d=document.getElementById("nmDlg");if(!nmNeed()||d.open)r
 // ・終わってから1年たったものは消す（端末の保存場所は 5MB ほど）
 // ・お客様の名前は書かない約束。ここは自由に書けるので、コードでは止められない
 // =====================================================================
-const HKME="makehyo-nijojo-hk-me",HKDR="makehyo-nijojo-hk-draft",HKNM="makehyo-nijojo-hk-name",HK_KEEP=365;
+const HKDR="makehyo-nijojo-hk-draft",HK_KEEP=365;
 const $h=i=>document.getElementById(i);
 const hkId=()=>"h"+logId();
 const hkName=id=>(X2.hkn[id]||{}).n||"？";
 const hkLast=h=>Math.max(h.b.t,h.b.u||0,...Object.values(h.c).map(c=>c.t));
 const hkBy=w=>!w?"":w[0]==="="?w.slice(1):hkName(w);
-const hkPhone=/iPhone|Android/.test(navigator.userAgent); // スマホは持ち主のものなので、前に書いた名前を入れておく。店のパソコン・iPad は何人もで使うので空のまま
-function hkNm0(){if(!hkPhone)return "";try{const v=localStorage.getItem(HKNM);if(v)return v;}catch(e){}try{const m=JSON.parse(localStorage.getItem(HKME)||"null");return m&&(X2.hkn[m.id]||{}).n||"";}catch(e){return "";}} // HKME＝v1.26 までに選んだ担当
-function hkNmSave(v){if(hkPhone)try{localStorage.setItem(HKNM,v);}catch(e){}}
-function hkNmList(){const m=new Map();for(const h of Object.values(X2.hk))for(const o of [h.b,...Object.values(h.c)]){const n=hkBy(o.w);if(n&&n!=="？")m.set(n,Math.max(m.get(n)||0,o.u||o.t));} // 前に書いた人を、新しい順に候補へ
-  setHtml($h("hkNl"),[...m].sort((a,b)=>b[1]-a[1]).slice(0,20).map(([n])=>`<option value="${esc(n)}"></option>`).join(""));}
-// 名前の欄：店舗スタッフにフロントがいれば選ぶだけ。まだ1人もいなければ今までどおり打つ。
-function hkNmSet(i,v){const l=[...new Set(stfOf("f").map(([,s])=>s.n))],tag=l.length?"SELECT":"INPUT";let el=$h(i);
-  if(el.tagName!==tag){const n=document.createElement(tag);n.id=i;n.required=true;n.setAttribute("aria-describedby",i+"e");
-    if(!l.length){n.type="text";n.maxLength=10;n.placeholder="名前";n.autocomplete="off";n.setAttribute("list","hkNl");}el.replaceWith(n);el=n;}
-  if(l.length){setHtml(el,`<option value="">名前</option>`+l.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join(""));if(!l.includes(v))v="";}
-  else hkNmList();
-  el.value=v||"";$h(i+"e").textContent=l.length?"名前を選んでください":"名前を入れてください";hkErr(i+"e",i);}
 function hkPrune(){const lim=Date.now()-HK_KEEP*864e5;let n=0;
   for(const id in X2.hk){const h=X2.hk[id];if(h.e&&!arU.has("hk/"+id)&&Math.max(hkLast(h),h.e.t)<lim){delete X2.hk[id];n++;}}return n;} // しまった分は、月ごとに arRun が消す
 // 書きこみは必ずここを通す。ほかの窓が先に書いていたら false（ページが読み直される。書きかけは HKDR に残っている）
@@ -3954,7 +3940,7 @@ setInterval(hkTick,10000);document.addEventListener("visibilitychange",()=>{if(!
 
 // =====================================================================
 // 忘れ物（v1.78、陳さんの希望。タブ `ws`）。客室の忘れ物を、写真・部屋番号・退室日で残す
-//   X2.ws[id] = {b:{no:番号, r:部屋, d:退室日, m:メモ, w:登録した人, t:登録した時刻, ph:[写真の id]}, e:{t, k:"r"返却済|"d"処分済}}
+//   X2.ws[id] = {b:{no:番号, r:部屋, d:退室日, m:メモ, w:登録した人（v2.10 から空。前の件の名前は見せる）, t:登録した時刻, ph:[写真の id]}, e:{t, k:"r"返却済|"d"処分済}}
 //   同期の道：d/ws/<id>/{b,e}（安全ルールは d/$sec/$key なのでそのまま）。写真は引継と同じ p/<id>（id は w で始まる）
 //   番号 no＝退室日の月日-部屋番号（例 1226-302）。同じ番号がもうあれば -2、-3…。袋に書く
 //   引継とのつながりは、文の中の「#番号」だけ（データは足していない）。打っても、引継の「＋」から選んでも同じ。
@@ -4073,25 +4059,24 @@ function wsForm(){const l=wsPend(),base=wsBase();
 const wsErr=t=>{$h("wsE").textContent=t;$h("wsE").hidden=!t;};
 function wsNew(){if(document.querySelector("dialog[open]"))return;
   setHtml($h("wsR"),'<option value="">選ぶ</option>'+ROOMS.map(r=>`<option>${esc(r[0])}</option>`).join(""));
-  $h("wsR").value=hkDraft.wsr||"";$h("wsD").value=hkDraft.wsd||bizToday();$h("wsMemo").value=hkDraft.wsm||"";hkNmSet("wsW",hkDraft.wsw||hkNm0());wsErr("");$h("wsPh").classList.remove("ng");
+  $h("wsR").value=hkDraft.wsr||"";$h("wsD").value=hkDraft.wsd||bizToday();$h("wsMemo").value=hkDraft.wsm||"";wsErr("");$h("wsPh").classList.remove("ng");
   for(const i of ["wsR","wsD"])$h(i).removeAttribute("aria-invalid");wsForm();openSheet($h("wsNew"));}
 $h("wsAdd").addEventListener("click",wsNew);
-const WS_K={wsR:"wsr",wsD:"wsd",wsMemo:"wsm",wsW:"wsw"};
-$h("wsF").addEventListener("input",e=>{const i=e.target;if(i.type==="file")return;const k=WS_K[i.id];if(!k)return;hkKeep(k,i.value);i.removeAttribute("aria-invalid");if(i.id==="wsW"&&i.value.trim())hkErr("wsWe","wsW");wsErr("");wsForm();});
+const WS_K={wsR:"wsr",wsD:"wsd",wsMemo:"wsm"};
+$h("wsF").addEventListener("input",e=>{const i=e.target;if(i.type==="file")return;const k=WS_K[i.id];if(!k)return;hkKeep(k,i.value);i.removeAttribute("aria-invalid");wsErr("");wsForm();});
 $h("wsF").addEventListener("change",async e=>{const i=e.target;if(i.type!=="file")return;const files=[...i.files];i.value="";if(!files.length)return;
   const room=PH_MAX-wsPend().length;wsErr(files.length>room?`写真は${PH_MAX}枚までです`:"");$h("wsPh").classList.remove("ng");wsBusy=1;wsForm();
   for(const f of files.slice(0,room)){try{const {s,f:big}=await phShrink(f,WS_S),id="w"+logId();await phPut(id+"/s",s);await phPut(id+"/f",big);hkKeep("pws",[...wsPend(),id]);}
     catch(x){wsErr("この写真は読めませんでした。別の写真で試してください");}}
   wsBusy=0;wsForm();});
 $h("wsPh").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;const id=b.dataset.rm,l=wsPend().filter(x=>x!==id);hkKeep("pws",l.length?l:null);phForget(id);wsForm();});
-$h("wsF").addEventListener("submit",e=>{e.preventDefault();if(wsBusy)return;const ph=wsPend(),r=$h("wsR").value,d=$h("wsD").value,w=$h("wsW").value.trim();
+$h("wsF").addEventListener("submit",e=>{e.preventDefault();if(wsBusy)return;const ph=wsPend(),r=$h("wsR").value,d=$h("wsD").value;
   if(!ph.length){$h("wsPh").classList.add("ng");wsErr("写真を入れてください");return;}
   if(!r){$h("wsR").setAttribute("aria-invalid","true");wsErr("部屋番号を選んでください");$h("wsR").focus();return;}
   if(!isYmd(d)){$h("wsD").setAttribute("aria-invalid","true");wsErr("退室日を入れてください");$h("wsD").focus();return;}
-  hkErr("wsWe","wsW",!w);if(!w){$h("wsW").focus();return;}
   const id="w"+logId(),no=wsNext(wsBase()),m=$h("wsMemo").value.trim();
-  if(!wsWrite(()=>{X2.ws[id]={b:{no,r,d,m,w,t:Date.now(),ph}};}))return;
-  hkNmSave(w);for(const k of ["wsr","wsd","wsm","wsw","pws"])hkKeep(k,null);phAdd(ph);closeSheet($h("wsNew"));
+  if(!wsWrite(()=>{X2.ws[id]={b:{no,r,d,m,w:"",t:Date.now(),ph}};}))return;
+  for(const k of ["wsr","wsd","wsm","wsw","pws"])hkKeep(k,null);phAdd(ph);closeSheet($h("wsNew"));
   hkToast(`#${no} を登録しました`,()=>{delete X2.ws[id];setTimeout(()=>{wsMapC=undefined;renderWs();renderHk();const u=phUsed();phDrop(ph.filter(p=>!u.has(p)));});});});
 // ---- くわしく
 let wsCur="";
@@ -4101,7 +4086,7 @@ function wsDetail(){const x=X2.ws[wsCur],d=$h("wsDet");if(!x){if(d.open)closeShe
   const big=ph.map(id=>{const v=phMem.get(id+"/f")||phMem.get(id+"/s");return `<button type="button" data-ph="${id}" aria-label="写真を大きく見る">${v?`<img src="${v}" alt="忘れ物の写真">`:phImg(id)}</button>`;}).join("");
   setHtml($h("wsDetB"),`${ph.length?`<div class="wsbig">${big}</div>`:x.e?`<p class="wsmemo" style="color:var(--sub)">写真は返却・処分の3か月後に消しました</p>`:""}${ph.length>1?`<p class="wsdots">写真 ${ph.length}枚</p>`:""}
     <div class="wsinfo"><span class="wsrm">${esc(x.b.r)}号室</span><span>${mdS(x.b.d)} 退室　${x.e?`<b>${hkDt(x.e.t)} ${WS_E[x.e.k]||""}</b>`:wsDay(x)||"<b>保管中</b>"}</span></div>
-    ${x.b.m?`<p class="wsmemo">${esc(x.b.m)}</p>`:""}<p class="wsmemo" style="color:var(--sub)">${esc(x.b.w||"")}　${hkAt(x.b.t)}</p>
+    ${x.b.m?`<p class="wsmemo">${esc(x.b.m)}</p>`:""}<p class="wsmemo" style="color:var(--sub)">${x.b.w?esc(x.b.w)+"　":""}${hkAt(x.b.t)}</p>
     ${refs.length?`<h4>引継</h4><ul class="wsrefs">${refs.map(([id,h])=>`<li><button type="button" class="wsref${h.e?" e":hkWait(h)?" w":""}" data-hk="${esc(id)}"><span><b>${esc(hkTx(h.b)||"写真")}</b>${hkAt(h.b.t)}${h.e?"　完了":""}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>`).join("")}</ul>`:""}
     <div class="wsbs">${x.e?b("back","保管中に戻す"):(refs.some(([,h])=>!h.e)?"":b("write","引継に書く")+"</div><div class=\"wsbs\" style=\"margin-top:8px\">")+b("r","返却済")+b("d","処分済")}${LITE?"":b("del","削除"," dl")}</div>`);} // 終わっていない引継があれば、続きはそちらを開いて書く（「引継に書く」は出さない）
 function wsAsk(g){const x=X2.ws[wsCur],d=$h("hkQ"),y=$h("hkQy");if(!x||d.open||(g==="back")!==!!x.e)return;
@@ -4364,7 +4349,7 @@ setInterval(ckTick,20000);document.addEventListener("visibilitychange",()=>{if(d
 // =====================================================================
 // 店舗スタッフ（v1.32、隠しているタブ）。足す・直す・削除するのはここだけ
 //   X2.stf[id] = {n:名前, r:"f"フロント|"m"メイク, t:足した時刻（並び順）}
-//     フロント＝忘れ物の名前を選ぶときに出る（hkNmSet）。どちらも連泊清掃記録で日付を押すと選べる
+//     どちらも連泊清掃記録で日付を押すと選べる
 //   X2.dst[日付][id] = 名前。その日のメイク。フロント（早）は id の前に "f-" を付ける（v1.93。仕事を変えたり削除したりしても、過ぎた日がどちらだったかわかる）。名前も入れておくので、やめた人を削除しても過ぎた日には残る
 //   同期の道：d/stf/<id>・d/dst/<日付>/<id>。1人ずつ送るので、2台で同時に選んでも両方残る
 // ・前の日は見るだけ（連泊清掃と同じ fRO）
@@ -5059,7 +5044,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";if(big)b.textContent="コピーする";else{b.classList.remove("done");b.innerHTML=ic("copy");}},2500);});
 })();
-const APP_VER="2.09";
+const APP_VER="2.10";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
