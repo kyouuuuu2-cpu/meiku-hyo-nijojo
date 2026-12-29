@@ -1078,10 +1078,10 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <button type="button" class="logo" id="logo" aria-label="SPI"><img src="icons/icon.svg" alt="" width="30" height="30" draggable="false"></button>
   <div class="tbs" id="tbs" role="tablist" aria-label="画面">
   <button class="tb" type="button" role="tab" id="t-hk" aria-controls="p-hk" data-tab="hk">引継</button>
-  <button class="tb" type="button" role="tab" id="t-sp" aria-controls="p-sp" data-tab="sp">特別清掃</button>
   <button class="tb" type="button" role="tab" id="t-ck" aria-controls="p-ck" data-tab="ck">チェックリスト</button>
   <button class="tb" type="button" role="tab" id="t-full" aria-controls="p-full" data-tab="full">連泊清掃記録</button>
   <button class="tb" type="button" role="tab" id="t-make" aria-controls="p-make" data-tab="make">メイク表</button>
+  <button class="tb" type="button" role="tab" id="t-sp" aria-controls="p-sp" data-tab="sp">特別清掃</button>
   <button class="tb" type="button" role="tab" id="t-linen" aria-controls="p-linen" data-tab="linen">リネン発注</button>
   <button class="tb" type="button" role="tab" id="t-ws" aria-controls="p-ws" data-tab="ws">忘れ物<b class="bdg" id="wsBdg" hidden></b></button>
   <button class="tb" type="button" role="tab" id="t-stf" aria-controls="p-stf" data-tab="stf">店舗スタッフ</button>
@@ -1263,17 +1263,6 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <div class="hkw" id="hkBox"><ul class="hkl" id="hkL"></ul><p class="hkn" id="hkL0" hidden>まだ何もありません</p><button type="button" class="act more" id="hkM" aria-label="もっと見る" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
 </div></div>
 
-<!-- 特別清掃 -->
-<div class="panel" id="p-sp" hidden><div class="pnl">
-  <h2 class="vh">特別清掃</h2>
-  <div class="sumv">
-    <ul class="lgd"><li>いま <b id="spN">0</b></li><li>完了 <b id="spNe">0</b></li></ul>
-    <div class="btns"><button class="primary" type="button" id="spAdd" aria-haspopup="dialog" aria-label="特別清掃を追加"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-  </div>
-  <div class="hkw spw" id="sp0"><p class="hkn">まだ何もありません</p></div>
-  <ul class="spl" id="spL"></ul>
-</div></div>
-
 <!-- Check List -->
 <div class="panel" id="p-ck" hidden><div class="pnl">
   <div class="row"><h2 class="vh">チェックリスト</h2>
@@ -1339,6 +1328,17 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   </aside>
 </div>
 </div>
+
+<!-- 特別清掃 -->
+<div class="panel" id="p-sp" hidden><div class="pnl">
+  <h2 class="vh">特別清掃</h2>
+  <div class="sumv">
+    <ul class="lgd"><li>いま <b id="spN">0</b></li><li>完了 <b id="spNe">0</b></li></ul>
+    <div class="btns"><button class="primary" type="button" id="spAdd" aria-haspopup="dialog" aria-label="特別清掃を追加"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  </div>
+  <div class="hkw spw" id="sp0"><p class="hkn">まだ何もありません</p></div>
+  <ul class="spl" id="spL"></ul>
+</div></div>
 
 <!-- ① リネン発注 -->
 <div class="panel" id="p-linen" hidden><div class="pnl">
@@ -2037,7 +2037,7 @@ addEventListener("blur",lgOff);document.addEventListener("visibilitychange",()=>
 // 隠すのは店舗スタッフ・操作ログ（v1.58、陳さんの希望）と、同期の表示・データ更新のボタン・発注ルール
 document.documentElement.classList.toggle("lite",LITE);
 if(LITE){document.querySelector("nav.tabs .tmsw").hidden=true;document.getElementById("t-stf").hidden=document.getElementById("lcBtn").hidden=true;}
-const TABS=["hk","sp","ck","full","make",...(HIDE_LINEN?[]:["linen"]),"ws",...(LITE?[]:["stf","log"])]; // 並びは HTML のページ（.panel）と同じにする
+const TABS=["hk","ck","full","make","sp",...(HIDE_LINEN?[]:["linen"]),"ws",...(LITE?[]:["stf","log"])]; // 並びは HTML のページ（.panel）と同じにする
 document.getElementById("t-log").hidden=!TABS.includes("log");
 const paneOf=k=>document.getElementById("p-"+k),tabOf=k=>document.getElementById("t-"+k);
 const bodyOf=k=>paneOf(k).firstElementChild; // 動かすのは中身だけ。ページ自体を動かすと、吸いつく位置（scroll-snap）までずれる
@@ -4204,7 +4204,7 @@ $h("wsDetB").addEventListener("click",async e=>{const p=e.target.closest("[data-
     if(hkOn&&hkCur===id&&X2.tab==="hk")return; // その件の会話から来た
     if(hkOn)await hkShut();showTab("hk");hkOpen(id);}});
 // =====================================================================
-// 特別清掃（v2.18、陳さんの希望。タブ `sp`、引継の右）。全部の部屋で1回ずつする清掃（エアコンのフィルターなど）。何日かかけて、入れた日に済ませていく
+// 特別清掃（v2.18、陳さんの希望。タブ `sp`、メイク表の右）。全部の部屋で1回ずつする清掃（エアコンのフィルターなど）。何日かかけて、入れた日に済ませていく
 //   X2.sp[id] = {b:{x:内容, t:書いた時刻, ph:[写真の id]}, r:{部屋:済ませた時刻}}。33室ぜんぶ付いたら完了（しるしは別に持たない）
 //   同期の道：d/sp/<id>/b・d/sp/<id>/r/<部屋>。部屋ごとに送るので、2台で同時に別の部屋を付けても両方残る（安全ルールは d/$sec/$key なのでそのまま）
 //   写真は引継と同じ p/<id>。id は s で始める：v2.17 までのページの phSweep は p・w で始まる id だけを消すので、古いページが残っていても消されない
@@ -5220,7 +5220,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.19";
+const APP_VER="2.20";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
