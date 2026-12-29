@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>お試し SPI二条城前</title>
-<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <meta name="apple-mobile-web-app-title" content="お試し SPI">
 <style>
 html,body{margin:0;height:100%}
@@ -29,7 +29,6 @@ body{background:#F2F2EF;color:#262626;font:17px "Hiragino Sans","Yu Gothic UI","
   h=put(h,'name="apple-mobile-web-app-title" content="SPI二条城前"','name="apple-mobile-web-app-title" content="お試し SPI"');
   h=put(h,"\n<script>\n",'\n<script type="text/plain" id="demoApp">\n'); // 本物のスクリプトは、shim.js が分け終わってから動かす（DEMO_RUN）
   h=put(h,"\n<\/script>",`\n<\/script><script>try{DEMO_RUN()}catch(e){console.error(e);document.body.innerHTML='<p style="text-align:center;padding:40vh 0 0">開けませんでした。</p>'}<\/script>`);
-  h=h.replace(/(src|href)="icons\//g,'$1="../icons/');
   h=put(h,'<meta charset="utf-8">','<meta charset="utf-8">'
     +'<meta http-equiv="Content-Security-Policy" content="connect-src data: blob:">' // データベースへは、ブラウザが通さない
     +'<script type="application/json" id="demoData">'+data.replace(/</g,"\\u003c")+"<\/script><script>"+shim+"<\/script>");
