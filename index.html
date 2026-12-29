@@ -3254,7 +3254,7 @@ function logWatch(ch,old,L){
       else if(A.x!==B.x||A.s!==B.s){ckN++;put("ckedit",ckS(B),{...(A.x!==B.x?{"#/内容":[A.x,B.x]}:{}),...(A.s!==B.s?{"#/時間帯":[CK_S[A.s],CK_S[B.s]]}:{})});}
       else if(A.o!==B.o)move.push(ckS(B));}
     else if(s==="ckd"){const i=X2.ckt[f];if(!i||!a===!b||id<addD(ckDay(),-CK_SHOW))continue;const k=(b?"ckon":"ckoff")+"|"+id;(on[k]=on[k]||[]).push(ckS(i));}
-    else if(s==="ckc")put("cktime","",{"#/日付が変わる時刻":[a||"06:00",b||"06:00"]});
+    else if(s==="ckc")put("cktime","",{"#/日付が変わる時刻":[a||CK_T,b||CK_T]});
     else if(s==="stf"){stN++;if(!B)continue;
       if(back.has(id))put("stfback",`${TS_R[B.r]} ${B.n}`);else if(!A)put("stfadd",`${TS_R[B.r]} ${B.n}`);
       else if(A.n!==B.n||A.r!==B.r)put("stfedit",B.n,{...(A.n!==B.n?{"#/名前":[A.n,B.n]}:{}),...(A.r!==B.r?{"#/仕事":[TS_R[A.r],TS_R[B.r]]}:{})});}
@@ -4155,14 +4155,15 @@ for(const d of ["wsNew","wsDet","wsPick"])$h(d).querySelector("[data-x]").addEve
 // =====================================================================
 // Check List（v1.24、隠しているタブ）。毎日の仕事を早・中・夜に分けて、終わったら印をつける
 //   X2.ckt[id] = {x:文, s:0早|1中|2夜, o:並び（小さい順。小数もある）, c:足した時刻, d:消した時刻, h:[[いつまで, 前の文, 前の時間帯]]}
-//   X2.ckd[日付][id] = {t:時刻}（v1.26 までの w＝担当 は、もう作らない・見せない）　　X2.ckc = {t:"06:00"＝次の日の表に変わる時刻}
+//   X2.ckd[日付][id] = {t:時刻}（v1.26 までの w＝担当 は、もう作らない・見せない）　　X2.ckc = {t:"08:00"＝次の日の表に変わる時刻。編集で選んだときだけ入る}
 //   同期の道：d/ckt/<id>・d/ckd/<日付>/<id>・d/ckc/t。印は1つずつ送るので、2台で同時に付けても両方残る
 // ・見られるのは昨日と今日（CK_SHOW。v1.62、陳さんの希望）。記録は前の2日まで持ち（CK_KEEP）、それより前は消す
 // ・項目を直しても前の日の表は変わらない：消した時刻（d）と前の文（h）を、前の日の表がなくなるまで持っておく
 // ・直すのは隠しているときだけ（LITE では「編集」を出さない）。印をつける画面はふだんから見える（v1.47、陳さんの希望）
 // =====================================================================
 const CK_S=["早","中","夜"],CK_KEEP=2,CK_SHOW=1,CK_TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>';
-const ckTime=()=>/^\d\d:\d\d$/.test(X2.ckc.t||"")?X2.ckc.t:"06:00";
+const CK_T="08:00"; // 新しい表に変わる時刻の初め（v2.16、陳さんが決めた。前は 6:00）。bizToday の 6 時（夜勤の日）とは別
+const ckTime=()=>/^\d\d:\d\d$/.test(X2.ckc.t||"")?X2.ckc.t:CK_T;
 const ckMin=()=>{const [h,m]=ckTime().split(":");return h*60+ +m;};
 const ckDay=()=>ymd(new Date(Date.now()-ckMin()*6e4));
 const ckEnd=d=>new Date(addD(d,1)+"T"+ckTime()+":00").getTime(); // その日の表が終わる時刻
@@ -5068,7 +5069,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.15";
+const APP_VER="2.16";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
