@@ -250,7 +250,7 @@ dialog:focus,dialog:focus-visible{outline:none} /* iPhone では、押したボ�
 body.ro #floors,body.ro .staffwrap{opacity:.92}
 body.ro #addStaff,body.ro #autoAs,body.ro #clrAs{opacity:.4}
 .btns button:disabled{opacity:.4;cursor:default}
-.ver{margin:0;height:var(--ver);line-height:20px;font-size:var(--fs-s);color:var(--sub);text-align:center} /* 版の番号。どのタブでもいちばん下（v1.88。前は「？」の中） */
+.ver{margin:0;height:var(--ver);line-height:20px;font-size:var(--fs-s);color:var(--sub);text-align:right} /* 版の番号と作者。どのタブでも右下（v2.22。v1.88〜は下の真ん中） */
 .warn{font-size:var(--fs);line-height:1.6;margin:0;padding:10px 12px;border-radius:8px;background:#fdecea;color:#8a2a1f;border:1px solid #f1b5ab}
 /* ---------- タブ ---------- */
 /* タブ：いまのタブ＝黒の太字＋焦糖色の短い線（renga と同じ） */
@@ -5263,9 +5263,9 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.21";
+const APP_VER="2.22";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
-  document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
+  document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}　© 2026 Chin`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
 render();showTab(KEEPTAB||(TAB0&&TAB0.t)||(!LITE&&(X2.tms||hasExt())?"full":"make"));tabBoot=false;if(!LITE)importTms();fbStart();
 setTimeout(()=>{if(!LITE)autoDaily();},0); // 下の関数ができてから
