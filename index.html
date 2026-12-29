@@ -243,7 +243,7 @@ dialog:focus,dialog:focus-visible{outline:none} /* iPhone では、押したボ�
 .bksw input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:52px;height:32px;margin:0;border-radius:16px;background:#8f8b84;cursor:pointer;transition:background-color var(--t-fb)} .bksw input::before{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform var(--t-out) var(--e-ui)}
 .bksw input:checked{background:var(--accent)} .bksw input:checked::before{transform:translateX(20px)} .bksw input:focus-visible{outline:2px solid var(--fr);outline-offset:2px} .bksw input:disabled{opacity:.5}
 .bkl{list-style:none;margin:0;padding:0;font-size:var(--fs);font-variant-numeric:tabular-nums} .bkl li{display:flex;align-items:center;justify-content:space-between;min-height:52px;border-bottom:1px solid var(--hair)}
-.bkl button{font:inherit;min-width:64px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer} #bkGo{margin-top:20px} #bkL:not(:empty){margin-top:20px;border-top:1px solid var(--line)}
+.bkl button{font:inherit;min-width:64px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer} #bkGo{margin-top:20px} .fbox.pwa #wpGo{margin-top:28px;color:var(--danger)} #bkL:not(:empty){margin-top:20px;border-top:1px solid var(--line)}
 .bkl ul{list-style:none;margin:0;padding:0 0 0 22px} .bkl li.dy{display:block} .bkl ul li:last-child{border-bottom:0} .bkl li:last-child{border-bottom:0}
 .bkl .bkd{display:flex;align-items:center;width:100%;min-height:52px;padding:0;border:0;border-radius:0;background:none;text-align:left} .bkl .bkd small{margin-left:12px;font-size:var(--fs);color:var(--sub)}
 .bkl .bkd::before{content:"";flex:none;width:7px;height:7px;margin:0 12px 0 3px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform var(--t-fb)} .bkl .bkd[aria-expanded=true]::before{transform:rotate(45deg)} .bkl .bkd:focus-visible{outline:2px solid var(--fr);outline-offset:-2px}
@@ -1134,6 +1134,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <button type="button" class="act sub" id="bkCh" hidden>いまの内容で保存</button>
   <button type="button" class="act sub" id="bkUp">ファイルから戻す</button><input type="file" id="bkFile" accept=".json,application/json" hidden>
   <ul class="bkl" id="bkL" aria-label="この端末のバックアップ"></ul>
+  <button type="button" class="act sub" id="wpGo">記録を全部消す</button>
 </div></dialog>
 <dialog class="sht" id="devDlg" aria-labelledby="devH"><div class="fbox pwa">
   <div class="fhd"><h3 id="devH">アプリの改修</h3><button type="button" class="x ib" id="devX" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -2742,6 +2743,7 @@ document.getElementById("lnHist").addEventListener("click",e=>{if(!e.target.clos
 // =====================================================================
 const KEY3="makehyo-nijojo-sync-v1";
 // {db, code, src:"ext"|"link", base:{道:値}|null（まだ一度もそろえていない）, lean:1（base が入りきらなくて捨てた。fbLean）}
+const WPK="makehyo-nijojo-wipe-v1";let wpBusy=false; // 「記録を全部消す」（下のほう）
 let FB=null;try{const c=JSON.parse(localStorage.getItem(KEY3)||"null");if(c&&/^[a-z0-9.-]+$/.test(c.db)&&/^[a-z0-9]{20,64}$/.test(c.code))FB=c;}catch(e){}
 let fbSrv=new Map(),fbReady=false,fbEs=null,fbSeen=0,fbErr="",fbLast=0,fbBusy=false,fbFly=null,fbT=0,fbRe=0,fbTry=0,fbBarT=0,typedAt=0;
 const fbOn=()=>!!FB;
@@ -2884,6 +2886,7 @@ function fbStep(force){
   if(!FB||!fbReady||(document.hidden&&force!==true)||!lsOk())return; // 見えていないあいだは、届いたものを fbSrv にためておくだけ
   const nv=fbSrv.get("meta/v");
   if(nv&&verGt(nv,APP_VER)&&newerReload(nv))return; // ほかの端末が新しい版：古いページのまま書かない
+  if(wpBusy||wpNew())return; // 「記録を全部消す」が押された：この端末の古い中身を送らずに消す
   let L=fbFlat();const m=fbMerge(L),cp="co/"+dateVal+"/",pop=fbSync?[...m.keys()].filter(p=>p.startsWith(cp)&&!L.has(p)&&Math.abs(Date.now()-m.get(p))<60e3):[];fbSync=false; // pop＝つながっている間に、ほかの端末がいま付けた ✔
   if(force!==true&&fbHold()){ // 画面はそのままにして、この端末で変えた分だけ先に送る
     const o=FB.base?fbDiff(m):{};if(Object.keys(o).length)fbPush(o);
@@ -2898,7 +2901,7 @@ function fbStep(force){
   if(ch||bs)fbSave(); // 変わらないのに書くと、同じ端末のほかの窓が読み直してしまう
   if(ch){fbRoll();fbPaint();pop.forEach(p=>coFar(p.slice(cp.length)));L=fbFlat();}
   else if(freshNew()){render();renderTabs();} // 届いた中身は前と同じでも、見ている表がまだ空のとき
-  if(first){fbHello();logStart();if(FB.lean)delete FB.lean;else logEvt("join");phMove();arMove();}
+  if(first){const w=fbSrv.get("meta/wipe");if(w)lsPut(WPK,String(w));fbHello();logStart();if(FB.lean)delete FB.lean;else logEvt("join");phMove();arMove();}
   logSend();logPrune();phSend();phSweep();arSoon();devPush();
   const df=fbDiff(L);
   if(!nv||verGt(APP_VER,nv))df["meta/v"]=APP_VER;
@@ -5171,6 +5174,46 @@ async function bkBack(o){
 if(window.indexedDB){bkDb(o=>o.get("bk")).then(async o=>{if(!o)return;if(!o.app){o={app:1};await bkDb(s=>s.put(o,"bk"));}bk=o;bkShow();}).catch(()=>{}); // app がない＝v1.91 までのパソコンの、ファイルに保存する形。入のまま、端末の中に替える
   setInterval(()=>bkRun(),5e3);} // スマホは開いている時間が短いので、つながったらすぐ（保存は30分に1回だけ）
 
+// =====================================================================
+// 記録を全部消す（v2.21、陳さんの希望）：試しの記録を消してから店で使い始めるため。隠している画面の「バックアップ」の下
+//   残すもの：発注ルール（lcf）・つないだ端末（dev・ui）・PIN・管理の印。ほかは d も p（写真・古い記録）も消す。操作ログ（log）は安全ルールで消せないので、Firebase のコンソールで消す
+//   d/meta/wipe = 消した回の印。サーバーから消すだけでは、いま出ている表・まだ送っていない変更・base のない端末（lean）から戻ってくる。
+//   どの端末も、WPK（前に見た印）とちがえば、次につながったときに自分の中身とバックアップを消してから合わせ直す（wpNew）。だから開いていなかった端末があってもよい
+//   ・いまつないだばかりの端末（base も lean もない）は、印をおぼえるだけで消さない：つなぐ前にその端末だけで書いたものを守る
+// =====================================================================
+const wpId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function wpNew(){const w=fbSrv.get("meta/wipe");if(!w||!(FB.base||FB.lean))return false;
+  try{if(localStorage.getItem(WPK)===String(w))return false;}catch(e){return false;}
+  wpMe(String(w));return true;}
+async function wpMe(w){ // この端末の中身だけを消す。つなぎ先・端末の名前・鍵は残す
+  if(!lsPut(WPK,w))return; // 印を残せないと、開くたびに消してしまう
+  wpBusy=true;fbClose();clearTimeout(fbT);clearTimeout(logT);logBase=null;staleR=true;
+  try{for(const k of [KEY,KEY2,LOGQ,LOGQ+"-prune",PHQ,PHQ+"-sweep","makehyo-nijojo-hk-draft"])localStorage.removeItem(k);
+    const f={...FB,base:null};delete f.lean;delete f.am;localStorage.setItem(KEY3,JSON.stringify(f));}catch(e){}
+  try{for(const k of [PHC,ARC])await caches.delete(k);}catch(e){}
+  if(window.indexedDB)await Promise.race([bkDb(o=>{o.clear();return bkOn()?o.put({app:1},"bk"):{};}).catch(()=>{}),sleep(3000)]); // 自動バックアップの入・切はそのまま
+  lsBump();keepFull();location.reload();}
+async function wpAll(){ // サーバーから。d の下は安全ルールに合わせて2段目ごと
+  const rq=async(p,o)=>{const r=await arFetch(p,o);if(!r.ok)throw new Error("HTTP "+r.status);return o?null:await r.json();};
+  const keep=(a,b)=>["lcf","dev","ui"].includes(a)||(a==="meta"&&["v","rk","pin","wipe"].includes(b));
+  const list=async()=>{const d=await rq("d")||{},o={};for(const a in d)if(d[a]&&typeof d[a]==="object")for(const b in d[a])if(!keep(a,b))o[a+"/"+b]=null;return o;};
+  const r=await fetch(fbUrl("p")+"?shallow=true",{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);
+  const ph=Object.keys(await r.json()||{});
+  for(let i=0;i<ph.length;i+=200)await rq("p",{method:"PATCH",body:JSON.stringify(Object.fromEntries(ph.slice(i,i+200).map(k=>[k,null])))});
+  const w=wpId();await rq("d",{method:"PATCH",body:JSON.stringify({...await list(),"meta/wipe":w,"meta/v":APP_VER})});
+  await sleep(1500);const o=await list();if(Object.keys(o).length)await rq("d",{method:"PATCH",body:JSON.stringify(o)}); // 同じ瞬間にほかの端末が送った分
+  return w;}
+$h("wpGo").addEventListener("click",async()=>{
+  const ng=()=>!FB||!fbSync||fbErr||(RK&&RK.p);
+  if(ng()){popSay("いまはできません\n上に「同期済み」と出てから、もう一度押してください。");return;}
+  if(!await popAsk("記録を全部消しますか？\nメイク表・連泊清掃・引継・忘れ物・特別清掃・チェックリスト・スタッフ・リネン発注の記録と写真が、つながっている全部の端末から消えます。端末の中のバックアップも消えます。\n残るのは「発注ルール」だけです。","次へ"))return;
+  if(!await popAsk("本当に全部消しますか？\n元に戻せません。","全部消す"))return;
+  if(ng()){popSay("いまはできません\n上に「同期済み」と出てから、もう一度押してください。");return;}
+  wpBusy=true;busyShow(true,"","記録を全部消しています");
+  try{const w=await wpAll();try{sessionStorage.setItem(WPK,"1");}catch(e){}await wpMe(w);}
+  catch(e){wpBusy=false;busyShow(false);fbKick(0);popSay("途中で止まりました\nインターネットを確かめて、もう一度押してください。");}});
+try{if(sessionStorage.getItem(WPK)){sessionStorage.removeItem(WPK);setTimeout(()=>hkToast("記録を全部消しました"),900);}}catch(e){}
+
 // つながらないときも開けるように（v1.80）。中身は sw.js
 if("serviceWorker" in navigator&&isSecureContext&&/^https?:$/.test(location.protocol))addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});});
 
@@ -5220,7 +5263,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.20";
+const APP_VER="2.21";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
