@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>お試し SPI二条城前</title>
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
+<meta name="apple-mobile-web-app-title" content="お試し SPI">
+<style>
+html,body{margin:0;height:100%}
+body{background:#F2F2EF;color:#262626;font:17px "Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif}
+#ng{height:100%;display:grid;place-content:center;justify-items:center;gap:14px}
+#ng[hidden]{display:none}
+#ng p{margin:0}
+#ng button{font:inherit;font-weight:700;min-height:44px;padding:0 22px;border:0;border-radius:12px;background:#7E4520;color:#fff}
+</style>
+</head>
+<body>
+<div id="ng" role="alert" hidden><p>開けませんでした。</p><button type="button" onclick="location.reload()">もう一度開く</button></div>
+<script>
+// お試し版：本物のページ（../index.html）を読みこみ、いちばん先に shim.js（保存と通信の身代わり）を差しこんで開く。
+// 本物を直せば、お試しも同じになる。作りは HANDOFF.md「お試し版」
+(async()=>{try{
+  const get=async u=>{const r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw new Error(u+" "+r.status);return r.text();};
+  const [page,shim,data]=await Promise.all([get("../index.html"),get("shim.js"),get("data.json")]);
+  const put=(s,a,b)=>{if(!s.includes(a))throw new Error("no "+a);return s.replace(a,()=>b);};
+  let h=put(page,"<title>SPI二条城前</title>","<title>お試し SPI二条城前</title>");
+  h=put(h,'name="apple-mobile-web-app-title" content="SPI二条城前"','name="apple-mobile-web-app-title" content="お試し SPI"');
+  h=put(h,"\n<script>\n",'\n<script type="text/plain" id="demoApp">\n'); // 本物のスクリプトは、shim.js が分け終わってから動かす（DEMO_RUN）
+  h=put(h,"\n<\/script>",`\n<\/script><script>try{DEMO_RUN()}catch(e){console.error(e);document.body.innerHTML='<p style="text-align:center;padding:40vh 0 0">開けませんでした。</p>'}<\/script>`);
+  h=h.replace(/(src|href)="icons\//g,'$1="../icons/');
+  h=put(h,'<meta charset="utf-8">','<meta charset="utf-8">'
+    +'<meta http-equiv="Content-Security-Policy" content="connect-src data: blob:">' // データベースへは、ブラウザが通さない
+    +'<script type="application/json" id="demoData">'+data.replace(/</g,"\\u003c")+"<\/script><script>"+shim+"<\/script>");
+  document.open();document.write(h);document.close();
+}catch(e){console.error(e);document.getElementById("ng").hidden=false;}})();
+</script>
+</body>
+</html>
