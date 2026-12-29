@@ -3374,7 +3374,7 @@ const L_KIND={reset:"リセット",coon:"退室チェック",cooff:"退室チェ
   ckon:"チェック",ckoff:"チェックを外した",ckadd:"項目を追加",ckedit:"項目を変更",ckmove:"並べ替え",ckback:"削除を取り消し",cktime:"設定を変更",
   stfadd:"スタッフを追加",stfedit:"スタッフを変更",stfback:"削除を取り消し",dst:"出勤を変更",
   ws:"登録",wsdel:"削除",wsend:"返却・処分",wsopen:"保管中に戻した",wsback:"削除を取り消し",
-  sp:"追加",spon:"完了した部屋",spoff:"完了を外した部屋",spdel:"削除",spback:"削除を取り消し",
+  sp:"追加",spon:"チェックした部屋",spoff:"チェックを外した部屋",spdel:"削除",spback:"削除を取り消し",
   bak:"バックアップから戻した",leave:"端末の同期を切った",arc:"古い記録を月ごとにまとめた",dev:"端末の名前を変更",pin:"PINを決めた",pinng:"PINを5回まちがえた",open:"管理用の画面を開いた"};
 const L_CATS=["メイク表","連泊清掃","リネン発注","引継","特別清掃","忘れ物","チェックリスト","店舗スタッフ","復元","端末・TMS"];
 const L_NG=new Set(["reset","clear","del","tms","hkdel","ckdel","stfdel","wsdel","spdel","leave","pinng"]); // 消す・上書きするものは赤
@@ -4208,10 +4208,10 @@ $h("wsDetB").addEventListener("click",async e=>{const p=e.target.closest("[data-
 //   X2.sp[id] = {b:{x:内容, t:書いた時刻, ph:[写真の id]}, r:{部屋:済ませた時刻}}。33室ぜんぶ付いたら完了（しるしは別に持たない）
 //   同期の道：d/sp/<id>/b・d/sp/<id>/r/<部屋>。部屋ごとに送るので、2台で同時に別の部屋を付けても両方残る（安全ルールは d/$sec/$key なのでそのまま）
 //   写真は引継と同じ p/<id>。id は s で始める：v2.17 までのページの phSweep は p・w で始まる id だけを消すので、古いページが残っていても消されない
-// ・部屋の色は「今の日」（makeDay、15:30 から次の日）のメイク表と同じ。空室・連泊でも付けられる（前の日に付け忘れた分のため）
-// ・済んだ部屋には済ませた日を出す：今日＝濃い緑、前の日＝うすい緑（陳さんの希望）
-// ・メイク表と印刷：その日に入れて（OUT清掃・連泊清掃）まだ済んでいない部屋に「特別清掃」の帯。2件以上のときは「特一」「特二」。過ぎた日の表には出さない
-//   番号は書いた順。今日終わった件も今日のうちは数に入れる：朝に印刷した紙の「特二」が、途中で「特一」に変わらないように
+// ・部屋の色は「今の日」（makeDay、15:30 から次の日）のメイク表と同じ
+// ・使い方（v2.19、陳さん）：朝、今日する部屋に先にチェックを付ける。チェックした部屋だけが、その日のメイク表と印刷に「特別清掃」の帯で出る。できなかったら外す
+//   チェックには日を出す：今日の分＝濃い緑、前の日＝うすい緑
+// ・その日にする件が2件以上のときは「特一」「特二」（書いた順）
 // ・消せるのは、ふだんの画面では完了した件だけ。途中の件は隠している画面だけ。直せない（まちがえたら保存した直後の「元に戻す」）
 // ・完了して3か月で写真を、1年で件を消す（忘れ物と同じ）
 // =====================================================================
@@ -4219,14 +4219,16 @@ const SP_K="一二三四五六七八九";let spPick="",spOpen="",spKey="",spQi="
 const spDone=x=>ROOMS.every(([no])=>x.r[no]),spEnd=x=>Math.max(...Object.values(x.r)),spCnt=x=>ROOMS.filter(([no])=>x.r[no]).length;
 const spNm=x=>x.b.x.trim().split("\n")[0]; // 1行目＝名前
 const spOf=b=>X2.sp[(b.closest(".spi")||{dataset:{}}).dataset.id];
-// いま見ている表に付ける帯。L＝番号の付く件 [id, 中身]、of(部屋)＝その部屋でまだの件の番号、tag＝帯の字（small＝スタッフ用の紙。せまいので短く）
-function spMarks(){const td=today(),L=dateVal<td?[]:Object.entries(X2.sp).filter(([,x])=>!spDone(x)||ymd(new Date(spEnd(x)))===td).sort(([i,a],[j,b])=>a.b.t-b.b.t||(i<j?-1:1));
-  return {L,of:no=>isClean(no)?L.flatMap(([,x],i)=>x.r[no]?[]:[i]):[],
+// チェックがどの日のメイク表の分か。表と同じく 15:30 から次の日（makeDay と同じ決まり）
+const spDay=t=>new Date(t+17.5*3600e3).toISOString().slice(0,10);
+// いま見ている表に付ける帯：その日にチェックを付けた部屋だけ（v2.19）。L＝その日にする件 [id, 中身]、of(部屋)＝その部屋でする件の番号、tag＝帯の字（small＝スタッフ用の紙。せまいので短く）
+function spMarks(){const on=t=>t&&spDay(t)===dateVal,L=Object.entries(X2.sp).filter(([,x])=>ROOMS.some(([no])=>on(x.r[no]))).sort(([i,a],[j,b])=>a.b.t-b.b.t||(i<j?-1:1));
+  return {L,of:no=>L.flatMap(([,x],i)=>on(x.r[no])?[i]:[]),
     tag:(k,sep,small)=>!k.length?"":L.length<2?(small?"特":"特別清掃"):k.length>(small?2:3)?`特${k.length}件`:"特"+k.map(i=>SP_K[i]||i+1).join(k.length>2?"":sep)};}
 // 紙の凡例
-const spLeg=(sp,small)=>{const l=sp.L.flatMap(([,x],i)=>spDone(x)?[]:[`<span><i>${sp.tag([i],"",small)}</i><u>${esc(spNm(x))}</u></span>`]);return l.length?`<div class="tkp${l.length>2?" m":""}">${l.join("")}</div>`:"";};
+const spLeg=(sp,small)=>{const l=sp.L.map(([,x],i)=>`<span><i>${sp.tag([i],"",small)}</i><u>${esc(spNm(x))}</u></span>`);return l.length?`<div class="tkp${l.length>2?" m":""}">${l.join("")}</div>`:"";};
 // メイク表の上の名前。押すと、その件の部屋だけがはっきり見える。もう一度で戻る
-function spBar(sp){const l=sp.L.flatMap(([id,x],i)=>spDone(x)?[]:[[id,x,i,ROOMS.filter(([no])=>sp.of(no).includes(i)).length]]),f=document.getElementById("floors"),ul=$h("spT");
+function spBar(sp){const l=sp.L.map(([id,x],i)=>[id,x,i,ROOMS.filter(([no])=>sp.of(no).includes(i)).length]),f=document.getElementById("floors"),ul=$h("spT");
   if(spPick&&!l.some(o=>o[0]===spPick&&o[3])){spPick="";f.querySelectorAll(".pkd").forEach(b=>b.classList.remove("pkd"));}
   f.classList.toggle("spt",l.some(o=>o[3]));f.classList.toggle("pk",!!spPick);
   setHtml(ul,l.map(([id,x,i,n])=>`<li><button type="button" data-id="${esc(id)}" aria-pressed="${id===spPick}"><i class="tk">${sp.tag([i],"")}</i><span class="tx">${esc(spNm(x))}</span><b data-rk="sp${esc(id)}${dateVal}">${n}</b><span class="vh">室</span></button></li>`).join(""));}
@@ -4239,22 +4241,22 @@ function spState(){const d=makeDay(),x=X2.dr[d],fs=new Set(X2.fullc[d]||[]),st=d
 const spGrid=()=>FLOOR_SCREEN.map(f=>`<section class="floor" data-f="${f}"><h2>${f}<small class="fr"></small></h2><div class="grid">`+OR[f].map(e=>e?`<button type="button" class="room" data-no="${e[0]}"><span class="no">${e[0]}</span><span class="st"><span class="f"></span><span class="l"></span></span>${tpHtml(e[0])}<span class="spz"></span><span class="co"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ckp" pathLength="1" d="M4.5 12.5l5 5L19.5 7"/></svg></span></button>`:'<div class="blank"></div>').join("")+"</div></section>").join("");
 function spMake(id){const li=document.createElement("li");li.className="spi";li.dataset.id=id;
   li.innerHTML=`<div class="sphd"><button type="button" class="sph" aria-expanded="false"><span class="spx"></span><span class="spn"><b data-live>0</b> / ${ROOMS.length}室</span><svg aria-hidden="true"><use href="#i-down"/></svg></button><button type="button" class="spq" aria-label="削除" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-trash"/></svg></button></div><div class="spb" hidden><div class="hkps"></div><div class="floors spf">${spGrid()}</div></div>`;return li;}
-function spPaint(li,x,st){const dn=spDone(x),td=today(),tx=li.querySelector(".spx"),v=x.b.x.trim();if(tx.textContent!==v)tx.textContent=v;
+function spPaint(li,x,st){const dn=spDone(x),td=makeDay(),tx=li.querySelector(".spx"),v=x.b.x.trim();if(tx.textContent!==v)tx.textContent=v;
   rollTo(li.querySelector(".spn b"),spCnt(x));li.classList.toggle("dn",dn);li.classList.toggle("ad",!LITE);
   setHtml(li.querySelector(".hkps"),phIds(x.b.ph).map(id=>`<button type="button" class="ph" data-ph="${id}" aria-label="写真を大きく見る">${phImg(id)}</button>`).join(""));
-  for(const b of li.querySelectorAll(".room")){const no=b.dataset.no,t=x.r[no],s=st(no),d=t?ymd(new Date(t)):"";
+  for(const b of li.querySelectorAll(".room")){const no=b.dataset.no,t=x.r[no],s=st(no),d=t?spDay(t):"";
     b.className="room"+(t?" out co"+(d===td?"":" old"):s?" "+s:"")+(b.classList.contains("hold")?" hold":"");
     b.querySelector(".f").textContent=LABEL[s];b.querySelector(".l").textContent=LSHORT[s];b.querySelector(".spz").textContent=t?mdS(d):"";
-    b.setAttribute("aria-pressed",!!t);b.setAttribute("aria-label",`${no} ${TLAB[no]} ${t?mdS(d)+" 完了":LABEL[s]}`);}
+    b.setAttribute("aria-pressed",!!t);b.setAttribute("aria-label",`${no} ${TLAB[no]} ${t?mdS(d)+" チェック済み":LABEL[s]}`);}
   for(const c of li.querySelectorAll(".floor")){const l=OR[c.dataset.f].filter(Boolean);rollNums(c.querySelector(".fr"),`${l.filter(e=>x.r[e[0]]).length} / ${l.length}`);}}
 function spNums(){const l=Object.values(X2.sp),e=l.filter(spDone).length;rollTo($h("spN"),l.length-e);rollTo($h("spNe"),e);}
-function renderSp(){spKey=makeDay()+today();const l=Object.entries(X2.sp).sort(([,a],[,b])=>spDone(a)-spDone(b)||b.b.t-a.b.t),ul=$h("spL"),st=spState();
+function renderSp(){spKey=makeDay();const l=Object.entries(X2.sp).sort(([,a],[,b])=>spDone(a)-spDone(b)||b.b.t-a.b.t),ul=$h("spL"),st=spState();
   for(const [id,li] of spEls)if(!(id in X2.sp)){li.remove();spEls.delete(id);}
   l.forEach(([id,x],i)=>{let li=spEls.get(id);if(!li){li=spMake(id);spEls.set(id,li);}spPaint(li,x,st);if(ul.children[i]!==li&&!(spOpen&&ul.contains(li)&&spOpen===id))ul.insertBefore(li,ul.children[i]||null);}); // 開いている札は、押している途中で動かさない
   $h("sp0").hidden=!!l.length;spNums();}
 function spShow(id,now){spOpen=id;for(const [k,li] of spEls){const on=k===id,b=li.querySelector(".spb");li.classList.toggle("op",on);li.querySelector(".sph").setAttribute("aria-expanded",on);if(b.hidden===on){if(now){b.hidden=!on;}else reveal(b,on);}}}
 function spRedraw(){if($h("spDlg").open)spForm();if(X2.tab==="sp")renderSp();}
-setInterval(()=>{if(X2.tab==="sp"&&spKey!==makeDay()+today())renderSp();},30000);
+setInterval(()=>{if(X2.tab==="sp"&&spKey!==makeDay())renderSp();},30000);
 // 書きこみは必ずここを通す（ほかの窓が先に書いていたら false）
 function spWrite(fn){if(!lsOk())return false;hkFlip(()=>{fn();spPrune();saveX();renderSp();},"spL","sp");render();return true;}
 function spPrune(){const now=Date.now();let ch=false;for(const id in X2.sp){const x=X2.sp[id];if(!spDone(x))continue;const t=spEnd(x);
@@ -5218,7 +5220,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.18";
+const APP_VER="2.19";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
