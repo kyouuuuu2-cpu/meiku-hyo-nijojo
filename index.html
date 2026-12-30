@@ -1008,7 +1008,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   .pm-sum b{font-size:16pt;font-weight:700;margin:0 3px 0 6px;position:relative;top:2px}
   .pm-ty{margin-left:9px} .pm-ty.f{margin-left:16px}
   .pm-sum .pm-ty b{font-size:10pt;margin:0 0 0 3px;top:1px}
-  .pm-fl{display:grid;grid-template-columns:48px repeat(6,78px);grid-auto-rows:41px;margin-bottom:9px}
+  .pm-fl{display:grid;grid-template-columns:48px repeat(6,78px);grid-auto-rows:var(--h,41px);position:relative;margin-bottom:9px}
   .pm-fn{grid-row:span 2;display:flex;flex-direction:column;justify-content:center;gap:5px}
   .pm-fn b{font-size:13pt;font-weight:700} .pm-fn span{font-size:7pt}
   .pm-c{position:relative;border:1px solid #000;margin:0 -1px -1px 0;display:flex;align-items:center;justify-content:space-between;padding:0 5px;font-size:11.5pt}
@@ -1029,24 +1029,24 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   .stc .sh{height:58px;display:flex;flex-direction:column;gap:9px}
   .stc .sh>div{display:flex;align-items:flex-end;justify-content:space-between}
   .stc .sh b{font-size:14pt;white-space:nowrap;overflow:hidden;min-width:0} .stc .sh b+span{flex:none} .stc .sh span{font-size:9pt} .stc .sh .cnt{font-size:11.5pt;font-weight:700} .stc .sh small{font-size:7.5pt}
-  .sgr{display:grid;grid-template-columns:repeat(6,40px)}
+  .sgr{position:relative;display:grid;grid-template-columns:repeat(6,40px)}
   .sfl{grid-column:1/-1;height:21px;display:flex;align-items:center;gap:7px;font-size:10.5pt} .sfl small{font-size:7.5pt}
   .sgp{grid-column:1/-1;height:6px}
-  .sc{position:relative;height:36px;border:1px dotted #aaa;margin:0 -1px -1px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;letter-spacing:-.2pt}
+  .sc{position:relative;height:var(--h,36px);border:1px dotted #aaa;margin:0 -1px -1px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;letter-spacing:-.2pt}
   .sc .sm,.sc .sm svg{display:block;width:10px;height:10px}
   .sc.g{background:#c8c8c8;border:2px solid #000;z-index:1;font-weight:800;font-size:11pt}
   .sc.g.so{background:#fff}
   .sc.ot{font-weight:400;color:#888;font-size:9pt;background:#efefef}
   .sc.ot .sm svg{opacity:.5}
-  /* 特別清掃：黒い帯（白黒の紙なので）。せまいスタッフ用は短く書く */
-  .pm-c em,.sptr em,.tkp i{font-style:normal;background:#000;color:#fff;font-weight:700;text-align:center}
-  .pm-c.spt{padding-bottom:12px} .pm-c.spt .pm-mk{padding-bottom:12px;box-sizing:border-box}
-  .pm-c em{position:absolute;left:-1px;right:-1px;bottom:-1px;padding-bottom:1px;height:14px;line-height:13px;font-size:7pt;letter-spacing:.04em}
-  .sc.spt{gap:3px} .sptr{display:flex;align-items:center;gap:1px} .sptr em{font-size:6.8pt;line-height:12px;height:12px;padding:0 2px;border-radius:2px;letter-spacing:-.02em}
-  .sptr .sm+em{font-size:6pt;padding:0 1px;letter-spacing:-.05em} .sc.spt .sm,.sc.spt .sm svg{width:8px;height:8px}
+  /* 特別清掃：画面と同じく、マスの外に字を書いて点線でつなぐ（v2.28、陳さんが選んだ）。iPad の html2canvas でもずれないように、SVG ではなく CSS の線 */
+  .xl{position:absolute;height:17px;z-index:3} .xl i{position:absolute;box-sizing:border-box;border:0 dashed #000}
+  .xl .br{left:0;right:-1px;top:5px;height:12px;border-width:1px 1px 0;border-radius:4px 4px 0 0} .xl .md{top:5px;height:12px;width:1px;border-left-width:1px} .xl .ln{left:0;top:11px;height:6px;width:1px;background:linear-gradient(#000 0 2px,transparent 2px 4px,#000 4px)}
+  .xl b{position:absolute;left:50%;top:0;transform:translateX(-50%);background:#fff;padding:0 3px;font-size:7.5pt;font-weight:800;line-height:10px;height:10px;color:#000;white-space:nowrap}
+  .xl.d .br{top:0;border-width:0 1px 1px;border-radius:0 0 4px 4px} .xl.d .md,.xl.d .ln{top:0} .xl.d b{top:auto;bottom:0}
+  .stc .xl b{font-size:7pt;padding:0 1px;letter-spacing:-.03em} .sgr.lo .sc{flex-direction:row;gap:1px} .sgr.lo .sc :is(.sm,.sm svg){width:9px;height:9px}
   .tkp{display:flex;gap:16px;margin:10px 0 0 48px;font-size:8.5pt} .tkp span{display:flex;align-items:center;min-width:0;line-height:14px} .tkp u{text-decoration:none;overflow:hidden;text-overflow:ellipsis}
-  .tkp i{flex:none;padding:0 4px;height:14px;line-height:14px;margin-right:5px;font-size:7.5pt;border-radius:2px}
-  .stc .tkp{margin:7px 0 0;font-size:7.5pt;gap:8px} .stc .tkp i{font-size:6.8pt;height:12px;line-height:12px;padding:0 2px;margin-right:3px}
+  .tkp i{flex:none;margin-right:5px;font-style:normal;font-weight:800}
+  .stc .tkp{margin:7px 0 0;font-size:7.5pt;gap:8px} .stc .tkp i{margin-right:3px}
   .tkp.m,.stc .tkp.m{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px} .tkp.m span{overflow:hidden} .stc .tkp.m u{text-overflow:clip} /* 3件から：同じ幅ずつに分けて、どの名前も頭が読めるように */
   .sl{font-size:8pt;line-height:1.3;min-height:1.3em}
   .slg{font-size:7pt;color:#333}
@@ -1835,36 +1835,42 @@ function linenTable(lang,cls){
 const TYPE_OF=Object.fromEntries(ROOMS);
 function staffCard(sh,k){
   const sp=spMarks(),st=staffStat(k),nm=shN(sh)||"スタッフ"+k,nl=nm.length; // 2人の名前が長いときは、日付とぶつからない大きさにする
-  let g="";
-  FLOOR_SCREEN.forEach((f,fi)=>{
-    if(fi)g+='<div class="sgp"></div>';
-    g+=`<div class="sfl"><b>${f}</b>${st.fb[f]?`<small>${st.fb[f]} Bed</small>`:""}</div>`;
+  // 自分の部屋の特別清掃だけ字を出す。字の分、マスを少し低くする（1枚の高さは変えない）
+  const mine=no=>assign[no]===k?sp.of(no):[],xr=FLOOR_SCREEN.map(f=>[spRow(OR[f],0,mine,sp),spRow(OR[f],6,mine,sp)]),pd=xr.map(([u,d])=>[u.some(q=>q.i<2)?14:0,d.length?12:0]), // 左の2列は「3F n Bed」とぶつかるので1段足す
+    h=Math.min(35,Math.floor((210-pd.flat().reduce((a,b)=>a+b))/6));
+  let g="",y=0;
+  FLOOR_SCREEN.forEach((f,fi)=>{const [u,d]=xr[fi],[pu,pb]=pd[fi];
+    if(fi){const e=6+pd[fi-1][1];g+=`<div class="sgp" style="height:${e}px"></div>`;y+=e;}
+    g+=`<div class="sfl"${pu?` style="margin-bottom:${pu}px"`:""}><b>${f}</b>${st.fb[f]?`<small>${st.fb[f]} Bed</small>`:""}</div>`;y+=21+pu;
     for(const e of OR[f]){
       if(!e){g+='<div></div>';continue;}
       const no=e[0];
       const o=state[no]==="sc"?`<span class="sm">${O_SVG}</span>`:"";
       const cl=isClean(no),has=sp.of(no).length>0;
-      if((cl||has)&&assign[no]===k){const t=sp.tag(sp.of(no),"",true);g+=t?`<div class="sc g spt${cl?"":" so"}">${no}<span class="sptr">${o}<em>${t}</em></span></div>`:`<div class="sc g">${no}${o}</div>`;} // 自分の担当：グレー＋太枠＋太字。特別清掃だけの部屋は白
+      if((cl||has)&&assign[no]===k)g+=`<div class="sc g${cl?"":" so"}">${no}${o}</div>`; // 自分の担当：グレー＋太枠＋太字。特別清掃だけの部屋は白
       else if(cl||has)g+=`<div class="sc ot">${no}${o}</div>`;            // ほかの人の清掃：細い文字だけ
       else g+='<div class="sc"></div>';
     }
+    g+=u.map(q=>spX(q,40,0,y-17,"u")).join("");y+=2*h;g+=d.map(q=>spX(q,40,0,y,"d")).join("");
   });
   let allR=0,allB=0;for(const [no,t] of ROOMS)if(isClean(no)){allR++;allB+=BEDS[t];}
   return `<div class="stc"><div class="sh"><div><b style="font-size:${Math.max(6.5,Math.min(14,104/nl)).toFixed(1)}pt">${esc(nm)}</b><span>${dateVal?L.ja.date(dateVal):""}</span></div><div><span class="cnt">${st.rooms}室・${st.beds} Bed${st.sp?`・${st.sp} 特掃`:""}</span><small>全体 ${allR}室・${allB} Bed</small></div></div>
-    <div class="sgr">${g}</div>${spLeg(sp,true)}</div>`;
+    <div class="sgr${h<32?" lo":""}" style="--h:${h+1}px${pd[2][1]?";margin-bottom:19px":""}">${g}</div>${spLeg(sp)}</div>`;
 }
 function makeCard(c){ // メイク表1枚。グレー＋太字＝清掃（OUT・連泊清掃）、○＝連泊清掃、点線＝空室
   const sp=spMarks(),cl={W:0,T:0},beds={};let nR=0,nB=0;
   for(const f of FLOOR_ORDER)beds[f]=0;
   for(const [no,t] of ROOMS)if(isClean(no)){cl[t]++;beds[no[0]+"F"]+=BEDS[t];nR++;nB+=BEDS[t];}
-  const cell=(s,t,e="")=>`<div class="pm-c${s==="out"||s==="sc"?" g":s==="vac"?" v":""}${e?" spt":""}">${e?`<em>${e}</em>`:""}${s==="sc"?`<span class="pm-mk">${O_SVG}</span>`:s==="vac"?'<span class="pm-v"></span>':""}${t}</div>`;
+  const cell=(s,t)=>`<div class="pm-c${s==="out"||s==="sc"?" g":s==="vac"?" v":""}">${s==="sc"?`<span class="pm-mk">${O_SVG}</span>`:s==="vac"?'<span class="pm-v"></span>':""}${t}</div>`;
   let date="";
   if(dateVal){const [y,m,d]=dateVal.split("-").map(Number);date=`${y}/${m}/${d}（${"日月火水木金土"[new Date(y,m-1,d).getDay()]}）`;}
   let h=`<div class="pm-hd"><span class="pm-t">メイク表</span><span class="pm-d">${date}</span><div class="pm-sum"><span>清掃</span><b>${nR}</b><span>室</span><b>${nB}</b><span>ベッド</span><span class="pm-ty f">ツ<b>${cl.W}</b></span><span class="pm-ty">ト<b>${cl.T}</b></span></div></div>`;
-  for(const f of FLOOR_SCREEN){
-    h+=`<div class="pm-fl"><div class="pm-fn"><b>${f}</b>${beds[f]?`<span>${beds[f]}ベッド</span>`:""}</div>`;
-    for(const e of OR[f])h+=e?cell(state[e[0]]||"",`<span>${e[0]}</span><i>${e[1]}</i>`,sp.tag(sp.of(e[0]),"･")):"<div></div>";
-    h+="</div>";}
+  const xr=FLOOR_SCREEN.map(f=>[spRow(OR[f],0,sp.of,sp),spRow(OR[f],6,sp.of,sp)]),pd=xr.map(([u,d],i)=>[u.length?(i?13:12):0,d.length?(i<2?13:10):0]),
+    rh=Math.min(41,Math.floor((251-pd.flat().reduce((a,b)=>a+b))/6)); // 字の分、マスを少し低くする（1枚の高さは変えない）
+  FLOOR_SCREEN.forEach((f,i)=>{
+    h+=`<div class="pm-fl" style="--h:${rh}px;margin:${i?0:pd[0][0]}px 0 ${9+pd[i][1]+(i<2?pd[i+1][0]:0)}px"><div class="pm-fn"><b>${f}</b>${beds[f]?`<span>${beds[f]}ベッド</span>`:""}</div>`;
+    for(const e of OR[f])h+=e?cell(state[e[0]]||"",`<span>${e[0]}</span><i>${e[1]}</i>`):"<div></div>";
+    h+=xr[i][0].map(q=>spX(q,78,48,-17,"u")).join("")+xr[i][1].map(q=>spX(q,78,48,2*rh,"d")).join("")+"</div>";});
   return h+`<div class="pm-lg">${["out","sc","","vac"].map(s=>`<div>${cell(s,"")}${LABEL[s]}<b>${c[s]}</b></div>`).join("")}</div>${spLeg(sp)}`; // 凡例：表と同じマスの見本と、その数
 }
 // A4 横1枚を4つに分ける（v1.94、陳さんの希望）：スタッフ用は1つに2枚。残りは全部メイク表（スタッフ用0枚＝4、1〜2枚＝3、3〜4枚＝2、5〜6枚＝1）
@@ -4239,7 +4245,7 @@ $h("wsDetB").addEventListener("click",async e=>{const p=e.target.closest("[data-
 //   同期の道：d/sp/<id>/b・d/sp/<id>/r/<部屋>。部屋ごとに送るので、2台で同時に別の部屋を付けても両方残る（安全ルールは d/$sec/$key なのでそのまま）
 //   写真は引継と同じ p/<id>。id は s で始める：v2.17 までのページの phSweep は p・w で始まる id だけを消すので、古いページが残っていても消されない
 // ・部屋の色は「今の日」（makeDay、15:30 から次の日）のメイク表と同じ
-// ・使い方（v2.19、陳さん）：朝、今日する部屋に先にチェックを付ける。チェックした部屋だけが、その日のメイク表と印刷に「特別清掃」の帯で出る。できなかったら外す
+// ・使い方（v2.19、陳さん）：朝、今日する部屋に先にチェックを付ける。チェックした部屋だけが、その日のメイク表と印刷に「特別清掃」と出る。できなかったら外す
 //   チェックには日を出す：今日の分＝濃い緑、前の日＝うすい緑
 // ・その日にする件が2件以上のときは「特一」「特二」（書いた順）
 // ・消せるのは、ふだんの画面では完了した件だけ。途中の件は隠している画面だけ。直せない（まちがえたら保存した直後の「元に戻す」）
@@ -4251,20 +4257,23 @@ const spNm=x=>x.b.x.trim().split("\n")[0]; // 1行目＝名前
 const spOf=b=>X2.sp[(b.closest(".spi")||{dataset:{}}).dataset.id];
 // チェックがどの日のメイク表の分か。表と同じく 15:30 から次の日（makeDay と同じ決まり）
 const spDay=t=>new Date(t+17.5*3600e3).toISOString().slice(0,10);
-// いま見ている表に付ける帯：その日にチェックを付けた部屋だけ（v2.19）。L＝その日にする件 [id, 中身]、of(部屋)＝その部屋でする件の番号、tag＝帯の字（small＝スタッフ用の紙。せまいので短く）
+// いま見ている表に付ける帯：その日にチェックを付けた部屋だけ（v2.19）。L＝その日にする件 [id, 中身]、of(部屋)＝その部屋でする件の番号、tag＝部屋に付ける字
 function spMarks(){const on=t=>t&&spDay(t)===dateVal,L=Object.entries(X2.sp).filter(([,x])=>ROOMS.some(([no])=>on(x.r[no]))).sort(([i,a],[j,b])=>a.b.t-b.b.t||(i<j?-1:1));
   return {L,of:no=>L.flatMap(([,x],i)=>on(x.r[no])?[i]:[]),
-    tag:(k,sep,small)=>!k.length?"":L.length<2?(small?"特":"特別清掃"):k.length>(small?2:3)?`特${k.length}件`:"特"+k.map(i=>SP_K[i]||i+1).join(k.length>2?"":sep)};}
+    tag:(k,sep)=>!k.length?"":L.length<2?"特別清掃":k.length>3?`特${k.length}件`:"特"+k.map(i=>SP_K[i]||i+1).join(k.length>2?"":sep)};}
+// 1段6室（o＝0 上の段・6 下の段）の字を、となり同士で同じならまとめる。of(部屋)＝その部屋の件の番号。[{t:字,i:左端の列,k:番号,no:[部屋]}]
+function spRow(l,o,of,sp){const a=[];for(let i=0;i<6;i++){const e=l[o+i],k=e?of(e[0]):[],t=sp.tag(k,"・"),p=a[a.length-1];if(!t)continue;if(p&&p.t===t&&p.i+p.no.length===i)p.no.push(e[0]);else a.push({t,i,k,no:[e[0]]});}return a;}
+// 紙の字と点線1つ。w＝列の幅、x・y＝置く場所
+function spX(q,w,x,y,c){const n=q.no.length;return `<div class="xl ${c}" style="left:${x+q.i*w+w/2}px;top:${y}px;width:${(n-1)*w}px">${n>1?'<i class="br"></i>'+q.no.slice(2).map((_,j)=>`<i class="md" style="left:${(j+1)*w}px"></i>`).join(""):'<i class="ln"></i>'}<b>${q.t}</b></div>`;}
 // 紙の凡例
-const spLeg=(sp,small)=>{const l=sp.L.map(([,x],i)=>`<span><i>${sp.tag([i],"",small)}</i><u>${esc(spNm(x))}</u></span>`);return l.length?`<div class="tkp${l.length>2?" m":""}">${l.join("")}</div>`:"";};
+const spLeg=sp=>{const l=sp.L.map(([,x],i)=>`<span><i>${sp.tag([i],"")}</i><u>${esc(spNm(x))}</u></span>`);return l.length?`<div class="tkp${l.length>2?" m":""}">${l.join("")}</div>`:"";};
 // メイク表の上の名前。押すと、その件の部屋だけがはっきり見える。もう一度で戻る
 function spBar(sp){const l=sp.L.map(([id,x],i)=>[id,x,i,ROOMS.filter(([no])=>sp.of(no).includes(i)).length]),f=document.getElementById("floors"),ul=$h("spT");
   if(spPick&&!l.some(o=>o[0]===spPick&&o[3])){spPick="";f.querySelectorAll(".pkd").forEach(b=>b.classList.remove("pkd"));}
   f.classList.toggle("pk",!!spPick);
   setHtml(ul,l.map(([id,x,i,n])=>`<li><button type="button" data-id="${esc(id)}" aria-pressed="${id===spPick}"><i class="tk">${sp.tag([i],"")}</i><span class="tx">${esc(spNm(x))}</span><b data-rk="sp${esc(id)}${dateVal}">${n}</b><span class="vh">室</span></button></li>`).join(""));}
 // マスの外の字。OR の並びは上の段6つ・下の段6つ
-function spTags(sp){for(const sec of document.querySelectorAll("#floors .floor")){const g=sec.querySelector(".grid"),l=OR[sec.dataset.f],row=o=>{const a=[];
-    for(let i=0;i<6;i++){const e=l[o+i],k=e?sp.of(e[0]):[],t=sp.tag(k,"・"),p=a[a.length-1];if(!t)continue;if(p&&p.t===t&&p.i+p.no.length===i)p.no.push(e[0]);else a.push({t,i,k,no:[e[0]]});}return a;};
+function spTags(sp){for(const sec of document.querySelectorAll("#floors .floor")){const g=sec.querySelector(".grid"),row=o=>spRow(OR[sec.dataset.f],o,sp.of,sp);
   [["u",row(0)],["d",row(6)]].forEach(([c,a])=>{let el=g.querySelector(".tks."+c);if(!el&&a.length){el=document.createElement("div");el.className="tks "+c;el.setAttribute("aria-hidden","true");g.append(el);} // 読み上げは部屋の aria-label に入っている
     g.classList.toggle("t"+c,!!a.length);if(c==="u"){g.classList.toggle("th",a.every(q=>q.i>1));g.classList.toggle("th3",a.every(q=>q.i>2));}
     if(el)setHtml(el,a.map(q=>{const n=q.no.length,x=q.no.map((_,i)=>n>1?i/(n-1)*100+"%":".5");
