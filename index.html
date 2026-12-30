@@ -939,17 +939,24 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 }}
 @media (max-width:600px){.spb{padding:0 10px 12px} .spb .hkps{padding:0 6px} #p-sp .spf .room.co .co svg{width:14px;height:14px;margin:-2px -1px -2px 0}}
 @media (max-width:389px){#p-sp .spf .room.co{grid-template-areas:"no" "co" "st";grid-template-columns:minmax(0,1fr)}}
-/* メイク表の帯：その日に入れて、まだ済んでいない部屋の下のふち。白（陳さんが4色から選んだ）。帯のある日だけマスをその分高くする */
+/* メイク表の上に並ぶ、その日の特別清掃の名前 */
 .tkl{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px} .tkl:empty{display:none} .tkl li{display:flex;min-width:0;max-width:100%}
 .tkl button{display:flex;align-items:center;gap:8px;max-width:100%;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink);font:inherit;text-align:left;cursor:pointer} .tkl .tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .tkl b{display:inline-block;font-variant-numeric:tabular-nums}
 .tkl button[aria-pressed=true]{background:var(--accent-bg);border-color:var(--accent);color:var(--accent)}
 .tk{background:#fff;color:#262626;font-size:var(--fs-s);font-weight:800;font-style:normal;text-align:center;white-space:nowrap;pointer-events:none}
 .tkl .tk{flex:none;padding:0 7px;height:22px;line-height:21px;border-radius:6px;box-shadow:inset 0 0 0 1px #a9a69f}
-#floors.spt .grid{grid-auto-rows:71px} #floors.spt .room{padding-bottom:22px}
-#floors .tk{position:absolute;left:0;right:0;bottom:0;height:18px;line-height:18px;border-radius:0 0 7px 7px;letter-spacing:.04em} #floors .tk[hidden]{display:none}
+/* 部屋のしるし：マスの外に字を書き、点線で部屋につなぐ（v2.28、陳さんが選んだ）。上の段の部屋は上、下の段は下。となり同士で字が同じなら1つにまとめる。列は .grid と同じ割り方なので、位置を測らなくてもそろう */
+#floors .grid{position:relative}
+.tks{position:absolute;left:0;right:0;height:24px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:inherit;pointer-events:none} .tks.u{bottom:100%} .tks.d{top:100%}
+.tkg{--w:calc((100% - (var(--n) - 1)*var(--g))/var(--n)/2);position:relative;grid-row:1;display:flex;justify-content:center;font-size:var(--fs-s);font-weight:800;line-height:15px;white-space:nowrap;transition:opacity var(--t-out)} .tks.d .tkg{align-items:flex-end}
+.tkg span{position:relative;height:15px;padding:0 4px;background:var(--paper)}
+.tkg svg{position:absolute;top:0;left:var(--w);width:calc(100% - 2*var(--w));min-width:1px;height:24px;overflow:visible;clip-path:inset(-2px -4px 0)} .tks.d svg{transform:scaleY(-1)}
+.tkg :is(rect,line){fill:none;stroke:#6b675f;stroke-width:1.25;stroke-dasharray:3 2.4} .tkg circle{fill:#6b675f}
+#floors .grid{--g:6px} #floors .grid.tu{margin-top:22px} #floors .grid.td{margin-bottom:16px}
+#floors.pk .tkg:not(.pkd){opacity:.22}
 #floors .room{transition:opacity var(--t-out)} #floors.pk .room:not(.pkd){opacity:.22}
-@media (max-width:600px){#floors.spt .grid{grid-auto-rows:64px} #floors.spt .room{padding-bottom:17px} #floors .tk{height:15px;line-height:15px;letter-spacing:0}}
-@media (max-width:389px){#floors.spt .grid{grid-auto-rows:78px} #floors .tk{letter-spacing:-.07em}} @media (max-width:340px){#floors .tk{letter-spacing:-.13em}}
+@media (max-width:600px){#floors .grid{--g:5px} #floors .grid.tu{margin-top:20px} #floors .grid.tu.th{margin-top:0}} /* th＝階の見出しの右のあいている所に字が入る */
+@media (max-width:389px){#floors .grid.tu.th:not(.th3){margin-top:20px} .tkg{letter-spacing:-.07em} .tkg span{padding:0 2px}}
 @media print{
   @page{size:A4 portrait;margin:10mm}
   body{background:#fff;padding:0;font-size:9pt;color:#000}
@@ -1641,7 +1648,7 @@ function buildScreen(){
       if(!e){const d=document.createElement("div");d.className="blank";g.appendChild(d);continue;}
       const no=e[0];
       const b=document.createElement("button");b.type="button";b.className="room";b.id="r"+no;
-      b.innerHTML=`<i class="tk" hidden></i><span class="no">${no}</span><i class="chg" hidden></i><span class="bd" hidden></span><span class="st"><span class="f"></span><span class="l"></span></span>${tpHtml(no)}<span class="co"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ckp" pathLength="1" d="M4.5 12.5l5 5L19.5 7"/></svg></span>`;
+      b.innerHTML=`<span class="no">${no}</span><i class="chg" hidden></i><span class="bd" hidden></span><span class="st"><span class="f"></span><span class="l"></span></span>${tpHtml(no)}<span class="co"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ckp" pathLength="1" d="M4.5 12.5l5 5L19.5 7"/></svg></span>`;
       b.dataset.no=no;b.addEventListener("click",e=>{if(coHeld.delete(b))return;if(!ED&&!e.detail&&coCan(no))coGo(no);else onRoom(no);}); // キーボードの Enter は、長押しのかわり
       g.appendChild(b);
     }
@@ -1887,14 +1894,14 @@ function render(){
   for(const [no] of ROOMS){const s=state[no]||"";const b=document.getElementById("r"+no);
     const cl=wk.need(no),a=assign[no];
     const co=s==="out"&&coOn(no),hd=b.classList.contains("hold")&&s==="out";
-    const k=sp.of(no),tk=b.querySelector(".tk");tk.hidden=!k.length;tk.textContent=sp.tag(k,"・");
+    const k=sp.of(no);
     b.className="room"+(s?" "+s:"")+(co?" co":"")+(hd?" hold":"")+(k.some(i=>sp.L[i][0]===spPick)?" pkd":"");
     b.querySelector(".f").textContent=LABEL[s];b.querySelector(".l").textContent=LSHORT[s];
     const bd=b.querySelector(".bd");
     if(cl&&a&&sheets[a-1]){bd.hidden=false;bd.textContent=a;bd.style.background=SHEETC[a-1];}else bd.hidden=true;
     const cg=b.querySelector(".chg"),m=ch[no];cg.hidden=!m;if(m)cg.textContent="新";
     b.setAttribute("aria-label",`${no} ${TLAB[no]} ${LABEL[s]}${bd.hidden?"":` 担当${a}`}${m?" 新しく追加":""}${co?" 退室チェック済み":""}${k.length?" 特別清掃 "+k.map(i=>spNm(sp.L[i][1])).join("、"):""}`);}
-  spBar(sp);
+  spBar(sp);spTags(sp);
   // 階ごと・全体の「n室・n Bed」（OUT清掃＋連泊清掃）
   let tr=0,tb=0;
   document.querySelectorAll("#floors .floor").forEach(sec=>{const f=sec.dataset.f;let r=0,bd=0;
@@ -4253,8 +4260,15 @@ const spLeg=(sp,small)=>{const l=sp.L.map(([,x],i)=>`<span><i>${sp.tag([i],"",sm
 // メイク表の上の名前。押すと、その件の部屋だけがはっきり見える。もう一度で戻る
 function spBar(sp){const l=sp.L.map(([id,x],i)=>[id,x,i,ROOMS.filter(([no])=>sp.of(no).includes(i)).length]),f=document.getElementById("floors"),ul=$h("spT");
   if(spPick&&!l.some(o=>o[0]===spPick&&o[3])){spPick="";f.querySelectorAll(".pkd").forEach(b=>b.classList.remove("pkd"));}
-  f.classList.toggle("spt",l.some(o=>o[3]));f.classList.toggle("pk",!!spPick);
+  f.classList.toggle("pk",!!spPick);
   setHtml(ul,l.map(([id,x,i,n])=>`<li><button type="button" data-id="${esc(id)}" aria-pressed="${id===spPick}"><i class="tk">${sp.tag([i],"")}</i><span class="tx">${esc(spNm(x))}</span><b data-rk="sp${esc(id)}${dateVal}">${n}</b><span class="vh">室</span></button></li>`).join(""));}
+// マスの外の字。OR の並びは上の段6つ・下の段6つ
+function spTags(sp){for(const sec of document.querySelectorAll("#floors .floor")){const g=sec.querySelector(".grid"),l=OR[sec.dataset.f],row=o=>{const a=[];
+    for(let i=0;i<6;i++){const e=l[o+i],k=e?sp.of(e[0]):[],t=sp.tag(k,"・"),p=a[a.length-1];if(!t)continue;if(p&&p.t===t&&p.i+p.no.length===i)p.no.push(e[0]);else a.push({t,i,k,no:[e[0]]});}return a;};
+  [["u",row(0)],["d",row(6)]].forEach(([c,a])=>{let el=g.querySelector(".tks."+c);if(!el&&a.length){el=document.createElement("div");el.className="tks "+c;el.setAttribute("aria-hidden","true");g.append(el);} // 読み上げは部屋の aria-label に入っている
+    g.classList.toggle("t"+c,!!a.length);if(c==="u"){g.classList.toggle("th",a.every(q=>q.i>1));g.classList.toggle("th3",a.every(q=>q.i>2));}
+    if(el)setHtml(el,a.map(q=>{const n=q.no.length,x=q.no.map((_,i)=>n>1?i/(n-1)*100+"%":".5");
+      return `<div class="tkg${q.k.some(i=>sp.L[i][0]===spPick)?" pkd":""}" data-no="${q.no.join(" ")}" style="--n:${n};grid-column:${q.i+1}/span ${n}"><svg>${n>1?'<rect y="7.5" width="100%" height="40" rx="5"/>':""}${x.map((v,i)=>(n>1&&(!i||i===n-1)?"":`<line x1="${v}" x2="${v}" y1="${n>1?7.5:15}" y2="23"/>`)+`<circle cx="${v}" cy="22.5" r="1.8"/>`).join("")}</svg><span>${q.t}</span></div>`;}).join(""));});}}
 $h("spT").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(ED)edEnd(true);spPick=spPick===b.dataset.id?"":b.dataset.id;render();});
 // ---- 一覧。札（li）は id ごとに使い回す
 const spEls=new Map();
@@ -5262,7 +5276,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.27";
+const APP_VER="2.28";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}　© 2026 Chin`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
