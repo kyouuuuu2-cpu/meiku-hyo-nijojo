@@ -96,10 +96,10 @@
     return "sent";
   }
 
-  // トップページの「BOOKING SEARCH」を押す
+  // トップページの「BOOKING SEARCH」を押す。本物は絵だけのボタンで、字がない（#bookingsearch_button。押すと /rsv/sch/ へ行くだけ。2027-01-01 に陳さんが保存した画面）
   function pressBooking() {
     const say = (e) => (e.value || e.textContent || "").replace(/\s+/g, " ").trim().toUpperCase();
-    const b = [...document.querySelectorAll("a,button,input[type=button],input[type=submit],div,span,li,p")].filter((e) => say(e) === "BOOKING SEARCH").pop(); // いちばん内側
+    const b = document.querySelector("#bookingsearch_button") || [...document.querySelectorAll("a,button,input[type=button],input[type=submit],div,span,li,p")].filter((e) => say(e) === "BOOKING SEARCH").pop(); // いちばん内側
     if (!b) return false;
     window.open = (url) => { if (url) location.href = url; return window; }; // 新しいタブを出さない
     const link = b.closest("a[target],form[target]"); if (link) link.removeAttribute("target");

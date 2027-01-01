@@ -154,8 +154,9 @@ async function openList(tabId, d) {
   if (!u.startsWith(TMS + "/") || isLogin(u) || u.startsWith(TMS + "/rsv/sch")) return;
   const w = Hidden.is(tabId) ? Hidden.next(tabId, 15000) : waitComplete(tabId);
   const res = await within(runIn(tabId, "pressBooking").catch(() => null), 5000);
-  if (!res) { w.stop(); return; }
-  await within(w, 15000); w.stop();
+  if (res) await within(w, 15000);
+  w.stop();
+  if (!((await pageInfo(tabId)).url || "").startsWith(TMS + "/rsv/sch")) await go(tabId, TMS + "/rsv/sch/"); // ボタンが見つからない・動かないとき。行き先はボタンと同じ
   await go(tabId, listUrl(d));
 }
 
