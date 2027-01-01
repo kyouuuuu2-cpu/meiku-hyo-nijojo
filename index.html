@@ -787,7 +787,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 /* シフト表（v2.40、タブ sft）。名前の列は左に止め、日付だけ横に動く。字の色：早＝琥珀・中＝焦糖・夜＝藍（チェックリストの時間帯と同じ）。マスに地の色は付けない（有休だけ灰色） */
 .sfb .omhd{flex-wrap:nowrap;justify-content:space-between} .sfb .otyp{flex-basis:auto;order:-1;display:none} .sfb .otyp:not(:empty){display:block;order:1}
 .sfp{flex:none;order:2;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;display:grid;place-items:center}
-:is(.sfp,.sfa,.sfr .un,.sfn button,.sfd .dl) svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+:is(.sfp,.sfr .un,.sfn button,.sfd .dl) svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .sfw{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;margin:0 calc(-1*var(--bp,16px));padding:0 var(--bp,16px) 0 0;scroll-padding-left:76px;contain:layout paint} @media (max-width:600px){.sfb{--bp:12px}}
 .sfg{--cw:41px;--nw:60px;--rh:44px;border-collapse:separate;border-spacing:0;width:100%;font-size:var(--fs-s);font-variant-numeric:tabular-nums}
 @media (min-width:601px){.sfg{--cw:34px;--nw:72px;--rh:40px}}
@@ -795,20 +795,19 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .sfg td{border-left:1px solid var(--hair)}
 .sfg .nm{position:sticky;left:0;z-index:2;min-width:calc(var(--nw) + var(--bp,16px));max-width:calc(var(--nw) + var(--bp,16px));padding-left:var(--bp,16px);text-align:left;border-right:1px solid var(--line);font-weight:700}
 .sfg button{display:block;width:100%;height:var(--rh);padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;white-space:nowrap}
-.sfg .nm button{font-size:var(--fs-f);font-weight:700;text-align:left;overflow:hidden;text-overflow:ellipsis}
-.sfg td button{font-size:var(--fs-f);font-weight:800;letter-spacing:-.03em} .sfg td button:focus-visible,.sfg .nm button:focus-visible{outline-offset:-2px}
+.sfg .nm{font-size:var(--fs-f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sfg td button{font-size:var(--fs-f);font-weight:800;letter-spacing:-.03em} .sfg td button:focus-visible{outline-offset:-2px}
 .sfg td small{font-size:11px;font-weight:700;margin:0;letter-spacing:-.05em}
 @media (min-width:601px){.sfg td button{font-size:var(--fs-s)}}
 .sfg .hd th{height:46px;line-height:1.4;font-weight:700;border-bottom-color:var(--line)} .sfg .hd .nm{font-size:var(--fs-s);color:var(--sub)}
 .sfg .hd+.hd,.sfg tbody+tbody .hd th{border-top:1px solid var(--line)}
 .sfg .hd .su{color:var(--danger)} .sfg .hd .sa{color:#2f6fb0}
 .sfg .td{background:#f6f1ea} .sfg .hd .td b{background:var(--ink);color:#fff;border-radius:6px;padding:1px 6px}
-.sfg .sm :is(th,td){height:30px;font-weight:700;color:var(--sub)} .sfg .sm .z{color:var(--danger);font-weight:800} .sfg .sm.al :is(th,td){color:var(--accent);font-weight:800}
+.sfg .sm .nm{font-size:var(--fs-s)} .sfg .sm :is(th,td){height:30px;font-weight:700;color:var(--sub)} .sfg .sm .z{color:var(--danger);font-weight:800} .sfg .sm.al :is(th,td){color:var(--accent);font-weight:800}
 .sfg .ps{color:var(--sub)}
 :is(.sfg,.sfk) .sfh{color:#8f5310} :is(.sfg,.sfk) .sfn2{color:var(--accent)} :is(.sfg,.sfk) .sfy{color:#434a72} .sfo{color:var(--ink)} .sfu{display:inline-block;padding:3px 5px;border-radius:5px;background:var(--gray);color:var(--sub);font-weight:700}
 @media (hover:hover){.sfg button:not([aria-disabled=true]):hover{background:var(--bg)}}
 @media (prefers-reduced-motion:no-preference){.sfg button:active:not(:disabled){transform:none}} .sfg button:not([aria-disabled=true]):active{background:var(--accent-bg)} .sfg button[aria-disabled=true]{cursor:default}
-.sfa{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:0 14px 0 10px}
 /* 変更の記録 */
 .sfr ul{list-style:none;margin:0;padding:0;font-size:var(--fs-l);font-variant-numeric:tabular-nums}
 .sfr li{display:flex;align-items:center;gap:10px;min-height:44px;border-top:1px solid var(--hair);background:var(--paper)}
@@ -1447,8 +1446,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <div class="box sfb"><div class="omhd"><div class="calhd"><button type="button" id="sfPrev" aria-label="前の月"><svg aria-hidden="true"><use href="#i-back"/></svg></button><b id="sfTitle" aria-live="polite"></b><button type="button" id="sfNext" aria-label="次の月"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
     <button type="button" class="sfp" id="sfPrint" aria-label="シフト表を印刷"><svg aria-hidden="true"><use href="#i-print"/></svg></button>
     <div class="otyp" id="sfWt"></div></div>
-    <div class="sfw" id="sfW"><table class="sfg" id="sfT" role="grid" aria-label="シフト表"></table></div>
-    <button type="button" class="hkb sn sfa" id="sfAdd" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-plus"/></svg>名前</button></div>
+    <div class="sfw" id="sfW"><table class="sfg" id="sfT" role="grid" aria-label="シフト表"></table></div></div>
   <div class="box sfr" id="sfR" hidden><h3>変更の記録</h3><ul id="sfL"></ul><button type="button" class="act more" id="sfM" hidden>もっと見る</button></div>
 </div></div>
 
@@ -5012,7 +5010,7 @@ function renderSft(){
   $h("sfTitle").textContent=`${y}年${m}月`;$h("sfWt").textContent=wt||"";
   const c=d=>d===td?" td":"",hd=t=>`<tr class="hd"><th class="nm" scope="col">${t}</th>${ds.map(d=>{const w=wdOf(d);return `<th scope="col" class="${w===0?"su":w===6?"sa":""}${c(d)}"><b>${+d.slice(8)}</b><br>${WD[w]}</th>`;}).join("")}</tr>`;
   const f=sfFoc&&sfFoc.d.slice(0,7)===sfYM?sfFoc:null;let first=true;
-  const row=([k,n])=>{const on=dsId(k) in X2.stf;return `<tr data-k="${esc(k)}"><th class="nm" scope="row">${on?`<button type="button" data-nm="${esc(dsId(k))}" aria-haspopup="dialog">${esc(n)}</button>`:esc(n)}</th>${ds.map(d=>{const x=M[d][k],v=x?x.v:"",ro=fRO(d)||!on||!!wt,t=f?f.d===d&&f.k===k:first&&d===(td.slice(0,7)===sfYM?td:ds[0]);if(t)first=false;
+  const row=([k,n])=>{const on=dsId(k) in X2.stf;return `<tr data-k="${esc(k)}"><th class="nm" scope="row">${esc(n)}</th>${ds.map(d=>{const x=M[d][k],v=x?x.v:"",ro=fRO(d)||!on||!!wt,t=f?f.d===d&&f.k===k:first&&d===(td.slice(0,7)===sfYM?td:ds[0]);if(t)first=false;
       return `<td class="${c(d).trim()}${ro?" ps":""}"><button type="button" data-d="${d}" tabindex="${t?0:-1}"${ro?' aria-disabled="true"':' aria-haspopup="dialog"'} aria-label="${esc(n)} ${+d.slice(8)}日 ${sfTx(v)}">${sfHtml(v)}</button></td>`;}).join("")}</tr>`;};
   const sum=(t,fn,z,cl)=>`<tr class="sm${cl||""}"><th class="nm" scope="row">${t}</th>${ds.map(d=>{const n=fn(d);return `<td class="${(c(d)+(z&&!n&&d>=td?" z":"")).trim()}"><span data-rk="${t+d}">${n}</span></td>`;}).join("")}</tr>`;
   let h="";
@@ -5024,7 +5022,8 @@ const sfAny=M=>Object.values(M).some(x=>Object.keys(x).length); // 何も入っ�
 let sfFoc=null;
 // ---- 変更の記録：見ている月のマスの分と、人の足し引き
 const sfNow=r=>{const x=(sfDay(r.d)[r.k]||{}).v||"";return x===r.v&&!fRO(r.d)&&dsId(r.k) in X2.stf;};
-function sfCan(id,r){if(r.e==="add")return r.k in X2.stf;if(r.e==="del")return !(r.k in X2.stf)&&!stfOf(r.r).some(([,s])=>s.n===r.n);if(r.e)return false;
+function sfCan(id,r){if(r.e&&LITE)return false; // 名簿を直せるのは、隠している画面だけ（陳さん、2027-01-01）
+  if(r.e==="add")return r.k in X2.stf;if(r.e==="del")return !(r.k in X2.stf)&&!stfOf(r.r).some(([,s])=>s.n===r.n);if(r.e)return false;
   const b=sfLast(r.d,r.k);return !!b&&b[0]===id&&sfNow(r);} // いちばん新しい記録だけ戻せる
 function renderSfl(){
   const l=Object.entries(X2.sfl).filter(([,r])=>r.e?ymd(new Date(r.a)).slice(0,7)<=sfYM:r.d.slice(0,7)===sfYM).sort((a,b)=>b[1].a-a[1].a||(a[0]<b[0]?1:-1)),n=5+sfMore;
@@ -5062,8 +5061,7 @@ $h("sfB").addEventListener("click",e=>{const b=e.target.closest("button");if(!b|
   else if("del" in b.dataset)sfSet(d,k,"");
   renderSfd();});
 $h("sfD").addEventListener("close",()=>{if(sfSel){const b=sfCell(sfSel.d,sfSel.k);sfSel=null;if(b)b.focus({preventScroll:true});}fbKick(60);});
-$h("sfT").addEventListener("click",e=>{const nm=e.target.closest("[data-nm]");if(nm){tsOpen(nm.dataset.nm);return;}
-  const b=e.target.closest("[data-d]");if(!b)return;const d=b.dataset.d,k=b.closest("tr").dataset.k;
+$h("sfT").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;const d=b.dataset.d,k=b.closest("tr").dataset.k;
   if(b.getAttribute("aria-disabled")){hkToast(fRO(d)?"過ぎた日は見るだけです":"削除した人のシフトは見るだけです");return;}
   sfSel=sfFoc={d,k};for(const x of $h("sfT").querySelectorAll('[data-d][tabindex="0"]'))x.tabIndex=-1;b.tabIndex=0;renderSfd();openSheet($h("sfD"));});
 // 矢印キーでマスを動く（Tab で止まるのは1マスだけ）
@@ -5071,7 +5069,6 @@ $h("sfT").addEventListener("keydown",e=>{const b=e.target.closest("[data-d]");if
   const q={ArrowRight:[y,x+1],ArrowLeft:[y,x-1],ArrowDown:[y+1,x],ArrowUp:[y-1,x],Home:[y,0],End:[y,g[y].length-1]}[e.key];if(!q||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;const n=(g[q[0]]||[])[q[1]];if(!n)return;e.preventDefault();
   b.tabIndex=-1;n.tabIndex=0;n.focus({preventScroll:true});n.scrollIntoView({block:"nearest",inline:"nearest"});sfFoc={d:n.dataset.d,k:n.closest("tr").dataset.k};
   const w=$h("sfW"),l=n.getBoundingClientRect().left-w.getBoundingClientRect().left-$h("sfT").querySelector(".nm").offsetWidth;if(l<0)w.scrollLeft+=l;});
-$h("sfAdd").addEventListener("click",()=>tsOpen(""));
 let sfAn=null;
 function sfGo(n){const [y,m]=sfYM.split("-").map(Number);sfYM=ymd(new Date(y,m-1+n,1)).slice(0,7);sfMore=0;sfFoc=null;renderSft();
   if(sfAn)sfAn.cancel();sfAn=calm()?null:$h("sfT").animate([{opacity:0,transform:`translateX(${n*24}px)`},{opacity:1,transform:"none"}],{duration:T_OUT,easing:EUI});}
