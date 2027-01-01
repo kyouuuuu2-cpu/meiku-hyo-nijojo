@@ -539,7 +539,7 @@ table.lt td.z{color:var(--vac-ink)}
 .omhd{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;margin-bottom:10px}
 .omhd .otyp{margin:0;flex-basis:100%;text-align:right} .omhd .otyp:empty{display:none}
 .calhd button{touch-action:manipulation}
-/* その日の人数（メイク＋フロント（早））。数だけ（v2.34、陳さんの希望。意味は上の凡例「スタッフ」）。色は小窓で選んだ名前と同じ茶色 */
+/* その日の人数（メイク＋フロント（早））。数だけ（v2.34、陳さんの希望。意味は上の凡例「メイク数」）。色は小窓で選んだ名前と同じ茶色 */
 .cal .dy .ms{grid-column:1/-1;align-self:end;justify-self:end;font-size:var(--fs);font-weight:800;line-height:1.2;color:var(--accent);white-space:nowrap}
 /* メイクとフロント（早）を選ぶところ（日付を押したときの小窓の中） */
 .dsp{margin:4px 0 14px} .dsp h4{margin:0 0 6px;font-size:var(--fs)} .dsp h4 span{margin-left:8px;color:var(--sub);font-weight:500;font-variant-numeric:tabular-nums}
@@ -1325,7 +1325,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 <div class="panel" id="p-full" hidden><div class="pnl">
   <h2 class="vh">連泊清掃記録</h2>
   <div class="box"><div class="omhd"><div class="calhd"><button type="button" id="calPrev" aria-label="前の月"><svg aria-hidden="true"><use href="#i-back"/></svg></button><b id="calTitle"></b><button type="button" id="calNext" aria-label="次の月"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
-    <div class="msum"><span class="k o"><i></i>OUT <b id="omN">0</b></span><span class="k s"><i></i>連泊清掃 <b id="calN">0</b></span><span class="k p"><i></i>スタッフ</span></div>
+    <div class="msum"><span class="k o"><i></i>OUT <b id="omN">0</b></span><span class="k s"><i></i>連泊清掃 <b id="calN">0</b></span><span class="k p"><i></i>メイク数 <b id="calP">0</b></span></div>
     <div class="otyp" id="omT"></div></div>
     <div class="cal" id="cal"></div></div>
   <dialog class="sht" id="fov" aria-labelledby="fdayH"><div class="fbox" id="fday"></div></dialog>
@@ -2703,17 +2703,17 @@ function renderFull(){
   const td=today(),$=id=>document.getElementById(id);
   if(!selDay)selDay=dateVal||addD(td,1);
   if(!calYM)calYM=td.slice(0,7);
-  const wt=arWant("r"+arMon(calYM)),[y,m]=calYM.split("-").map(Number),nd=new Date(y,m,0).getDate(),l=[];let nm=0;
+  const wt=arWant("r"+arMon(calYM)),[y,m]=calYM.split("-").map(Number),nd=new Date(y,m,0).getDate(),l=[];let nm=0,np=0;
   if(!wt&&calYM<td.slice(0,7))arPull("r"+arMon(addD(calYM+"-01",-1)),true); // さかのぼって見ているとき：もう1つ前の月も読んでおくと、次に押したとき待たない
   $("calTitle").textContent=`${y}年${m}月`;
   let h=[..."日月火水木金土"].map((w,i)=>`<div class="dw${i===0?" su":i===6?" sa":""}">${w}</div>`).join("");
   for(let i=new Date(y,m-1,1).getDay();i>0;i--)h+='<div class="ept"></div>';
   for(let d=1;d<=nd;d++){const s=ymd(new Date(y,m-1,d)),f=X2.fullc[s]||[],n=f.length,q=outsAny(s);
-    nm+=n;if(q)l.push(q);
+    nm+=n;np+=Object.keys(X2.dst[s]||{}).length;if(q)l.push(q);
     h+=`<button type="button" class="dy${s<td?" past":""}${s===td?" today":""}${isBusy(s)?" bz":""}" data-d="${s}" aria-haspopup="dialog"><b>${d}</b>${isBusy(s)?`<span class="vh">忙しい日 </span>`:""}`+
       `<span class="oc${q?"":" no"}"><span class="vh">OUT </span><span data-rk="${s}">${q?q.n:"―"}</span></span>`+(n?`<span class="fc" data-r="${n-2}"><span class="vh">連泊清掃 </span>${f.map(x=>`<i>${x}</i>`).join(" ")}</span>`:"")+msHtml(s)+`</button>`;}
   setHtml($("cal"),h);$("cal").classList.toggle("nod",!l.length);
-  rollTo($("omN"),l.length&&!wt?l.reduce((a,q)=>a+q.n,0):"―");rollTo($("calN"),wt?"―":nm);
+  rollTo($("omN"),l.length&&!wt?l.reduce((a,q)=>a+q.n,0):"―");rollTo($("calN"),wt?"―":nm);rollTo($("calP"),wt?"―":np);
   $("omT").textContent=wt||"";
   renderFday();
 }
@@ -4675,7 +4675,7 @@ const DS=[["m","メイク",""],["f","フロント（早）","f-"]],dsId=k=>k.rep
 // その日の人（[鍵,名前]）。r＝"m"か"f"
 const dsOf=(d,r)=>{const t=k=>(X2.stf[dsId(k)]||{t:0}).t;return Object.entries(X2.dst[d]||{}).filter(([k])=>k.startsWith("f-")===(r==="f")).sort((a,b)=>t(a[0])-t(b[0])||(a[0]<b[0]?-1:1));};
 // カレンダーのマス：メイクとフロント（早）を足した人数だけ
-function msHtml(d){const n=Object.keys(X2.dst[d]||{}).length;return n?`<span class="ms"><span class="vh">スタッフ </span><span data-rk="${d}">${n}</span><span class="vh">人</span></span>`:"";}
+function msHtml(d){const n=Object.keys(X2.dst[d]||{}).length;return n?`<span class="ms"><span class="vh">メイク </span><span data-rk="${d}">${n}</span><span class="vh">人</span></span>`:"";}
 // 選ぶところ。1人も登録がなければ、隠しているときだけ「追加」への道を出す
 function dsHtml(d){const ro=fRO(d),s=X2.dst[d]||{};
   return DS.map(([r,t,p])=>{const on=dsOf(d,r),c=`<h4>${t}${on.length?`<span data-rk="${r}${d}">${on.length}人</span>`:""}</h4>`;
