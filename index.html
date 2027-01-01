@@ -788,7 +788,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .ckg{grid-column:1/-1;display:flex;gap:3px;height:6px}
 .ckg i{flex:1;min-width:0;border-radius:3px;background:var(--gray);transition:background-color var(--t-in) var(--e-ui)} .ckg i.on{background:var(--c)}
 .ckw.ed .ckg{display:none}
-/* iPad・パソコン（v2.36、陳さんが3つの案から選んだ）：早・中・夜は幅いっぱいのカードを縦に重ね、中は見出しごとの組（.ckgp）を左から右へ並べる。
+/* iPad・パソコン（v2.37、陳さんが3つの案から選んだ）：早・中・夜は幅いっぱいのカードを縦に重ね、中は見出しごとの組（.ckgp）を左から右へ並べる。
    見出しがない（組が1つの .one）ときは、項目を左から右へ、いっぱいになったら次の行へ。2列で組が3つのときは、長いほうの列が短くなるように分ける（.l2＝左に2つ、.r2＝右に2つ） */
 @media (min-width:601px){
   .ckw:not(.ed){--n:2} .ckw:not(.ed) .cks{padding:16px 22px 10px}
@@ -4499,7 +4499,7 @@ function renderCk(){
     ckGroup(ul,ckEdit?[]:rs);}
   let n=$h("ckNone");if(!l.length&&!ckEdit){if(!n){n=document.createElement("p");n.id="ckNone";n.className="ckn";w.after(n);}n.textContent=past?"この日の記録はありません":LITE?"項目がありません":"項目がありません。鉛筆を押して足してください";}else if(n)n.remove();
   w.hidden=!l.length&&!ckEdit;}
-// ふだんの画面：見出しごとに組（li.ckgp > ul.ckgl）へ分ける（v2.36）。編集中は組を作らず、行を ul に直接並べる（長押しの並べかえが、行の並びをそのまま使うため）
+// ふだんの画面：見出しごとに組（li.ckgp > ul.ckgl）へ分ける（v2.37）。編集中は組を作らず、行を ul に直接並べる（長押しの並べかえが、行の並びをそのまま使うため）
 function ckGroup(ul,rs){
   const gs=[];for(const r of rs){if(!gs.length||r[5])gs.push([]);gs[gs.length-1].push(r);}
   gs.forEach((g,i)=>{let gp=ul.children[i];if(!gp||!gp.matches(".ckgp")){gp=document.createElement("li");gp.className="ckgp";gp.append(document.createElement("ul"));gp.firstChild.className="ckgl";ul.insertBefore(gp,ul.children[i]||null);}
@@ -5405,7 +5405,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.36";
+const APP_VER="2.37";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}　© 2026 Chin`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
