@@ -788,18 +788,31 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .ckg{grid-column:1/-1;display:flex;gap:3px;height:6px}
 .ckg i{flex:1;min-width:0;border-radius:3px;background:var(--gray);transition:background-color var(--t-in) var(--e-ui)} .ckg i.on{background:var(--c)}
 .ckw.ed .ckg{display:none}
-/* iPad 縦は、左にしるしと名前、右に一覧。横に3つは iPad 横・パソコンの窓から（834px で3つにすると、文が折れて、印をつけるたびに行の高さが変わる） */
+/* iPad・パソコン（v2.37、陳さんが3つの案から選んだ）：早・中・夜は幅いっぱいのカードを縦に重ね、中は見出しごとの組（.ckgp）を左から右へ並べる。
+   見出しがない（組が1つの .one）ときは、項目を左から右へ、いっぱいになったら次の行へ。2列で組が3つのときは、長いほうの列が短くなるように分ける（.l2＝左に2つ、.r2＝右に2つ） */
+@media (min-width:601px){
+  .ckw:not(.ed){--n:2} .ckw:not(.ed) .cks{padding:16px 22px 10px}
+  .ckw:not(.ed) .ckl:not(.one){display:grid;grid-template-columns:repeat(min(var(--g),var(--n)),minmax(0,1fr));column-gap:32px;align-items:start}
+  .ckw:not(.ed) .ckl:not(.one) .ckgp.ckgp .ckhd{margin:0;border:0;padding-top:8px} .ckw:not(.ed) .ckl:not(.one)>.ckgp:nth-child(n+3) .ckhd{padding-top:16px}
+  .ckl.one .ckgl{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:32px;align-items:start} .ckl.one .ckr.hd{grid-column:1/-1}}
 @media (min-width:601px) and (max-width:999px){
-  .cks{display:grid;grid-template-columns:172px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:28px;padding:10px 22px}
-  .cks>*{grid-column:2} .cks>.ckh{grid-column:1;grid-row:1/-1;align-self:start;margin:0;padding:9px 0 12px;row-gap:14px}}
-@media (min-width:1000px){.ckw{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.cks{padding:20px 20px 10px}.ckh{margin-bottom:8px}}
-.ckl{list-style:none;margin:0;padding:0;flex:none}
+  .ckw:not(.ed) .ckl:is(.l2,.r2){grid-template-rows:auto 1fr;grid-auto-flow:column}
+  .ckl.l2>.ckgp:nth-child(3),.ckl.r2>.ckgp:nth-child(1){grid-row:1/3} .ckw:not(.ed) .ckl.l2>.ckgp:nth-child(3) .ckhd{padding-top:8px} .ckw:not(.ed) .ckl.r2>.ckgp:nth-child(2) .ckhd{padding-top:8px}
+  .ckl.one .ckr:nth-child(-n+2) .ckv::before,.ckl.one .ckr.hd~.ckr:nth-child(3) .ckv::before{display:none}
+  /* 編集は今までどおり1列（長押しで並べかえるため）：左にしるしと名前、右に一覧 */
+  .ckw.ed .cks{display:grid;grid-template-columns:172px minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:28px;padding:10px 22px}
+  .ckw.ed .cks>*{grid-column:2} .ckw.ed .cks>.ckh{grid-column:1;grid-row:1/-1;align-self:start;margin:0;padding:9px 0 12px;row-gap:14px}}
+@media (min-width:1000px){.ckw{gap:14px} .ckw:not(.ed){--n:3} .ckh{margin-bottom:8px}
+  .ckw:not(.ed) .ckl:not(.one)>.ckgp:nth-child(3) .ckhd{padding-top:8px}
+  .ckl.one .ckr:nth-child(-n+3) .ckv::before,.ckl.one .ckr.hd~.ckr:nth-child(4) .ckv::before{display:none}
+  .ckw.ed{grid-template-columns:repeat(3,minmax(0,1fr))} .ckw.ed .cks{padding:20px 20px 10px}}
+.ckl,.ckgl{list-style:none;margin:0;padding:0;flex:none}
 .ckr{background:var(--paper)}
 /* 線は文の下から。四角の下には引かない */
 .ckb{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:var(--ckr);padding:8px 0;border:0;background:none;color:var(--ink);font:inherit;font-size:var(--fs);line-height:1.45;text-align:left;cursor:pointer}
 .ckl>.ckr+.ckr .ckb::before{content:"";position:absolute;top:0;left:38px;right:0;height:1px;background:var(--hair)} .ckw.ed .ckl>.ckr+.ckr .ckb::before{left:0}
 /* ふだんの行（v2.30、陳さんの希望）：左の丸（.ckc）だけが印をつける。名前と矢印（.cko）は手順（.ckst）を開く。丸の押せる幅はカードの端まで */
-.ckv{position:relative;display:flex;min-height:var(--ckr)} .ckl>.ckr+.ckr .ckv::before{content:"";position:absolute;top:0;left:38px;right:0;height:1px;background:var(--hair)}
+.ckv{position:relative;display:flex;min-height:var(--ckr)} .ckgl>.ckr+.ckr .ckv::before{content:"";position:absolute;top:0;left:38px;right:0;height:1px;background:var(--hair)}
 .ckc{flex:none;width:54px;margin:0 0 0 -16px;padding:0 12px 0 16px;border:0;background:none;display:grid;place-items:center;cursor:pointer} .ckc:disabled{cursor:default}
 .cko{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 0;border:0;background:none;color:var(--ink);font:inherit;font-size:var(--fs);line-height:1.45;text-align:left} button.cko{cursor:pointer}
 .cko .tx{flex:1;min-width:0;overflow-wrap:anywhere;transition:color var(--t-fb)} .ckc[aria-checked=true]+.cko .tx{color:var(--sub)}
@@ -817,8 +830,8 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .ckub .bx.bx{width:20px;height:20px} .ckub .bx.bx svg{width:14px;height:14px}
 .ckb .by{text-align:right;line-height:1.3}
 /* 見出し（v2.32）：項目の間に入れる大きな分け方（例：倉庫・清掃）。印も数もない */
-.ckhd{margin:0;padding:16px 0 4px;font-size:var(--fs);font-weight:800;line-height:1.45;overflow-wrap:anywhere} .ckl>.ckr+.ckr .ckhd{margin-top:4px;border-top:1px solid var(--hair)} .ckl>.ckr:first-child .ckhd{padding-top:8px}
-.ckl>.ckr.hd+.ckr .ckv::before{display:none} .ckr.hd .ckb .tx{font-weight:800}
+.ckhd{margin:0;padding:16px 0 4px;font-size:var(--fs);font-weight:800;line-height:1.45;overflow-wrap:anywhere} .ckgp+.ckgp .ckhd{margin-top:4px;border-top:1px solid var(--hair)} .ckgp:first-child .ckhd{padding-top:8px}
+.ckgl>.ckr.hd+.ckr .ckv::before{display:none} .ckr.hd .ckb .tx{font-weight:800}
 :is(.ckc,.ckub) .bx{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #b3b0a8;display:grid;place-items:center;transition:background-color var(--t-fb),border-color var(--t-fb)}
 :is(.ckc,.ckub) .bx svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset var(--t-out) var(--e-ui)}
 :is(.ckc,.ckub)[aria-checked=true] .bx{background:var(--c);border-color:var(--c)} :is(.ckc,.ckub)[aria-checked=true] .bx svg{stroke-dashoffset:0}
@@ -4482,9 +4495,20 @@ function renderCk(){
         :hd?`<h4 class="ckhd">${esc(x)}</h4>`:`<div class="ckv"><button type="button" class="ckc" role="checkbox" aria-checked="${!k&&us.some(u=>done[id+"~"+u[0]])?"mixed":!!k}" aria-label="${esc(x)}"${past?" disabled":""}><span class="bx">${CK_TICK}</span></button>${st.length
           ?`<button type="button" class="cko" aria-expanded="${op}" aria-controls="ckst-${esc(id)}" aria-label="${esc(x)}の手順"><span class="tx">${esc(x)}</span>${ic("down")}</button></div><div class="ckst${op?" on":""}" id="ckst-${esc(id)}"><div><ol role="list">${st.map((t,n)=>`<li><b>${n+1}</b><span>${esc(t)}</span></li>`).join("")}</ol>${k?`<p>${hmS(k.t)} にチェック</p>`:""}</div></div>`
           :`<div class="cko"><span class="tx">${esc(x)}</span></div></div>`}${us.length?`<div class="cku" role="group" aria-label="${esc(x)}の子項目">${us.map(u=>`<button type="button" class="ckub" role="checkbox" data-u="${esc(u[0])}" aria-checked="${!!done[id+"~"+u[0]]}"${past?" disabled":""}><span class="bx">${CK_TICK}</span><span class="tx">${esc(u[1])}</span></button>`).join("")}</div>`:""}`);
-      if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);});}
+      if(ckEdit&&ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);});
+    ckGroup(ul,ckEdit?[]:rs);}
   let n=$h("ckNone");if(!l.length&&!ckEdit){if(!n){n=document.createElement("p");n.id="ckNone";n.className="ckn";w.after(n);}n.textContent=past?"この日の記録はありません":LITE?"項目がありません":"項目がありません。鉛筆を押して足してください";}else if(n)n.remove();
   w.hidden=!l.length&&!ckEdit;}
+// ふだんの画面：見出しごとに組（li.ckgp > ul.ckgl）へ分ける（v2.37）。編集中は組を作らず、行を ul に直接並べる（長押しの並べかえが、行の並びをそのまま使うため）
+function ckGroup(ul,rs){
+  const gs=[];for(const r of rs){if(!gs.length||r[5])gs.push([]);gs[gs.length-1].push(r);}
+  gs.forEach((g,i)=>{let gp=ul.children[i];if(!gp||!gp.matches(".ckgp")){gp=document.createElement("li");gp.className="ckgp";gp.append(document.createElement("ul"));gp.firstChild.className="ckgl";ul.insertBefore(gp,ul.children[i]||null);}
+    const gl=gp.firstChild;if(g[0][5])gl.setAttribute("aria-label",g[0][1]);else gl.removeAttribute("aria-label");
+    g.forEach((r,k)=>{const li=ckEls.get(r[0]);if(gl.children[k]!==li)gl.insertBefore(li,gl.children[k]||null);});});
+  for(const gp of [...ul.querySelectorAll(":scope>.ckgp")].slice(gs.length))gp.remove();
+  // 2列のときの分け方。高さは測らず、行と子項目の数で見積もる（印や手順で列が変わらないように）
+  const w=gs.map(g=>g.reduce((n,r)=>n+1+Math.ceil(r[4].length/2),0)),l2=w.length===3&&Math.max(w[0]+w[1],w[2])<=Math.max(w[0],w[1]+w[2]);
+  ul.style.setProperty("--g",gs.length);ul.classList.toggle("one",gs.length===1);ul.classList.toggle("l2",l2);ul.classList.toggle("r2",w.length===3&&!l2);}
 // 行が動くとき：残る行はすべり、新しい行は薄く出る。動いている途中なら、今見えている場所から
 //   カード（.cks）ごと動かし、中の行はカードとの差だけ動かす。行を持っている間はカードを動かさない（持った行の absolute の基準が変わるため）
 function ckFlip(mutate){
@@ -4528,7 +4552,9 @@ $h("ckDays").addEventListener("click",e=>{const b=e.target.closest("[data-b]");i
 // ---- 編集
 $h("ckH").innerHTML=Array.from({length:48},(_,i)=>{const t=`${String(i>>1).padStart(2,"0")}:${i%2?"30":"00"}`;return `<option value="${t}">${i>>1}:${t.slice(3)}</option>`;}).join("");
 $h("ckH").addEventListener("change",()=>{const v=$h("ckH").value;ckWrite(()=>{X2.ckc={t:v};});});
-$h("ckEd").addEventListener("click",()=>{if(!ckInEnd(true))return;ckFlip(()=>{ckEdit=!ckEdit;renderCk();});});
+// 広い画面は、表（組を横に並べる）と編集（1列）で形がまるごと変わる。行をすべらせると重なって見えるので、全体を薄く出す
+$h("ckEd").addEventListener("click",()=>{if(!ckInEnd(true))return;const go=()=>{ckEdit=!ckEdit;renderCk();},w=$h("ckW");if(!matchMedia("(min-width:601px)").matches){ckFlip(go);return;}
+  for(const e of w.querySelectorAll("*"))if(e._ck){e._ck.cancel();e._ck=null;}go();if(!calm())w.animate([{opacity:0},{opacity:1}],{duration:T_OUT,easing:EUI});});
 const ckLines=v=>v.split(/\r?\n/).map(s=>s.replace(/\t+/g," ").trim()).filter(Boolean); // Excel の列を貼ると1行ずつになる
 // 書く行（v1.62、陳さんの希望で小窓をやめた）。足す：＋の上に空の行を出す。直す：その行がそのまま入力になる
 //   Enter で決めて、足すときは次の行へ続く。空のまま Enter・Esc で終わり。ほかの所を押したら、書いた分を残して閉じる
@@ -5379,7 +5405,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.35";
+const APP_VER="2.37";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}　© 2026 Chin`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
