@@ -22,7 +22,10 @@ const {chromium}=require('playwright'),fs=require('fs'),OFF=(+process.env.OFFH||
    lnPersist(X,true);L.printed=L.snap.at=at(addD(X,1),2,10+i);}
   saveTmsDays({days:[],mode:"out",a60:now});
   // 出勤
-  for(let d=-31;d<15;d++)for(let i=0;i<6;i++)if((i*2+d+60)%6<3+(d+60)%2)dsPut(addD(bt,d),mid[i],M[i]);
+  for(let d=-31;d<15;d++)for(let i=0;i<6;i++)if((i*2+d+60)%6<3+(d+60)%2)sfPut(addD(bt,d),mid[i],"〇",M[i]);
+  {const fid=Object.keys(X2.stf).filter(id=>X2.stf[id].r==="f"),W=["早","早18","中","","夜","20夜","","早","中","夜","","有"];
+   for(let d=-31;d<32;d++)fid.forEach((id,i)=>{const v=W[(d+60+i*5)%12];if(v)sfPut(addD(bt,d),"f-"+id,v,F[i]);});
+   const sl=(ago,d,i,o,v)=>{const a=now-ago*H;X2.sfl[tid("s",a)]={a,w:"お試し",d:addD(bt,d),k:"f-"+fid[i],n:F[i],o,v};};sl(30,12,0,"夜","早");sl(7,5,1,"中","");}
   const OS=d=>new Set(X2.hist[d]?X2.hist[d].o:(outsOn(d)||{rooms:[]}).rooms),SS=d=>Object.keys((X2.hist[d]?X2.hist[d].st:staysOn(d))||{});
   // 連泊清掃（連泊の部屋から）
   for(let d=-30;d<10;d++){const dd=addD(bt,d),st=SS(dd),o=OS(dd),l=st.filter(no=>!o.has(no)).slice(0,(d+60)%3);if(l.length)X2.fullc[dd]=l.sort();}
@@ -96,6 +99,8 @@ const {chromium}=require('playwright'),fs=require('fs'),OFF=(+process.env.OFFH||
    ROOMS.slice(0,k).forEach(([no],i)=>r[no]=at(addD(td,-Math.max(fr,Math.round((k-1-i)/6)+fr)),10,i));
    X2.sp["s"+tid("",t)]={b:{x,t,ph:l.map(i=>{const j="s"+i.slice(1);return j;})},r};for(const i of l)for(const z of ["s","f"]){await phPut("s"+i.slice(1)+"/"+z,await phHave(i+"/"+z));}};
   await sp("エアコンのフィルター清掃\n外して水洗い。乾いてから戻す",4,15,0,["ac"]);await sp("カーテンの洗濯",16,33,8);
+  // 周知事項（[内容, 何日前に出したか, いつまで＝今日から何日後]）
+  for(const [x,ago,d] of [["朝食について\nお客様から何か声があったら、引継に書いてください（意見を集計しています）", 40, null], ["両替はコインランドリー用だけ\nそれ以外はお断りしてください。\n例：1万円を千円札に → できません", 30, null], ["駐車場はありません\nとなりの契約駐車場に停めるお客様がいます。近くのコインパーキングを案内してください", 18, null], ["パン屋さん お休み", 3, 4], ["「まだチェックアウトしていない予約があります」と出たら\n① 昨日のチェックインの画面を開く\n② 残っている予約を1つずつ開いて、チェックアウトにする\n③ もう一度、日締めをする", 11, null]])X2.sj[tid("j",now-ago*D)]={b:{x,t:now-ago*D,...(d?{d:addD(td,d)}:{})}};
   // 退室チェック（今日の表の、はじめの4室）
   const co=ROOMS.map(r=>r[0]).filter(no=>X2.dr[td]&&X2.dr[td].state[no]==="out").slice(0,4);X2.co[td]={};co.forEach((no,i)=>X2.co[td][no]=at(td,8,30+i*7));
   saveX();const ids=phUsed(),ph={};for(const i of ids)for(const z of ["s","f"])ph[i+"/"+z]=await phHave(i+"/"+z);
