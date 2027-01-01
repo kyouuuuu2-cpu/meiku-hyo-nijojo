@@ -22,7 +22,10 @@ const {chromium}=require('playwright'),fs=require('fs'),OFF=(+process.env.OFFH||
    lnPersist(X,true);L.printed=L.snap.at=at(addD(X,1),2,10+i);}
   saveTmsDays({days:[],mode:"out",a60:now});
   // 出勤
-  for(let d=-31;d<15;d++)for(let i=0;i<6;i++)if((i*2+d+60)%6<3+(d+60)%2)dsPut(addD(bt,d),mid[i],M[i]);
+  for(let d=-31;d<15;d++)for(let i=0;i<6;i++)if((i*2+d+60)%6<3+(d+60)%2)sfPut(addD(bt,d),mid[i],"〇",M[i]);
+  {const fid=Object.keys(X2.stf).filter(id=>X2.stf[id].r==="f"),W=["早","早18","中","","夜","20夜","","早","中","夜","","有"];
+   for(let d=-31;d<32;d++)fid.forEach((id,i)=>{const v=W[(d+60+i*5)%12];if(v)sfPut(addD(bt,d),"f-"+id,v,F[i]);});
+   const sl=(ago,d,i,o,v)=>{const a=now-ago*H;X2.sfl[tid("s",a)]={a,w:"お試し",d:addD(bt,d),k:"f-"+fid[i],n:F[i],o,v};};sl(30,12,0,"夜","早");sl(7,5,1,"中","");}
   const OS=d=>new Set(X2.hist[d]?X2.hist[d].o:(outsOn(d)||{rooms:[]}).rooms),SS=d=>Object.keys((X2.hist[d]?X2.hist[d].st:staysOn(d))||{});
   // 連泊清掃（連泊の部屋から）
   for(let d=-30;d<10;d++){const dd=addD(bt,d),st=SS(dd),o=OS(dd),l=st.filter(no=>!o.has(no)).slice(0,(d+60)%3);if(l.length)X2.fullc[dd]=l.sort();}
