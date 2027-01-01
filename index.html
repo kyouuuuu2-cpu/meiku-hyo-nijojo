@@ -45,7 +45,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:var
 button{touch-action:manipulation;transition:transform var(--t-fb),background-color var(--t-fb),border-color var(--t-fb),color var(--t-fb),opacity var(--t-fb),filter var(--t-fb)}
 @media (prefers-reduced-motion:no-preference){button:active:not(:disabled){transform:scale(.96)}
   /* 横に長いものは縮みを小さく（同じ割合だと端が大きく動く）。1行まるごと押す所は縮めず、色だけ変える */
-  button:is(.hkt,.sjt,.hkmore,.more,.act:not(.chr .act),.pastbar):active:not(:disabled){transform:scale(.985)}
+  button:is(.hkt,.hkmore,.more,.act:not(.chr .act),.pastbar):active:not(:disabled){transform:scale(.985)}
   :is(.tsl,.hist) button:active:not(:disabled){transform:none}}
 :is(.tsl,.hist) button:active{background:var(--bg);box-shadow:-8px 0 var(--bg),8px 0 var(--bg)}
 @media (hover:hover){.room:hover{border-color:var(--sub)}.staffhead button:hover:not(:disabled),.btns button:hover:not(:disabled),.stf button:hover:not(:disabled){border-color:var(--accent)}
@@ -586,20 +586,15 @@ table.lt td.z{color:var(--vac-ink)}
 .ic{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #p-hk .btns .primary{width:72px;padding:0} #phX{display:grid;place-items:center;width:48px;padding:0!important} #hkM{display:grid;place-items:center} #hkM[hidden]{display:none}
 /* ---------- 周知事項（v2.38） ---------- */
-/* 紙のファイルの左に貼ってあるメモ。白い紙＝出ている、点線＝終わった。スマホは1列、広い画面は1行に3枚。長いものは押すとその場で全部見える */
-#p-sj .lgd{order:0;width:auto;flex:1 1 auto;justify-content:flex-start;gap:6px 16px;padding:0} #p-sj .btns{flex:0 0 auto} #p-sj .btns .primary{width:72px;padding:0} #p-sj .sumv{align-items:center}
+/* 紙のファイルの左に貼ってあるメモ。白い紙＝出ている、点線＝終わった。いつも全文と写真を出す（陳さんの希望、v2.39）。スマホは1列、広い画面は3列で、左から右へ、すき間をつめて並べる（sjLay） */
+#p-sj .btns{margin-left:auto;flex:0 0 auto} #p-sj .btns .primary{width:72px;padding:0}
 #sjE{display:grid;gap:8px;min-width:0}
 .sjl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0} .sjl:empty{display:none}
-.sji{position:relative;display:flex;flex-direction:column;min-width:0;border-radius:8px;background:var(--paper);box-shadow:var(--ring)} .sji.e{background:none;box-shadow:none;outline:1px dashed #b5b1a8;outline-offset:-1px}
-.sjt{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;align-items:flex-start;gap:4px 10px;width:100%;min-width:0;min-height:48px;padding:12px 14px;border:0;border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:var(--fs);line-height:1.5;text-align:left;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.sji.e .sjt{background:none;color:var(--sub)} .sjt:focus-visible{outline:2px solid var(--fr);outline-offset:1px}
-.sji{transition:filter var(--t-fb)} @media (hover:hover){.sji:has(>.sjt:hover){filter:brightness(.96)}} /* 開いた札も、半分だけでなく紙ごと色が変わる */
-.sjx{flex:1;min-width:0;white-space:pre-line;overflow-wrap:anywhere} .sji:not(.op) .sjx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden} .sjt:not(:has(.sjp)) .sjx{flex-basis:100%}
-.sjd{flex:0 0 100%;color:var(--accent);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums} .sji.e .sjd{color:inherit;font-weight:400}
-.sjp{flex:none;width:44px;height:44px;margin:2px 0;border-radius:6px;overflow:hidden;background:var(--gray);display:grid;place-items:center;color:var(--sub);font-size:var(--fs-s);line-height:1.25;text-align:center} .sjp img{display:block;width:100%;height:100%;object-fit:cover}
-.sjf{display:flex;align-items:flex-end;gap:10px;padding:0 6px 6px 14px} .sjf .hkps{flex:1;margin:0 0 8px} .sjf .hkps .ph{width:84px;height:84px} .sjf .hkc{position:static;flex:none;margin:0 0 0 auto}
-@media (min-width:760px){.sjl{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px} .sjl:has(.op)>:not(.op){align-self:start}
-  .sjt{min-height:104px} .sji.op .sjt{min-height:0} .sji:not(.op) .sjx{-webkit-line-clamp:5}}
+.sji{min-width:0;padding:12px 14px;border-radius:8px;background:var(--paper);box-shadow:var(--ring);font-size:var(--fs);line-height:1.5;overflow-wrap:anywhere} .sji.e{background:none;box-shadow:none;outline:1px dashed #b5b1a8;outline-offset:-1px;color:var(--sub)}
+.sji .hkc{position:static;float:right;margin:-8px -10px 0 4px} .sjx{margin:0;white-space:pre-line}
+.sjd{margin:4px 0 0;font-variant-numeric:tabular-nums}
+.sji .hkps{margin-top:10px} .sji .hkps .ph{width:84px;height:84px}
+@media (min-width:760px){.sjl{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:2px;gap:0 12px;align-items:start;margin-bottom:-12px} #sjE{gap:12px;margin-top:12px}}
 .hkd .hkdw.sjw{margin:0} #sjX{margin-bottom:12px} #sjP{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))} #sjP>*{width:auto;height:auto;aspect-ratio:1} #sjErr{margin:10px 0 0!important} #sjF .edb .hkb{padding:0 20px}
 #sjF .edb .hkb.dl:not(.armed){padding:0}
 /* ---------- 忘れ物（v1.78） ---------- */
@@ -1358,7 +1353,6 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 <div class="panel" id="p-sj" hidden><div class="pnl">
   <h2 class="vh">周知事項</h2>
   <div class="sumv">
-    <ul class="lgd"><li>いま <b id="sjNo">0</b></li></ul>
     <div class="btns"><button class="primary" type="button" id="sjNew" aria-haspopup="dialog" aria-label="周知事項を追加"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
   </div>
   <div class="hkw spw" id="sj0"><p class="hkn">まだ何もありません</p></div>
@@ -4474,28 +4468,29 @@ $h("spDlg").querySelector("[data-x]").addEventListener("click",()=>closeSheet($h
 // =====================================================================
 const sjEnd=x=>!!x.e||!!x.b.d&&x.b.d<bizToday(),sjEndT=x=>x.e?x.e.t:new Date(x.b.d+"T00:00:00").getTime()+864e5;
 const sjTx=x=>x.b.x||"写真";
-const sjEls=new Map(),sjXp=new Set();let sjEo=false,sjKey=""; // sjXp＝開いている件　sjEo＝終わったほうを開いた　sjKey＝前に描いた日
+const sjEls=new Map();let sjEo=false,sjKey=""; // sjEo＝終わったほうを開いた　sjKey＝前に描いた日
 function sjPrune(){const lim=Date.now()-HK_KEEP*864e5;let ch=false;for(const id in X2.sj)if(sjEnd(X2.sj[id])&&sjEndT(X2.sj[id])<lim){delete X2.sj[id];ch=true;}return ch;}
 function sjWrite(fn){if(!lsOk())return false;hkFlip(()=>{fn();sjPrune();saveX();renderSj();},"sjL","sj");return true;}
 function sjRedraw(){if($h("sjDlg").open)sjForm();if(X2.tab==="sj")renderSj();}
 setInterval(()=>{if(X2.tab==="sj"&&sjKey!==bizToday())hkFlip(renderSj,"sjL","sj");},10000); // 「いつまで」を過ぎたものを下へ
-// 1件：1行目は見出しとして太く（改行のない長い文は、そのまま）
-function sjCard(id,x){const op=sjXp.has(id),b=x.b,ph=phIds(b.ph),t=sjTx(x),i=t.indexOf("\n"),h=i<0?(t.length<=40?t:""):t.slice(0,i),w=s=>wsLink(esc(s),"span");
-  return `<button type="button" class="sjt" aria-expanded="${op}">${ph.length&&!op?`<span class="vh">写真${ph.length}枚</span><span class="sjp" aria-hidden="true">${phImg(ph[0])}</span>`:""}<span class="sjx">${h?`<b>${w(h)}</b>${w(t.slice(h.length))}`:w(t)}</span>${x.e||b.d?`<span class="sjd">${x.e?hkDt(x.e.t)+" はずした":mdS(b.d)+"まで"}</span>`:""}</button>`+
-    (op?`<div class="sjf">${phBtns(b.ph)}${hkIc("pen","編集","data-ed")}</div>`:"");}
+// 1件：1行目は見出しとして太く（改行のない長い文は、そのまま）。「いつまで」の日は、出ているあいだは見せない（陳さんの希望）。終わったほうだけ、終わったわけとして出す
+function sjCard(id,x){const b=x.b,t=sjTx(x),i=t.indexOf("\n"),h=i<0?(t.length<=40?t:""):t.slice(0,i),w=s=>wsLink(esc(s),"span");
+  return hkIc("pen","編集："+esc(t.split("\n")[0].slice(0,20)),"data-ed")+`<p class="sjx">${h?`<b>${w(h)}</b>${w(t.slice(h.length))}`:w(t)}</p>`+
+    (sjEnd(x)?`<p class="sjd">${x.e?hkDt(x.e.t)+" はずした":mdS(b.d)+"まで"}</p>`:"")+phBtns(b.ph);}
+// 広い画面：高さの分だけ2pxの行をまたがせて、いちばん短い列へ順に入れる（並びは新しい順のまま）
+function sjLay(){const l=[...sjEls.values()],wide=innerWidth>=760,h=wide?l.map(e=>e.offsetHeight):[];l.forEach((e,i)=>{const v=wide&&h[i]?`span ${Math.ceil((h[i]+12)/2)}`:"";if(e._sp!==v)e.style.gridRowEnd=e._sp=v;});}
+const sjRO=new ResizeObserver(sjLay);
 function renderSj(){sjKey=bizToday();const l=Object.entries(X2.sj),on=l.filter(([,x])=>!sjEnd(x)).sort(([i,a],[j,b])=>b.b.t-a.b.t||(i<j?1:-1)),
     end=l.filter(([,x])=>sjEnd(x)).sort(([i,a],[j,b])=>sjEndT(b)-sjEndT(a)||(i<j?1:-1)),E=$h("sjEb");
-  const ids=new Set([...on,...sjEo?end:[]].map(([id])=>id));for(const [id,li] of sjEls)if(!ids.has(id)){li.remove();sjEls.delete(id);sjXp.delete(id);}
-  const put=(a,ul)=>a.forEach(([id,x],i)=>{let li=sjEls.get(id);if(!li){li=document.createElement("li");li.dataset.id=id;sjEls.set(id,li);}
-    li.className="sji"+(sjEnd(x)?" e":"")+(sjXp.has(id)?" op":"");setHtml(li,sjCard(id,x));if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);});
-  put(on,$h("sjL"));put(sjEo?end:[],$h("sjEl"));
-  rollTo($h("sjNo"),on.length);$h("sj0").hidden=!!on.length;
+  const ids=new Set([...on,...sjEo?end:[]].map(([id])=>id));for(const [id,li] of sjEls)if(!ids.has(id)){sjRO.unobserve(li);li.remove();sjEls.delete(id);}
+  const put=(a,ul)=>a.forEach(([id,x],i)=>{let li=sjEls.get(id);if(!li){li=document.createElement("li");li.dataset.id=id;sjEls.set(id,li);sjRO.observe(li);}
+    li.className="sji"+(sjEnd(x)?" e":"");setHtml(li,sjCard(id,x));if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);});
+  put(on,$h("sjL"));put(sjEo?end:[],$h("sjEl"));sjLay();
+  $h("sj0").hidden=!!on.length;
   $h("sjE").hidden=!end.length;E.setAttribute("aria-expanded",sjEo);rollNums(E,`終わった周知事項 ${end.length}件`);}
 $h("sjEb").addEventListener("click",()=>hkFlip(()=>{sjEo=!sjEo;renderSj();},"sjL","sj"));
 for(const u of ["sjL","sjEl"])$h(u).addEventListener("click",e=>{const li=e.target.closest(".sji"),p=e.target.closest("[data-ph]");if(!li)return;const id=li.dataset.id;
-  if(p)phView(id,p.dataset.ph);else if(e.target.closest("[data-ed]"))sjOpen(id);
-  else if(e.target.closest(".sjt")){const h0=li.offsetHeight,on=!sjXp.delete(id);if(on)sjXp.add(id);hkFlip(renderSj,"sjL","sj");
-    if(on&&!calm())li.animate([{clipPath:HK_CL(li.offsetHeight-h0)},{clipPath:HK_CL(-5)}],{duration:T_IN,easing:EUI});}});
+  if(p)phView(id,p.dataset.ph);else if(e.target.closest("[data-ed]"))sjOpen(id);});
 // ---- 書く・直す。書きかけは hkDraft に置く：新しいほうは sjx・sjd・psj（前と同じく残る）、直すほうは後ろに id が付く（閉じたら捨てる。「続ける」で戻せる）
 let sjI="",sjWas="",sjBusy=0;
 const sjK=k=>k+sjI,sjPend=()=>phIds(hkDraft[sjK("psj")]),sjErr=(t,i)=>{$h("sjErr").textContent=t;$h("sjErr").hidden=!t;for(const k of ["sjX","sjD"])if(k===i)$h(k).setAttribute("aria-invalid","true");else $h(k).removeAttribute("aria-invalid");};
@@ -4538,7 +4533,7 @@ $h("sjF").addEventListener("submit",async e=>{e.preventDefault();const d=$h("sjD
   if(!was||end){const li=sjEls.get(n);if(li)li.scrollIntoView({block:"nearest",behavior:calm()?"auto":"smooth"});}
   hkToast(!was?"周知事項を追加しました":end?"もう一度出しました":"保存しました",()=>{if(was)X2.sj[n]=was;else delete X2.sj[n];sjFree(ph);sjLater();});});
 $h("sjOff").addEventListener("click",async()=>{const id=sjI,d=$h("sjDlg");if(sjBusy||d.hasAttribute("data-closing"))return;await sjShut();sjDrop();const x=X2.sj[id];if(!x||x.e)return;
-  if(sjWrite(()=>{x.e={t:Date.now()};sjXp.delete(id);}))hkToast("周知事項をはずしました",()=>{const y=X2.sj[id];if(y)delete y.e;sjLater();});});
+  if(sjWrite(()=>{x.e={t:Date.now()};}))hkToast("周知事項をはずしました",()=>{const y=X2.sj[id];if(y)delete y.e;sjLater();});});
 $h("sjDel").addEventListener("click",async()=>{if(LITE||!hkArm($h("sjDel")))return;const id=sjI;await sjShut();sjDrop();const x=X2.sj[id];if(!x||!sjEnd(x))return;
   if(!sjWrite(()=>{delete X2.sj[id];}))return;LG_GONE.add(id);logEvt("sjdel","",lgCut(sjTx(x)));hkToast("削除しました",()=>{X2.sj[id]=x;sjLater();});sjFree(phIds(x.b.ph));});
 async function sjCut(id,pid){const x=X2.sj[id],old=x&&phIds(x.b.ph);if(!x||!old.includes(pid))return;const left=old.filter(p=>p!==pid),i=old.indexOf(pid);
@@ -5535,7 +5530,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.38";
+const APP_VER="2.39";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}　© 2026 Chin`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
