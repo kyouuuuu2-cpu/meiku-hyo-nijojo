@@ -43,11 +43,13 @@ $("del").onclick = async () => { // 2回押すと消える
 };
 // 最後に読めた方法（新しい読み方が本物の TMS で動いているか、ここで確かめられる）
 async function showHid() {
-  const h = (await chrome.storage.local.get("hid")).hid;
-  $("hidSec").hidden = !(h && h.how);
+  const { hid: h, trail: tr } = await chrome.storage.local.get(["hid", "trail"]);
+  $("hidSec").hidden = !(h && h.how) && !tr;
+  $("hidState").classList.toggle("ng", !!tr);
+  if (tr) { $("hidState").textContent = when(tr.t) + " 読めませんでした　止まったところ：" + tr.s.join(" "); return; }
   if (h && h.how) $("hidState").textContent = when(h.howAt) + (h.how === "hidden" ? " ウィンドウなしで読みました" : " 今までの方法で読みました");
 }
-chrome.storage.onChanged.addListener((c, area) => { if (area === "local" && c.hid) showHid(); });
+chrome.storage.onChanged.addListener((c, area) => { if (area === "local" && (c.hid || c.trail)) showHid(); });
 showHid();
 chrome.storage.onChanged.addListener((c, area) => { if (area === "local" && c.acct && !busy && $("form").hidden) show(); });
 show();

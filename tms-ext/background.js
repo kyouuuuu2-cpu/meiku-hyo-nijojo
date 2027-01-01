@@ -146,19 +146,41 @@ async function autoLogin(tabId) {
   return "reject";
 }
 
-// 入ったばかりだと、予約検索の住所を開いてもトップページに戻される（2026-12-22 四条堀川の写真から）。
-// 人と同じように「BOOKING SEARCH」を押して予約検索に入ってから、もう一度その日を開く
+// 入ったばかりだと、予約検索の住所を開いてもトップページに戻される（2026-12-22 四条堀川、2027-01-01 二条駅前の写真から）。
+// 人と同じ道で入り直す：① BOOKING SEARCH を押してから、その日を開く ② トップページの中から、じかにその日を開く（CHECK IN ボタンと同じ道）
+// 住所だけでなく、一覧のボタンが出たかまで見る（開いたあとでトップへ移されることもあるので）
 async function openList(tabId, d) {
+  const at = async () => (await pageInfo(tabId)).url || "";
+  const isTop = (u) => u.startsWith(TMS + "/") && !isLogin(u) && !u.startsWith(TMS + "/rsv/sch");
+  const ready = async (how) => { // true＝一覧が出た・これ以上やっても同じ
+    const r = await runIn(tabId, "listReady").catch(() => null), u = await at();
+    step(how, u, r);
+    return !!(r && r.ok) || isLogin(u) || !u.startsWith(TMS + "/");
+  };
+  const inside = async (name, args) => { // ページの中から移る（どのページから来たかが TMS に伝わる）
+    const w = Hidden.is(tabId) ? Hidden.next(tabId, 15000) : waitComplete(tabId);
+    const res = await within(runIn(tabId, name, args).catch(() => null), 5000);
+    if (res) await within(w, 15000);
+    w.stop();
+    return res;
+  };
   await go(tabId, listUrl(d));
-  const u = ((await pageInfo(tabId)).url || "");
-  if (!u.startsWith(TMS + "/") || isLogin(u) || u.startsWith(TMS + "/rsv/sch")) return;
-  const w = Hidden.is(tabId) ? Hidden.next(tabId, 15000) : waitComplete(tabId);
-  const res = await within(runIn(tabId, "pressBooking").catch(() => null), 5000);
-  if (res) await within(w, 15000);
-  w.stop();
-  if (!((await pageInfo(tabId)).url || "").startsWith(TMS + "/rsv/sch")) await go(tabId, TMS + "/rsv/sch/"); // ボタンが見つからない・動かないとき。行き先はボタンと同じ
-  await go(tabId, listUrl(d));
+  if (await ready("open")) return;
+  if (isTop(await at())) {
+    if (!await inside("pressBooking", [])) await go(tabId, TMS + "/rsv/sch/"); // ボタンが見つからないとき。行き先はボタンと同じ
+    await ready("press"); // 予約検索の準備が終わるのを待つ
+    await inside("goTo", [listUrl(d)]);
+    if (await ready("date")) return;
+  }
+  if (isTop(await at())) { await inside("goTo", [listUrl(d)]); await ready("top"); }
 }
+// 読めなかったときに、どこで止まったかを設定画面で見せるための足あと。残すのは、ページの種類（/rsv/sch など）とボタンの有無だけ。お客様の情報は入れない
+//   "trail" = {t, s:[…]}（最後に読めなかった回だけ）
+let trail = [];
+const step = (how, url, r) => {
+  const p = url.startsWith(TMS + "/") ? new URL(url).pathname.replace(/[^a-z/]/gi, "").slice(0, 20) : "?";
+  trail.push(how + ":" + p + (r ? (r.ok ? "+" : "-") + r.n : "x"));
+};
 
 async function readOne(tabId, d) {
   let r = { ok: false };
@@ -225,10 +247,15 @@ let gen = 0; // 読み取りの番号。変わっていたら、前の読み取�
 async function readTms(base, n, opt = {}) {
   const live = setInterval(() => chrome.runtime.getPlatformInfo().catch(() => {}), 20000); // 待っているあいだ、拡張の裏側が止まらないように
   gen++;
-  nameCol = 0;
-  try { const r = await limit(readBoth(base, n, opt), READ_MS); if (r.ok) pairNames(r.days); return r; }
-  catch (e) { // 時間切れなら、残った読み取りも片づける（次の読み取りとぶつからないように）
+  nameCol = 0; trail = [];
+  try {
+    const r = await limit(readBoth(base, n, opt), READ_MS);
+    if (r.ok) pairNames(r.days);
+    await chrome.storage.local.set({ trail: r.ok ? null : { t: Date.now(), s: [...trail.slice(0, 12), why(r.error).w] } });
+    return r;
+  } catch (e) { // 時間切れなら、残った読み取りも片づける（次の読み取りとぶつからないように）
     gen++;
+    await chrome.storage.local.set({ trail: { t: Date.now(), s: [...trail.slice(0, 12), why(e && e.message || e).w] } }).catch(() => {});
     await Hidden.close(); await closeOld().catch(() => {});
     return { ok: false, error: String(e && e.message || e) };
   }
@@ -239,16 +266,20 @@ async function readBoth(base, n, opt) {
   const getHid = async () => (await chrome.storage.local.get("hid")).hid || {};
   const setHid = async (x) => chrome.storage.local.set({ hid: { ...await getHid(), ...x } });
   const h = await getHid();
+  let was = null; // 見えないページでの結果
   if (!((h.bad || 0) >= HID_BAD && Date.now() - (h.at || 0) < HID_WAIT)) {
     const r = await readHidden(base, n, opt, !!h.okAt).catch((e) => ({ ok: false, error: String(e && e.message || e) }));
     if (r.ok) { await setHid({ okAt: Date.now(), at: Date.now(), bad: 0, how: "hidden", howAt: Date.now() }); return r; }
+    was = r;
     if (r.final) return { ok: false, error: r.error };
     if (!await online()) return { ok: false, error: "net" }; // つながらないときは、タブでも読めない
     await setHid({ at: Date.now(), bad: r.error === "login" ? h.bad || 0 : (h.bad || 0) + 1 });
+    if (h.okAt && r.error !== "login" && (h.bad || 0) + 1 < HID_BAD) return { ok: false, error: r.error }; // 見えないページで読めたことがあるPCでは、すぐにタブを出さず、次の回にまた試す（v4.5、陳さんの希望）
+  trail.push("|");
   } else if (!await online()) return { ok: false, error: "net" };
   const r = await readTabs(base, n, opt);
   if (r.ok) await setHid({ how: "tab", howAt: Date.now() });
-  return r;
+  return r.skip && was ? { ok: false, error: was.error } : r;
 }
 
 // 見えないページ（offscreen）で読む。final＝タブで読み直しても同じなので、ここで終わる
@@ -258,10 +289,11 @@ async function readHidden(base, n, { prog = () => {}, auto = false }, proven) {
   try {
     const pages = await Hidden.open(want);
     await blockExtras([-1]); // タブではないページ
-    let first, tried = false;
+    let first, tried = false, again = false;
     for (;;) {
       await openList(pages[0], base);
       first = await readDay(pages[0], base);
+      if (!first.ok && first.error !== "login" && first.error !== "timeout" && !again) { again = true; trail.push("/"); continue; } // もう一度同じ道を行くと入れることがある（2027-01-01 二条駅前、1回目は失敗、すぐあとの2回目は成功）
       if (first.ok || first.error !== "login") break;
       if (tried || !proven) return first;
       tried = true;
@@ -305,15 +337,14 @@ async function closeOld() { // 前の読み取りが途中で切れて残った�
   await chrome.storage.session.remove("rdTabs");
 }
 // タブで読む（見えないページで読めなかったとき）
-//   手で押したとき：最小化したウィンドウ・5タブ。ログインが必要ならその画面を見せる
-//   自動（auto）　：今あるウィンドウの裏のタブ・少ないタブで静かに読む（ウィンドウを作ると一瞬前に出て、入力のじゃまになるため）
+//   どちらも今あるウィンドウの裏のタブで読む（ウィンドウを作ると一瞬前に出て、入力のじゃまになるため）
+//   手で押したとき：5タブ。ウィンドウが1つもなければ最小化して作る。ログインが必要ならその画面を見せる　自動（auto）：少ないタブ
 async function readTabs(base, n, { prog = () => {}, auto = false } = {}) {
   await closeOld();
   let winId = null, host = null, tab;
-  if (auto) {
-    const ws = (await chrome.windows.getAll({ windowTypes: ["normal"] })).filter((w) => !w.incognito);
-    host = ws.find((w) => !w.focused) || ws[0] || null;
-  }
+  const ws = (await chrome.windows.getAll({ windowTypes: ["normal"] })).filter((w) => !w.incognito);
+  host = ws.find((w) => !w.focused) || ws[0] || null;
+  if (!host && auto && ((await chrome.storage.local.get("hid")).hid || {}).okAt) return { ok: false, skip: true, error: "fail" }; // 自動のときに、ウィンドウを新しく出さない
   if (host) tab = await chrome.tabs.create({ windowId: host.id, url: "about:blank", active: false });
   else try {
     const win = await chrome.windows.create({ url: "about:blank", state: "minimized", focused: false });
@@ -360,6 +391,7 @@ async function readTabs(base, n, { prog = () => {}, auto = false } = {}) {
         await chrome.tabs.reload(tab.id).catch(() => {});
         if (winId != null) { shown.add(winId); await chrome.windows.update(winId, { state: "normal", focused: true }); }
         await chrome.tabs.update(tab.id, { active: true });
+        if (host) await chrome.windows.update(host.id, { focused: true });
       } else await closeAll();
       return { ok: false, error: first.error || "fail" };
     }
@@ -545,6 +577,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
 chrome.runtime.onInstalled.addListener(async (e) => {
   const a = e.reason === "update" && (await chrome.storage.local.get("acct")).acct; // 前の版で「画面の形が違う」と止まっていたら、新しい版でもう一度試す
   if (a && a.err === "form" && e.previousVersion !== chrome.runtime.getManifest().version) await chrome.storage.local.set({ acct: { fails: 0, now: 1 } });
+  if (e.reason === "update" && e.previousVersion !== chrome.runtime.getManifest().version) { const { hid } = await chrome.storage.local.get("hid"); if (hid) await chrome.storage.local.set({ hid: { ...hid, bad: 0 } }); } // 前の版の失敗は数えない
   if (e.reason !== "install" && e.previousVersion === chrome.runtime.getManifest().version) return;
   if ((e.reason === "install" || e.reason === "update") && !(({ acct, fb }) => acct && fb)(await chrome.storage.local.get(["acct", "fb"]))) openSettings();
 });

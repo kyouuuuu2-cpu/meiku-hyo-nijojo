@@ -107,7 +107,20 @@
     return true;
   }
 
-  const fns = { readInPage, fillLogin, pressBooking };
+  function goTo(url) { setTimeout(() => { location.href = url; }, 0); return true; }
+
+  // 一覧のボタン（RESV・C/IN）が出るまで待つ。n＝どこまで出ているか（1＝RESV、2＝C/IN、4＝ほかのページへ行く BOOKING SEARCH）
+  async function listReady() {
+    const n = () => (document.querySelector("#status_resv") ? 1 : 0) + (document.querySelector("#status_cin") ? 2 : 0);
+    if (location.pathname.indexOf("/rsv/sch") === 0 && n() < 3) await new Promise((r) => {
+      const mo = new MutationObserver(() => { if (n() === 3) fin(); }), t = setTimeout(() => fin(), 10000);
+      const fin = () => { mo.disconnect(); clearTimeout(t); r(); };
+      mo.observe(document.documentElement, { childList: true, subtree: true });
+    });
+    return { ok: n() === 3, n: n() + (document.querySelector("#bookingsearch_button") ? 4 : 0) };
+  }
+
+  const fns = { readInPage, fillLogin, pressBooking, goTo, listReady };
   if (typeof window !== "object") { globalThis.TMS_PAGE = fns; return; } // background.js
 
   // 見えないページの枠の中：読み込みの様子を知らせ、頼まれた関数を動かして結果を返す
