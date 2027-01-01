@@ -591,11 +591,11 @@ table.lt td.z{color:var(--vac-ink)}
 #sjE{display:grid;gap:8px;min-width:0}
 .sjl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0} .sjl:empty{display:none}
 .sji{min-width:0;padding:12px 14px;border-radius:8px;background:var(--paper);box-shadow:var(--ring);font-size:var(--fs);line-height:1.5;overflow-wrap:anywhere} .sji.e{background:none;box-shadow:none;outline:1px dashed #b5b1a8;outline-offset:-1px;color:var(--sub)}
-.sji .hkc{position:static;float:right;margin:-8px -10px 0 4px} .sjx{margin:0;white-space:pre-line}
+.sji .hkc{position:static;float:right;margin:-8px -10px -8px 4px} .sjx{margin:0;white-space:pre-line}
 .sjd{margin:4px 0 0;font-variant-numeric:tabular-nums}
 .sji .hkps{margin-top:10px} .sji .hkps .ph{width:84px;height:84px}
 @media (min-width:760px){.sjl{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:2px;gap:0 12px;align-items:start;margin-bottom:-12px} #sjE{gap:12px;margin-top:12px}}
-.hkd .hkdw.sjw{margin:0} #sjX{margin-bottom:12px} #sjP{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))} #sjP>*{width:auto;height:auto;aspect-ratio:1} #sjErr{margin:10px 0 0!important} #sjF .edb .hkb{padding:0 20px}
+#sjX{margin-bottom:12px} #sjP{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))} #sjP>*{width:auto;height:auto;aspect-ratio:1} #sjErr{margin:10px 0 0!important} #sjF .edb .hkb{padding:0 20px}
 #sjF .edb .hkb.dl:not(.armed){padding:0}
 /* ---------- 忘れ物（v1.78） ---------- */
 /* せまい画面は1件＝1本の横長、広い画面（760px〜）は写真を並べる。濃い＝保管中、点線＝返却・処分 */
@@ -1378,10 +1378,8 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <form id="sjF" novalidate>
     <textarea id="sjX" rows="4" maxlength="1000" placeholder="みんなに知らせること" aria-label="みんなに知らせること" aria-describedby="sjErr"></textarea>
     <div class="wsph" id="sjP"></div>
-    <label class="t" for="sjD">いつまで（なければ空のまま）</label>
-    <div class="hkdw sjw"><input type="date" id="sjD" aria-describedby="sjErr"><button type="button" class="tx" id="sjDx" aria-label="日付を消す"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <p class="err" id="sjErr" role="alert" hidden></p>
-    <div class="edb"><button type="button" class="hkb dl" id="sjDel" aria-label="削除"><span><svg aria-hidden="true"><use href="#i-trash"/></svg></span></button><button type="button" class="hkb" id="sjOff">はずす</button><button class="act" id="sjOk">保存</button></div>
+    <div class="edb"><button type="button" class="hkb dl" id="sjDel" aria-label="削除"><span><svg aria-hidden="true"><use href="#i-trash"/></svg></span></button><button class="act" id="sjOk">保存</button></div>
   </form>
 </div></dialog>
 <dialog class="sht hkq" id="spQ" aria-labelledby="spQh" aria-describedby="spQx"><div><h3 id="spQh">この特別清掃を削除しますか？</h3><p id="spQx"></p><div class="bs"><button type="button" class="ok" id="spQy">削除</button><button type="button" data-x>キャンセル</button></div></div></dialog>
@@ -3022,7 +3020,7 @@ function fbRead(m){
     else if(s==="sfl"){const y=js(v);if(y&&+y.a&&typeof y.n==="string"&&(y.e||isYmd(y.d)))n.sfl[d]=y;}
     else if(s==="ws"){const x=n.ws[d]=n.ws[d]||{},y=js(v);if(f==="b"&&y&&typeof y.no==="string"&&typeof y.r==="string"&&isYmd(y.d)&&y.t)x.b=y;else if(f==="e"&&y&&y.t)x.e=y;}
     else if(s==="sp"){const x=n.sp[d]=n.sp[d]||{r:{}};if(f==="b"){const y=js(v);if(y&&typeof y.x==="string"&&y.x&&+y.t)x.b=y;}else if(f==="r"&&TYPE_OF[k]&&+v)x.r[k]=+v;}
-    else if(s==="sj"){const x=n.sj[d]=n.sj[d]||{},y=js(v);if(f==="b"&&y&&typeof y.x==="string"&&+y.t&&(!y.d||isYmd(y.d)))x.b=y;else if(f==="e"&&y&&+y.t)x.e=y;}
+    else if(s==="sj"){const x=n.sj[d]=n.sj[d]||{},y=js(v);if(f==="b"&&y&&typeof y.x==="string"&&+y.t)x.b=y;else if(f==="e"&&y&&+y.t)x.e=y;}
     else if(s==="kr"){const y=js(v);if(y&&/^\d{3}_\d{4}-\d\d-\d\d$/.test(d)&&/^(in|no|mv)$/.test(y.y)&&isYmd(y.s)&&isYmd(y.e)&&y.k>0)n.kr[d]=y;}
     else if(s==="co"){if(isYmd(d)&&TYPE_OF[f]&&+v)(n.co[d]=n.co[d]||{})[f]=+v;}
     else if(s==="tms"){if(d==="d"){const y=js(v);if(y&&Array.isArray(y.rows))t.days[f]={ok:true,at:y.at,rows:y.rows};}else t[d]=+v||0;}}
@@ -3518,10 +3516,10 @@ function logWatch(ch,old,L){
     else if(s==="sp"){const y=X2.sp[id];if(!y)continue;
       if(f==="b"&&back.has(id))put("spback",hkS(y.b));else if(f==="b"&&!A&&B)put("sp",hkS(B));
       else if(f==="r"&&!a!==!b&&!back.has(id)){const k=(b?"spon|":"spoff|")+id;(on[k]=on[k]||[]).push(x);}}
-    else if(s==="sj"){const y=X2.sj[id];if(!y)continue;const ep=`sj/${id}/e`,lim=b=>b.d?mdS(b.d)+"まで":"なし";
+    else if(s==="sj"){const y=X2.sj[id];if(!y)continue;const ep=`sj/${id}/e`;
       if(back.has(id)){if(f==="b")put("sjback",hkS(y.b));}
       else if(f==="e"&&!a!==!b)put(b?"sjend":"sjopen",hkS(y.b));
-      else if(f==="b"&&B){if(!A)put("sj",hkS(B),B.d?{"#/いつまで":["なし",lim(B)]}:null);else if(!(ep in ch))put("sjfix",hkS(B),{...(A.x!==B.x?{"#/内容":[lgCut(A.x),lgCut(B.x)]}:{}),...((A.d||"")!==(B.d||"")?{"#/いつまで":[lim(A),lim(B)]}:{})});}}
+      else if(f==="b"&&B){if(!A)put("sj",hkS(B));else if(!(ep in ch))put("sjfix",hkS(B),A.x!==B.x?{"#/内容":[lgCut(A.x),lgCut(B.x)]}:{});}}
     else if(s==="ckt"&&B){
       if(!A){if(!B.d)add.push(ckS(B));ckN++;}
       else if(A.d||B.d){if(!B.d)put("ckback",ckS(B));ckN++;}
@@ -3586,7 +3584,7 @@ const L_KIND={reset:"リセット",coon:"退室チェック",cooff:"退室チェ
   stfadd:"スタッフを追加",stfedit:"スタッフを変更",stfback:"削除を取り消し",dst:"出勤を変更",sft:"シフトを変更",
   ws:"登録",wsdel:"削除",wsend:"返却・処分",wsopen:"保管中に戻した",wsback:"削除を取り消し",
   sp:"追加",spon:"チェックした部屋",spoff:"チェックを外した部屋",spdel:"削除",spback:"削除を取り消し",
-  sj:"追加",sjfix:"変更",sjend:"はずした",sjopen:"もう一度出した",sjdel:"削除",sjback:"削除を取り消し",
+  sj:"追加",sjfix:"変更",sjend:"削除",sjopen:"もう一度出した",sjdel:"完全に削除",sjback:"削除を取り消し",
   bak:"バックアップから戻した",leave:"端末の同期を切った",arc:"古い記録を月ごとにまとめた",dev:"端末の名前を変更",pin:"PINを決めた",pinng:"PINを5回まちがえた",open:"管理用の画面を開いた"};
 const L_CATS=["メイク表","連泊清掃","リネン発注","引継","周知事項","特別清掃","忘れ物","チェックリスト","シフト表","店舗スタッフ","復元","端末・TMS"];
 const L_NG=new Set(["reset","clear","del","tms","hkdel","ckdel","stfdel","wsdel","spdel","sjdel","leave","pinng"]); // 消す・上書きするものは赤
@@ -4524,52 +4522,49 @@ $h("spF").addEventListener("submit",async e=>{e.preventDefault();const d=$h("spD
   hkToast("特別清掃を追加しました",()=>{delete X2.sp[id];if(spOpen===id)spOpen="";spLater(()=>{const u=phUsed();phDrop(ph.filter(p=>!u.has(p)));});});});
 $h("spDlg").querySelector("[data-x]").addEventListener("click",()=>closeSheet($h("spDlg")));
 // =====================================================================
-// 周知事項（v2.38、陳さんの希望）。紙の引継ファイルの左側に貼ってあるメモ：みんなが知っておくことを、はずすまでずっと出しておく。引継（その日の用事、✓ で終わり）とは別
-//   X2.sj[id] = {b:{x:内容, t:出した時刻, d:"いつまで"の日（なければ書かない）, ph:[写真の id。頭は n], u:直した時刻}, e:{t}＝はずした}
+// 周知事項（v2.38、陳さんの希望）。紙の引継ファイルの左側に貼ってあるメモ：みんなが知っておくことを、消すまでずっと出しておく。引継（その日の用事、✓ で終わり）とは別
+//   X2.sj[id] = {b:{x:内容, t:出した時刻, ph:[写真の id。頭は n], u:直した時刻}, e:{t}＝ゴミ箱で消した（下に残る）}
 //   同期の道：d/sj/<id>/b・e。写真の id を n で始めるのは、v2.35 までのページの phSweep に消されないため
-// ・「いつまで」の日を過ぎたら自分で下の「終わった周知事項」へ移る（しるしは付けない。sjEnd がそのつど見る。夜勤のあいだは前の日のまま＝bizToday）
-// ・だれでも直せる・はずせる・もう一度出せる（貼ったメモと同じ）。削除は終わったものだけ、隠している画面だけ。終わって1年で消す
+// ・「いつまで」の日（b.d）は v2.41 でやめた（陳さんの希望）。前の版が書いた b.d は見ないで、直したときに落とす
+// ・だれでも直せる・消せる・もう一度出せる（貼ったメモと同じ）。ゴミ箱は確かめてから「削除した周知事項」へ移すだけで、完全に消すのは終わったものだけ、隠している画面だけ。終わって1年で消す
 // =====================================================================
-const sjEnd=x=>!!x.e||!!x.b.d&&x.b.d<bizToday(),sjEndT=x=>x.e?x.e.t:new Date(x.b.d+"T00:00:00").getTime()+864e5;
+const sjEnd=x=>!!x.e;
 const sjTx=x=>x.b.x||"写真";
-const sjEls=new Map();let sjEo=false,sjKey=""; // sjEo＝終わったほうを開いた　sjKey＝前に描いた日
-function sjPrune(){const lim=Date.now()-HK_KEEP*864e5;let ch=false;for(const id in X2.sj)if(sjEnd(X2.sj[id])&&sjEndT(X2.sj[id])<lim){delete X2.sj[id];ch=true;}return ch;}
+const sjEls=new Map();let sjEo=false; // sjEo＝終わったほうを開いた
+function sjPrune(){const lim=Date.now()-HK_KEEP*864e5;let ch=false;for(const id in X2.sj)if(sjEnd(X2.sj[id])&&X2.sj[id].e.t<lim){delete X2.sj[id];ch=true;}return ch;}
 function sjWrite(fn){if(!lsOk())return false;hkFlip(()=>{fn();sjPrune();saveX();renderSj();},"sjL","sj");return true;}
 function sjRedraw(){if($h("sjDlg").open)sjForm();if(X2.tab==="sj")renderSj();}
-setInterval(()=>{if(X2.tab==="sj"&&sjKey!==bizToday())hkFlip(renderSj,"sjL","sj");},10000); // 「いつまで」を過ぎたものを下へ
-// 1件：1行目は見出しとして太く（改行のない長い文は、そのまま）。「いつまで」の日は、出ているあいだは見せない（陳さんの希望）。終わったほうだけ、終わったわけとして出す
+// 1件：1行目は見出しとして太く（改行のない長い文は、そのまま）
 function sjCard(id,x){const b=x.b,t=sjTx(x),i=t.indexOf("\n"),h=i<0?(t.length<=40?t:""):t.slice(0,i),w=s=>wsLink(esc(s),"span");
   return hkIc("pen","編集："+esc(t.split("\n")[0].slice(0,20)),"data-ed")+`<p class="sjx">${h?`<b>${w(h)}</b>${w(t.slice(h.length))}`:w(t)}</p>`+
-    (sjEnd(x)?`<p class="sjd">${x.e?hkDt(x.e.t)+" はずした":mdS(b.d)+"まで"}</p>`:"")+phBtns(b.ph);}
+    (x.e?`<p class="sjd">${hkDt(x.e.t)} 削除</p>`:"")+phBtns(b.ph);}
 // 広い画面：高さの分だけ2pxの行をまたがせて、いちばん短い列へ順に入れる（並びは新しい順のまま）
 function sjLay(){const l=[...sjEls.values()],wide=innerWidth>=760,h=wide?l.map(e=>e.offsetHeight):[];l.forEach((e,i)=>{const v=wide&&h[i]?`span ${Math.ceil((h[i]+12)/2)}`:"";if(e._sp!==v)e.style.gridRowEnd=e._sp=v;});}
 const sjRO=new ResizeObserver(sjLay);
-function renderSj(){sjKey=bizToday();const l=Object.entries(X2.sj),on=l.filter(([,x])=>!sjEnd(x)).sort(([i,a],[j,b])=>b.b.t-a.b.t||(i<j?1:-1)),
-    end=l.filter(([,x])=>sjEnd(x)).sort(([i,a],[j,b])=>sjEndT(b)-sjEndT(a)||(i<j?1:-1)),E=$h("sjEb");
+function renderSj(){const l=Object.entries(X2.sj),on=l.filter(([,x])=>!sjEnd(x)).sort(([i,a],[j,b])=>b.b.t-a.b.t||(i<j?1:-1)),
+    end=l.filter(([,x])=>sjEnd(x)).sort(([i,a],[j,b])=>b.e.t-a.e.t||(i<j?1:-1)),E=$h("sjEb");
   const ids=new Set([...on,...sjEo?end:[]].map(([id])=>id));for(const [id,li] of sjEls)if(!ids.has(id)){sjRO.unobserve(li);li.remove();sjEls.delete(id);}
   const put=(a,ul)=>a.forEach(([id,x],i)=>{let li=sjEls.get(id);if(!li){li=document.createElement("li");li.dataset.id=id;sjEls.set(id,li);sjRO.observe(li);}
     li.className="sji"+(sjEnd(x)?" e":"");setHtml(li,sjCard(id,x));if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);});
   put(on,$h("sjL"));put(sjEo?end:[],$h("sjEl"));sjLay();
   $h("sj0").hidden=!!on.length;
-  $h("sjE").hidden=!end.length;E.setAttribute("aria-expanded",sjEo);rollNums(E,`終わった周知事項 ${end.length}件`);}
+  $h("sjE").hidden=!end.length;E.setAttribute("aria-expanded",sjEo);rollNums(E,`削除した周知事項 ${end.length}件`);}
 $h("sjEb").addEventListener("click",()=>hkFlip(()=>{sjEo=!sjEo;renderSj();},"sjL","sj"));
 for(const u of ["sjL","sjEl"])$h(u).addEventListener("click",e=>{const li=e.target.closest(".sji"),p=e.target.closest("[data-ph]");if(!li)return;const id=li.dataset.id;
   if(p)phView(id,p.dataset.ph);else if(e.target.closest("[data-ed]"))sjOpen(id);});
-// ---- 書く・直す。書きかけは hkDraft に置く：新しいほうは sjx・sjd・psj（前と同じく残る）、直すほうは後ろに id が付く（閉じたら捨てる。「続ける」で戻せる）
+// ---- 書く・直す。書きかけは hkDraft に置く：新しいほうは sjx・psj（前と同じく残る）、直すほうは後ろに id が付く（閉じたら捨てる。「続ける」で戻せる）
 let sjI="",sjWas="",sjBusy=0;
-const sjK=k=>k+sjI,sjPend=()=>phIds(hkDraft[sjK("psj")]),sjErr=(t,i)=>{$h("sjErr").textContent=t;$h("sjErr").hidden=!t;for(const k of ["sjX","sjD"])if(k===i)$h(k).setAttribute("aria-invalid","true");else $h(k).removeAttribute("aria-invalid");};
-function sjForm(){setHtml($h("sjP"),phSlots(sjPend(),sjBusy));$h("sjOk").disabled=!!sjBusy;$h("sjD").parentElement.classList.toggle("none",!$h("sjD").value);}
-function sjDrop(){for(const k of ["sjx","sjd","psj","sjb"])hkKeep(sjK(k),null);}
+const sjK=k=>k+sjI,sjPend=()=>phIds(hkDraft[sjK("psj")]),sjErr=(t,bad)=>{$h("sjErr").textContent=t;$h("sjErr").hidden=!t;if(bad)$h("sjX").setAttribute("aria-invalid","true");else $h("sjX").removeAttribute("aria-invalid");};
+function sjForm(){setHtml($h("sjP"),phSlots(sjPend(),sjBusy));$h("sjOk").disabled=!!sjBusy;}
+function sjDrop(){for(const k of ["sjx","psj","sjb"])hkKeep(sjK(k),null);}
 function sjOpen(id,keep){const x=X2.sj[id];if(id&&!x||document.querySelector("dialog[open]"))return;sjI=id;const now=x?JSON.stringify(x.b):"",end=!!x&&sjEnd(x);
   if(keep)for(const k in keep)hkKeep(sjK(k),keep[k]);
-  if(x&&!hkDraft[sjK("sjb")]){hkKeep("sjx"+id,x.b.x);hkKeep("sjd"+id,end?"":x.b.d);hkKeep("psj"+id,phIds(x.b.ph).length?phIds(x.b.ph):null);hkKeep("sjb"+id,now);}
+  if(x&&!hkDraft[sjK("sjb")]){hkKeep("sjx"+id,x.b.x);hkKeep("psj"+id,phIds(x.b.ph).length?phIds(x.b.ph):null);hkKeep("sjb"+id,now);}
   sjWas=x?hkDraft[sjK("sjb")]:""; // 直しはじめたときの中身。保存のとき今とちがえば、ほかの端末が直している
-  $h("sjX").value=hkDraft[sjK("sjx")]||"";$h("sjD").value=hkDraft[sjK("sjd")]||"";$h("sjD").min=bizToday();sjErr("");hkOff($h("sjDel"));
-  $h("sjOff").hidden=!x||end;$h("sjDel").hidden=!end||LITE;$h("sjOk").textContent=end?"もう一度出す":"保存";sjForm();openSheet($h("sjDlg"));if(!x)$h("sjX").focus();}
+  $h("sjX").value=hkDraft[sjK("sjx")]||"";sjErr("");
+  $h("sjDel").hidden=!x||end&&LITE;$h("sjOk").textContent=end?"もう一度出す":"保存";sjForm();openSheet($h("sjDlg"));if(!x)$h("sjX").focus();}
 $h("sjNew").addEventListener("click",()=>sjOpen(""));
 $h("sjX").addEventListener("input",()=>{hkKeep(sjK("sjx"),$h("sjX").value);sjErr("");});
-$h("sjD").addEventListener("input",()=>{hkKeep(sjK("sjd"),$h("sjD").value);sjErr("");sjForm();});
-$h("sjDx").addEventListener("click",()=>{$h("sjD").value="";hkKeep(sjK("sjd"),null);sjErr("");sjForm();$h("sjD").focus();});
 $h("sjP").addEventListener("change",async e=>{const i=e.target;if(i.type!=="file")return;const files=[...i.files];i.value="";if(!files.length)return;
   const room=PH_MAX-sjPend().length,k=sjK("psj");sjErr(files.length>room?`写真は${PH_MAX}枚までです`:"");sjBusy=1;sjForm();
   for(const f of files.slice(0,room)){try{const {s,f:big}=await phShrink(f),id="n"+logId();await phPut(id+"/s",s);await phPut(id+"/f",big);hkKeep(k,[...phIds(hkDraft[k]),id]);}
@@ -4577,29 +4572,30 @@ $h("sjP").addEventListener("change",async e=>{const i=e.target;if(i.type!=="file
   sjBusy=0;sjForm();});
 $h("sjP").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(!b)return;const id=b.dataset.rm,l=sjPend().filter(x=>x!==id);hkKeep(sjK("psj"),l.length?l:null);if(!phUsed().has(id))phForget(id);sjForm();}); // 出ている写真は、保存するまで消さない
 // 変わったところがあるまま閉じたら、捨てたことを知らせる（直すときだけ。新しく書くほうは下書きが残る）
-const sjDirty=()=>{const b=JSON.parse(sjWas);return $h("sjX").value.trim()!==b.x||JSON.stringify(sjPend())!==JSON.stringify(phIds(b.ph))||$h("sjD").value!==(sjEnd(X2.sj[sjI]||{b})?"":b.d||"");};
-let sjDone=false; // 保存・はずす・削除で閉じる
-$h("sjDlg").addEventListener("close",()=>{if(sjI&&!sjDone){const id=sjI,keep=sjDirty()&&{sjx:$h("sjX").value,sjd:$h("sjD").value,psj:sjPend(),sjb:sjWas};sjDrop();if(keep)hkToast("変更は保存していません",null,["続ける",()=>sjOpen(id,keep)]);}sjDone=false;});
+const sjDirty=()=>{const b=JSON.parse(sjWas);return $h("sjX").value.trim()!==b.x||JSON.stringify(sjPend())!==JSON.stringify(phIds(b.ph));};
+let sjDone=false; // 保存・削除で閉じる
+$h("sjDlg").addEventListener("close",()=>{if(sjI&&!sjDone){const id=sjI,keep=sjDirty()&&{sjx:$h("sjX").value,psj:sjPend(),sjb:sjWas};sjDrop();if(keep)hkToast("変更は保存していません",null,["続ける",()=>sjOpen(id,keep)]);}sjDone=false;});
 $h("sjDlg").querySelector("[data-x]").addEventListener("click",()=>closeSheet($h("sjDlg")));
 const sjLater=()=>setTimeout(renderSj); // hkToast の「元に戻す」（hkWrite）のあとで描く
 async function sjShut(){sjDone=true;await closeSheet($h("sjDlg"));}
 const sjFree=ph=>{if(ph.length)setTimeout(()=>{const u=phUsed();phDrop(ph.filter(p=>!u.has(p)));},14000);}; // 「元に戻す」が出ている12秒のあとで
-$h("sjF").addEventListener("submit",async e=>{e.preventDefault();const d=$h("sjDlg"),id=sjI,x=$h("sjX").value.trim(),ph=sjPend(),dd=$h("sjD").value;if(sjBusy||d.hasAttribute("data-closing"))return;
-  if(!x&&!ph.length){sjErr("知らせることを書いてください","sjX");$h("sjX").focus();return;}
-  if(dd&&dd<bizToday()||$h("sjD").validity.badInput){sjErr("今日からあとの日を選んでください","sjD");$h("sjD").focus();return;}
+$h("sjF").addEventListener("submit",async e=>{e.preventDefault();const d=$h("sjDlg"),id=sjI,x=$h("sjX").value.trim(),ph=sjPend();if(sjBusy||d.hasAttribute("data-closing"))return;
+  if(!x&&!ph.length){sjErr("知らせることを書いてください",true);$h("sjX").focus();return;}
   const cur=X2.sj[id],was=cur&&JSON.parse(JSON.stringify(cur));
   if(id&&JSON.stringify(cur?cur.b:"")!==sjWas&&!await popAsk(cur?"ほかの端末で内容が変わりました\nこの内容で上書きしますか？":"ほかの端末で削除されました\nこの内容でもう一度出しますか？",cur?"上書き":"もう一度出す"))return;
   if(!lsOk())return;const end=cur&&sjEnd(cur),same=cur&&!end&&!sjDirty(),n=id||"j"+logId(),now=Date.now();
   await sjShut();if(same){sjDrop();return;}
   const up=!was||end?{t:now}:{t:was.b.t,u:now};
-  if(!sjWrite(()=>{X2.sj[n]={b:{x,...up,...(dd?{d:dd}:{}),...(ph.length?{ph}:{})}};}))return; // 書けなかったときは、書きかけを残す
+  if(!sjWrite(()=>{X2.sj[n]={b:{x,...up,...(ph.length?{ph}:{})}};}))return; // 書けなかったときは、書きかけを残す
   sjDrop();phAdd(ph.filter(p=>!was||!phIds(was.b.ph).includes(p)));if(was)sjFree(phIds(was.b.ph).filter(p=>!ph.includes(p)));
   if(!was||end){const li=sjEls.get(n);if(li)li.scrollIntoView({block:"nearest",behavior:calm()?"auto":"smooth"});}
   hkToast(!was?"周知事項を追加しました":end?"もう一度出しました":"保存しました",()=>{if(was)X2.sj[n]=was;else delete X2.sj[n];sjFree(ph);sjLater();});});
-$h("sjOff").addEventListener("click",async()=>{const id=sjI,d=$h("sjDlg");if(sjBusy||d.hasAttribute("data-closing"))return;await sjShut();sjDrop();const x=X2.sj[id];if(!x||x.e)return;
-  if(sjWrite(()=>{x.e={t:Date.now()};}))hkToast("周知事項をはずしました",()=>{const y=X2.sj[id];if(y)delete y.e;sjLater();});});
-$h("sjDel").addEventListener("click",async()=>{if(LITE||!hkArm($h("sjDel")))return;const id=sjI;await sjShut();sjDrop();const x=X2.sj[id];if(!x||!sjEnd(x))return;
-  if(!sjWrite(()=>{delete X2.sj[id];}))return;LG_GONE.add(id);logEvt("sjdel","",lgCut(sjTx(x)));hkToast("削除しました",()=>{X2.sj[id]=x;sjLater();});sjFree(phIds(x.b.ph));});
+// ゴミ箱：出ているものは「削除した周知事項」へ（だれでも。もう一度出せる）、終わったものは完全に消す（隠している画面だけ）。どちらも先に確かめる
+$h("sjDel").addEventListener("click",async()=>{const id=sjI,d=$h("sjDlg");let x=X2.sj[id];if(!x||sjBusy||d.hasAttribute("data-closing"))return;const end=sjEnd(x);if(end&&LITE)return;
+  if(!await popAsk(end?"完全に削除しますか？\n写真も消えます。":"削除しますか？\n下の「削除した周知事項」に1年残り、もう一度出せます。","削除")||!d.open)return;
+  await sjShut();sjDrop();x=X2.sj[id];if(!x||sjEnd(x)!==end)return;
+  if(!end){if(sjWrite(()=>{x.e={t:Date.now()};}))hkToast("周知事項を削除しました",()=>{const y=X2.sj[id];if(y)delete y.e;sjLater();});return;}
+  if(!sjWrite(()=>{delete X2.sj[id];}))return;LG_GONE.add(id);logEvt("sjdel","",lgCut(sjTx(x)));hkToast("完全に削除しました",()=>{X2.sj[id]=x;sjLater();});sjFree(phIds(x.b.ph));});
 async function sjCut(id,pid){const x=X2.sj[id],old=x&&phIds(x.b.ph);if(!x||!old.includes(pid))return;const left=old.filter(p=>p!==pid),i=old.indexOf(pid);
   if(!sjWrite(()=>{const {ph:_,...b}=x.b;if(left.length||b.x)x.b={...b,...(left.length?{ph:left}:{}),u:Date.now()};else delete X2.sj[id];}))return;logEvt("sjdel","",`${lgCut(sjTx(x)).slice(0,60)}　写真1枚`);
   if(left.length)phView(id,left[Math.min(i,left.length-1)]);else await closeSheet($h("phV"));phDrop([pid]);}
@@ -5732,7 +5728,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.40";
+const APP_VER="2.41";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}　© 2026 Chin`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
