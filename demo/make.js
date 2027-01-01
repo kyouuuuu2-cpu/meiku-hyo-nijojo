@@ -99,8 +99,8 @@ const {chromium}=require('playwright'),fs=require('fs'),OFF=(+process.env.OFFH||
    ROOMS.slice(0,k).forEach(([no],i)=>r[no]=at(addD(td,-Math.max(fr,Math.round((k-1-i)/6)+fr)),10,i));
    X2.sp["s"+tid("",t)]={b:{x,t,ph:l.map(i=>{const j="s"+i.slice(1);return j;})},r};for(const i of l)for(const z of ["s","f"]){await phPut("s"+i.slice(1)+"/"+z,await phHave(i+"/"+z));}};
   await sp("エアコンのフィルター清掃\n外して水洗い。乾いてから戻す",4,15,0,["ac"]);await sp("カーテンの洗濯",16,33,8);
-  // 周知事項（[内容, 何日前に出したか, いつまで＝今日から何日後]）
-  for(const [x,ago,d] of [["朝食について\nお客様から何か声があったら、引継に書いてください（意見を集計しています）", 40, null], ["両替はコインランドリー用だけ\nそれ以外はお断りしてください。\n例：1万円を千円札に → できません", 30, null], ["駐車場はありません\nとなりの契約駐車場に停めるお客様がいます。近くのコインパーキングを案内してください", 18, null], ["パン屋さん お休み", 3, 4], ["「まだチェックアウトしていない予約があります」と出たら\n① 昨日のチェックインの画面を開く\n② 残っている予約を1つずつ開いて、チェックアウトにする\n③ もう一度、日締めをする", 11, null]])X2.sj[tid("j",now-ago*D)]={b:{x,t:now-ago*D,...(d?{d:addD(td,d)}:{})}};
+  // 周知事項（[内容, 何日前に出したか]）
+  for(const [x,ago] of [["朝食について\nお客様から何か声があったら、引継に書いてください（意見を集計しています）", 40], ["両替はコインランドリー用だけ\nそれ以外はお断りしてください。\n例：1万円を千円札に → できません", 30], ["駐車場はありません\nとなりの契約駐車場に停めるお客様がいます。近くのコインパーキングを案内してください", 18], ["パン屋さん お休み", 3], ["「まだチェックアウトしていない予約があります」と出たら\n① 昨日のチェックインの画面を開く\n② 残っている予約を1つずつ開いて、チェックアウトにする\n③ もう一度、日締めをする", 11]])X2.sj[tid("j",now-ago*D)]={b:{x,t:now-ago*D}};
   // 退室チェック（今日の表の、はじめの4室）
   const co=ROOMS.map(r=>r[0]).filter(no=>X2.dr[td]&&X2.dr[td].state[no]==="out").slice(0,4);X2.co[td]={};co.forEach((no,i)=>X2.co[td][no]=at(td,8,30+i*7));
   saveX();const ids=phUsed(),ph={};for(const i of ids)for(const z of ["s","f"])ph[i+"/"+z]=await phHave(i+"/"+z);
