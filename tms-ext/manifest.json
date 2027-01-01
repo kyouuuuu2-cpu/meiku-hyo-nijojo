@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SPI",
-  "version": "4.1",
+  "version": "4.3",
   "minimum_chrome_version": "116",
   "description": "二条駅前アプリ関連",
   "permissions": [

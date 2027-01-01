@@ -58,29 +58,38 @@
   }
 
   // ログイン画面の中で動く関数。形がはっきりしないとき（欄が多い・見つからない）は何も送らない
+  // 本物（2027-01-01 に陳さんが保存した画面）：form がなく、パスワードの欄も type="text"（name="password"）、ボタンは字のない input[type=button]（name="login_button"）
   async function fillLogin(id, pw, tms) {
     const vis = (e) => e.getClientRects().length > 0 && !e.disabled;
-    const pws = () => [...document.querySelectorAll("input[type=password]")].filter(vis);
+    const isText = (e) => vis(e) && !e.readOnly && ["text", "email", "tel", "number"].includes(e.type);
+    const pws = () => {
+      const l = [...document.querySelectorAll("input")], a = l.filter((e) => vis(e) && e.type === "password");
+      return a.length ? a : l.filter((e) => isText(e) && /pass|pwd/i.test(e.name + " " + e.id));
+    };
     if (!pws().length) await new Promise((r) => {
       const mo = new MutationObserver(() => { if (pws().length) fin(); }), t = setTimeout(() => fin(), 10000);
       const fin = () => { mo.disconnect(); clearTimeout(t); r(); };
       mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
     });
     if (location.origin !== tms || pws().length !== 1) return "form";
+    const wake = (e) => { for (const t of ["focusin", "focus"]) e.dispatchEvent(new FocusEvent(t, { bubbles: t === "focusin" })); }; // さわったときに欄を作りかえる画面のため
+    wake(pws()[0]);
+    if (pws().length !== 1) return "form";
     const p = pws()[0], box = p.form || document;
     if (p.form && new URL(p.form.getAttribute("action") || "", location.href).origin !== tms) return "form"; // ほかの住所には送らない
-    const texts = [...box.querySelectorAll("input")].filter((e) => vis(e) && !e.readOnly && ["text", "email", "tel", "number"].includes(e.type));
+    const texts = [...box.querySelectorAll("input")].filter((e) => e !== p && isText(e));
     const named = texts.filter((e) => /user|usr|login|lgn|account|mail|(^|[_-])id$/i.test(e.name + " " + e.id));
     const u = texts.length === 1 ? texts[0] : named.length === 1 ? named[0] : null;
     if (!u || texts.some((e) => e !== u && !e.value)) return "form"; // 店コードなど、ほかにも入れる欄がある
     const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+    wake(u);
     for (const [e, v] of [[u, id], [p, pw]]) {
       set.call(e, v);
       e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true }));
     }
     const say = (e) => (e.value || e.textContent || e.alt || "").replace(/\s+/g, "").toUpperCase();
     const btn = [...box.querySelectorAll("button,input[type=submit],input[type=image]")].find((e) => vis(e) && e.type !== "button" && e.type !== "reset") ||
-      [...box.querySelectorAll("button,input[type=button],a,[role=button],[onclick]")].find((e) => vis(e) && /^(LOGIN|SIGNIN|ログイン|ログインする)$/.test(say(e)));
+      [...box.querySelectorAll("button,input[type=button],a,[role=button],[onclick]")].find((e) => vis(e) && (/^(LOGIN|SIGNIN|ログイン|ログインする)$/.test(say(e)) || (!say(e) && /login|lgn|signin/i.test(e.name + " " + e.id))));
     if (!btn && !p.form) return "form";
     window.alert = () => {}; window.confirm = () => false; // 裏のタブで止まらないように
     setTimeout(() => (btn ? btn.click() : p.form.requestSubmit()), 0); // 先にこの関数を返してから押す

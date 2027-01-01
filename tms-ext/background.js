@@ -542,6 +542,8 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
 });
 // 入れたとき・新しい版にしたとき、アカウントか同期がまだなら設定画面を出す
 chrome.runtime.onInstalled.addListener(async (e) => {
+  const a = e.reason === "update" && (await chrome.storage.local.get("acct")).acct; // 前の版で「画面の形が違う」と止まっていたら、新しい版でもう一度試す
+  if (a && a.err === "form" && e.previousVersion !== chrome.runtime.getManifest().version) await chrome.storage.local.set({ acct: { fails: 0, now: 1 } });
   if (e.reason !== "install" && e.previousVersion === chrome.runtime.getManifest().version) return;
   if ((e.reason === "install" || e.reason === "update") && !(({ acct, fb }) => acct && fb)(await chrome.storage.local.get(["acct", "fb"]))) openSettings();
 });
