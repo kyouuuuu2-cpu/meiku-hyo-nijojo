@@ -110,6 +110,15 @@ async function blockExtras(tabIds) {
     });
   } catch (e) {} // うまくいかなくても読み込みは続ける
 }
+// ページは毎回 TMS に聞き直す（v4.7）。Chrome は「ログインしていないのでログイン画面へ」という移動を覚えてしまい、
+// ログインしたあとも TMS に聞かずにログイン画面へ戻していた（2027-01-01 二条駅前の足あとと同じ動きを、301 を返す作り物の TMS で再現）
+const FRESH_ID = 3;
+const freshPages = (tabIds) => chrome.declarativeNetRequest.updateSessionRules({
+  removeRuleIds: [FRESH_ID],
+  addRules: [{ id: FRESH_ID, priority: 1,
+    action: { type: "modifyHeaders", requestHeaders: [{ header: "cache-control", operation: "set", value: "no-cache" }] },
+    condition: { tabIds, requestDomains: ["v4.tms.ninehours.co.jp"], resourceTypes: ["main_frame", "sub_frame"] } }]
+}).catch(() => {});
 const unblockExtras = () => chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: [BLOCK_ID] }).catch(() => {});
 
 // =====================================================================
@@ -152,8 +161,9 @@ async function autoLogin(tabId) {
   return "reject";
 }
 
-// 見えないページで入れないとき、タブでログインだけする（v4.6）。終わったらすぐ閉じ、読むのは見えないページに戻る。返事は autoLogin と同じ
-async function tabLogin() {
+// 見えないページで入れないとき、タブでログインする（v4.6）。返事は autoLogin と同じ。
+// タブは opened に入れて、読み終わったら呼んだ側が closeLogin で閉じる（最後のウィンドウを閉じると、ログインも消えるため）
+async function tabLogin(opened) {
   const ws = (await chrome.windows.getAll({ windowTypes: ["normal"] })).filter((w) => !w.incognito), host = ws.find((w) => !w.focused) || ws[0];
   let tab;
   if (host) tab = await chrome.tabs.create({ windowId: host.id, url: "about:blank", active: false });
@@ -162,8 +172,9 @@ async function tabLogin() {
     keepMin(w.id).catch(() => {});
     tab = w.tabs && w.tabs[0] || (await chrome.tabs.query({ windowId: w.id }))[0];
   }
-  own.add(tab.id);
+  own.add(tab.id); opened.push(tab.id);
   await chrome.storage.session.set({ rdTabs: [tab.id] }); // 途中で切れたら、次の読み取りで閉じる
+  await freshPages([-1, tab.id]);
   try {
     await go(tab.id, listUrl(bizToday()));
     const u = (await chrome.tabs.get(tab.id)).url || "";
@@ -171,7 +182,11 @@ async function tabLogin() {
     if (r === "ok") await openList(tab.id, bizToday()); // 入ったばかりはトップへ戻されるので、一覧まで1回開いておく
     return r;
   } catch (e) { return "none"; }
-  finally { await chrome.tabs.remove(tab.id).catch(() => {}); own.delete(tab.id); await chrome.storage.session.remove("rdTabs"); }
+}
+async function closeLogin(opened) {
+  if (!opened.length) return;
+  for (const id of opened) { await chrome.tabs.remove(id).catch(() => {}); own.delete(id); }
+  await chrome.storage.session.remove("rdTabs");
 }
 // タブを前に出す。ウィンドウが1つもないと tabs.create は "No current window" で失敗する（2027-01-01 二条駅前）
 async function openTab(url) {
@@ -304,7 +319,7 @@ async function readBoth(base, n, opt) {
   let was = null; // 見えないページでの結果
   if (!((h.bad || 0) >= HID_BAD && Date.now() - (h.at || 0) < HID_WAIT)) {
     const r = await readHidden(base, n, opt, !!h.okAt).catch((e) => ({ ok: false, error: String(e && e.message || e) }));
-    if (r.ok) { await setHid({ okAt: Date.now(), at: Date.now(), bad: 0, how: "hidden", howAt: Date.now() }); return r; }
+    if (r.ok) { await setHid({ okAt: Date.now(), at: Date.now(), bad: 0, how: r.how, howAt: Date.now() }); return r; }
     was = r;
     if (r.final) return { ok: false, error: r.error };
     if (!await online()) return { ok: false, error: "net" }; // つながらないときは、タブでも読めない
@@ -320,9 +335,10 @@ async function readBoth(base, n, opt) {
 // 見えないページ（offscreen）で読む。final＝タブで読み直しても同じなので、ここで終わる
 //   proven＝前に見えないページで読めたことがある。ないうちは、ログイン画面や0件は見えないページのせいかもしれないので、タブで確かめる
 async function readHidden(base, n, { prog = () => {}, auto = false }, proven) {
-  const want = auto ? (n > 10 ? 3 : 1) : Math.max(1, Math.min(WORKERS, n - 1));
+  const want = auto ? (n > 10 ? 3 : 1) : Math.max(1, Math.min(WORKERS, n - 1)), opened = [];
   try {
-    const pages = await Hidden.open(want);
+    let pages = await Hidden.open(want);
+    await freshPages([-1]);
     await blockExtras([-1]); // タブではないページ
     let first, by = "", again = false; // by＝ログインを試した場所（""→"hidden"→"tab"）
     const ver = chrome.runtime.getManifest().version, hid = async (x) => chrome.storage.local.set({ hid: { ...(await chrome.storage.local.get("hid")).hid, ...x } });
@@ -333,7 +349,8 @@ async function readHidden(base, n, { prog = () => {}, auto = false }, proven) {
       if (first.ok || first.error !== "login") break;
       if (!proven) return first;
       const m = (await chrome.storage.local.get("acct")).acct;
-      if (by === "tab" || !m || await loginStopped()) return { ...first, final: auto };
+      if (by === "tab") { by = "tabRead"; pages = opened; continue; } // タブでは入れているのに、見えないページでは入れていない。そのままタブで読む
+      if (by === "tabRead" || !m || await loginStopped()) return { ...first, final: auto };
       // まず見えないページで入る。入れない・入れたのに一覧を開くとまたログイン画面になる（2027-01-01 二条駅前）ときは、タブで入る。
       // そのPC（hid.tabLogin）では次からはじめからタブ。1回断られたあともタブ（むだに何度も送らない）
       if (!by && !m.fails && ((await chrome.storage.local.get("hid")).hid || {}).tabLogin !== ver) {
@@ -343,15 +360,15 @@ async function readHidden(base, n, { prog = () => {}, auto = false }, proven) {
       }
       const was = by;
       by = "tab";
-      const li = await tabLogin();
+      const li = await tabLogin(opened);
       if (li !== "ok") return { ok: false, error: auto && li === "reject" && !await loginStopped() ? "relogin" : "login", final: auto }; // 10分後にもう一度だけ試す
       if (was) await hid({ tabLogin: ver });
     }
-    if (!first.ok) return { ...first, tab: by === "tab" }; // tab＝タブでログインし直したあとの失敗。readBoth がタブで読み直す
+    if (!first.ok) return { ...first, tab: by.startsWith("tab") }; // tab＝タブでログインし直したあとの失敗。readBoth がタブで読み直す
     if (first.d && first.d !== base) return { ok: false, error: "date" };
     if (!proven && !first.rows.length) return { ok: false, error: "empty" };
-    return { ok: true, days: await readRest(pages, base, n, first, prog, auto) };
-  } finally { await unblockExtras(); await Hidden.close(); }
+    return { ok: true, how: by === "tabRead" ? "tab" : "hidden", days: await readRest(pages, base, n, first, prog, auto) };
+  } finally { await unblockExtras(); await Hidden.close(); await closeLogin(opened); }
 }
 
 // 残りの日を手分けして読む
@@ -410,6 +427,7 @@ async function readTabs(base, n, { prog = () => {}, auto = false } = {}) {
       tabs.push(t.id); own.add(t.id);
     }
     await note();
+    await freshPages(tabs);
     await blockExtras(tabs);
     let first, tried = false;
     for (let k = 0; k < 2; k++) { // 失敗したら1回だけやり直す
@@ -602,6 +620,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   oneAtATime(async () => {
     const t = await chrome.tabs.create({ windowId: sender.tab && sender.tab.windowId, url: "about:blank", active: false });
     own.add(t.id);
+    await freshPages([t.id]);
     try {
       await go(t.id, listUrl(bizToday()));
       const u = (await chrome.tabs.get(t.id)).url || "";
