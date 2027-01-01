@@ -534,10 +534,10 @@ table.lt td.z{color:var(--vac-ink)}
 .k{display:inline-flex;align-items:center;gap:7px;font-size:var(--fs-f);white-space:nowrap} .k i{flex:none;width:18px;height:18px;border-radius:5px;background:var(--out)} /* 上の凡例（.lgd）と同じ大きさ */ .k.s i{background:var(--sc);box-shadow:inset 0 0 0 1px #7fabcf} .k.p i{background:var(--accent)}
 /* iPad 縦：印刷・リセットを数字と同じ行に、凡例を次の行に（スマホと同じ並び） */
 @media (min-width:601px) and (max-width:900px){#p-make .lgd{order:3;width:100%}}
-.msum{display:flex;flex-wrap:wrap;gap:2px 16px;margin-left:auto} .k b{display:inline-block;font-size:var(--fs);font-variant-numeric:tabular-nums}
+.msum{display:flex;flex-wrap:wrap;gap:2px 20px} /* 凡例は月のすぐ右（v2.35、陳さんの希望。右端に寄せない） */ .k b{display:inline-block;font-size:var(--fs);font-variant-numeric:tabular-nums}
 .otyp{font-size:var(--fs);color:var(--sub);margin:2px 0 10px;font-variant-numeric:tabular-nums}
-.omhd{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;margin-bottom:10px}
-.omhd .otyp{margin:0;flex-basis:100%;text-align:right} .omhd .otyp:empty{display:none}
+.omhd{display:flex;align-items:center;gap:4px 28px;flex-wrap:wrap;margin-bottom:10px}
+.omhd .otyp{margin:0;flex-basis:100%} .omhd .otyp:empty{display:none}
 .calhd button{touch-action:manipulation}
 /* その日の人数（メイク＋フロント（早））。数だけ（v2.34、陳さんの希望。意味は上の凡例「メイク数」）。色は小窓で選んだ名前と同じ茶色 */
 .cal .dy .ms{grid-column:1/-1;align-self:end;justify-self:end;font-size:var(--fs);font-weight:800;line-height:1.2;color:var(--accent);white-space:nowrap}
@@ -909,7 +909,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   .pnl .btns{align-self:flex-end}
   .lnd{order:3;width:100%;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px} .lnd li:not(.pls){grid-column:1} .lnd .pls{grid-column:2;grid-row:1/span var(--n,1);align-self:stretch} .lndb{flex-wrap:wrap;padding:6px 46px 6px 12px;line-height:1.45} .lndb .tys{flex:1 0 100%} .lndb .ty{margin:0 10px 0 0}
   .omhd .calhd{gap:2px} .omhd .calhd b{min-width:6.4em;font-size:var(--fs)}
-  .msum{order:1;margin-left:0;flex-basis:100%} .omhd .otyp{order:2;text-align:left}
+  .msum{order:1;column-gap:16px;flex-basis:100%} .omhd .otyp{order:2}
   .cal{gap:4px}
   @media (max-width:360px){.lgd li{gap:3px} .lgd i{width:11px;height:11px}}
   .cal .dy{padding:3px 2px 3px 3px;min-height:66px;gap:0}
@@ -5379,7 +5379,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.34";
+const APP_VER="2.35";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}　© 2026 Chin`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
