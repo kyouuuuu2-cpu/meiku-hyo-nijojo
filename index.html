@@ -22,7 +22,7 @@
   --out:#6b665f; --sc:#cfe3f3; --sc-ink:#1f5c8a; --vac-ink:#75716a; /* 清掃する部屋を濃く、空室は点線だけ */
   --tA:#2f6fb0; --tB:#c4416e; --dbl:#b8741a; --twn:#23845f; --q4:#7a4bb0; --ev:#4b5560;
   --danger:#A05949; /* 会話の地色（--bg）の上でも読める濃さ */
-  --hair:#eceae6; --note:#fff8e6; --note-l:#e3cf8f; /* 細い区切り線、黄色い知らせの地と枠 */
+  --hair:#eceae6; --note:#fff8e6; --note-l:#e3cf8f; --bz:#F6E1DC; --bz-l:#CE9A8E; --bz-ink:#8A4435; /* 細い区切り線、黄色い知らせの地と枠、忙しい日の地と枠と字 */
   --font:"Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP","Meiryo",system-ui,sans-serif;
   color-scheme:light;
   /* 動き：押した反応は .15s、出るときは .36s、消えるときは .22s。曲線は --e-ui。画面ごと大きく動くもの（小窓 .sht・タブ）はばね（--e-sp）：いきなり飛ばず、動き出しと止まりがなめらか */
@@ -481,11 +481,12 @@ table.lt td.z{color:var(--vac-ink)}
 /* 右上の大きい数＝その日のOUT（色の意味は上の「今日」の見出しと同じ） */
 .cal .dy .oc{font-size:var(--fs-t);font-weight:800;line-height:26px;text-align:right;white-space:nowrap}
 .cal .dy .oc.no{color:var(--sub);font-weight:400} .cal.nod .oc{visibility:hidden} /* その月のOUTのデータが1日もないときは「―」を並べない */
-/* 連泊清掃がある日は、メイク表と同じ水色 */
-.cal .dy.has{background:var(--sc);border-color:#7fabcf}
-.cal .dy .fc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 9px;align-content:start;font-size:var(--fs-f);font-weight:800;line-height:1.25;color:var(--sc-ink)}
-.cal .dy .fc i{font-style:normal}
-.cal .dy.past{background:none;border-color:#e4e1db} .cal .dy.past b{color:var(--sub);font-weight:500} .cal .dy.past.has{background:#e6eef4;border-color:#c5d6e3}
+.cal .dy .fc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;align-content:start;align-items:center;padding-bottom:3px;font-size:var(--fs-f);font-weight:800;line-height:1.2;color:var(--sc-ink)}
+/* 連泊清掃：水色は部屋番号だけ（v2.34、陳さんの希望。マス全体は塗らない。色が多いと混乱するため） */
+.cal .dy .fc i{font-style:normal;padding:0 3px;border:1px solid #7fabcf;border-radius:4px;background:var(--sc)}
+.cal .dy.past{background:none;border-color:#e4e1db} .cal .dy.past b{color:var(--sub);font-weight:500} .cal .dy.past .fc i{background:#e6eef4;border-color:#c5d6e3}
+/* 忙しい日（isBusy）：連泊清掃を入れるのを避けてほしい日。マスごと薄い赤 */
+.cal .dy.bz{background:var(--bz);border-color:var(--bz-l)} .cal .dy.bz .ms{color:var(--bz-ink)}
 .cal .dy.today b{background:var(--ink);color:#fff;border-radius:6px;padding:0 6px;margin-left:-3px}
 .cal .dy.today{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)} /* 今日は濃い枠でも見分ける */
 @media (min-width:901px){.cal .dy{min-height:clamp(84px,(100svh - 250px)/6,124px)}} /* 広い画面：6週の月も1画面に入る高さまで大きくする */
@@ -529,7 +530,7 @@ table.lt td.z{color:var(--vac-ink)}
 .fgrid .room.fs .st{color:var(--sc-ink)}
 .fgrid .room.o{background:none;border:1px dashed #b5b1a8} /* 空室はメイク表と同じ点線 */
 .fgrid .room.o :is(.no,.tp){color:var(--vac-ink)} .fgrid .room.o .no{font-weight:500}
-/* 連泊清掃記録：月のカレンダーだけ（v1.93）。1マス＝右上がOUT数、水色が連泊清掃、右下がその日の人数。色はメイク表と同じ（濃い色＝OUT、水色＝連泊清掃） */
+/* 連泊清掃記録：月のカレンダーだけ（v1.93）。1マス＝右上がOUT数、水色の番号が連泊清掃、右下がその日の人数、薄い赤が忙しい日。色はメイク表と同じ（濃い色＝OUT、水色＝連泊清掃） */
 .k{display:inline-flex;align-items:center;gap:7px;font-size:var(--fs-f);white-space:nowrap} .k i{flex:none;width:18px;height:18px;border-radius:5px;background:var(--out)} /* 上の凡例（.lgd）と同じ大きさ */ .k.s i{background:var(--sc);box-shadow:inset 0 0 0 1px #7fabcf}
 /* iPad 縦：印刷・リセットを数字と同じ行に、凡例を次の行に（スマホと同じ並び） */
 @media (min-width:601px) and (max-width:900px){#p-make .lgd{order:3;width:100%}}
@@ -546,6 +547,11 @@ table.lt td.z{color:var(--vac-ink)}
 .dsb button{font:inherit;font-size:var(--fs);min-width:64px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
 .dsb button[aria-pressed=true]{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:700}
 .dsb span{font-size:var(--fs);font-weight:700;padding:6px 12px;border-radius:8px;background:var(--gray)}
+/* 忙しい日の知らせ：部屋を選ぶすぐ上。名前のボタンより下に置く（人を選ぶ途中で出たり消えたりしても、押すボタンが動かない） */
+.fbox>[data-live]{display:block} .bzn{margin:0 0 14px;padding:10px 12px;border:1px solid var(--bz-l);border-radius:8px;background:var(--bz);font-size:var(--fs);line-height:1.45;font-variant-numeric:tabular-nums}
+.bzn p{display:flex;justify-content:space-between;gap:12px;margin:0;font-weight:700;color:var(--bz-ink)} .bzn p+p{margin-top:8px;font-weight:400;color:var(--ink)}
+.bzn div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.bzn button{font:inherit;font-weight:700;min-height:44px;padding:5px 2px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);line-height:1.3;cursor:pointer} .bzn button span{display:block;font-weight:400;color:var(--sub)}
 .dsum{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0 0 12px;align-items:baseline} .dsum b{color:var(--ink);font-variant-numeric:tabular-nums} .dsum .otyp{margin:0}
 .more{display:block;width:100%;margin-top:10px}
 /* ---------- 引継 ---------- */
@@ -908,7 +914,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   @media (max-width:360px){.lgd li{gap:3px} .lgd i{width:11px;height:11px}}
   .cal .dy{padding:3px 2px 3px 3px;min-height:66px;gap:0}
   .cal .dy b{line-height:21px} .cal .dy .oc{font-size:var(--fs);line-height:21px;letter-spacing:-.03em} .cal .dy.today b{padding:0 3px;margin-left:-1px}
-  .cal .dy .fc{gap:0 6px}
+  .cal .dy .fc{gap:2px 3px}
   @media (max-width:360px){.cal{gap:3px} .cal .dy{padding:3px 2px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr}}
   .cal .dy .fc:has(i:nth-of-type(4)) i:nth-of-type(n+3){display:none} .cal .dy .fc:has(i:nth-of-type(4))::after{content:"他" attr(data-r);font-size:var(--fs-s)} /* 4室からは2室と残りの数 */
 }
@@ -2659,6 +2665,24 @@ function lcDiff(A,B){const o=[],p=(x,a,b)=>{if(String(a)!==String(b))o.push({x,a
 
 // ---- ② 連泊清掃記録：カレンダー（OUT数と連泊清掃。v1.33 で2つのタブを1つにした）
 let calYM="",selDay="";
+// 忙しい日（v2.34、陳さんの希望）：OUT数÷その日の人数（メイク＋フロント（早））が BUSY 室以上。知らせるだけで、連泊清掃は入れられる
+// perN：OUTか人数がわからない日と、過ぎた日は null（色を付けない）。BZ_FREE 室より少ない日を「空いている日」としてすすめる
+const BUSY=5,BZ_FREE=4;
+function perN(d){if(fRO(d))return null;const q=outsAny(d),n=Object.keys(X2.dst[d]||{}).length;return q&&n?q.n/n:null;}
+const isBusy=d=>perN(d)>=BUSY,perT=d=>`1人 ${perN(d).toFixed(1)}室`;
+// 前後3日のうち、空いている順に3日まで。並べるのは日付の順
+const bzNear=d=>[-3,-2,-1,1,2,3].map(i=>addD(d,i)).filter(x=>{const v=perN(x);return v!==null&&v<BZ_FREE;}).sort((a,b)=>perN(a)-perN(b)||(a<b?-1:1)).slice(0,3).sort();
+let bzDay="";
+function renderBz(){const el=document.getElementById("bzn"),d=selDay,on=isBusy(d),same=bzDay===d&&fov.open;bzDay=d;
+  if(on){const l=bzNear(d);setHtml(el,`<p><span>忙しい日です</span><span>${perT(d)}</span></p>`+(l.length?`<p>近くの空いている日</p><div>${l.map(x=>`<button type="button" data-bz="${x}">${mdS(x)}（${WD[wdOf(x)]}）<span>${perT(x)}</span></button>`).join("")}</div>`:""));}
+  if(same){if(el.dataset.on!==(on?"1":"")){ // 人を足したり減らしたりしたとき
+    if(!fov.style.marginTop&&matchMedia("(min-width:760px)").matches){const t=fov.offsetTop;Object.assign(fov.style,{marginTop:t+"px",maxHeight:`min(88dvh,calc(100dvh - ${t+16}px))`});} // まん中に開く小窓：高さが変わっても上の端を動かさない（押すボタンがずれない）
+    reveal(el,on);}}
+  else{fov.style.marginTop=fov.style.maxHeight="";if(el._rv){el._rv.cancel();el._rv=null;el.style.overflow="";}el.hidden=!on;}
+  el.dataset.on=on?"1":"";}
+// すすめた日へ：月を変えるとき（calGo）と同じ動き
+function bzGo(d){const n=d<selDay?-1:1;selDay=d;calYM=d.slice(0,7);renderFull();fov.scrollTop=0;document.getElementById("fdayH").focus({preventScroll:true});
+  if(!calm())document.getElementById("fday").animate([{opacity:0,transform:`translateX(${n*24}px)`},{opacity:1,transform:"none"}],{duration:T_OUT,easing:EUI});}
 // data-rk＝中は字だけで、同じ印（日付や品目）のまま数が変わったら動かす　data-live＝中の数はスクリプトがあとで入れるので、さわらない（v2.12）
 // 同じなら何もしない。違えば、違うところだけ直す（ボタンを作り直さないので、押した感じ・色の変わり方・焦点が残る）
 const setHtml=(el,h)=>{if(el._h===h)return;el._h=h;if(!el.firstChild){el.innerHTML=h;return;}
@@ -2686,7 +2710,7 @@ function renderFull(){
   for(let i=new Date(y,m-1,1).getDay();i>0;i--)h+='<div class="ept"></div>';
   for(let d=1;d<=nd;d++){const s=ymd(new Date(y,m-1,d)),f=X2.fullc[s]||[],n=f.length,q=outsAny(s);
     nm+=n;if(q)l.push(q);
-    h+=`<button type="button" class="dy${n?" has":""}${s<td?" past":""}${s===td?" today":""}" data-d="${s}" aria-haspopup="dialog"><b>${d}</b>`+
+    h+=`<button type="button" class="dy${s<td?" past":""}${s===td?" today":""}${isBusy(s)?" bz":""}" data-d="${s}" aria-haspopup="dialog"><b>${d}</b>${isBusy(s)?`<span class="vh">忙しい日 </span>`:""}`+
       `<span class="oc${q?"":" no"}"><span class="vh">OUT </span><span data-rk="${s}">${q?q.n:"―"}</span></span>`+(n?`<span class="fc" data-r="${n-2}"><span class="vh">連泊清掃 </span>${f.map(x=>`<i>${x}</i>`).join(" ")}</span>`:"")+msHtml(s)+`</button>`;}
   setHtml($("cal"),h);$("cal").classList.toggle("nod",!l.length);
   rollTo($("omN"),l.length&&!wt?l.reduce((a,q)=>a+q.n,0):"―");rollTo($("calN"),wt?"―":nm);
@@ -2697,10 +2721,10 @@ const fRO=d=>d<bizToday(); // 今日（夜勤の日）より前は見るだけ
 const fROr=d=>fRO(d)&&(LITE||arMiss("r"+arMon(d))); // 部屋は、隠している画面なら前の日も直せる（v1.94）
 function renderFday(){
   const d=selDay,ro=fROr(d),ms=arMiss("r"+arMon(d)),fs=new Set(X2.fullc[d]||[]),v=dayView(d),st=v?v.st:null,oset=new Set(v?v.o:[]),q=outsAny(d);
-  let h=`<div class="fhd"><h3 id="fdayH">${mdw(d)}</h3>`+(ro?`<span class="rob">見るだけ</span>`:"")+
+  let h=`<div class="fhd"><h3 id="fdayH" tabindex="-1">${mdw(d)}</h3>`+(ro?`<span class="rob">見るだけ</span>`:"")+
     `${ib("x","閉じる",'class="x ib" id="fClose"')}</div>`+
     `<div class="dsum"><span class="k o"><i></i>OUT <b data-rk="o${d}">${q?q.n+"室":ms?"―":"データなし"}</b></span><span class="k s"><i></i>連泊清掃 <b data-rk="s${d}">${ms?"―":fs.size+"室"}</b></span>${q?`<span class="otyp">${outTypes([q])}</span>`:""}</div>`;
-  h+=dsHtml(d)+`<div class="floors fgrid${ro?" ro":""}">`;
+  h+=dsHtml(d)+`<div data-live><div class="bzn" id="bzn" hidden></div></div><div class="floors fgrid${ro?" ro":""}">`;
   for(const f of FLOOR_SCREEN){
     h+=`<section class="floor"><h2>${f}</h2><div class="grid">`;
     for(const e of OR[f]){
@@ -2716,7 +2740,7 @@ function renderFday(){
       h+=`<button type="button" class="room${on?" fs":cls}" data-no="${no}"${ro?' aria-disabled="true"':""} ><span class="no">${no}</span>${tpHtml(no)}<span class="st${long?" lg":""}"><span class="f">${lab}</span>${long?`<span class="l">${st[no]}泊</span>`:""}</span></button>`;}
     h+="</div></section>";}
   h+="</div>";
-  setHtml(document.getElementById("fday"),h);
+  setHtml(document.getElementById("fday"),h);renderBz();
 }
 const fov=document.getElementById("fov");
 function closeFov(){closeSheet(fov);}
@@ -2725,6 +2749,7 @@ function openDay(d){showTab("full");selDay=d;calYM=d.slice(0,7);renderFull();ope
 document.getElementById("cal").addEventListener("click",e=>{const b=e.target.closest(".dy");if(!b)return;selDay=b.dataset.d;renderFull();openSheet(fov);});
 fov.addEventListener("click",e=>{
   if(e.target.id==="fClose"){closeFov();return;}
+  const z=e.target.closest("[data-bz]");if(z){bzGo(z.dataset.bz);return;}
   const b=e.target.closest(".room");if(!b||fROr(selDay))return; // 過去の日は見るだけ
   const no=b.dataset.no,on=!(X2.fullc[selDay]||[]).includes(no);
   fcSet(selDay,no,on);
@@ -5354,7 +5379,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.33";
+const APP_VER="2.34";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}　© 2026 Chin`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
