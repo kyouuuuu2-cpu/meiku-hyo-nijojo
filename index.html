@@ -563,6 +563,9 @@ table.lt td.z{color:var(--vac-ink)}
 .hka svg{display:block;width:19px;height:19px}
 .hkf{margin-top:auto;padding-top:4px} .hkf .due{border-radius:6px;font-weight:700}
 .hkf .due.td,.hkf .due.ng{padding:0 7px;background:var(--accent-bg);color:var(--accent)} .hkf .due.ng{background:var(--danger);color:#fff;box-shadow:0 0 0 1.5px #fff} .hki.w .hkf .due{color:var(--sc-ink)}
+/* 写真の小さい絵（hkTh、陳さんの希望）：広い画面は文の下に3枚まで、スマホと毎週・毎月の札は左に1枚 */
+.hkth{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%;margin-top:4px} .hkth>span{position:relative;display:grid;place-items:center;aspect-ratio:1;min-width:0;border-radius:6px;overflow:hidden;background:var(--gray);color:var(--sub);font-size:var(--fs-s);font-weight:700;line-height:1.25;text-align:center}
+.hkth img{display:block;width:100%;height:100%;object-fit:cover} .hkth i{position:absolute;right:0;bottom:0;min-width:22px;padding:0 5px;border-radius:6px 0 0 0;background:rgba(20,25,23,.72);color:#fff;font-style:normal;font-size:var(--fs-s);line-height:1.6;font-variant-numeric:tabular-nums} .hki.e .hkth{opacity:.55}
 .hkm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:var(--fs);color:var(--sub);font-variant-numeric:tabular-nums}
 .hkm .due{font-weight:700;color:var(--ink);border-radius:6px;padding:2px 8px;background:var(--gray)}
 .hkm .due.ng{background:var(--danger);color:#fff} .hkm .due.td{background:var(--accent-bg);color:var(--accent)}
@@ -670,16 +673,18 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 @media (max-width:759.98px){.hkl{grid-template-columns:minmax(0,1fr)} .hkt{min-height:64px;gap:2px;padding:9px 12px 10px}
   .hka{flex-wrap:nowrap} .hka>*{flex:none} .hka .due,.hka .end{border-radius:6px;font-weight:700} .hka .due.td,.hka .due.ng{padding:0 7px;background:var(--accent-bg);color:var(--accent)} .hka .due.ng{background:var(--danger);color:#fff;box-shadow:0 0 0 1.5px #fff} .hki.w .hka .due{color:var(--sc-ink)} .hka .end{font-weight:400}
   .hkf{flex-wrap:nowrap;align-items:flex-end;gap:12px;margin:0;padding:0} .hkf .hkx{flex:1;min-width:0;-webkit-line-clamp:2}
-  .hki.in .hkt{border-radius:8px 8px 0 0} .hki.in .hkx{display:block;-webkit-line-clamp:none}}
+  .hki.in .hkt{border-radius:8px 8px 0 0} .hki.in .hkx{display:block;-webkit-line-clamp:none}
+  .hki:not(.rp) .hkt:has(>.hkth){display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:10px;align-items:center} .hkt>.hkth{grid-row:1/3}}
 /* 毎週・毎月の札：会話はなし。見て、やって、✓ を押すだけ（v2.09、陳さんの希望）。当日は上の黄色い知らせ（.wsrmd）と同じ形、まだの日は水色で「毎週 N件」の中。長い文・写真のある札だけ、押すとその場で全部見える */
 .hkwl,#hkNt{list-style:none;margin:0;padding:0;display:grid;gap:14px} :is(.hkwl,#hkNt):empty{display:none}
 .hki.rp{grid-column:1/-1} .rp .hkr{border:1px solid var(--note-l);border-radius:8px;background:var(--note);transition:filter var(--t-fb)} .rp.w .hkr{border-color:#7fabcf;background:var(--sc)} .hki.rp.cur .hkr{filter:brightness(.88)}
 .hkcd{position:relative;display:grid;min-width:0}
 .hki.rp .hkt{flex-direction:row;align-items:center;gap:10px;min-height:64px;padding:10px 12px;border:0;background:none;color:var(--ink);font-size:var(--fs);line-height:1.45;filter:none} .rp div.hkt{cursor:default} .rp .hkcd:has(>.hkc) .hkt{padding-right:52px} .rp .hkcd:has(>.hkc+.hkc) .hkt{padding-right:96px}
-.rp .kri svg{display:block;width:22px;height:22px} .hkg2{min-width:0;flex:1} .rp .hkx{-webkit-line-clamp:2} .rp.op .hkx{display:block;-webkit-line-clamp:none}
+.rp .kri svg{display:block;width:22px;height:22px} .hkg2{min-width:0;flex:1} .rp .hkth{flex:none;width:44px} .rp .hkx{-webkit-line-clamp:2} .rp.op .hkx{display:block;-webkit-line-clamp:none}
 .rp small{display:flex;align-items:center;gap:8px;font-size:var(--fs);color:var(--sub);font-variant-numeric:tabular-nums} .rp small b{color:var(--danger)} .rp small svg{width:19px;height:19px} .rp.w small{color:var(--sc-ink)}
 .rp .hkcd .hkc{top:50%;margin-top:-22px;right:4px} .rp .hkcd .hkc+.hkc{right:48px} .rp .hkc{color:var(--ink)} .rp .hkc svg{background:#fff;box-shadow:0 0 0 1px var(--note-l)} .rp.w .hkc svg{box-shadow:0 0 0 1px #7fabcf}
 .rp.op .hkt{align-items:flex-start} .rp.op .hkcd .hkc{top:10px;margin-top:0}
+.rp .hkth,.hkt>.hkth:first-child{display:block;margin:0}
 .rp .hkps{margin:0;padding:0 12px 12px 66px}
 .hki.w .hka .due{color:var(--sc-ink);font-weight:700}
 .chw[data-s=y] .chh{background:var(--note);box-shadow:0 1px 0 var(--note-l)}
@@ -800,13 +805,13 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .ckst li b{position:relative;justify-self:center;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--c) 14%,var(--paper));color:color-mix(in srgb,var(--c) 80%,#000);display:grid;place-items:center;font-size:var(--fs-s);line-height:1;font-variant-numeric:tabular-nums}
 .ckst li::before{content:"";position:absolute;left:12px;width:2px;top:-12px;bottom:0;background:color-mix(in srgb,var(--c) 22%,var(--paper))} .ckst li:last-child::before{bottom:auto;height:22px}
 .ckst p{margin:0;padding:0 0 14px 38px;color:var(--sub);font-variant-numeric:tabular-nums}
-/* 子項目（v2.31、陳さんの希望）：いつも見えるボタンを名前の下に並べる（店の紙と同じ）。1つ＝丸と名前で、どこを押しても印がつく */
+/* 子項目（v2.32、陳さんの希望）：いつも見えるボタンを名前の下に並べる（店の紙と同じ）。1つ＝丸と名前で、どこを押しても印がつく */
 .cku{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px 38px}
 .ckub{display:flex;align-items:center;gap:8px;max-width:100%;min-height:44px;padding:6px 14px 6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:var(--fs);line-height:1.35;text-align:left;cursor:pointer} .ckub:disabled{cursor:default}
 .ckub .tx{min-width:0;overflow-wrap:anywhere;transition:color var(--t-fb)} .ckub[aria-checked=true] .tx{color:var(--sub)}
 .ckub .bx.bx{width:20px;height:20px} .ckub .bx.bx svg{width:14px;height:14px}
 .ckb .by{text-align:right;line-height:1.3}
-/* 見出し（v2.31）：項目の間に入れる大きな分け方（例：倉庫・清掃）。印も数もない */
+/* 見出し（v2.32）：項目の間に入れる大きな分け方（例：倉庫・清掃）。印も数もない */
 .ckhd{margin:0;padding:16px 0 4px;font-size:var(--fs);font-weight:800;line-height:1.45;overflow-wrap:anywhere} .ckl>.ckr+.ckr .ckhd{margin-top:4px;border-top:1px solid var(--hair)} .ckl>.ckr:first-child .ckhd{padding-top:8px}
 .ckl>.ckr.hd+.ckr .ckv::before{display:none} .ckr.hd .ckb .tx{font-weight:800}
 :is(.ckc,.ckub) .bx{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #b3b0a8;display:grid;place-items:center;transition:background-color var(--t-fb),border-color var(--t-fb)}
@@ -3712,18 +3717,20 @@ function hkTl(h){const l=[...hkMs(h).slice(0,1),...hkCs(h)];
   return l.map((m,i)=>[m,i]).sort(([a,i],[b,j])=>(b.c==="")-(a.c==="")||a.t-b.t||i-j).map(([m])=>m);}
 const hkSys=m=>m.k==="d"?`リマインド ${m.d||hkWkOk(m)?hkWn(m):"なし"}`:m.k==="e"?"完了":m.k==="b"?"完了を取り消した":m.k==="u"?"内容を直した":"";
 // 1マス：はじめに書いたものだけ。1行目に時刻、つぎに内容。書いた人は出さない（v2.04）
+// 写真の小さい絵。会話に足した写真も数える。入りきらない分は最後の絵に「+N」。押すとマスと同じ（開いてから写真を押すと大きくなる）
+const hkTh=(h,n)=>{const l=phSee(h),m=l.length-n;return l.length?`<span class="hkth">${l.slice(0,n).map((p,i)=>`<span>${phImg(p.id)}${m>0&&i===n-1?`<i>+${m}</i>`:""}</span>`).join("")}</span>`:"";};
 function hkRow(h,on){const q=hkQs(h),b=h.b,wide=hkWide(),mt=hkMeta(h),tx=`<span class="hkx">${wsLink(esc(hkTx(b)||"写真"),"span")}</span>`; // スマホは横長：日の札を時刻の横に置く
-  const wk=!h.e&&hkWkOk(b),cam=phIds(b.ph).length?PH_CAM+'<span class="vh">写真あり</span>':"",bt=`<button type="button" class="hkt" data-go="open" ${wide?'aria-haspopup="dialog"':`aria-expanded="${on}"`}>`,
+  const wk=!h.e&&hkWkOk(b),th=on?"":hkTh(h,wide?3:1),bt=`<button type="button" class="hkt" data-go="open" ${wide?'aria-haspopup="dialog"':`aria-expanded="${on}"`}>`,
     ok=q?hkIc(q==="done"?"ok":"undo",q==="done"?"完了にする":"未完了に戻す",'data-go="ask"',q==="done"?" ok":""):"";
-  return bt+`<span class="hka">${wk?"":`<span>${hkAt(b.t)}</span>`}${cam}${wide&&!wk?"":mt}</span>`+
-    (wide?tx+(mt&&!wk?`<span class="hkf">${mt}</span>`:""):`<span class="hkf">${tx}</span>`)+"</button>"+ok;}
+  return bt+(wide?"":th)+`<span class="hka">${wk?"":`<span>${hkAt(b.t)}</span>`}${wide&&!wk?"":mt}</span>`+
+    (wide?tx+th+(mt&&!wk?`<span class="hkf">${mt}</span>`:""):`<span class="hkf">${tx}</span>`)+"</button>"+ok;}
 
 // 毎週・毎月の札。can＝押すと開く（文が2行に入らない・写真がある）　op＝開いている。鉛筆は隠している画面だけ
 const hkIsRp=(id,h)=>!h.e&&hkWkOk(h.b)&&!(hkOn&&id===hkCur); // 会話を開いているあいだに毎週・毎月にされた件は、閉じるまで会話のまま
 const hkXp=new Set(),hkLong=new Map(); // hkXp＝開いている札　hkLong＝id → [測ったときの文と幅, 2行に入らないか]
 const hkLk=h=>hkTx(h.b)+"|"+innerWidth;
 function hkCard(id,h){const b=h.b,q=hkQs(h),n=hkWait(h)?0:hkDays(hkOcc(b),bizToday()),ph=phIds(b.ph).length,m=hkLong.get(id),can=!!ph||!!m&&m[0]===hkLk(h)&&m[1],op=can&&hkXp.has(id),el=can?"button":"div";
-  return `<div class="hkcd"><${el} class="hkt"${can?` type="button" data-go="more" aria-expanded="${op}"`:""}><span class="kri" aria-hidden="true">${PH_BEL}</span><span class="hkg2"><span class="hkx">${wsLink(esc(hkTx(b)||"写真"),"span")}</span><small><span>${n>0?`${hkWkN(b)} <b>${n}日過ぎ</b>`:hkWn(b)}</span>${ph&&!op?PH_CAM+'<span class="vh">写真あり</span>':""}</small></span></${el}>`+
+  return `<div class="hkcd"><${el} class="hkt"${can?` type="button" data-go="more" aria-expanded="${op}"`:""}>${ph&&!op?hkTh(h,1):`<span class="kri" aria-hidden="true">${PH_BEL}</span>`}<span class="hkg2"><span class="hkx">${wsLink(esc(hkTx(b)||"写真"),"span")}</span><small><span>${n>0?`${hkWkN(b)} <b>${n}日過ぎ</b>`:hkWn(b)}</span></small></span></${el}>`+
     (q?hkIc(q==="done"?"ok":"undo",q==="done"?"完了にする":"未完了に戻す",'data-go="ask"'):"")+(LITE?"":hkIc("pen","編集",'data-go="edit"'))+"</div>"+(op?phBtns(b.ph):"");}
 // 2行に入らない文は、置いてみて測る（見えていないあいだは測れないので、つぎに描くとき）
 function hkMeasure(){let n=0;for(const [id,li] of hkEls){const h=X2.hk[id],x=h&&li.classList.contains("rp")&&!li.classList.contains("op")&&li.querySelector(".hkx"),k=x&&hkLk(h);if(!x||!x.clientWidth||(hkLong.get(id)||[])[0]===k)continue;
