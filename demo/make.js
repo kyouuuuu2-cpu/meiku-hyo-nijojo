@@ -87,9 +87,10 @@ const {chromium}=require('playwright'),fs=require('fs'),OFF=(+process.env.OFFH||
   for(let i=0;i<E.length;i++){const a=(1.4*i+1.5)*24+i%5;await K(E[i],{ago:a+30,w:F[i%5],e:a,c:i%3?[]:[[F[(i+2)%5],a+4,"終わりました。記録もつけました"]]});}
   // Check List
   const L=[["鍵とカードの数を確認","レジの金額を確認","ロビーの掃除","朝食の電話を業者に入れる","新聞を並べる"],["チェックインの部屋を確認","両替の準備","アメニティの補充","ゴミを裏に出す"],["売上の締め","正面の入口を閉める","館内の見回り","明日の到着リストを印刷"]];
+  const LU={"ゴミを裏に出す":["トイレ","喫煙所","ランドリー","フロント"],"アメニティの補充":["1F倉庫","各階"]}; // 子項目
   const LS={"鍵とカードの数を確認":"キーボックスを開けて、鍵とカードを数える\nノートの数と合っているか見る\n合わないときは、夜の担当に聞く","レジの金額を確認":"お札と小銭を分けて数える\n前の日の締めの金額とくらべる\n差があったら、引継に書く","ロビーの掃除":"床を掃いて、モップをかける\nテーブルとソファをふく\nごみ箱の袋を替える","朝食の電話を業者に入れる":"明日の朝食の数を予約表で数える\n業者に電話して、数と届ける時間を伝える","両替の準備":"千円札と小銭の残りを数える\n足りない分を金庫から出す","売上の締め":"売上の紙を印刷する\n現金を数えて、紙と合わせる\n封筒に入れて金庫にしまう","館内の見回り":"上の階から順に廊下を歩く\n非常口の前に物がないか見る\n窓と裏口の鍵を見る"}; // 手順
-  L.forEach((l,s)=>l.forEach((x,k)=>{const id=tid("c",now-20*D+s*9+k);X2.ckt[id]={x,s,o:k+1,c:now-20*D,...(LS[x]?{m:LS[x]}:{})};
-   for(let b=0;b<2;b++){if(b?(s*7+k*3)%11===5:s>0||k>2)continue;const d=addD(ckDay(),-b);(X2.ckd[d]=X2.ckd[d]||{})[id]={t:at(d,8+s*7,k*13)};}}));
+  L.forEach((l,s)=>l.forEach((x,k)=>{const id=tid("c",now-20*D+s*9+k);X2.ckt[id]={x,s,o:k+1,c:now-20*D,...(LS[x]?{m:LS[x]}:{}),...(LU[x]?{u:LU[x].map((y,n)=>["u"+(n+1),y])}:{})};
+   for(let b=0;b<2;b++){if(b?(s*7+k*3)%11===5:s>0||k>2)continue;const d=addD(ckDay(),-b);for(const y of LU[x]?LU[x].map((_,n)=>id+"~u"+(n+1)):[id])(X2.ckd[d]=X2.ckd[d]||{})[y]={t:at(d,8+s*7,k*13)};}}));
   // 特別清掃（毎日少しずつ。1つは全部終わり）
   const sp=async(x,ago,k,fr,ph)=>{const t=now-ago*D,l=[];for(const q of ph||[])l.push(await put(t+l.length,P[q]));const r={};
    ROOMS.slice(0,k).forEach(([no],i)=>r[no]=at(addD(td,-Math.max(fr,Math.round((k-1-i)/6)+fr)),10,i));
