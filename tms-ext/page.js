@@ -58,39 +58,48 @@
   }
 
   // ログイン画面の中で動く関数。形がはっきりしないとき（欄が多い・見つからない）は何も送らない
+  // 本物（2027-01-01 に陳さんが保存した画面）：form がなく、パスワードの欄も type="text"（name="password"）、ボタンは字のない input[type=button]（name="login_button"）
   async function fillLogin(id, pw, tms) {
     const vis = (e) => e.getClientRects().length > 0 && !e.disabled;
-    const pws = () => [...document.querySelectorAll("input[type=password]")].filter(vis);
+    const isText = (e) => vis(e) && !e.readOnly && ["text", "email", "tel", "number"].includes(e.type);
+    const pws = () => {
+      const l = [...document.querySelectorAll("input")], a = l.filter((e) => vis(e) && e.type === "password");
+      return a.length ? a : l.filter((e) => isText(e) && /pass|pwd/i.test(e.name + " " + e.id));
+    };
     if (!pws().length) await new Promise((r) => {
       const mo = new MutationObserver(() => { if (pws().length) fin(); }), t = setTimeout(() => fin(), 10000);
       const fin = () => { mo.disconnect(); clearTimeout(t); r(); };
       mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
     });
-    if (location.origin !== tms || pws().length !== 1) return "form";
+    if (location.origin !== tms || pws().length !== 1) return "form1";
+    const wake = (e) => { for (const t of ["focusin", "focus"]) e.dispatchEvent(new FocusEvent(t, { bubbles: t === "focusin" })); }; // さわったときに欄を作りかえる画面のため
+    wake(pws()[0]);
+    if (pws().length !== 1) return "form2";
     const p = pws()[0], box = p.form || document;
-    if (p.form && new URL(p.form.getAttribute("action") || "", location.href).origin !== tms) return "form"; // ほかの住所には送らない
-    const texts = [...box.querySelectorAll("input")].filter((e) => vis(e) && !e.readOnly && ["text", "email", "tel", "number"].includes(e.type));
+    if (p.form && new URL(p.form.getAttribute("action") || "", location.href).origin !== tms) return "form3"; // ほかの住所には送らない
+    const texts = [...box.querySelectorAll("input")].filter((e) => e !== p && isText(e));
     const named = texts.filter((e) => /user|usr|login|lgn|account|mail|(^|[_-])id$/i.test(e.name + " " + e.id));
     const u = texts.length === 1 ? texts[0] : named.length === 1 ? named[0] : null;
-    if (!u || texts.some((e) => e !== u && !e.value)) return "form"; // 店コードなど、ほかにも入れる欄がある
+    if (!u || texts.some((e) => e !== u && !e.value)) return "form4"; // 店コードなど、ほかにも入れる欄がある
     const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+    wake(u);
     for (const [e, v] of [[u, id], [p, pw]]) {
       set.call(e, v);
       e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true }));
     }
     const say = (e) => (e.value || e.textContent || e.alt || "").replace(/\s+/g, "").toUpperCase();
     const btn = [...box.querySelectorAll("button,input[type=submit],input[type=image]")].find((e) => vis(e) && e.type !== "button" && e.type !== "reset") ||
-      [...box.querySelectorAll("button,input[type=button],a,[role=button],[onclick]")].find((e) => vis(e) && /^(LOGIN|SIGNIN|ログイン|ログインする)$/.test(say(e)));
-    if (!btn && !p.form) return "form";
-    window.alert = () => {}; window.confirm = () => false; // 裏のタブで止まらないように
+      [...box.querySelectorAll("button,input[type=button],a,[role=button],[onclick]")].find((e) => vis(e) && (/^(LOGIN|SIGNIN|ログイン|ログインする)$/.test(say(e)) || (!say(e) && /login|lgn|signin/i.test(e.name + " " + e.id))));
+    if (!btn && !p.form) return "form5";
+    window.__spiSaid = ""; window.alert = (x) => { window.__spiSaid = String(x); }; window.confirm = () => false; // 裏のタブで止まらないように
     setTimeout(() => (btn ? btn.click() : p.form.requestSubmit()), 0); // 先にこの関数を返してから押す
     return "sent";
   }
 
-  // トップページの「BOOKING SEARCH」を押す
+  // トップページの「BOOKING SEARCH」を押す。本物は絵だけのボタンで、字がない（#bookingsearch_button。押すと /rsv/sch/ へ行くだけ。2027-01-01 に陳さんが保存した画面）
   function pressBooking() {
     const say = (e) => (e.value || e.textContent || "").replace(/\s+/g, " ").trim().toUpperCase();
-    const b = [...document.querySelectorAll("a,button,input[type=button],input[type=submit],div,span,li,p")].filter((e) => say(e) === "BOOKING SEARCH").pop(); // いちばん内側
+    const b = document.querySelector("#bookingsearch_button") || [...document.querySelectorAll("a,button,input[type=button],input[type=submit],div,span,li,p")].filter((e) => say(e) === "BOOKING SEARCH").pop(); // いちばん内側
     if (!b) return false;
     window.open = (url) => { if (url) location.href = url; return window; }; // 新しいタブを出さない
     const link = b.closest("a[target],form[target]"); if (link) link.removeAttribute("target");
@@ -98,7 +107,22 @@
     return true;
   }
 
-  const fns = { readInPage, fillLogin, pressBooking };
+  function goTo(url) { setTimeout(() => { location.href = url; }, 0); return true; }
+
+  // 一覧のボタン（RESV・C/IN）が出るまで待つ。n＝どこまで出ているか（1＝RESV、2＝C/IN、4＝ほかのページへ行く BOOKING SEARCH）
+  async function listReady() {
+    const n = () => (document.querySelector("#status_resv") ? 1 : 0) + (document.querySelector("#status_cin") ? 2 : 0);
+    if (location.pathname.indexOf("/rsv/sch") === 0 && n() < 3) await new Promise((r) => {
+      const mo = new MutationObserver(() => { if (n() === 3) fin(); }), t = setTimeout(() => fin(), 10000);
+      const fin = () => { mo.disconnect(); clearTimeout(t); r(); };
+      mo.observe(document.documentElement, { childList: true, subtree: true });
+    });
+    return { ok: n() === 3, n: n() + (document.querySelector("#bookingsearch_button") ? 4 : 0) };
+  }
+
+  const loginSaid = () => window.__spiSaid || ""; // ログインの画面が出した知らせ（なぜ入れなかったか）
+
+  const fns = { loginSaid, readInPage, fillLogin, pressBooking, goTo, listReady };
   if (typeof window !== "object") { globalThis.TMS_PAGE = fns; return; } // background.js
 
   // 見えないページの枠の中：読み込みの様子を知らせ、頼まれた関数を動かして結果を返す

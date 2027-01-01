@@ -28,7 +28,7 @@ function waitDone(f, ms) {
 window.addEventListener("message", (e) => {
   const m = e.data, f = [...frames.values()].find((x) => x.el.contentWindow === e.source);
   if (!f || e.origin !== TMS || !m || m.mk !== 1) return;
-  if (m.ev === "start") { f.seen = ++seq; f.alive = true; f.url = m.url; f.status = "loading"; layout(f); }
+  if (m.ev === "start") { lost(f); f.seen = ++seq; f.alive = true; f.url = m.url; f.status = "loading"; layout(f); }
   if (m.ev === "done" && f.alive) { // 前のページの知らせが遅れて来たものは捨てる
     f.url = m.url; layout(f); settle(f);
   }
