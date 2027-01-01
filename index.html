@@ -784,12 +784,12 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 /* ---------- 店舗スタッフ ---------- */
 .tsw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start} @media (min-width:700px){.tsw{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tsw h3 .c{margin-left:8px;color:var(--sub);font-weight:500;font-variant-numeric:tabular-nums}
-/* シフト表（v2.39、タブ sft）。名前の列は左に止め、日付だけ横に動く。字の色：早＝琥珀・中＝焦糖・夜＝藍（チェックリストの時間帯と同じ）。マスに地の色は付けない（有休だけ灰色） */
+/* シフト表（v2.40、タブ sft）。名前の列は左に止め、日付だけ横に動く。字の色：早＝琥珀・中＝焦糖・夜＝藍（チェックリストの時間帯と同じ）。マスに地の色は付けない（有休だけ灰色） */
 .sfb .omhd{flex-wrap:nowrap;justify-content:space-between} .sfb .otyp{flex-basis:auto;order:-1;display:none} .sfb .otyp:not(:empty){display:block;order:1}
 .sfp{flex:none;order:2;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;display:grid;place-items:center}
 :is(.sfp,.sfa,.sfr .un,.sfn button,.sfd .dl) svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .sfw{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;margin:0 calc(-1*var(--bp,16px));padding:0 var(--bp,16px) 0 0;scroll-padding-left:76px;contain:layout paint} @media (max-width:600px){.sfb{--bp:12px}}
-.sfg{--cw:40px;--nw:60px;--rh:44px;border-collapse:separate;border-spacing:0;width:100%;font-size:var(--fs-s);font-variant-numeric:tabular-nums}
+.sfg{--cw:41px;--nw:60px;--rh:44px;border-collapse:separate;border-spacing:0;width:100%;font-size:var(--fs-s);font-variant-numeric:tabular-nums}
 @media (min-width:601px){.sfg{--cw:34px;--nw:72px;--rh:40px}}
 .sfg :is(th,td){padding:0;height:var(--rh);min-width:var(--cw);text-align:center;border-bottom:1px solid var(--hair);background:var(--paper);font-weight:400}
 .sfg td{border-left:1px solid var(--hair)}
@@ -797,9 +797,9 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .sfg button{display:block;width:100%;height:var(--rh);padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;white-space:nowrap}
 .sfg .nm button{font-size:var(--fs-f);font-weight:700;text-align:left;overflow:hidden;text-overflow:ellipsis}
 .sfg td button{font-size:var(--fs-f);font-weight:800;letter-spacing:-.03em} .sfg td button:focus-visible,.sfg .nm button:focus-visible{outline-offset:-2px}
-.sfg td small{font-size:10px;font-weight:700;margin:0 1px}
-@media (min-width:601px){.sfg td button{font-size:var(--fs-s)} .sfg td small{font-size:10px;margin:0;letter-spacing:-.06em}}
-.sfg .hd th{height:46px;line-height:1.4;font-weight:700;border-bottom-color:var(--line)} .sfg .hd .nm{font-size:var(--fs-f);color:var(--sub)}
+.sfg td small{font-size:11px;font-weight:700;margin:0;letter-spacing:-.05em}
+@media (min-width:601px){.sfg td button{font-size:var(--fs-s)}}
+.sfg .hd th{height:46px;line-height:1.4;font-weight:700;border-bottom-color:var(--line)} .sfg .hd .nm{font-size:var(--fs-s);color:var(--sub)}
 .sfg .hd+.hd,.sfg tbody+tbody .hd th{border-top:1px solid var(--line)}
 .sfg .hd .su{color:var(--danger)} .sfg .hd .sa{color:#2f6fb0}
 .sfg .td{background:#f6f1ea} .sfg .hd .td b{background:var(--ink);color:#fff;border-radius:6px;padding:1px 6px}
@@ -822,7 +822,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .sfd{padding-bottom:4px} .sfk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} .sfk.m{grid-template-columns:repeat(2,1fr)} .sfk.h{grid-template-columns:repeat(7,1fr);gap:6px}
 .sfk button{font:inherit;font-size:var(--fs);font-weight:800;min-height:52px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
 .sfk.h button{min-height:44px;font-weight:400;color:var(--ink)} .sfk button[aria-pressed=true]{background:var(--accent-bg);border-color:var(--accent)} .sfk.h button[aria-pressed=true]{font-weight:700;color:var(--accent)} .sfk button:disabled{opacity:.4;cursor:default}
-.sfd .t{margin:14px 0 6px;font-size:var(--fs);font-weight:700} .sfd .bt{display:flex;margin-top:14px}
+.sfd .t{margin:14px 0 6px;font-size:var(--fs);font-weight:700} .sfd .bt{display:flex;margin-top:14px} .sfd .dl:disabled{opacity:.35;cursor:default}
 .tsl{list-style:none;margin:0;padding:0} .tsl li{border-bottom:1px solid var(--hair);background:var(--paper)}
 .tsl button{display:flex;align-items:center;width:100%;min-height:48px;padding:6px 2px;border:0;background:none;color:inherit;font:inherit;font-size:var(--fs);font-weight:600;text-align:left;cursor:pointer;overflow-wrap:anywhere}
 .tsl button::after{content:"";flex:none;width:7px;height:7px;margin:0 4px 0 auto;border:solid var(--sub);border-width:2px 2px 0 0;transform:rotate(45deg)}
@@ -1181,7 +1181,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   .psf h1{margin:0 0 10px;font-size:14pt;font-weight:700}
   .psf table{border-collapse:collapse;table-layout:fixed;width:1054px;font-size:9pt;font-variant-numeric:tabular-nums}
   .psf :is(th,td){height:var(--h,25px);padding:0;border:1px solid #000;text-align:center;font-weight:700;overflow:hidden} .psf .nm{width:93px;padding-left:6px;text-align:left} .psf small{font-size:6.5pt}
-  .psf .hd th{font-weight:400;line-height:1.3;height:32px} .psf .g{background:#d6d6d6} .psf .sm :is(th,td){font-weight:400;background:#efefef} .psf .sp td{border:0;height:10px}
+  .psf .dh th{font-weight:400;line-height:1.3;height:32px} .psf .g{background:#d6d6d6} .psf .sm :is(th,td){font-weight:400;background:#efefef} .psf .sp td{border:0;height:10px}
   /* 発注書（発注書.docx と同じ並び・大きさ） */
   /* 発注書.docx は B5（余白 上35・左右30mm）を A4 の真ん中に印刷したもの → 左右44mm・上35mm・文字幅122mm */
   .po{height:230mm;width:156mm;display:flex;flex-direction:column;padding:25mm 0 0 34mm;font-family:"Yu Mincho","游明朝","YuMincho","Hiragino Mincho ProN","Noto Serif JP",serif;font-size:10.5pt;line-height:18pt;color:#000}
@@ -1447,7 +1447,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <div class="box sfb"><div class="omhd"><div class="calhd"><button type="button" id="sfPrev" aria-label="前の月"><svg aria-hidden="true"><use href="#i-back"/></svg></button><b id="sfTitle" aria-live="polite"></b><button type="button" id="sfNext" aria-label="次の月"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
     <button type="button" class="sfp" id="sfPrint" aria-label="シフト表を印刷"><svg aria-hidden="true"><use href="#i-print"/></svg></button>
     <div class="otyp" id="sfWt"></div></div>
-    <div class="sfw" id="sfW"><table class="sfg" id="sfT"></table></div>
+    <div class="sfw" id="sfW"><table class="sfg" id="sfT" role="grid" aria-label="シフト表"></table></div>
     <button type="button" class="hkb sn sfa" id="sfAdd" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-plus"/></svg>名前</button></div>
   <div class="box sfr" id="sfR" hidden><h3>変更の記録</h3><ul id="sfL"></ul><button type="button" class="act more" id="sfM" hidden>もっと見る</button></div>
 </div></div>
@@ -4977,7 +4977,7 @@ function tsRemove(id){const s=X2.stf[id];if(!s)return;
 function tsBack(id,s,ds){X2.stf[id]={n:s.n,r:s.r,t:s.t||Date.now()};for(const [d,k,v] of ds)if(!sfDay(d)[k])sfPut(d,k,v,s.n);}
 
 // =====================================================================
-// シフト表（v2.39、タブ sft。陳さんの希望 2027-01-01、4つの案から「整个月的表」を選んだ）。だれでも直せる。中身の形は上の「シフトの中身」
+// シフト表（v2.40、タブ sft。陳さんの希望 2027-01-01、3つの案から「1か月の表」を選んだ）。だれでも直せる。中身の形は上の「シフトの中身」
 //   X2.sfl[id] = 変更の記録（だれが、は残さない。端末の名前だけ）
 //     マス：{a:時刻, w:端末, d:日付, k:鍵, n:名前, o:前, v:後}　　人：{a, w, e:"add"|"del"|"fix", k:id, n, r, …}（del は戻すための t・x＝外した予定）
 //   ・同じ端末が1分以内に同じマスをもう一度直したら、1つの記録にまとめる。もとに戻ったら記録も消す
@@ -5068,7 +5068,7 @@ $h("sfT").addEventListener("click",e=>{const nm=e.target.closest("[data-nm]");if
   sfSel=sfFoc={d,k};for(const x of $h("sfT").querySelectorAll('[data-d][tabindex="0"]'))x.tabIndex=-1;b.tabIndex=0;renderSfd();openSheet($h("sfD"));});
 // 矢印キーでマスを動く（Tab で止まるのは1マスだけ）
 $h("sfT").addEventListener("keydown",e=>{const b=e.target.closest("[data-d]");if(!b)return;const g=[...$h("sfT").querySelectorAll("tr[data-k]")].map(r=>[...r.querySelectorAll("[data-d]")]),y=g.findIndex(r=>r.includes(b)),x=g[y].indexOf(b);
-  const q={ArrowRight:[y,x+1],ArrowLeft:[y,x-1],ArrowDown:[y+1,x],ArrowUp:[y-1,x],Home:[y,0],End:[y,g[y].length-1]}[e.key];if(!q)return;e.preventDefault();const n=(g[q[0]]||[])[q[1]];if(!n)return;
+  const q={ArrowRight:[y,x+1],ArrowLeft:[y,x-1],ArrowDown:[y+1,x],ArrowUp:[y-1,x],Home:[y,0],End:[y,g[y].length-1]}[e.key];if(!q||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;const n=(g[q[0]]||[])[q[1]];if(!n)return;e.preventDefault();
   b.tabIndex=-1;n.tabIndex=0;n.focus({preventScroll:true});n.scrollIntoView({block:"nearest",inline:"nearest"});sfFoc={d:n.dataset.d,k:n.closest("tr").dataset.k};
   const w=$h("sfW"),l=n.getBoundingClientRect().left-w.getBoundingClientRect().left-$h("sfT").querySelector(".nm").offsetWidth;if(l<0)w.scrollLeft+=l;});
 $h("sfAdd").addEventListener("click",()=>tsOpen(""));
@@ -5084,7 +5084,7 @@ setInterval(()=>sfTick(false),60000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){sfBg=Date.now();return;}sfTick(!!sfBg&&Date.now()-sfBg>6e5);});
 // ---- 印刷：A4 横1枚（見ている月）
 function renderSfp(){const M=sfMonth(sfYM),ds=Object.keys(M),[y,m]=sfYM.split("-").map(Number),F=sfRows("f",M),K=sfRows("m",M);
-  const hd=t=>`<tr class="hd"><th class="nm">${t}</th>${ds.map(d=>`<th class="${[0,6].includes(wdOf(d))?"g":""}">${+d.slice(8)}<br>${WD[wdOf(d)]}</th>`).join("")}</tr>`;
+  const hd=t=>`<tr class="dh"><th class="nm">${t}</th>${ds.map(d=>`<th class="${[0,6].includes(wdOf(d))?"g":""}">${+d.slice(8)}<br>${WD[wdOf(d)]}</th>`).join("")}</tr>`;
   const row=([k,n])=>`<tr><th class="nm">${esc(n)}</th>${ds.map(d=>{const v=(M[d][k]||{}).v||"";return `<td class="${v==="有"?"g":""}">${v.replace(/\d+/,"<small>$&</small>")}</td>`;}).join("")}</tr>`;
   const sum=r=>SF_SUM[r].map(([t,re])=>`<tr class="sm"><th class="nm">${t}</th>${ds.map(d=>`<td>${sfNum(M,d,r,re)}</td>`).join("")}</tr>`).join("");
   const n=F.length+K.length+4,h=Math.max(12,Math.min(27,Math.floor((792-30-29-64-10-20)/n)));
@@ -5740,7 +5740,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.39";
+const APP_VER="2.40";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}　© 2026 Chin`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
