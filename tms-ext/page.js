@@ -71,16 +71,16 @@
       const fin = () => { mo.disconnect(); clearTimeout(t); r(); };
       mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true });
     });
-    if (location.origin !== tms || pws().length !== 1) return "form";
+    if (location.origin !== tms || pws().length !== 1) return "form1";
     const wake = (e) => { for (const t of ["focusin", "focus"]) e.dispatchEvent(new FocusEvent(t, { bubbles: t === "focusin" })); }; // さわったときに欄を作りかえる画面のため
     wake(pws()[0]);
-    if (pws().length !== 1) return "form";
+    if (pws().length !== 1) return "form2";
     const p = pws()[0], box = p.form || document;
-    if (p.form && new URL(p.form.getAttribute("action") || "", location.href).origin !== tms) return "form"; // ほかの住所には送らない
+    if (p.form && new URL(p.form.getAttribute("action") || "", location.href).origin !== tms) return "form3"; // ほかの住所には送らない
     const texts = [...box.querySelectorAll("input")].filter((e) => e !== p && isText(e));
     const named = texts.filter((e) => /user|usr|login|lgn|account|mail|(^|[_-])id$/i.test(e.name + " " + e.id));
     const u = texts.length === 1 ? texts[0] : named.length === 1 ? named[0] : null;
-    if (!u || texts.some((e) => e !== u && !e.value)) return "form"; // 店コードなど、ほかにも入れる欄がある
+    if (!u || texts.some((e) => e !== u && !e.value)) return "form4"; // 店コードなど、ほかにも入れる欄がある
     const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
     wake(u);
     for (const [e, v] of [[u, id], [p, pw]]) {
@@ -90,8 +90,8 @@
     const say = (e) => (e.value || e.textContent || e.alt || "").replace(/\s+/g, "").toUpperCase();
     const btn = [...box.querySelectorAll("button,input[type=submit],input[type=image]")].find((e) => vis(e) && e.type !== "button" && e.type !== "reset") ||
       [...box.querySelectorAll("button,input[type=button],a,[role=button],[onclick]")].find((e) => vis(e) && (/^(LOGIN|SIGNIN|ログイン|ログインする)$/.test(say(e)) || (!say(e) && /login|lgn|signin/i.test(e.name + " " + e.id))));
-    if (!btn && !p.form) return "form";
-    window.alert = () => {}; window.confirm = () => false; // 裏のタブで止まらないように
+    if (!btn && !p.form) return "form5";
+    window.__spiSaid = ""; window.alert = (x) => { window.__spiSaid = String(x); }; window.confirm = () => false; // 裏のタブで止まらないように
     setTimeout(() => (btn ? btn.click() : p.form.requestSubmit()), 0); // 先にこの関数を返してから押す
     return "sent";
   }
@@ -120,7 +120,9 @@
     return { ok: n() === 3, n: n() + (document.querySelector("#bookingsearch_button") ? 4 : 0) };
   }
 
-  const fns = { readInPage, fillLogin, pressBooking, goTo, listReady };
+  const loginSaid = () => window.__spiSaid || ""; // ログインの画面が出した知らせ（なぜ入れなかったか）
+
+  const fns = { loginSaid, readInPage, fillLogin, pressBooking, goTo, listReady };
   if (typeof window !== "object") { globalThis.TMS_PAGE = fns; return; } // background.js
 
   // 見えないページの枠の中：読み込みの様子を知らせ、頼まれた関数を動かして結果を返す
