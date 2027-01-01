@@ -800,14 +800,23 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .ckst li b{position:relative;justify-self:center;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--c) 14%,var(--paper));color:color-mix(in srgb,var(--c) 80%,#000);display:grid;place-items:center;font-size:var(--fs-s);line-height:1;font-variant-numeric:tabular-nums}
 .ckst li::before{content:"";position:absolute;left:12px;width:2px;top:-12px;bottom:0;background:color-mix(in srgb,var(--c) 22%,var(--paper))} .ckst li:last-child::before{bottom:auto;height:22px}
 .ckst p{margin:0;padding:0 0 14px 38px;color:var(--sub);font-variant-numeric:tabular-nums}
-.ckc .bx{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #b3b0a8;display:grid;place-items:center;transition:background-color var(--t-fb),border-color var(--t-fb)}
-.ckc .bx svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset var(--t-out) var(--e-ui)}
-.ckc[aria-checked=true] .bx{background:var(--c);border-color:var(--c)} .ckc[aria-checked=true] .bx svg{stroke-dashoffset:0}
+/* 子項目（v2.31、陳さんの希望）：いつも見えるボタンを名前の下に並べる（店の紙と同じ）。1つ＝丸と名前で、どこを押しても印がつく */
+.cku{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px 38px}
+.ckub{display:flex;align-items:center;gap:8px;max-width:100%;min-height:44px;padding:6px 14px 6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-size:var(--fs);line-height:1.35;text-align:left;cursor:pointer} .ckub:disabled{cursor:default}
+.ckub .tx{min-width:0;overflow-wrap:anywhere;transition:color var(--t-fb)} .ckub[aria-checked=true] .tx{color:var(--sub)}
+.ckub .bx.bx{width:20px;height:20px} .ckub .bx.bx svg{width:14px;height:14px}
+.ckb .by{text-align:right;line-height:1.3}
+/* 見出し（v2.31）：項目の間に入れる大きな分け方（例：倉庫・清掃）。印も数もない */
+.ckhd{margin:0;padding:16px 0 4px;font-size:var(--fs);font-weight:800;line-height:1.45;overflow-wrap:anywhere} .ckl>.ckr+.ckr .ckhd{margin-top:4px;border-top:1px solid var(--hair)} .ckl>.ckr:first-child .ckhd{padding-top:8px}
+.ckl>.ckr.hd+.ckr .ckv::before{display:none} .ckr.hd .ckb .tx{font-weight:800}
+:is(.ckc,.ckub) .bx{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #b3b0a8;display:grid;place-items:center;transition:background-color var(--t-fb),border-color var(--t-fb)}
+:is(.ckc,.ckub) .bx svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset var(--t-out) var(--e-ui)}
+:is(.ckc,.ckub)[aria-checked=true] .bx{background:var(--c);border-color:var(--c)} :is(.ckc,.ckub)[aria-checked=true] .bx svg{stroke-dashoffset:0}
 .ckb .tx{flex:1;min-width:0;overflow-wrap:anywhere}
 .ckb .by{flex:none;font-size:var(--fs);color:var(--sub);font-variant-numeric:tabular-nums}
 .ckb .mo{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--gray)} .ckb .mo svg{width:20px;height:20px}
-@media (hover:hover){.ckc:hover:not(:disabled) .bx{border-color:var(--c)}} /* 指では、押したあと色が残って「印がついた」ように見えるので、マウスだけ */
-@media (prefers-reduced-motion:no-preference){button:is(.ckb,.ckc,.cko):active:not(:disabled){transform:none} .ckc .bx{transition:background-color var(--t-fb),border-color var(--t-fb),transform var(--t-out) var(--e-ui)} .ckc:active:not(:disabled) .bx{border-color:var(--c);transform:scale(.86)}}
+@media (hover:hover){:is(.ckc,.ckub):hover:not(:disabled) .bx{border-color:var(--c)}} /* 指では、押したあと色が残って「印がついた」ように見えるので、マウスだけ */
+@media (prefers-reduced-motion:no-preference){button:is(.ckb,.ckc,.cko):active:not(:disabled){transform:none} :is(.ckc,.ckub) .bx{transition:background-color var(--t-fb),border-color var(--t-fb),transform var(--t-out) var(--e-ui)} :is(.ckc,.ckub):active:not(:disabled) .bx{border-color:var(--c);transform:scale(.86)}}
 .ckin.st textarea{min-height:calc(3*1.45em + 20px);padding:10px 0}
 .ckn{margin:0;padding:18px 16px;border-radius:12px;background:var(--paper);box-shadow:var(--ring);color:var(--sub);font-size:var(--fs);line-height:1.7}
 /* 昨日｜今日：1本の切りかえ。白い札がすべる */
@@ -1240,7 +1249,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
     <p class="lch lcp">印刷する発注書の形は、ファーストリネンサプライの用紙に合わせてあります。紙の形を変えたいときは、AIエージェントに頼んでください。</p>
   </form>
 </div></dialog>
-<div class="ckm" id="ckM" role="menu" hidden><button type="button" role="menuitem" data-m="edit">編集</button><button type="button" role="menuitem" data-m="st">手順</button><button type="button" role="menuitem" data-m="up">上へ</button><button type="button" role="menuitem" data-m="down">下へ</button><button type="button" role="menuitem" class="dl" data-m="del">削除</button></div>
+<div class="ckm" id="ckM" role="menu" hidden><button type="button" role="menuitem" data-m="edit">編集</button><button type="button" role="menuitem" data-m="u">子項目</button><button type="button" role="menuitem" data-m="m">手順</button><button type="button" role="menuitem" data-m="g">見出しにする</button><button type="button" role="menuitem" data-m="up">上へ</button><button type="button" role="menuitem" data-m="down">下へ</button><button type="button" role="menuitem" class="dl" data-m="del">削除</button></div>
 <span class="vh" role="status" id="ckSay"></span>
 <dialog class="phv" id="phV" aria-label="写真"><div class="st" id="phSt" tabindex="0" aria-label="写真"></div>
   <div class="bar tp"><span id="phNo"></span><button type="button" class="r" id="phX" aria-label="閉じる"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -3369,9 +3378,9 @@ function logWatch(ch,old,L){
     else if(s==="ckt"&&B){
       if(!A){if(!B.d)add.push(ckS(B));ckN++;}
       else if(A.d||B.d){if(!B.d)put("ckback",ckS(B));ckN++;}
-      else if(A.x!==B.x||A.s!==B.s||(A.m||"")!==(B.m||"")){const mm=i=>ckSteps(i).join(" ／ ").slice(0,200)||"なし";ckN++;put("ckedit",ckS(B),{...(A.x!==B.x?{"#/内容":[A.x,B.x]}:{}),...(A.s!==B.s?{"#/時間帯":[CK_S[A.s],CK_S[B.s]]}:{}),...((A.m||"")!==(B.m||"")?{"#/手順":[mm(A),mm(B)]}:{})});}
+      else if(A.x!==B.x||A.s!==B.s||(A.m||"")!==(B.m||"")||ckSubT(A)!==ckSubT(B)||!A.g!==!B.g){const mm=i=>ckSteps(i).join(" ／ ").slice(0,200)||"なし";ckN++;put("ckedit",ckS(B),{...(A.x!==B.x?{"#/内容":[A.x,B.x]}:{}),...(A.s!==B.s?{"#/時間帯":[CK_S[A.s],CK_S[B.s]]}:{}),...((A.m||"")!==(B.m||"")?{"#/手順":[mm(A),mm(B)]}:{}),...(ckSubT(A)!==ckSubT(B)?{"#/子項目":[ckSubT(A)||"なし",ckSubT(B)||"なし"]}:{}),...(!A.g!==!B.g?{"#/種類":[A.g?"見出し":"項目",B.g?"見出し":"項目"]}:{})});}
       else if(A.o!==B.o)move.push(ckS(B));}
-    else if(s==="ckd"){const i=X2.ckt[f];if(!i||!a===!b||id<addD(ckDay(),-CK_SHOW))continue;const k=(b?"ckon":"ckoff")+"|"+id;(on[k]=on[k]||[]).push(ckS(i));}
+    else if(s==="ckd"){const [fi,fu]=f.split("~"),i=X2.ckt[fi],u=fu&&i&&ckSubs(i.u).find(u=>u[0]===fu);if(!i||(fu&&!u)||!a===!b||id<addD(ckDay(),-CK_SHOW))continue;const k=(b?"ckon":"ckoff")+"|"+id;(on[k]=on[k]||[]).push(ckS(i)+(u?`：${u[1]}`:""));}
     else if(s==="ckc")put("cktime","",{"#/日付が変わる時刻":[a||CK_T,b||CK_T]});
     else if(s==="stf"){stN++;if(!B)continue;
       if(back.has(id))put("stfback",`${TS_R[B.r]} ${B.n}`);else if(!A)put("stfadd",`${TS_R[B.r]} ${B.n}`);
@@ -4367,7 +4376,8 @@ for(const d of ["wsNew","wsDet"])$h(d).querySelector("[data-x]").addEventListene
 
 // =====================================================================
 // Check List（v1.24、隠しているタブ）。毎日の仕事を早・中・夜に分けて、終わったら印をつける
-//   X2.ckt[id] = {x:文, s:0早|1中|2夜, o:並び（小さい順。小数もある）, c:足した時刻, d:消した時刻, h:[[いつまで, 前の文, 前の時間帯]], m:手順（1行に1つ。ないときは持たない）}
+//   X2.ckt[id] = {x:文, s:0早|1中|2夜, o:並び（小さい順。小数もある）, c:足した時刻, d:消した時刻, h:[[いつまで, 前の文, 前の時間帯, 前の子項目|0]], m:手順（1行に1つ。ないときは持たない）, u:[[子のid, 文]]（子項目。ないときは持たない）, g:1（見出し。印はつかない）}
+//     子項目の印は X2.ckd[日付]["<id>~<子のid>"]。子項目がある項目は、自分の印（ckd[日付][id]）を使わず、子が全部つくと終わり（ckDone）
 //   X2.ckd[日付][id] = {t:時刻}（v1.26 までの w＝担当 は、もう作らない・見せない）　　X2.ckc = {t:"08:00"＝次の日の表に変わる時刻。編集で選んだときだけ入る}
 //   同期の道：d/ckt/<id>・d/ckd/<日付>/<id>・d/ckc/t。印は1つずつ送るので、2台で同時に付けても両方残る
 // ・見られるのは昨日と今日（CK_SHOW。v1.62、陳さんの希望）。記録は前の2日まで持ち（CK_KEEP）、それより前は消す
@@ -4385,15 +4395,25 @@ const ckEls=new Map();
 // その日の表に出る項目 [[id,文,時間帯]]
 function ckList(d){
   const now=d===ckDay(),end=ckEnd(d),done=X2.ckd[d]||{},l=[];
-  for(const id in X2.ckt){const i=X2.ckt[id];let x=i.x,s=i.s;
+  for(const id in X2.ckt){const i=X2.ckt[id];let x=i.x,s=i.s,u=i.u;
     if(now){if(i.d)continue;}
-    else{if(!done[id]&&(i.c>=end||(i.d&&i.d<end)))continue;
-      const v=(i.h||[]).find(v=>v[0]>=end);if(v){x=v[1];s=v[2];}}
-    l.push([id,x,s,i.o]);}
+    else{if(!done[id]&&!ckSubs(u).some(k=>done[id+"~"+k[0]])&&(i.c>=end||(i.d&&i.d<end)))continue;
+      const v=(i.h||[]).find(v=>v[0]>=end);if(v){x=v[1];s=v[2];if(v.length>3)u=v[3];}}
+    l.push([id,x,s,i.o,i.g?[]:ckSubs(u),i.g?1:0]);}
   return l.sort((a,b)=>a[2]-b[2]||a[3]-b[3]||(a[0]<b[0]?-1:1));}
 // 手順（v2.30）：1行に1つ。頭に付けた番号や「・」は、画面で番号を付けるので取る
 const ckSteps=i=>i&&typeof i.m==="string"?i.m.split("\n").filter(Boolean):[];
 const ckStepIn=v=>v.split(/\r?\n/).map(s=>s.replace(/\t+/g," ").trim().replace(/^(?:\d{1,2}[.．)）、](?!\d)|[①-⑳]|[・●])\s*/,"")).filter(Boolean).join("\n");
+const ckSubs=u=>Array.isArray(u)?u.filter(k=>Array.isArray(k)&&typeof k[0]==="string"&&typeof k[1]==="string"):[];
+const ckSubT=i=>ckSubs(i.u).map(k=>k[1]).join("、");
+// 終わっているか：{t} か null。子項目があれば全部ついたとき（時刻は最後の1つ）
+const ckDone=(done,id,us)=>{if(!us.length)return done[id]||null;const l=us.map(k=>done[id+"~"+k[0]]);return l.every(Boolean)?{t:Math.max(...l.map(k=>k.t))}:null;};
+// 書いた行を子項目に：同じ文はそのまま、残りは同じ順番のものを「名前を直した」とみなす（付けた印が残る）
+function ckSubIn(v,old){const l=ckStepIn(v).split("\n").filter(Boolean),n=l.map(()=>null),used=new Set();
+  l.forEach((x,j)=>{const k=old.find(k=>k[1]===x&&!used.has(k[0]));if(k){n[j]=k;used.add(k[0]);}});
+  l.forEach((x,j)=>{if(n[j])return;const k=old[j];if(k&&!used.has(k[0])){n[j]=[k[0],x];used.add(k[0]);return;}
+    let id;do id=Math.random().toString(36).slice(2,7);while(used.has(id)||old.some(k=>k[0]===id));used.add(id);n[j]=[id,x];});
+  return n;}
 const ckOpen=new Set(); // 開いている項目。端末の中だけで、開き直すと閉じる
 const ckOf=s=>ckList(ckDay()).filter(r=>r[2]===s);
 // 消すのは1日余裕をみる：時刻を選び直している間に、残すはずの日まで消さないように
@@ -4403,7 +4423,7 @@ function ckPrune(){const lim=addD(ckDay(),-CK_KEEP-1),t=new Date(lim+"T00:00:00"
     else if(i.h&&i.h.some(v=>v[0]<t)){const h=i.h.filter(v=>v[0]>=t),n={...i};if(h.length)n.h=h;else delete n.h;X2.ckt[id]=n;}}}
 // 書きこみは必ずここを通す（hkWrite と同じ）
 function ckWrite(fn,flip){if(!lsOk())return false;const f=()=>{fn();ckPrune();saveX();renderCk();};if(flip)ckFlip(f);else f();return true;}
-function ckChange(id,x,s,o){const i=X2.ckt[id],n={...i,x,s,o};if(x!==i.x||s!==i.s)n.h=[...(i.h||[]),[Date.now(),i.x,i.s]];X2.ckt[id]=n;}
+function ckChange(id,x,s,o,u=X2.ckt[id].u){const i=X2.ckt[id],n={...i,x,s,o},uc=JSON.stringify(ckSubs(u))!==JSON.stringify(ckSubs(i.u));if(u&&u.length)n.u=u;else delete n.u;if(x!==i.x||s!==i.s||uc)n.h=[...(i.h||[]),[Date.now(),i.x,i.s,i.u||0]];X2.ckt[id]=n;}
 // s の並びの中で before（id。なければ最後）の前に来る番号。すき間がなくなったら振り直す
 function ckOrd(s,before,me){let l=ckOf(s).filter(r=>r[0]!==me);
   const at=()=>{const k=before?l.findIndex(r=>r[0]===before):-1,j=k<0?l.length:k;return [j?l[j-1][3]:null,j<l.length?l[j][3]:null];};
@@ -4422,14 +4442,14 @@ function renderCk(){
   const on=new Set(l.map(r=>r[0]));for(const [id,li] of ckEls)if(!on.has(id)){if(ckIn&&ckIn.id===id){ckIn=null;hkToast("ほかの端末で削除されました");}li.remove();ckEls.delete(id);}
   for(const sec of w.children){const s=+sec.dataset.s,ul=sec.children[1],rs=l.filter(r=>r[2]===s);
     sec.hidden=!ckEdit&&!rs.length;sec.children[2].hidden=!ckEdit;
-    const nd=rs.filter(r=>done[r[0]]).length,c=sec.querySelector(".c");c.classList.toggle("all",!ckEdit&&!!nd&&nd===rs.length);
-    setHtml(c,!rs.length?"":ckEdit?`${rs.length}`:`<b data-rk="${ckBack}${td}">${nd}</b> / ${rs.length}`);setHtml(sec.querySelector(".ckg"),rs.map(r=>`<i${done[r[0]]?' class="on"':""}></i>`).join(""));
-    rs.forEach(([id,x],i)=>{let li=ckEls.get(id);if(!li){li=document.createElement("li");li.className="ckr";li.dataset.id=id;ckEls.set(id,li);}
-      const k=done[id],st=ckSteps(X2.ckt[id]),op=ckOpen.has(id);
-      if(!li.contains(ckIn&&ckIn.el))setHtml(li,ckEdit?`<button type="button" class="ckb" aria-haspopup="menu"><span class="tx">${esc(x)}</span>${st.length?`<span class="by">手順 ${st.length}</span>`:""}<span class="mo">${ic("dots")}</span></button>`
-        :`<div class="ckv"><button type="button" class="ckc" role="checkbox" aria-checked="${!!k}" aria-label="${esc(x)}"${past?" disabled":""}><span class="bx">${CK_TICK}</span></button>${st.length
+    const it=rs.filter(r=>!r[5]),nd=it.filter(r=>ckDone(done,r[0],r[4])).length,c=sec.querySelector(".c");c.classList.toggle("all",!ckEdit&&!!nd&&nd===it.length);
+    setHtml(c,!it.length?"":ckEdit?`${it.length}`:`<b data-rk="${ckBack}${td}">${nd}</b> / ${it.length}`);setHtml(sec.querySelector(".ckg"),it.map(r=>`<i${ckDone(done,r[0],r[4])?' class="on"':""}></i>`).join(""));
+    rs.forEach(([id,x,,,us,hd],i)=>{let li=ckEls.get(id);if(!li){li=document.createElement("li");li.className="ckr";li.dataset.id=id;ckEls.set(id,li);}
+      const k=ckDone(done,id,us),st=hd?[]:ckSteps(X2.ckt[id]),op=ckOpen.has(id);
+      li.classList.toggle("hd",!!hd);if(!li.contains(ckIn&&ckIn.el))setHtml(li,ckEdit?`<button type="button" class="ckb" aria-haspopup="menu"><span class="tx">${esc(x)}</span>${us.length||st.length?`<span class="by">${[us.length&&`子項目 ${us.length}`,st.length&&`手順 ${st.length}`].filter(Boolean).join("<br>")}</span>`:""}<span class="mo">${ic("dots")}</span></button>`
+        :hd?`<h4 class="ckhd">${esc(x)}</h4>`:`<div class="ckv"><button type="button" class="ckc" role="checkbox" aria-checked="${!k&&us.some(u=>done[id+"~"+u[0]])?"mixed":!!k}" aria-label="${esc(x)}"${past?" disabled":""}><span class="bx">${CK_TICK}</span></button>${st.length
           ?`<button type="button" class="cko" aria-expanded="${op}" aria-controls="ckst-${esc(id)}" aria-label="${esc(x)}の手順"><span class="tx">${esc(x)}</span>${ic("down")}</button></div><div class="ckst${op?" on":""}" id="ckst-${esc(id)}"><div><ol role="list">${st.map((t,n)=>`<li><b>${n+1}</b><span>${esc(t)}</span></li>`).join("")}</ol>${k?`<p>${hmS(k.t)} にチェック</p>`:""}</div></div>`
-          :`<div class="cko"><span class="tx">${esc(x)}</span></div></div>`}`);
+          :`<div class="cko"><span class="tx">${esc(x)}</span></div></div>`}${us.length?`<div class="cku" role="group" aria-label="${esc(x)}の子項目">${us.map(u=>`<button type="button" class="ckub" role="checkbox" data-u="${esc(u[0])}" aria-checked="${!!done[id+"~"+u[0]]}"${past?" disabled":""}><span class="bx">${CK_TICK}</span><span class="tx">${esc(u[1])}</span></button>`).join("")}</div>`:""}`);
       if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);});}
   let n=$h("ckNone");if(!l.length&&!ckEdit){if(!n){n=document.createElement("p");n.id="ckNone";n.className="ckn";w.after(n);}n.textContent=past?"この日の記録はありません":LITE?"項目がありません":"項目がありません。鉛筆を押して足してください";}else if(n)n.remove();
   w.hidden=!l.length&&!ckEdit;}
@@ -4453,14 +4473,16 @@ $h("ckW").addEventListener("click",e=>{
   const b=e.target.closest(ckEdit?".ckb":CK_TAP);if(!b)return;const id=b.closest(".ckr").dataset.id;
   if(ckEdit){if(ckIn)ckInEnd(true);else if(Date.now()-ckUp>400)ckMenu(id,e.detail===0);return;}
   ckTap(b,id);});
-const CK_TAP="button.ckc:not(:disabled),button.cko";
-function ckTap(b,id){if(b.matches(".ckc")){ckMark(id);return;}if(!ckOpen.delete(id))ckOpen.add(id);renderCk();}
-function ckMark(id){
+const CK_TAP="button.ckc:not(:disabled),button.ckub:not(:disabled),button.cko";
+function ckTap(b,id){if(!b.matches(".cko")){ckMark(id,b.dataset.u);return;}if(!ckOpen.delete(id))ckOpen.add(id);renderCk();}
+// u＝子項目。親の丸は、残りの子を全部つける（全部ついていれば全部外す）
+function ckMark(id,u){
   if(ckShown!==ckDay()){renderCk();return;} // 開いたまま日が変わっていた
-  const d=ckDay(),was=(X2.ckd[d]||{})[id];if(!X2.ckt[id])return;
-  const set=v=>{const o=X2.ckd[d]=X2.ckd[d]||{};if(v)o[id]=v;else{delete o[id];if(!Object.keys(o).length)delete X2.ckd[d];}};
-  if(!ckWrite(()=>set(was?null:{t:Date.now()})))return;
-  if(was)hkToast("チェックを外しました",()=>{set(was);renderCk();});}
+  const d=ckDay(),i=X2.ckt[id];if(!i||i.d||i.g)return;const us=ckSubs(i.u);if(u&&!us.some(k=>k[0]===u))return;
+  const ks=u?[id+"~"+u]:us.length?us.map(k=>id+"~"+k[0]):[id],o=X2.ckd[d]||{},was=ks.map(k=>[k,o[k]]),off=was.every(k=>k[1]),t=Date.now();
+  const set=l=>{const o=X2.ckd[d]=X2.ckd[d]||{};for(const [k,v] of l)if(v)o[k]=v;else delete o[k];if(!Object.keys(o).length)delete X2.ckd[d];};
+  if(!ckWrite(()=>set(was.map(([k,v])=>[k,off?null:v||{t}]))))return;
+  if(off)hkToast("チェックを外しました",()=>{set(was);renderCk();});}
 // 指は、はなしたときにここで印をつける（v2.03）。iPhone は、押している間に画面のどこかが変わると、1回目を「のせただけ」（:hover）とみなして click を送らないことがある。
 //   preventDefault で、そのあとの click と :hover も止める。動かした指（スクロール・タブの切りかえ）では付けない。マウス・キーボード・読み上げは上の click
 const ckTs=new Map(); // 指ごと {id,x,y}
@@ -4478,7 +4500,7 @@ $h("ckEd").addEventListener("click",()=>{if(!ckInEnd(true))return;ckFlip(()=>{ck
 const ckLines=v=>v.split(/\r?\n/).map(s=>s.replace(/\t+/g," ").trim()).filter(Boolean); // Excel の列を貼ると1行ずつになる
 // 書く行（v1.62、陳さんの希望で小窓をやめた）。足す：＋の上に空の行を出す。直す：その行がそのまま入力になる
 //   Enter で決めて、足すときは次の行へ続く。空のまま Enter・Esc で終わり。ほかの所を押したら、書いた分を残して閉じる
-let ckIn=null; // {el,ta, s:足す時間帯 | id:直す項目, st:手順を書いている}
+let ckIn=null; // {el,ta, s:足す時間帯 | id:直す項目, st:"m"手順 | "u"子項目を書いている}
 const ckFit=ta=>{ta.style.height="auto";ta.style.height=ta.scrollHeight+"px";};
 function ckSee(){if(!ckIn)return;const v=window.visualViewport,y=ckIn.el.getBoundingClientRect().bottom+(ckIn.id?12:64)-(v?v.offsetTop+v.height:innerHeight);if(y>0)scrollBy({top:y,behavior:calm()?"auto":"smooth"});} // キーボードにかくれないように
 if(window.visualViewport)visualViewport.addEventListener("resize",ckSee);
@@ -4490,9 +4512,9 @@ function ckInOpen(s,id){if(!ckInEnd(true))return;const i=id?X2.ckt[id]:null,li=i
     if(e.key==="Enter"){e.preventDefault();ckInGo();}else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();ckInEnd(false);}});
   ta.addEventListener("input",e=>{if(!e.isComposing&&ta.value.includes("\n")){if(id)ta.value=ckLines(ta.value).join(" ");else{ckInGo();return;}}ckFit(ta);}); // 何行か貼ったら、1行ずつ項目になる
   ta.addEventListener("blur",()=>setTimeout(()=>{if(ckIn===c&&document.activeElement!==ta)ckInEnd(true);},0));} // ほかのアプリへ移っただけなら、そのまま待つ
-// 手順を書く：行の下に欄を出す。Enter は改行（1行が1つの手順）。ほかの所を押すか Esc で、書いた分を残して閉じる
-function ckStOpen(id){if(!ckInEnd(true))return;const i=X2.ckt[id],li=ckEls.get(id);if(!i||i.d||!li)return;
-  const el=document.createElement("div"),ta=document.createElement("textarea"),c={el,ta,id,st:true};el.className="ckin st";ta.autocomplete="off";ta.maxLength=2000;ta.placeholder="1行に1つずつ";ta.setAttribute("aria-label",`${i.x}の手順`);ta.value=ckSteps(i).join("\n");el.append(ta);
+// 手順・子項目を書く：行の下に欄を出す。Enter は改行（1行が1つ）。ほかの所を押すか Esc で、書いた分を残して閉じる
+function ckStOpen(id,st){if(!ckInEnd(true))return;const i=X2.ckt[id],li=ckEls.get(id);if(!i||i.d||!li)return;
+  const el=document.createElement("div"),ta=document.createElement("textarea"),c={el,ta,id,st};el.className="ckin st";ta.autocomplete="off";ta.maxLength=2000;ta.placeholder="1行に1つずつ";ta.setAttribute("aria-label",`${i.x}の${st==="u"?"子項目":"手順"}`);ta.value=(st==="u"?ckSubs(i.u).map(k=>k[1]):ckSteps(i)).join("\n");el.append(ta);
   ckFlip(()=>{ckIn=c;li.append(el);});
   ckFit(ta);ta.focus({preventScroll:true});ta.setSelectionRange(ta.value.length,ta.value.length);ckSee();
   ta.addEventListener("keydown",e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==="Escape"){e.preventDefault();e.stopPropagation();ckInEnd(true);if(ckEls.has(id))ckEls.get(id).firstElementChild.focus({preventScroll:true});}});
@@ -4506,9 +4528,9 @@ function ckInGo(){const c=ckIn,l=ckLines(c.ta.value);if(c.id||!l.length){const i
 // 閉じる。save＝書いた分を残す。書きこめなかったら false（行はそのまま）
 function ckInEnd(save){const c=ckIn;if(!c)return true;const l=save?ckLines(c.ta.value):[],i=c.id?X2.ckt[c.id]:null,x=l.join(" ");
   const shut=()=>{ckIn=null;c.el.remove();if(c.id&&ckEls.has(c.id))ckEls.get(c.id).classList.remove("ing");};
-  if(c.st){const v=ckStepIn(c.ta.value),same=!save||!i||i.d||ckSteps(i).join("\n")===v;
+  if(c.st){const v=ckStepIn(c.ta.value),sub=c.st==="u",same=!save||!i||i.d||(sub?ckSubs(i.u).map(k=>k[1]):ckSteps(i)).join("\n")===v;
     if(same){ckFlip(()=>{shut();renderCk();});return true;}
-    return ckWrite(()=>{shut();const n={...X2.ckt[c.id]};if(v)n.m=v;else delete n.m;X2.ckt[c.id]=n;},true);}
+    return ckWrite(()=>{shut();if(sub){ckChange(c.id,i.x,i.s,i.o,ckSubIn(c.ta.value,ckSubs(i.u)));return;}const n={...X2.ckt[c.id]};if(v)n.m=v;else delete n.m;X2.ckt[c.id]=n;},true);}
   if(!l.length||(c.id&&(!i||i.d||i.x===x))){ckFlip(()=>{shut();renderCk();});return true;}
   return ckWrite(()=>{shut();if(c.id)ckChange(c.id,x,i.s,i.o);else ckPut(c.s,l);},true);}
 $h("ckW").addEventListener("mousedown",e=>{if(ckIn&&e.target.closest(".cka"))e.preventDefault();}); // ＋を続けて押しても、キーボードを閉じない
@@ -4517,6 +4539,7 @@ $h("ckW").addEventListener("mousedown",e=>{if(ckIn&&e.target.closest(".cka"))e.p
 let ckMid="",ckUp=0;
 function ckMenu(id,key){const li=ckEls.get(id),m=$h("ckM");if(!li||!X2.ckt[id])return;ckMid=id;li.classList.add("lift");
   const l=ckOf(X2.ckt[id].s),k=l.findIndex(r=>r[0]===id);
+  const hd=!!X2.ckt[id].g;for(const k of ["u","m"])m.querySelector(`[data-m=${k}]`).hidden=hd;m.querySelector("[data-m=g]").textContent=hd?"項目にする":"見出しにする";
   m.querySelector("[data-m=up]").disabled=!k&&!X2.ckt[id].s;m.querySelector("[data-m=down]").disabled=k===l.length-1&&X2.ckt[id].s===2;
   m.hidden=false;const r=li.getBoundingClientRect(),h=m.offsetHeight,up=r.bottom+8+h>innerHeight-8&&r.top-8-h>8;
   m.style.left=Math.max(8,Math.min(innerWidth,r.right)-m.offsetWidth)+"px";m.style.top=Math.max(8,up?r.top-8-h:Math.min(r.bottom+8,innerHeight-h-8))+"px";
@@ -4526,12 +4549,13 @@ function ckMenuOff(back){const m=$h("ckM");if(m.hidden)return;m.hidden=true;cons
 addEventListener("pointerdown",e=>{if(!$h("ckM").hidden&&!e.target.closest("#ckM")){ckMenuOff();ckUp=Date.now();if(e.target.closest("#ckW"))e.stopPropagation();}},true); // メニューの外を押したら閉じるだけ
 addEventListener("scroll",()=>{if(!ckP)ckMenuOff();},{passive:true});
 $h("ckM").addEventListener("contextmenu",e=>e.preventDefault());
-$h("ckM").addEventListener("keydown",e=>{const b=[...$h("ckM").querySelectorAll("button:not(:disabled)")],i=b.indexOf(document.activeElement);
+$h("ckM").addEventListener("keydown",e=>{const b=[...$h("ckM").querySelectorAll("button:not(:disabled):not([hidden])")],i=b.indexOf(document.activeElement);
   if(e.key==="Escape"||e.key==="Tab"){e.preventDefault();ckMenuOff(true);}
   else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();b[(i+(e.key==="ArrowDown"?1:b.length-1))%b.length].focus();}});
 $h("ckM").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;const id=ckMid,g=b.dataset.m,i=X2.ckt[id];ckMenuOff(true);if(!i||i.d)return;
   if(g==="edit"){ckInOpen(0,id);return;}
-  if(g==="st"){ckStOpen(id);return;}
+  if(g==="m"||g==="u"){ckStOpen(id,g);return;}
+  if(g==="g"){ckWrite(()=>{const n={...i};if(n.g)delete n.g;else n.g=1;X2.ckt[id]=n;},true);return;}
   if(g==="del"){if(!ckWrite(()=>{X2.ckt[id]={...i,d:Date.now()};},true))return;
     logEvt("ckdel","",i.x.slice(0,120));hkToast("削除しました",()=>{const n={...(X2.ckt[id]||i)};delete n.d;X2.ckt[id]=n;ckFlip(renderCk);});return;}
   const l=ckOf(i.s),k=l.findIndex(r=>r[0]===id);let s=i.s,bf="";
@@ -5323,7 +5347,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.30";
+const APP_VER="2.32";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}　© 2026 Chin`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
