@@ -882,6 +882,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 @media (hover:hover){.ckm button:hover:not(:disabled){background:var(--gray)}}
 @media (prefers-reduced-motion:no-preference){.ckm button:active:not(:disabled){transform:none;background:var(--gray)}}
 @media print{.ckm{display:none!important}}
+html.lite .tbs{flex:1 1 0} /* タブが入りきらない幅（縦の iPad など）でも、ロゴの下へ折り返さず1行のまま横へ動かす */
 @media (max-width:760px){.tbs{flex:1 1 0} nav.tabs .tmsw{flex:1 0 100%;margin-left:0;justify-content:flex-end}}
 /* ---------- スマホ（幅600px以下） ---------- */
 @media (max-width:600px){
@@ -1151,8 +1152,8 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 <nav class="tabs">
   <button type="button" class="logo" id="logo" aria-label="SPI"><img src="icons/icon.svg" alt="" width="30" height="30" draggable="false"></button>
   <div class="tbs" id="tbs" role="tablist" aria-label="画面">
-  <button class="tb" type="button" role="tab" id="t-hk" aria-controls="p-hk" data-tab="hk">引継</button>
   <button class="tb" type="button" role="tab" id="t-sj" aria-controls="p-sj" data-tab="sj">周知事項</button>
+  <button class="tb" type="button" role="tab" id="t-hk" aria-controls="p-hk" data-tab="hk">引継</button>
   <button class="tb" type="button" role="tab" id="t-ck" aria-controls="p-ck" data-tab="ck">チェックリスト</button>
   <button class="tb" type="button" role="tab" id="t-full" aria-controls="p-full" data-tab="full">連泊清掃記録</button>
   <button class="tb" type="button" role="tab" id="t-make" aria-controls="p-make" data-tab="make">メイク表</button>
@@ -1341,6 +1342,17 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 <div class="tmsbar"><div class="tmsr" id="tmsr" hidden></div><div class="syncbar" id="syncBar" role="status" hidden><b></b><button type="button" id="syncRetry">つなぎ直す</button></div></div>
 
 <div class="pager" id="pager">
+<!-- 周知事項 -->
+<div class="panel" id="p-sj" hidden><div class="pnl">
+  <h2 class="vh">周知事項</h2>
+  <div class="sumv">
+    <div class="btns"><button class="primary" type="button" id="sjNew" aria-haspopup="dialog" aria-label="周知事項を追加"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  </div>
+  <div class="hkw spw" id="sj0"><p class="hkn">まだ何もありません</p></div>
+  <ul class="sjl" id="sjL"></ul>
+  <div id="sjE" hidden><button type="button" class="hkmore" id="sjEb" aria-expanded="false" aria-controls="sjEl"></button><ul class="sjl" id="sjEl"></ul></div>
+</div></div>
+
 <!-- ④ 引継 -->
 <div class="panel" id="p-hk" hidden><div class="pnl">
   <h2 class="vh">引継</h2>
@@ -1354,17 +1366,6 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
   <button type="button" class="hkmore ntm" id="hkNtM" aria-expanded="false" hidden></button>
   <ul class="hkwl" id="hkLw"></ul>
   <div class="hkw" id="hkBox"><ul class="hkl" id="hkL"></ul><p class="hkn" id="hkL0" hidden>まだ何もありません</p><button type="button" class="act more" id="hkM" aria-label="もっと見る" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
-</div></div>
-
-<!-- 周知事項 -->
-<div class="panel" id="p-sj" hidden><div class="pnl">
-  <h2 class="vh">周知事項</h2>
-  <div class="sumv">
-    <div class="btns"><button class="primary" type="button" id="sjNew" aria-haspopup="dialog" aria-label="周知事項を追加"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-  </div>
-  <div class="hkw spw" id="sj0"><p class="hkn">まだ何もありません</p></div>
-  <ul class="sjl" id="sjL"></ul>
-  <div id="sjE" hidden><button type="button" class="hkmore" id="sjEb" aria-expanded="false" aria-controls="sjEl"></button><ul class="sjl" id="sjEl"></ul></div>
 </div></div>
 
 <!-- Check List -->
@@ -2153,7 +2154,7 @@ addEventListener("blur",lgOff);document.addEventListener("visibilitychange",()=>
 // 隠すのは店舗スタッフ・操作ログ（v1.58、陳さんの希望）と、同期の表示・データ更新のボタン・発注ルール
 document.documentElement.classList.toggle("lite",LITE);
 if(LITE){document.querySelector("nav.tabs .tmsw").hidden=true;document.getElementById("t-stf").hidden=document.getElementById("lcBtn").hidden=true;}
-const TABS=["hk","sj","ck","full","make","sp",...(HIDE_LINEN?[]:["linen"]),"ws",...(LITE?[]:["stf","log"])]; // 並びは HTML のページ（.panel）と同じにする
+const TABS=["sj","hk","ck","full","make","sp",...(HIDE_LINEN?[]:["linen"]),"ws",...(LITE?[]:["stf","log"])]; // 並びは HTML のページ（.panel）と同じにする
 document.getElementById("t-log").hidden=!TABS.includes("log");
 const paneOf=k=>document.getElementById("p-"+k),tabOf=k=>document.getElementById("t-"+k);
 const bodyOf=k=>paneOf(k).firstElementChild; // 動かすのは中身だけ。ページ自体を動かすと、吸いつく位置（scroll-snap）までずれる
