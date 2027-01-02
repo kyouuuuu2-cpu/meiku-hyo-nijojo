@@ -376,7 +376,7 @@ nav.tabs #btnTms.busy svg{animation:spin 1s linear infinite}
 /* 1日＝1つの枠。右の鉛筆（.hkc）で部屋数を直す（v2.07）。手で直した数は、発注数と同じ赤 */
 .lndb{display:flex;align-items:baseline;min-height:44px;padding:8px 46px 8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--sub);font:inherit;font-size:var(--fs);line-height:26px;white-space:nowrap}
 .lndb .ty{margin-left:12px} .lnd .ov :is(b,.u,i){color:var(--danger)}
-@media (min-width:601px) and (max-width:900px){.lnd li:not(.pls){flex:1 1 auto} .lndb{padding:8px 44px 8px 10px;letter-spacing:-.01em} .lndb .ty{margin-left:8px} .lnd b{margin-left:5px}} /* iPad 縦：2日と＋を1行に */
+@media (min-width:601px) and (max-width:1060px){.lnd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 44px} .lnd .pls{grid-column:3;grid-row:1} .lndb{flex-wrap:wrap;align-content:center;padding:8px 38px 8px 6px;letter-spacing:-.02em} .lndb .ty{margin-left:4px} .lnd b{margin-left:2px}} /* iPad 縦：2日と＋を1行に。入りきらない幅は、枠の中で折り返す。横の iPad mini・12.9 縦（〜1060px）も同じ（v2.48） */
 .lnq{display:grid;gap:10px;margin:18px 0 20px;font-size:var(--fs);font-variant-numeric:tabular-nums} .lnq>div{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}
 .lnq .stp{height:44px;width:180px} .lnq input{font:inherit;font-size:max(16px,var(--fs));flex:1 1 0;min-width:0;text-align:center;border:1px solid var(--line);background:var(--paper);color:var(--ink)} .hkq .lnq p{display:block;margin:4px 0 0;padding:10px 0 0;border-top:1px solid var(--hair);border-radius:0;background:none;text-align:right;color:var(--sub)} .lnq p b{margin:0 2px 0 8px;font-size:var(--fs-t);color:var(--ink)}
 #lnHist .hh{display:flex;gap:8px} #lnHist .hh select{flex:1;width:auto;min-width:0;text-overflow:ellipsis}
@@ -621,12 +621,12 @@ table.lt td.z{color:var(--vac-ink)}
 .wsday{background:var(--danger);color:#fff;box-shadow:0 0 0 1.5px #fff} .wsdo{background:#fff;color:var(--accent)}
 @media (max-width:340px){.wsc{column-gap:6px} .wstg span{padding-inline:5px}} /* 「保管127日」でも部屋番号を折り返さない */
 @media (min-width:760px){.wsl{grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:12px}
-  .wsc{grid-template:"i i" auto "r d" auto "t t" 1fr/minmax(0,1fr) auto;align-content:start;align-items:center;gap:0;padding:0;overflow:hidden} .wsc .wsi{width:100%;height:auto;aspect-ratio:4/3;border-radius:0}
-  .wsrm{align-self:auto;margin:7px 0 9px 10px} .wsdt{margin:7px 10px 9px 6px} .wstg{align-self:start;display:flex;margin:-3px 11.5px 11px} .wsc.e .wstg{margin-inline:10px}}
+  .wsc{grid-template:"i" auto "r" auto "d" auto "t" 1fr/minmax(0,1fr);align-content:start;align-items:center;gap:0;padding:0;overflow:hidden} .wsc .wsi{width:100%;height:auto;aspect-ratio:4/3;border-radius:0}
+  .wsrm{align-self:auto;margin:7px 10px 0;white-space:nowrap} .wsdt{margin:0 10px 9px} .wstg{align-self:start;display:flex;margin:-3px 11.5px 11px} .wsc.e .wstg{margin-inline:10px}}
 .bdg{display:inline-block;min-width:18px;height:18px;margin-left:4px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;font-size:12px;font-weight:700;line-height:18px;text-align:center;vertical-align:2px}
 /* 引継の上の知らせ：保管が長くなった忘れ物 */
 .wsrmd{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:10px 12px;border:1px solid var(--note-l);border-radius:8px;background:var(--note);color:var(--ink);font:inherit;font-size:var(--fs);font-weight:700;line-height:1.45;text-align:left;cursor:pointer}
-.wsrmd .th{display:flex;gap:4px;flex:none} .wsrmd .wsi{width:44px;height:44px} .wsrmd small{display:block;font-size:var(--fs);font-weight:400;color:var(--sub);overflow-wrap:anywhere} .wsrmd>svg{flex:none;width:18px;height:18px;margin-left:auto;transform:rotate(-90deg)}
+.wsrmd .nw{white-space:nowrap} .wsrmd .th{display:flex;gap:4px;flex:none} .wsrmd .wsi{width:44px;height:44px} .wsrmd small{display:block;font-size:var(--fs);font-weight:400;color:var(--sub);overflow-wrap:anywhere} .wsrmd>svg{flex:none;width:18px;height:18px;margin-left:auto;transform:rotate(-90deg)}
 /* 引継の上の知らせ：隠れ連泊・印刷したあとの変化 */
 .wsrmd>svg.ic{margin:0 0 0 auto} .wsrmd.fold{display:none}
 .kri{flex:none;width:44px;height:44px;border-radius:6px;background:var(--out);color:#fff;display:grid;place-items:center;font-variant-numeric:tabular-nums} .kri.nw{background:#ffd84a;color:var(--ink)}
@@ -981,7 +981,7 @@ html.lite .tbs{flex:1 1 0} /* タブが入りきらない幅（縦の iPad な�
 .spn{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--sub)} .spn b{display:inline-block;font-size:var(--fs-n);font-weight:800;line-height:1;letter-spacing:-.02em;color:var(--ink)} .spi.dn .spn b{color:var(--ok)}
 .sph>svg{width:22px;height:22px;color:var(--sub);transition:transform var(--t-in) var(--e-ui)} .spi.op .sph>svg{transform:rotate(180deg)}
 .spi.dn:not(.op){background:none;box-shadow:none;outline:1px dashed #b5b1a8;outline-offset:-1px} .spi.dn:not(.op) .spx{color:#66635d;font-weight:500}
-.spq{flex:none;display:none;place-items:center;width:44px;height:44px;margin-right:10px;padding:0;border:0;border-radius:50%;background:var(--gray);color:var(--danger);cursor:pointer} .spi:is(.dn,.ad) .spq{display:grid} .spq svg{width:22px;height:22px} .spi:is(.dn,.ad) .sph{padding-right:8px}
+.spq{display:none;place-items:center;width:48px;height:44px;margin-top:12px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--danger);cursor:pointer} .spi:is(.dn,.ad) .spq{display:grid} .spq svg{width:22px;height:22px}
 #spQ .ok{background:var(--danger);border-color:var(--danger)}
 .spb{padding:0 16px 16px} .spb .hkps{margin:0 0 16px} .spb .hkps:empty{display:none} .spb .hkps .ph{width:84px;height:84px}
 #p-sp .spf{padding:0;box-shadow:none;border-radius:0;background:none} #p-sp .spf .room{cursor:pointer}
@@ -995,8 +995,8 @@ html.lite .tbs{flex:1 1 0} /* タブが入りきらない幅（縦の iPad な�
 /* iPad・PC：文と室数のあいだに写真（v2.27、陳さんの希望）。写真は札を開くボタンの上に重ねる別のボタン。左端は 38% で、どの札もそろう */
 .sphd .hkps{display:none}
 @supports (grid-template-columns:subgrid){@media (min-width:760px){
-  .spi.hp .sphd{display:grid;grid-template-columns:38% minmax(0,1fr) auto auto auto}
-  .spi.hp .sph{grid-area:1/1/2/5;grid-template-columns:subgrid;gap:0;min-height:88px;padding-block:8px} .spi.hp .spn{grid-column:3;padding-left:16px} .spi.hp .sph>svg{grid-column:4;margin-left:12px} .spi.hp .spq{grid-area:1/5}
+  .spi.hp .sphd{display:grid;grid-template-columns:38% minmax(0,1fr) auto auto}
+  .spi.hp .sph{grid-area:1/1/2/5;grid-template-columns:subgrid;gap:0;min-height:88px;padding-block:8px} .spi.hp .spn{grid-column:3;padding-left:16px} .spi.hp .sph>svg{grid-column:4;margin-left:12px}
   .spi.hp .sphd .hkps{grid-area:1/2;z-index:1;align-self:center;justify-self:start;display:flex;flex-wrap:nowrap;gap:8px;margin:0 0 0 16px;max-width:calc(100% - 16px)} .sphd .hkps .ph{flex:0 1 96px;width:96px;min-width:0;height:72px}
   .spi.hp .spb .hkps{display:none}
 }}
@@ -1450,7 +1450,7 @@ html.lite .tbs{flex:1 1 0} /* タブが入りきらない幅（縦の iPad な�
 <div class="panel" id="p-sp" hidden><div class="pnl">
   <h2 class="vh">特別清掃</h2>
   <div class="sumv">
-    <ul class="lgd"><li>いま <b id="spN">0</b></li><li>完了 <b id="spNe">0</b></li></ul>
+    <ul class="lgd"><li><i></i>いま <b id="spN">0</b></li><li class="v"><i></i>完了 <b id="spNe">0</b></li></ul>
     <div class="btns"><button class="primary" type="button" id="spAdd" aria-haspopup="dialog" aria-label="特別清掃を追加"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
   </div>
   <div class="hkw spw" id="sp0"><p class="hkn">まだ何もありません</p></div>
@@ -4303,7 +4303,7 @@ let wsKey="";
 function wsBadge(){const l=wsAll().filter(([,x])=>wsOld(x)),b=$h("wsBdg"),r=$h("wsRmd");wsKey=today();
   b.hidden=!l.length;const n=String(l.length);rollNums(b,n);b.setAttribute("aria-label",`保管${WS_SPAN}超え${n}件`);
   r.hidden=!l.length;if(!l.length)return;const rs=[...new Set(l.map(([,x])=>x.b.r))];
-  setHtml(r,`<span class="th">${l.slice(0,2).map(([,x])=>wsThumb(x)).join("")}</span><span>保管${WS_SPAN}を超えた忘れ物 <span data-rk="n">${l.length}</span>件<small>${rs.slice(0,3).map(esc).join("・")}号室${rs.length>3?" ほか":""}</small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`);}
+  setHtml(r,`<span class="th">${l.slice(0,2).map(([,x])=>wsThumb(x)).join("")}</span><span>保管${WS_SPAN}を超えた忘れ物 <span class="nw"><span data-rk="n">${l.length}</span>件</span><small>${rs.slice(0,3).map(esc).join("・")}号室${rs.length>3?" ほか":""}</small></span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`);}
 // ---- 引継の上の知らせ（v1.81）：システムが見つけ、済ませると消えるもの。上から 印刷したあとの変化・隠れ連泊・忘れ物。2つまで出し、あとは「ほか N件」
 // いま泊まっている（今夜チェックインする）お客様で、まだ答えていない隠れ連泊
 function krList(){const bt=bizToday(),o=[];if(!X2.tms)return o;
@@ -4496,7 +4496,7 @@ function spState(){const d=makeDay(),x=X2.dr[d],fs=new Set(X2.fullc[d]||[]),st=d
   return no=>st[no]||(fs.has(no)?"sc":"");}
 const spGrid=()=>FLOOR_SCREEN.map(f=>`<section class="floor" data-f="${f}"><h2>${f}<small class="fr"></small></h2><div class="grid">`+OR[f].map(e=>e?`<button type="button" class="room" data-no="${e[0]}"><span class="no">${e[0]}</span><span class="st"><span class="f"></span><span class="l"></span></span>${tpHtml(e[0])}<span class="spz"></span><span class="co"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ckp" pathLength="1" d="M4.5 12.5l5 5L19.5 7"/></svg></span></button>`:'<div class="blank"></div>').join("")+"</div></section>").join("");
 function spMake(id){const li=document.createElement("li");li.className="spi";li.dataset.id=id;
-  li.innerHTML=`<div class="sphd"><button type="button" class="sph" aria-expanded="false"><span class="spx"></span><span class="spn"><b data-live>0</b> / ${ROOMS.length}室</span><svg aria-hidden="true"><use href="#i-down"/></svg></button><div class="hkps"></div><button type="button" class="spq" aria-label="削除" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-trash"/></svg></button></div><div class="spb" hidden><div class="hkps"></div><div class="floors spf">${spGrid()}</div></div>`;return li;}
+  li.innerHTML=`<div class="sphd"><button type="button" class="sph" aria-expanded="false"><span class="spx"></span><span class="spn"><b data-live>0</b> / ${ROOMS.length}室</span><svg aria-hidden="true"><use href="#i-down"/></svg></button><div class="hkps"></div></div><div class="spb" hidden><div class="hkps"></div><div class="floors spf">${spGrid()}</div><button type="button" class="spq" aria-label="削除" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-trash"/></svg></button></div>`;return li;}
 function spPaint(li,x,st){const dn=spDone(x),td=makeDay(),tx=li.querySelector(".spx"),v=x.b.x.trim();if(tx.textContent!==v)tx.textContent=v;
   rollTo(li.querySelector(".spn b"),spCnt(x));li.classList.toggle("dn",dn);li.classList.toggle("ad",!LITE);
   const ph=phIds(x.b.ph),ps=ph.map(id=>`<button type="button" class="ph" data-ph="${id}" aria-label="写真を大きく見る">${phImg(id)}</button>`).join("");li.classList.toggle("hp",!!ph.length);
@@ -4612,8 +4612,9 @@ async function sjShut(){sjDone=true;await closeSheet($h("sjDlg"));}
 const sjFree=ph=>{if(ph.length)setTimeout(()=>{const u=phUsed();phDrop(ph.filter(p=>!u.has(p)));},14000);}; // 「元に戻す」が出ている12秒のあとで
 $h("sjF").addEventListener("submit",async e=>{e.preventDefault();const d=$h("sjDlg"),id=sjI,x=$h("sjX").value.trim(),ph=sjPend();if(sjBusy||d.hasAttribute("data-closing"))return;
   if(!x&&!ph.length){sjErr("知らせることを書いてください",true);$h("sjX").focus();return;}
-  const cur=X2.sj[id],was=cur&&JSON.parse(JSON.stringify(cur));
-  if(id&&JSON.stringify(cur?cur.b:"")!==sjWas&&!await popAsk(cur?"ほかの端末で内容が変わりました\nこの内容で上書きしますか？":"ほかの端末で削除されました\nこの内容でもう一度出しますか？",cur?"上書き":"もう一度出す"))return;
+  if(id&&fbOn())fbStep(true); // 打っている間は、ほかの端末の変更を待たせている（fbHold）。取りこんでからくらべる（v2.48）
+  const cur=X2.sj[id],was=cur&&JSON.parse(JSON.stringify(cur)),gone=!cur||sjEnd(cur)&&$h("sjOk").textContent!=="もう一度出す"; // 直している間に消された
+  if(id&&(gone||JSON.stringify(cur.b)!==sjWas)&&!await popAsk(gone?"ほかの端末で削除されました\nこの内容でもう一度出しますか？":"ほかの端末で内容が変わりました\nこの内容で上書きしますか？",gone?"もう一度出す":"上書き"))return;
   if(!lsOk())return;const end=cur&&sjEnd(cur),same=cur&&!end&&!sjDirty(),n=id||"j"+logId(),now=Date.now();
   await sjShut();if(same){sjDrop();return;}
   const up=!was||end?{t:now}:{t:was.b.t,u:now};
@@ -5655,7 +5656,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.47";
+const APP_VER="2.48";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}　© 2026 Chin`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
