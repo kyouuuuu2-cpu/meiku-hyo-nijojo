@@ -922,6 +922,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 @media (hover:hover){.ckm button:hover:not(:disabled){background:var(--gray)}}
 @media (prefers-reduced-motion:no-preference){.ckm button:active:not(:disabled){transform:none;background:var(--gray)}}
 @media print{.ckm{display:none!important}}
+html.lite .tbs{flex:1 1 0} /* タブが入りきらない幅（縦の iPad など）でも、ロゴの下へ折り返さず1行のまま横へ動かす */
 @media (max-width:760px){.tbs{flex:1 1 0} nav.tabs .tmsw{flex:1 0 100%;margin-left:0;justify-content:flex-end}}
 /* ---------- スマホ（幅600px以下） ---------- */
 @media (max-width:600px){
