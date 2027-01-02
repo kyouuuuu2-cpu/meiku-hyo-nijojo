@@ -4,6 +4,30 @@
 const Sync = (() => {
   const hostOk = (h) => /^[a-z0-9-]+\.(firebaseio\.com|[a-z0-9-]+\.firebasedatabase\.app)$/.test(h);
   const url = (fb, p) => `https://${fb.db}/s/${fb.code}/${p}.json`;
+  // 読み書きを断られたとき（v4.8）：リンクが新しくなっていれば、メイク表を開かなくても、自分で新しいコードに替える。替えたら true
+  //   "dk" = {db, id, j}：このパソコンのメイク表の端末の番号と秘密鍵（content.js が受け取る）。s/<古いコード>/mv の形は index.html の「リンクを新しくする」と同じ
+  //   自分の分がないとき（この端末がはずされた・鍵をまだ受け取っていない）は、見に行くのを10分に1回にする（fb.mvAt）
+  const un64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), EC = { name: "ECDH", namedCurve: "P-256" };
+  async function follow(fb) {
+    const { dk } = await chrome.storage.local.get("dk");
+    let to = "", none = false;
+    if (dk && dk.db === fb.db && Date.now() - (fb.mvAt || 0) > 600e3) try {
+      const r = await fetch(url(fb, "mv"), { cache: "no-store", signal: AbortSignal.timeout(15000) }), x = r.ok ? await r.json() : null, o = x && x.k && x.k[dk.id];
+      none = !!(x && x.k);
+      if (o) {
+        const prv = await crypto.subtle.importKey("jwk", dk.j, EC, false, ["deriveKey"]), pub = await crypto.subtle.importKey("raw", un64(x.e), EC, false, []);
+        const key = await crypto.subtle.deriveKey({ name: "ECDH", public: pub }, prv, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+        const t = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: un64(o.i) }, key, un64(o.c)));
+        if (/^[a-z0-9]{20,64}$/.test(t)) to = t;
+      }
+    } catch (e) {}
+    const now = (await chrome.storage.local.get("fb")).fb;
+    if (!now || now.db !== fb.db || now.code !== fb.code) return !!now; // その間に、ページか設定画面が替えた
+    if (to) await chrome.storage.local.set({ fb: { ...now, code: to, err: "", mvAt: 0, moved: 1, was: [...(now.was || []), fb.code].slice(-20) } });
+    else if (none || now.err !== "bad") await chrome.storage.local.set({ fb: { ...now, err: "bad", ...(none ? { mvAt: Date.now() } : {}) } });
+    return !!to;
+  }
+  const denied = (r) => r.status === 401 || r.status === 403;
   return {
     // データベースのURL・連携リンク・「db/コード」のどれでも。コードがなければ {db} だけ
     parse(s) {
@@ -31,11 +55,16 @@ const Sync = (() => {
       } catch (e) { return "net"; }
     },
     // スマホからの読み取りの頼み（形は index.html の「スマホから読み取りを頼む」）。{ask, st, now:サーバーの時刻} か null
-    async asked() {
+    async asked(n = 0) {
       const { fb } = await chrome.storage.local.get("fb");
       if (!fb) return null;
       try {
         const r = await fetch(url(fb, "d/rq"), { cache: "no-store", signal: AbortSignal.timeout(15000) });
+        if (denied(r)) return n < 20 && await follow(fb) ? this.asked(n + 1) : null; // 何回も替わっていたら、順にたどる
+        if (r.ok && fb.err) { // また、つながった
+          const now = (await chrome.storage.local.get("fb")).fb;
+          if (now && now.db === fb.db && now.code === fb.code) await chrome.storage.local.set({ fb: { ...now, err: "", okAt: Date.now() } });
+        }
         return r.ok ? { ...await r.json(), now: Date.parse(r.headers.get("date")) || Date.now() } : null;
       } catch (e) { return null; }
     },
@@ -63,8 +92,9 @@ const Sync = (() => {
       let err = "net";
       try {
         const r = await fetch(url(fb, "d") + "?print=silent", { method: "PATCH", body: JSON.stringify(body), signal: AbortSignal.timeout(30000) });
-        err = r.ok ? "" : r.status === 401 || r.status === 403 ? "bad" : "net";
+        err = r.ok ? "" : denied(r) ? "bad" : "net";
       } catch (e) {}
+      if (err === "bad" && await follow(fb)) return; // 新しいコードになると、background.js がもう一度送る
       const now = (await chrome.storage.local.get("fb")).fb;
       if (!now || now.db !== fb.db || now.code !== fb.code) return; // 送っている間に設定が変わった
       await chrome.storage.local.set({ fb: err ? { ...now, err } : { ...now, err: "", sent: last, okAt: Date.now() } });

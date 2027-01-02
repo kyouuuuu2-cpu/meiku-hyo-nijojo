@@ -578,7 +578,12 @@ async function ensureAsk() { // つないでいるときだけ見に行く
   if (!fb) await chrome.alarms.clear("ask");
   else if (!await chrome.alarms.get("ask")) await chrome.alarms.create("ask", { delayInMinutes: 0.5, periodInMinutes: 0.5 });
 }
-chrome.storage.onChanged.addListener((c, area) => { if (area === "local" && c.fb && !c.fb.oldValue !== !c.fb.newValue) ensureAsk(); });
+chrome.storage.onChanged.addListener((c, area) => {
+  if (area !== "local" || !c.fb) return;
+  const a = c.fb.oldValue, b = c.fb.newValue;
+  if (!a !== !b) ensureAsk();
+  if (a && b && a.code !== b.code) upload(); // 新しいコードに替わった（Sync.follow）：断られて送れなかった分を送る
+});
 async function ensureAuto() {
   if (!await chrome.alarms.get("auto")) {
     const t = new Date(); t.setMinutes(50, 0, 0); if (t <= new Date()) t.setHours(t.getHours() + 1); // 夜勤の日が変わる6時の直前（5:50）にも読む
