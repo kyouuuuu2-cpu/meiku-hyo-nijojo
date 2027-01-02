@@ -32,7 +32,6 @@
 /* ばね：1-(1+9x)e^(-9x)（スクリプトの springs() と同じ形）。9割まで .15 秒 */
 @supports (transition-timing-function:linear(0,1)){:root{--t-sin:.35s;--t-sout:.18s;
   --e-sp:linear(0,.075 5%,.228 10%,.391 15%,.537 20%,.657 25%,.751 30%,.822 35%,.874 40%,.912 45%,.939 50%,.971 60%,.987 70%,.994 80%,.998 90%,1)}}
-@media (prefers-reduced-motion:reduce){:root{--t-in:.01s;--t-out:.01s;--t-sin:.01s;--t-sout:.01s}}
 html.still *,html.still *::before,html.still *::after{transition:none!important;animation:none!important} /* 最初の表が出るまでは動かさない */
 *{box-sizing:border-box;touch-action:manipulation} /* 2回たたいても拡大しない（v2.00、陳さんの希望）。2本指の拡大は残る（部屋の表の上だけは止めている） */
 :root:has(#phV[open]),:root:has(#phV[open]) :is(body,#phV,#phV .st,#phV .st *){touch-action:auto} /* 写真を大きく見ているときは、2回たたいて拡大できる */
@@ -43,10 +42,10 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:var
   --pr:max(16px,env(safe-area-inset-right,0px));--pl:max(16px,env(safe-area-inset-left,0px));padding:12px var(--pr) 0 var(--pl)}
 /* ボタンは押すと少し縮む */
 button{touch-action:manipulation;transition:transform var(--t-fb),background-color var(--t-fb),border-color var(--t-fb),color var(--t-fb),opacity var(--t-fb),filter var(--t-fb)}
-@media (prefers-reduced-motion:no-preference){button:active:not(:disabled){transform:scale(.96)}
+button:active:not(:disabled){transform:scale(.96)}
   /* 横に長いものは縮みを小さく（同じ割合だと端が大きく動く）。1行まるごと押す所は縮めず、色だけ変える */
   button:is(.hkt,.hkmore,.more,.act:not(.chr .act),.pastbar):active:not(:disabled){transform:scale(.985)}
-  :is(.tsl,.hist) button:active:not(:disabled){transform:none}}
+  :is(.tsl,.hist) button:active:not(:disabled){transform:none}
 :is(.tsl,.hist) button:active{background:var(--bg);box-shadow:-8px 0 var(--bg),8px 0 var(--bg)}
 @media (hover:hover){.room:hover{border-color:var(--sub)}.staffhead button:hover:not(:disabled),.btns button:hover:not(:disabled),.stf button:hover:not(:disabled){border-color:var(--accent)}
   /* マウスをのせたとき：押せるものはどれも少し濃くなる */
@@ -65,7 +64,7 @@ header.top h1{margin:0} #btnPrint{margin-left:auto}
 .logo{position:relative;z-index:3;flex:none;width:30px;height:30px;padding:0;border:0;background:none;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .logo img{display:block;width:100%;height:100%;border-radius:7px;box-shadow:var(--ring);pointer-events:none}
 .logo.logo.buzz{transform:scale(2.8);transform-origin:0 0;transition:transform .3s var(--e-ui)}
-@media (prefers-reduced-motion:no-preference){.logo.buzz img{animation:lgz .11s linear infinite}}
+.logo.buzz img{animation:lgz .11s linear infinite}
 @keyframes lgz{25%{transform:translate(-.6px,.4px) rotate(-2deg)}75%{transform:translate(.6px,-.4px) rotate(2deg)}}
 .logo::before,nav.tabs .tb::before,nav.tabs .tmsw button::before{content:"";position:absolute;inset:-7px -4px} /* 見た目は低く、押せる広さは残す */
 .date{display:flex;align-items:center;gap:6px;font-size:var(--fs)}
@@ -209,14 +208,13 @@ body.ed .btns #btnEd,#ckEd.on{background:var(--accent);border-color:var(--accent
 :is(.btns,#pager .calhd,#lnTable,.lnq,.lcb,.hkb,.icr,.phv .bar,.lnw,#btnPrint) svg[aria-hidden]:not(.ic){display:block;width:22px;height:22px;margin:auto;pointer-events:none}
 .edst:empty{display:none} .edst{position:relative;flex:none;width:22px;height:22px;color:var(--ok)} .edst svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .edst .sp{color:var(--accent);animation:edsp .8s linear infinite} .edst .sp circle:first-child{stroke:var(--line)} @keyframes edsp{to{transform:rotate(1turn)}}
-@media (prefers-reduced-motion:reduce){.edst .sp{animation-duration:2.4s}}
 .ckp{stroke-dasharray:1;stroke-dashoffset:0} .draw .ckp{animation:ckd .3s var(--e-ui) backwards} @keyframes ckd{from{stroke-dashoffset:1}}
 body.ed #p-make #floors{box-shadow:0 0 0 2px var(--accent)}
 body:not(.ed) #floors .room{cursor:default}
 /* OUT の部屋を長押し＝退室チェック（鍵を返してもらった）。左上のアイコンと同じく、大きくなって震える */
 :is(#floors,.spf),:is(#floors,.spf) .room{touch-action:pan-x pan-y} :is(#floors,.spf) .room{-webkit-touch-callout:none}
 :is(#floors,.spf) .room.hold{transform:scale(1.3);z-index:4;transition:transform .27s cubic-bezier(.3,.6,.4,1)}
-@media (prefers-reduced-motion:no-preference){:is(#floors,.spf) .room.hold{animation:rmz .11s linear infinite}}
+:is(#floors,.spf) .room.hold{animation:rmz .11s linear infinite}
 @keyframes rmz{25%{translate:-.8px .5px;rotate:-1.6deg}75%{translate:.8px -.5px;rotate:1.6deg}}
 :is(#floors,.spf) .room.out{transition:transform .22s var(--e-ui),background-color .22s,border-color .22s} :is(#floors,.spf) .room.co{background:var(--ok);border-color:var(--ok)} :is(#floors,.spf) .room.co .st{visibility:hidden} /* 緑に変え、「OUT」の所を ✔ にする */
 :is(#floors,.spf) .room .co{display:none;grid-area:st;pointer-events:none} :is(#floors,.spf) .room.co .co{display:block} :is(#floors,.spf) .room .co svg{display:block;width:20px;height:20px;margin:-3px 0 -3px -1px;fill:none;stroke:#fff;stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round}
@@ -278,7 +276,7 @@ nav.tabs button.tmsat:not(:disabled){cursor:pointer;text-decoration:underline;te
 .tbog{flex:none;display:grid;place-items:center;width:52px;height:48px;margin-right:-12px;padding:0;border:0;border-radius:8px;background:none;color:var(--sub);cursor:inherit;touch-action:none} .tbog svg{width:22px;height:22px}
 .tbol.on .tbor{transition:transform var(--t-out) var(--e-ui)} .tbol.on .tbor::before{opacity:0}
 .tbol .tbor.lift{z-index:2;transition:none;cursor:grabbing} .tbor.lift::after{content:"";position:absolute;inset:0 -10px;z-index:-1;border-radius:10px;background:var(--paper);box-shadow:0 0 0 1px rgba(0,0,0,.08),0 10px 26px rgba(0,0,0,.2)} .tbor.lift{background:none;isolation:isolate}
-@media (prefers-reduced-motion:no-preference){.tbog:active:not(:disabled){transform:none}}
+.tbog:active:not(:disabled){transform:none}
 #tboR:disabled{opacity:.45;cursor:default}
 /* アプリの改修（隠している画面だけ） */
 #devDlg section+section{margin-top:22px;padding-top:18px;border-top:1px solid var(--hair)}
@@ -351,7 +349,6 @@ nav.tabs :is(#btnTms,.tl){font:inherit;position:relative;display:inline-flex;ali
 nav.tabs :is(#btnTms,.tl)[hidden]{display:none} nav.tabs #btnTms:disabled{opacity:.6;cursor:default}
 nav.tabs #btnTms.busy svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){nav.tabs #btnTms.busy svg{animation:none}}
 .tmsbar{max-width:1280px;margin:0 auto 12px} .tmsbar>:not([hidden])~:not([hidden]){margin-top:8px}
 /* タブのページは横に並べて、ブラウザ自身の横スクロールで動かす（指の動きを JS で追わない。iPhone は JS で追うとコマ落ちする） */
 .pager{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;
@@ -516,7 +513,6 @@ table.lt td.z{color:var(--vac-ink)}
 .fbox.busy h3{margin:12px 0 6px;font-size:var(--fs);color:var(--ink)}
 .fbox.busy p{margin:4px 0;font-size:var(--fs);font-variant-numeric:tabular-nums}
 .fbox.busy .spin{width:34px;height:34px;margin:0 auto;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin 1s linear infinite}
-@media (prefers-reduced-motion:reduce){.fbox.busy .spin{animation:none}}
 :is(.fbox,#krQ) .fhd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .fbox .fhd h3{margin:0;font-size:var(--fs);color:var(--ink)}
 :is(.fbox,#krQ) .fhd .x{margin:0 -10px 0 auto;border:0;background:none;border-radius:8px;cursor:pointer;color:var(--ink)}
@@ -861,7 +857,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .ckb .by{flex:none;font-size:var(--fs);color:var(--sub);font-variant-numeric:tabular-nums}
 .ckb .mo{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--gray)} .ckb .mo svg{width:20px;height:20px}
 @media (hover:hover){:is(.ckc,.ckub):hover:not(:disabled) .bx{border-color:var(--c)}} /* 指では、押したあと色が残って「印がついた」ように見えるので、マウスだけ */
-@media (prefers-reduced-motion:no-preference){button:is(.ckb,.ckc,.cko):active:not(:disabled){transform:none} :is(.ckc,.ckub) .bx{transition:background-color var(--t-fb),border-color var(--t-fb),transform var(--t-out) var(--e-ui)} :is(.ckc,.ckub):active:not(:disabled) .bx{border-color:var(--c);transform:scale(.86)}}
+button:is(.ckb,.ckc,.cko):active:not(:disabled){transform:none} :is(.ckc,.ckub) .bx{transition:background-color var(--t-fb),border-color var(--t-fb),transform var(--t-out) var(--e-ui)} :is(.ckc,.ckub):active:not(:disabled) .bx{border-color:var(--c);transform:scale(.86)}
 .ckin.st textarea{min-height:calc(3*1.45em + 20px);padding:10px 0}
 .ckn{margin:0;padding:18px 16px;border-radius:12px;background:var(--paper);box-shadow:var(--ring);color:var(--sub);font-size:var(--fs);line-height:1.7}
 /* 昨日｜今日：1本の切りかえ。白い札がすべる */
@@ -890,7 +886,7 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 .ckm button{display:block;width:100%;min-height:46px;padding:0 18px;border:0;background:none;color:var(--ink);font:inherit;font-size:var(--fs);text-align:left;cursor:pointer}
 .ckm button:disabled{color:#a9a69f;cursor:default} .ckm button:focus-visible{outline-offset:-3px} .ckm .dl{color:var(--danger);border-top:1px solid var(--hair)}
 @media (hover:hover){.ckm button:hover:not(:disabled){background:var(--gray)}}
-@media (prefers-reduced-motion:no-preference){.ckm button:active:not(:disabled){transform:none;background:var(--gray)}}
+.ckm button:active:not(:disabled){transform:none;background:var(--gray)}
 @media print{.ckm{display:none!important}}
 html.lite .tbs{flex:1 1 0} /* タブが入りきらない幅（縦の iPad など）でも、ロゴの下へ折り返さず1行のまま横へ動かす */
 @media (max-width:760px){.tbs{flex:1 1 0} nav.tabs .tmsw{flex:1 0 100%;margin-left:0;justify-content:flex-end}}
@@ -1534,11 +1530,11 @@ html.lite .tbs{flex:1 1 0} /* タブが入りきらない幅（縦の iPad な�
 // 焦点の枠（--fr）は Tab キーで動いているときだけ。指やマウスで押したら消す
 addEventListener("keydown",e=>{if(e.key==="Tab")document.documentElement.classList.add("kb");},true);
 addEventListener("pointerdown",()=>document.documentElement.classList.remove("kb"),true);
-// 動きの部品（smooth-table-motion）。データは先に保存し、動きは見た目だけ。最初の表が出るまで・「視差効果を減らす」のときは動かない
+// 動きの部品（smooth-table-motion）。データは先に保存し、動きは見た目だけ。最初の表が出るまでは動かない。端末の「視差効果を減らす」がオンでも、いつもと同じに動かす（v2.46、陳さんの希望。prefers-reduced-motion は見ない）
 const EUI="cubic-bezier(.3,.75,.1,1)",T_IN=360,T_OUT=220;
 let LIVE=false;
 function motionReady(){requestAnimationFrame(()=>requestAnimationFrame(()=>{LIVE=true;document.documentElement.classList.remove("still");}));}
-const calm=()=>!LIVE||document.hidden||matchMedia("(prefers-reduced-motion: reduce)").matches;
+const calm=()=>!LIVE||document.hidden;
 // 合計の数：前の数が上に消え、新しい数が下から出る。続けて変わったら最後の数だけ見せる
 function rollTo(el,text){
   text=String(text);if(el._want===text||(el._want===undefined&&el.textContent===text))return;
@@ -5667,7 +5663,7 @@ tbSync();render();showTab(KEEPTAB||(TAB0&&TAB0.t)||(!LITE&&(X2.tms||hasExt())?"f
 setTimeout(()=>{if(!LITE)autoDaily();},0); // 下の関数ができてから
 // アイコンでタブを出した直後だけ、タブがアイコンの横からすべって出る
 if(FULLNOW==="1"){addEventListener("load",()=>setTimeout(()=>{history.scrollRestoration="auto";},500));
-  if(!LITE&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.querySelectorAll("nav.tabs .tb").forEach(b=>b.animate([{opacity:0,transform:"translateX(-16px)"},{opacity:1,transform:"none"}],{duration:T_IN,easing:EUI}));}
+  if(!LITE)document.querySelectorAll("nav.tabs .tb").forEach(b=>b.animate([{opacity:0,transform:"translateX(-16px)"},{opacity:1,transform:"none"}],{duration:T_IN,easing:EUI}));}
 // 開いたまま15:30（メイク表）・正午（リネン発注）をまたいだら、日付を進める（1分ごとに確認）
 let lastAuto=autoDay(),lastMake=makeDay();
 function autoTick(){const m=makeDay();
