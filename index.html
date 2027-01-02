@@ -590,7 +590,7 @@ table.lt td.z{color:var(--vac-ink)}
 .hkn{margin:4px 0 0;color:var(--sub);font-size:var(--fs);line-height:1.7}
 /* 文字のかわりの記号（v1.42、陳さん：なるべく「＋」のような記号に）。まちがえると困る「削除」は文字のまま */
 .ic{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#p-hk .btns .primary{width:72px;padding:0} #phX{display:grid;place-items:center;width:48px;padding:0!important} #hkM{display:grid;place-items:center} #hkM[hidden]{display:none}
+#p-hk .btns .primary{width:72px;padding:0} #phX{display:grid;place-items:center;width:48px;padding:0!important}
 /* ---------- 周知事項（v2.38） ---------- */
 /* 紙のファイルの左に貼ってあるメモ。白い紙＝出ている、点線＝終わった。いつも全文と写真を出す（陳さんの希望、v2.39）。スマホは1列、広い画面は3列で、左から右へ、すき間をつめて並べる（sjLay） */
 #p-sj .btns{margin-left:auto;flex:0 0 auto} #p-sj .btns .primary{width:72px;padding:0}
@@ -734,9 +734,9 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 /* その場で直す欄：下の書くところ（.cmp）と同じ形 */
 .hke{border-radius:18px;background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--line);margin:2px 0 8px} .hke textarea,.hkd .hke textarea{display:block;width:100%;min-height:44px;max-height:none;margin:0;padding:10px 14px 2px;border:0;outline:0;background:none;color:inherit;font:inherit;font-size:max(16px,var(--fs));line-height:1.45;resize:none;overflow:hidden;field-sizing:content} .hke:has(textarea[aria-invalid]){box-shadow:0 0 0 2px var(--danger)}
 .hke .bs{display:flex;justify-content:flex-end;gap:4px;padding:0 5px 5px} .hke .bs button{width:44px;height:44px;padding:2px;border:0;background:none;color:var(--ink);cursor:pointer} .hke .bs svg{display:block;width:40px;height:40px;padding:10px;border-radius:50%} .hke .bs .y svg{background:var(--accent);color:#fff}
-/* ごみ箱（削除した引継・以前の完了） */
+/* ごみ箱（削除した引継） */
 .btns #hkBb{width:44px;padding:0;border-color:var(--line);background:var(--paper)}
-.hkbl{list-style:none;margin:0;padding:0;display:grid;gap:8px} .hkbl>li{position:relative;min-width:0;border:1px dashed #b5b1a8;border-radius:8px;color:var(--sub)} .hkbl:empty{display:none} #hkBe{margin-top:10px} #hkBl:empty~#hkB0{display:block} #hkB0{display:none}
+.hkbl{list-style:none;margin:0;padding:0;display:grid;gap:8px} .hkbl>li{position:relative;min-width:0;border:1px dashed #b5b1a8;border-radius:8px;color:var(--sub)} .hkbl:empty{display:none} #hkBl:empty~#hkB0{display:block} #hkB0{display:none}
 .hkbt{display:block;width:100%;min-height:64px;padding:9px 50px 10px 12px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-size:var(--fs);line-height:1.45;text-align:left;cursor:pointer} .hkbt:focus-visible{outline:2px solid var(--fr);outline-offset:1px} .hkbt .hka{gap:2px 12px} .hkbt .hkx{-webkit-line-clamp:2;margin-top:2px} .hkbt[aria-expanded=true] .hkx{display:block;-webkit-line-clamp:none} .hkbl .full .hkbt{padding-right:94px} .hkbl .hkc{top:10px;margin-top:0;right:2px} .hkbl .hkc+.hkc{right:46px} .hkbl .hkc.dl{color:var(--danger)}
 .hkbl .chl{--cl:var(--line);padding:0 12px 4px} .hkbl .chl .m0{padding-top:0}
 @media (max-width:400px){#p-hk .btns .primary{width:60px}}
@@ -1260,7 +1260,6 @@ html.lite .tbs{flex:1 1 0} /* タブが入りきらない幅（縦の iPad な�
 <dialog class="sht hkd wsd" id="hkBin" aria-labelledby="hkBinH"><div class="fbox pwa">
   <div class="fhd"><h3 id="hkBinH">削除した引継</h3><button type="button" class="x ib" data-x aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <ul class="hkbl" id="hkBl"></ul><p class="hkn" id="hkB0">まだ何もありません</p>
-  <div id="hkBe" hidden><button type="button" class="hkmore" id="hkBeb" aria-expanded="false" aria-controls="hkBel"></button><ul class="hkbl" id="hkBel"></ul><button type="button" class="act more" id="hkM" aria-label="もっと見る" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
 </div></dialog>
 <dialog class="sht hkq" id="hkQ" aria-labelledby="hkQh" aria-describedby="hkQx"><div><h3 id="hkQh"></h3><p id="hkQx"></p><div class="bs"><button type="button" class="ok" id="hkQy"></button><button type="button" data-x>キャンセル</button></div></div></dialog>
 <dialog class="sht hkq" id="msgDlg" aria-labelledby="msgH" aria-describedby="msgX"><div><h3 id="msgH"></h3><div class="tx" id="msgX"></div><div class="bs"><button type="button" class="ok" id="msgOk"></button><button type="button" id="msgNo">キャンセル</button></div></div></dialog>
@@ -3844,7 +3843,7 @@ function nmAsk(){const d=document.getElementById("nmDlg");if(!nmNeed()||d.open)r
 
 // =====================================================================
 // ④ 引継（v1.22、v1.23 で2種類だけに。v1.31 からふだんの画面にも出す、v1.35 で会話の形に。v1.42〜44 はノートの形だった）。1件＝はじめの文と追記で、削除するまで残る（v2.49）
-//   いま＝リマインドの日がないもの（b.d なし）と、その日が来たもの。予定＝その日がまだのもの。1つの一覧に色で分けて並べる（v1.37）。e があるものは一覧に出さない：d:1＝削除（ごみ箱に HK_BIN 日、v2.49）、d なし＝v2.48 までの「完了」（ごみ箱の下の「以前の完了」に1年）
+//   いま＝リマインドの日がないもの（b.d なし）と、その日が来たもの。予定＝その日がまだのもの。1つの一覧に色で分けて並べる（v1.37）。e があるものは一覧に出さない：d:1＝削除（ごみ箱に HK_BIN 日、v2.49）、d なし＝v2.48 までの「完了」（画面には出さない。1年たつと片づく）
 //   X2.hk[id] = {b:{x:本文, d:リマインドの日, h:その時刻 "09:00"（なくてもよい、v1.57）, wk:[曜日 0＝日]＝毎週（v1.77。このとき d は空）, md:[1〜31、32＝月末]＝毎月（v2.08。wk と同じ動き）, ws:毎週にした時刻, wt:最後に完了した時刻, w:書いた人, t:書いた時刻, u:直した時刻}, e:{t, d:1}＝削除, c:{id:{w,t,x}}＝続き}（写真は b.ph・c.ph、下の「写真」）
 //     c には人の書いたもののほかに、あったことの行も入る（v1.35、k がある）：{k:"d",d:日,h:時刻,t}＝リマインドを変えた、{k:"e",t}＝完了した、{k:"b",t}＝完了を取り消した、{k:"u",o:追記の id,x:前の文,t}＝直した（v2.49、o なし＝はじめの文）
 //     書いた人 w は "="＋書いた名前（v1.26〜v2.03。v2.04 からは書かない・見せない。前のものは消さずに残す）。"=" がないものは v1.25 までの担当の id（X2.hkn）。読むときは hkBy
@@ -3955,12 +3954,7 @@ function hkMeasure(){let n=0;for(const [id,li] of hkEls){const h=X2.hk[id],x=h&&
 const hkWide=()=>innerWidth>=760;
 let hkWkOpen=false; // 下の「毎週 N件　毎月 N件」を開いているか
 const hkRpO=o=>hkMdOk(o)?10+Math.min(...o.md):(hkMon(o.wk)[0]+6)%7; // 並び：毎週（月曜から）、つぎに毎月（1日から）
-const hkEls=new Map();let hkMax=20,hkOn=false,hkIn=null; // hkOn＝会話が開いている　hkIn＝その場で開いている li（スマホ）
-let hkEnds=0; // 手元にある「以前の完了」の件数
-// しまってあって、まだ読んでいない完了：l＝月（新しい順）、n＝件数（もう使わない写しと、手元に重ねてある分はのぞく）
-function arHk(){const l=Object.keys(X2.arc).filter(k=>k[0]==="h"&&arMiss(k)).sort().reverse(),c={};
-  for(const k of Object.values(X2.hkx))c[k]=(c[k]||0)+1;for(const o of arU.values())c[o.k]=(c[o.k]||0)+1;
-  return {l,n:l.reduce((a,k)=>a+Math.max(0,(arIdx(k).n||0)-(c[k]||0)),0)};}
+const hkEls=new Map();let hkOn=false,hkIn=null; // hkOn＝会話が開いている　hkIn＝その場で開いている li（スマホ）
 let hkTd="";const hkKey=()=>today()+bizToday()+Object.keys(X2.hk).filter(id=>hkWait(X2.hk[id]));
 function renderHk(){hkTd=hkKey();
   const all=Object.entries(X2.hk),at=h=>h.b.d+hkHm(h.b),day=(a,b)=>at(a)<at(b)?-1:at(a)>at(b)?1:0;
@@ -4052,25 +4046,22 @@ async function hkFxSave(id){const F=hkFx,t=hkFxT();if(!F||!t||F.busy)return;cons
   hkKeep("xe",null);hkFxEnd(F.c);}
 $h("hkDetB").addEventListener("input",e=>{if(e.target===hkFxT()){e.target.removeAttribute("aria-invalid");hkFxFit(e.target);hkFxKeep(e.target.value);}});
 $h("hkDetB").addEventListener("keydown",e=>{if(e.target!==hkFxT()||e.isComposing||e.keyCode===229)return;if(e.key==="Escape"){e.preventDefault();e.stopPropagation();hkDo.fixx();}else if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();hkFxSave(hkCur);}});
-// ---- ごみ箱：削除した引継（HK_BIN 日）。v2.48 までに「完了」にした件は、その下の「以前の完了」に今までどおり1年残す
-const hkBx=new Set();let hkBo=false; // hkBx＝開いて読んでいる件　hkBo＝「以前の完了」を開いた
+// ---- ごみ箱：削除した引継（HK_BIN 日）。v2.48 までに「完了」にした件は、どこにも出さない（陳さんが決めた）
+const hkBx=new Set(); // 開いて読んでいる件
 const hkBl1=(id,h)=>{const op=hkBx.has(id),n=Math.max(1,Math.ceil((h.e.t+HK_BIN*864e5-Date.now())/864e5)),tx=hkBody(h,h.b,"span")||"写真";
-  return `<button type="button" class="hkbt" data-go="open" aria-expanded="${op}"><span class="hka"><span>${hkAt(h.b.t)}</span><span>${h.e.d?`あと${n}日`:hkDt(h.e.t)+" 完了"}</span></span><span class="hkx">${op?tx:wsLink(esc(hkTx(h.b)||"写真"),"span")}</span>${op?"":hkTh(h,4)}</button>`+
+  return `<button type="button" class="hkbt" data-go="open" aria-expanded="${op}"><span class="hka"><span>${hkAt(h.b.t)}</span><span>あと${n}日</span></span><span class="hkx">${op?tx:wsLink(esc(hkTx(h.b)||"写真"),"span")}</span>${op?"":hkTh(h,4)}</button>`+
     hkIc("undo","戻す",'data-go="back"').replace(' aria-haspopup="dialog"',"")+(LITE?"":hkIc("trash","完全に削除",'data-go="wipe"'," dl"))+(op?`<ol class="chl">${hkEnt(h,true)}</ol>`:"");};
-function renderBin(){const all=Object.entries(X2.hk).filter(([,h])=>h.e).sort(([,a],[,b])=>b.e.t-a.e.t),del=all.filter(([,h])=>h.e.d),end=all.filter(([,h])=>!h.e.d),ar=arHk(),n=end.length+ar.n;
-  const put=(ul,l)=>{const m=new Map([...ul.children].map(e=>[e.dataset.id,e]));for(const [id,e] of m)if(!l.some(([i])=>i===id))e.remove();
-    l.forEach(([id,h],i)=>{let li=m.get(id);if(!li){li=document.createElement("li");li.dataset.id=id;if(!LITE)li.className="full";}setHtml(li,hkBl1(id,h));if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);});};
-  put($h("hkBl"),del);put($h("hkBel"),hkBo?end.slice(0,hkMax):[]);
-  $h("hkBe").hidden=!n;$h("hkBeb").setAttribute("aria-expanded",hkBo);rollNums($h("hkBeb"),`以前の完了 ${n}件`);hkEnds=end.length;$h("hkM").hidden=!hkBo||end.length<=hkMax&&!ar.l.length;}
-function hkBinOpen(id){const d=$h("hkBin"),h=X2.hk[id];hkBx.clear();hkBo=!!(h&&h.e&&!h.e.d);if(h)hkBx.add(id);renderBin();openSheet(d);d.scrollTop=0;if(h){const li=d.querySelector(`li[data-id="${id}"]`);if(li)li.scrollIntoView({block:"nearest"});}}
+function renderBin(){const l=Object.entries(X2.hk).filter(([,h])=>h.e&&h.e.d).sort(([,a],[,b])=>b.e.t-a.e.t),ul=$h("hkBl");
+  const m=new Map([...ul.children].map(e=>[e.dataset.id,e]));for(const [id,e] of m)if(!l.some(([i])=>i===id))e.remove();
+    l.forEach(([id,h],i)=>{let li=m.get(id);if(!li){li=document.createElement("li");li.dataset.id=id;if(!LITE)li.className="full";}setHtml(li,hkBl1(id,h));if(ul.children[i]!==li)ul.insertBefore(li,ul.children[i]||null);});}
+function hkBinOpen(id){const d=$h("hkBin"),h=X2.hk[id];hkBx.clear();if(h)hkBx.add(id);renderBin();openSheet(d);d.scrollTop=0;if(h){const li=d.querySelector(`li[data-id="${id}"]`);if(li)li.scrollIntoView({block:"nearest"});}}
 $h("hkBb").addEventListener("click",()=>hkBinOpen(""));
-$h("hkBeb").addEventListener("click",()=>{hkBo=!hkBo;renderBin();});
 $h("hkBin").addEventListener("click",async e=>{const li=e.target.closest(".hkbl>li"),p=e.target.closest("[data-ph]"),b=e.target.closest("[data-go]"),d=$h("hkBin");if(!li||d.hasAttribute("data-closing"))return;const id=li.dataset.id,h=X2.hk[id];if(!h)return;
   if(p){phView(id,p.dataset.ph);return;}if(!b)return;
   if(b.dataset.go==="open"){if(!hkBx.delete(id))hkBx.add(id);const h0=li.offsetHeight;renderBin();if(hkBx.has(id)&&!calm())li.animate([{clipPath:HK_CL(li.offsetHeight-h0)},{clipPath:HK_CL(-5)}],{duration:T_IN,easing:EUI});return;}
   if(b.dataset.go==="wipe"){if(LITE||!await popAsk("完全に削除しますか？\n写真も消えます。","削除"))return;await closeSheet(d);if(X2.hk[id]&&X2.hk[id].e)hkWipe(id);return;}
-  await closeSheet(d);const x=X2.hk[id];if(!x||!x.e)return;const old=x.e;
-  if(hkWrite(()=>{if(!old.d){x.c[hkId()]={k:"e",t:old.t};x.c[hkId()]={k:"b",t:Math.max(Date.now(),old.t+1)};}delete x.e;})){hkToast("戻しました");hkShow(id);}});
+  await closeSheet(d);const x=X2.hk[id];if(!x||!x.e)return;
+  if(hkWrite(()=>{delete x.e;})){hkToast("戻しました");hkShow(id);}});
 const hkLogDel=x=>logEvt("hkdel","",x.replace(/\s+/g," ").slice(0,120));
 function hkWipe(id){const h=X2.hk[id],a=arU.get("hk/"+id),k=a?a.k:arKey("hk",id,h);if(!h||!hkWrite(()=>{delete X2.hk[id]; // 件をまるごと
     if(a)arAt=0;if(a||(k&&k.slice(1)<arMon(arCut())))X2.hkx[id]=k;}))return; // しまってある・ちょうどいましまわれるかもしれない
@@ -4301,7 +4292,7 @@ $h("hkQy").addEventListener("click",async()=>{const id=hkQi,g=$h("hkQy").dataset
 $h("hkQ").querySelector("[data-x]").addEventListener("click",()=>closeSheet($h("hkQ")));
 // 毎週・毎月の札には会話がない。忘れ物からのリンクなどで来たら、札の場所を見せる
 function hkOpenRp(id){if(hkWait(X2.hk[id]))hkWkOpen=true;hkXp.add(id);hkFlip(renderHk);hkShow(id);}
-function hkOpen(id){const h=X2.hk[id];if(h&&h.e){hkBinOpen(id);return;}if(hkFx)hkFxOff();if(h&&!hkOn&&hkIsRp(id,h)){hkOpenRp(id);return;}const d=$h("hkDet"),li=!hkWide()&&hkEls.get(id);
+function hkOpen(id){const h=X2.hk[id];if(h&&h.e){if(h.e.d)hkBinOpen(id);return;}if(hkFx)hkFxOff();if(h&&!hkOn&&hkIsRp(id,h)){hkOpenRp(id);return;}const d=$h("hkDet"),li=!hkWide()&&hkEls.get(id);
   for(const b of hkW.querySelectorAll(".hkb.armed"))hkOff(b);
   hkCur=id;hkEnd=true;$h("hkCx").value=hkDraft["c"+id]||"";
   $h("hkPl").setAttribute("aria-expanded",false);$h("hkTr").hidden=true;document.querySelector(".phb .err").hidden=true;
@@ -4343,9 +4334,6 @@ $h("hkCf").addEventListener("submit",e=>{e.preventDefault();const x=$h("hkCx").v
 
 for(const i of ["hkL","hkLw"])$h(i).addEventListener("keydown",e=>{if(e.key==="Escape"&&hkIn&&!e.isComposing)hkShut();});
 for(const d of ["hkDet","hkRem","hkEd","hkBin"])$h(d).querySelector("[data-x]").addEventListener("click",()=>closeSheet($h(d)));
-$h("hkM").addEventListener("click",async()=>{const m=hkMax+50; // 手元の分を出しきったら、しまってある月を新しい方から読む
-  while(hkEnds<=hkMax){const k=arHk().l[0];if(!k||!await arWait([k]))return;renderHk();}
-  hkFlip(()=>{hkMax=m;renderHk();});});
 const hkTick=()=>{if(X2.tab==="hk"&&hkTd!==hkKey())hkFlip(renderHk);}; // リマインドの日時が来たものを上へ（hkTd＝前に描いたときのもの）
 setInterval(hkTick,10000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)hkTick();});
 
@@ -4371,8 +4359,8 @@ const wsNos=t=>[...new Set([...String(t).matchAll(WS_RE)].map(m=>m[1]))].filter(
 // html は esc 済みの文。登録のある番号だけ押せるようにする（span はマスのボタンの中で使う）
 const wsLink=(html,tag)=>html.replace(WS_RE,(m,no)=>wsMap().has(no)?tag==="button"?`<button type="button" class="wsn" data-wsn="${no}">#${no}</button>`:`<span class="wsn" data-wsn="${no}">#${no}</span>`:m);
 // その番号を書いた引継（新しく書かれた順）
-const wsRefs=no=>Object.entries(X2.hk).filter(([,h])=>hkMs(h).some(m=>[...hkTx(m).matchAll(WS_RE)].some(x=>x[1]===no))).sort((a,b)=>hkLast(b[1])-hkLast(a[1]));
-const wsLinked=()=>new Set(Object.values(X2.hk).flatMap(h=>hkMs(h).flatMap(m=>[...hkTx(m).matchAll(WS_RE)].map(x=>x[1]))));
+const wsRefs=no=>Object.entries(X2.hk).filter(([,h])=>(!h.e||h.e.d)&&hkMs(h).some(m=>[...hkTx(m).matchAll(WS_RE)].some(x=>x[1]===no))).sort((a,b)=>hkLast(b[1])-hkLast(a[1]));
+const wsLinked=()=>new Set(Object.values(X2.hk).filter(h=>!h.e||h.e.d).flatMap(h=>hkMs(h).flatMap(m=>[...hkTx(m).matchAll(WS_RE)].map(x=>x[1]))));
 const wsDays=x=>hkDays(x.b.d,today()),wsOld=x=>!x.e&&wsDays(x)>WS_KEEP_DAYS;
 const wsDay=x=>wsOld(x)?`<span class="wsday">保管${wsDays(x)}日</span>`:"";
 const wsThumb=x=>{const id=phIds(x.b.ph)[0];return `<span class="wsi">${id?phImg(id):""}</span>`;};
@@ -4498,7 +4486,7 @@ function wsDetail(){const x=X2.ws[wsCur],d=$h("wsDet");if(!x){if(d.open)closeShe
   setHtml($h("wsDetB"),`${ph.length?`<div class="wsbig">${big}</div>`:`<p class="wsnt">${x.e&&x.e.t<Date.now()-WS_PH_DAYS*864e5?"写真は返却・処分の3か月後に消しました":"写真はありません"}</p>`}${ph.length>1?`<p class="wsdots">写真 ${ph.length}枚</p>`:""}
     <div class="wsinfo"><span>${mdS(x.b.d)} 退室</span>${x.e?`<b>${hkDt(x.e.t)} ${WS_E[x.e.k]||""}</b>`:wsDay(x)||"<b>保管中</b>"}</div>
     <p class="wsnt">${hkAt(x.b.t)} 登録</p>
-    ${refs.length?`<h4>引継</h4><ul class="wsrefs">${refs.map(([id,h])=>`<li><button type="button" class="wsref${h.e?" e":hkWait(h)?" w":""}" data-hk="${esc(id)}"><span><b>${esc(tx(h.b))}</b>${hkAt(h.b.t)}${h.e?h.e.d?"　削除":"　完了":""}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>`).join("")}</ul>`:""}
+    ${refs.length?`<h4>引継</h4><ul class="wsrefs">${refs.map(([id,h])=>`<li><button type="button" class="wsref${h.e?" e":hkWait(h)?" w":""}" data-hk="${esc(id)}"><span><b>${esc(tx(h.b))}</b>${hkAt(h.b.t)}${h.e?"　削除":""}</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></li>`).join("")}</ul>`:""}
     <div class="wsbs">${x.e?del+b("back","保管中に戻す"):(refs.some(([,h])=>!h.e)?"":b("write","引継に書く")+"</div><div class=\"wsbs\" style=\"margin-top:8px\">")+del+b("r","返却済")+b("d","処分済")}</div>`);} // 終わっていない引継があれば、続きはそちらを開いて書く（「引継に書く」は出さない）
 function wsAsk(g){const x=X2.ws[wsCur],d=$h("hkQ"),y=$h("hkQy");if(!x||d.open||(g==="back")!==!!x.e)return;
   const t=g==="back"?"保管中に戻す":WS_E[g];$h("hkQh").textContent=`この忘れ物を${g==="back"?"保管中に戻し":WS_E[g]+"にし"}ますか？`;
