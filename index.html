@@ -779,46 +779,6 @@ html:has(.sht.chat[open]:not([data-closing])){overflow:hidden;scrollbar-gutter:s
 /* ---------- 店舗スタッフ ---------- */
 .tsw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start} @media (min-width:700px){.tsw{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tsw h3 .c{margin-left:8px;color:var(--sub);font-weight:500;font-variant-numeric:tabular-nums}
-/* シフト表（v2.40、タブ sft）。名前の列は左に止め、日付だけ横に動く。字の色：早＝琥珀・中＝焦糖・夜＝藍（チェックリストの時間帯と同じ）。マスに地の色は付けない（有休だけ灰色） */
-.sfb .omhd{flex-wrap:nowrap;justify-content:space-between} .sfb .otyp{flex-basis:auto;order:-1;display:none} .sfb .otyp:not(:empty){display:block;order:1}
-.sfp{flex:none;order:2;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;display:grid;place-items:center}
-:is(.sfp,.sfr .un,.sfn button) svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.sfw{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;margin:0 calc(-1*var(--bp,16px));padding:0 var(--bp,16px) 0 0;scroll-padding-left:76px;contain:layout paint} @media (max-width:600px){.sfb{--bp:12px}}
-.sfg{--cw:41px;--nw:60px;--rh:44px;border-collapse:separate;border-spacing:0;width:100%;font-size:var(--fs-s);font-variant-numeric:tabular-nums}
-@media (min-width:601px){.sfg{--cw:34px;--nw:72px;--rh:40px}}
-.sfg :is(th,td){padding:0;height:var(--rh);min-width:var(--cw);text-align:center;border-bottom:1px solid var(--hair);background:var(--paper);font-weight:400}
-.sfg td{border-left:1px solid var(--hair)}
-.sfg .nm{position:sticky;left:0;z-index:2;min-width:calc(var(--nw) + var(--bp,16px));max-width:calc(var(--nw) + var(--bp,16px));padding-left:var(--bp,16px);text-align:left;border-right:1px solid var(--line);font-weight:700}
-.sfg button{display:block;width:100%;height:var(--rh);padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;white-space:nowrap}
-.sfg .nm{font-size:var(--fs-f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sfg td button{font-size:var(--fs-f);font-weight:800;letter-spacing:-.03em} .sfg td button:focus-visible{outline-offset:-2px}
-.sfg .sfz{display:block;font-size:11px;line-height:1.15;letter-spacing:-.04em;white-space:normal;word-break:break-all} .sfg td small{font-size:11px;font-weight:700;margin:0;letter-spacing:-.05em}
-@media (min-width:601px){.sfg td button{font-size:var(--fs-s)}}
-.sfg .hd th{height:46px;line-height:1.4;font-weight:700;border-bottom-color:var(--line)} .sfg .hd .nm{font-size:var(--fs-s);color:var(--sub)}
-.sfg .hd+.hd,.sfg tbody+tbody .hd th{border-top:1px solid var(--line)}
-.sfg .hd .su{color:var(--danger)} .sfg .hd .sa{color:#2f6fb0}
-.sfg .td{background:#f6f1ea} .sfg .hd .td b{background:var(--ink);color:#fff;border-radius:6px;padding:1px 6px}
-.sfg .sm .nm{font-size:var(--fs-s)} .sfg .sm :is(th,td){height:30px;font-weight:700;color:var(--sub)} .sfg .sm .z{color:var(--danger);font-weight:800} .sfg .sm.al :is(th,td){color:var(--accent);font-weight:800}
-.sfg .ps{color:var(--sub)}
-:is(.sfg,.sfk) .sfh{color:#8f5310} :is(.sfg,.sfk) .sfn2{color:var(--accent)} :is(.sfg,.sfk) .sfy{color:#434a72} .sfo{color:var(--ink)} .sfu{display:inline-block;padding:3px 5px;border-radius:5px;background:var(--gray);color:var(--sub);font-weight:700}
-@media (hover:hover){.sfg button:not([aria-disabled=true]):hover{background:var(--bg)}}
-@media (prefers-reduced-motion:no-preference){.sfg button:active:not(:disabled){transform:none}} .sfg button:not([aria-disabled=true]):active{background:var(--accent-bg)} .sfg button[aria-disabled=true]{cursor:default}
-/* 変更の記録 */
-.sfr ul{list-style:none;margin:0;padding:0;font-size:var(--fs-l);font-variant-numeric:tabular-nums}
-.sfr li{display:flex;align-items:center;gap:10px;min-height:44px;border-top:1px solid var(--hair);background:var(--paper)}
-.sfr .tm,.sfr .dv{flex:none;color:var(--sub);white-space:nowrap} .sfr .dv{max-width:7em;overflow:hidden;text-overflow:ellipsis} .sfr .tx{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.45}
-.sfr s{text-decoration:none;color:var(--sub)} .sfr i{font-style:normal;color:var(--sub)} .sfr .no{color:var(--danger)}
-.sfr .un{flex:none;width:44px;height:44px;margin-right:-10px;padding:0;border:0;border-radius:8px;background:none;color:var(--sub);cursor:pointer;display:grid;place-items:center} .sfr .un.nil{visibility:hidden}
-@media (max-width:389px){.sfr li{gap:7px} .sfr .dv{max-width:4.5em}}
-/* マスを押したときの小窓 */
-.sfn{display:flex;align-items:center;gap:8px;margin:2px 0 12px} .sfn b{flex:1;text-align:center;font-size:var(--fs);font-variant-numeric:tabular-nums}
-.sfn button{width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;display:grid;place-items:center} .sfn button:disabled{opacity:.35;cursor:default}
-.sfd{padding-bottom:4px} .sfk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.sfk button{display:grid;place-content:center;justify-items:center;gap:3px;font:inherit;font-size:var(--fs);font-weight:800;line-height:1.2;min-height:52px;padding:4px 2px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
-.sfk button>small{font-size:var(--fs-s);font-weight:400;color:var(--sub);white-space:nowrap} .sfk .no{font-weight:400}
-.sfk button[aria-pressed=true]{background:var(--accent-bg);border-color:var(--accent)} .sfk button:disabled{opacity:.4;cursor:default}
-.sfk svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.skt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .hkd .skp{margin:12px 0 0!important;min-height:1.5em;font-size:var(--fs-l);color:var(--sub)}
 .tsl{list-style:none;margin:0;padding:0} .tsl li{border-bottom:1px solid var(--hair);background:var(--paper)}
 .tsl button{display:flex;align-items:center;width:100%;min-height:48px;padding:6px 2px;border:0;background:none;color:inherit;font:inherit;font-size:var(--fs);font-weight:600;text-align:left;cursor:pointer;overflow-wrap:anywhere}
 .tsl button::after{content:"";flex:none;width:7px;height:7px;margin:0 4px 0 auto;border:solid var(--sub);border-width:2px 2px 0 0;transform:rotate(45deg)}
@@ -1170,15 +1130,8 @@ html.lite .tbs{flex:1 1 0} /* タブが入りきらない幅（縦の iPad な�
   table.pbd td:first-child,table.pbd th:first-child{text-align:left}
   /* 印刷するもの：main=メイク表（スタッフ用も同じ紙）、order=発注書 */
   nav.tabs,.tmsbar,.pager,.panel,.ver{display:none!important}
-  body:is([data-pm="order"],[data-pm="sft"]) #print{display:none}
+  body[data-pm="order"] #print{display:none}
   body:not([data-pm="order"]) #printOrder{display:none}
-  body:not([data-pm="sft"]) #printSft{display:none}
-  /* シフト表：A4 横1枚。人が増えたら行の高さ（--h）を詰める。余白はメイク表と同じく紙の中で取る */
-  .psf{page:pl;width:297mm;height:209.5mm;overflow:hidden;padding:30px 34px 0;color:#000;line-height:1;white-space:nowrap;font-family:"Yu Gothic","游ゴシック","YuGothic","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .psf h1{margin:0 0 10px;font-size:14pt;font-weight:700}
-  .psf table{border-collapse:collapse;table-layout:fixed;width:1054px;font-size:9pt;font-variant-numeric:tabular-nums}
-  .psf :is(th,td){height:var(--h,25px);padding:0;border:1px solid #000;text-align:center;font-weight:700;overflow:hidden} .psf .nm{width:93px;padding-left:6px;text-align:left} .psf small{font-size:6.5pt} .psf .z{display:block;font-size:6.5pt;white-space:normal;word-break:break-all}
-  .psf .dh th{font-weight:400;line-height:1.3;height:32px} .psf .g{background:#d6d6d6} .psf .sm :is(th,td){font-weight:400;background:#efefef} .psf .sp td{border:0;height:10px}
   /* 発注書（発注書.docx と同じ並び・大きさ） */
   /* 発注書.docx は B5（余白 上35・左右30mm）を A4 の真ん中に印刷したもの → 左右44mm・上35mm・文字幅122mm */
   .po{height:230mm;width:156mm;display:flex;flex-direction:column;padding:25mm 0 0 34mm;font-family:"Yu Mincho","游明朝","YuMincho","Hiragino Mincho ProN","Noto Serif JP",serif;font-size:10.5pt;line-height:18pt;color:#000}
@@ -1203,7 +1156,6 @@ html.lite .tbs{flex:1 1 0} /* タブが入りきらない幅（縦の iPad な�
   <button class="tb" type="button" role="tab" id="t-hk" aria-controls="p-hk" data-tab="hk">引継</button>
   <button class="tb" type="button" role="tab" id="t-ck" aria-controls="p-ck" data-tab="ck">チェックリスト</button>
   <button class="tb" type="button" role="tab" id="t-full" aria-controls="p-full" data-tab="full">連泊清掃記録</button>
-  <button class="tb" type="button" role="tab" id="t-sft" aria-controls="p-sft" data-tab="sft">シフト表</button>
   <button class="tb" type="button" role="tab" id="t-make" aria-controls="p-make" data-tab="make">メイク表</button>
   <button class="tb" type="button" role="tab" id="t-sp" aria-controls="p-sp" data-tab="sp">特別清掃</button>
   <button class="tb" type="button" role="tab" id="t-linen" aria-controls="p-linen" data-tab="linen">リネン発注</button>
@@ -1366,18 +1318,6 @@ html.lite .tbs{flex:1 1 0} /* タブが入りきらない幅（縦の iPad な�
       <div class="edb"><button type="button" class="hkb dl" id="tsDel" aria-label="このスタッフを削除"><svg aria-hidden="true"><use href="#i-trash"/></svg></button><button class="act">保存</button></div>
     </form>
   </div></dialog>
-<dialog class="sht" id="sfD" aria-labelledby="sfH"><div class="fbox" id="sfB"></div></dialog>
-<dialog class="sht hkd" id="skDlg" aria-labelledby="skH"><div class="fbox pwa">
-    <div class="fhd"><h3 id="skH">シフトの種類を追加</h3><button type="button" class="x ib" id="skX" aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
-    <form id="skF" novalidate>
-      <label class="t" for="skN">名前</label><input type="text" id="skN" maxlength="6" autocomplete="off" required aria-describedby="skErr">
-      <p class="err" id="skErr" role="alert" hidden></p>
-      <div class="skt"><div><label class="t" for="skS">始まり</label><div class="hkdw tm none"><input type="time" id="skS"><button type="button" class="tx" aria-label="始まりの時刻を消す"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div></div>
-        <div><label class="t" for="skE">終わり</label><div class="hkdw tm none"><input type="time" id="skE"><button type="button" class="tx" aria-label="終わりの時刻を消す"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div></div></div>
-      <p class="skp" id="skP" role="status"></p>
-      <div class="edb"><button type="button" class="hkb dl" id="skDel" aria-label="この種類を削除"><svg aria-hidden="true"><use href="#i-trash"/></svg></button><button class="act">保存</button></div>
-    </form>
-  </div></dialog>
 <dialog class="sht hkd wsd" id="spDlg" aria-labelledby="spH"><div class="fbox pwa">
   <div class="fhd"><h3 id="spH">特別清掃</h3><button type="button" class="x ib" data-x aria-label="閉じる"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
   <form id="spF" novalidate>
@@ -1445,15 +1385,6 @@ html.lite .tbs{flex:1 1 0} /* タブが入りきらない幅（縦の iPad な�
     <div class="otyp" id="omT"></div></div>
     <div class="cal" id="cal"></div></div>
   <dialog class="sht" id="fov" aria-labelledby="fdayH"><div class="fbox" id="fday"></div></dialog>
-</div></div>
-
-<div class="panel" id="p-sft" hidden><div class="pnl">
-  <h2 class="vh">シフト表</h2>
-  <div class="box sfb"><div class="omhd"><div class="calhd"><button type="button" id="sfPrev" aria-label="前の月"><svg aria-hidden="true"><use href="#i-back"/></svg></button><b id="sfTitle" aria-live="polite"></b><button type="button" id="sfNext" aria-label="次の月"><svg aria-hidden="true"><use href="#i-next"/></svg></button></div>
-    <button type="button" class="sfp" id="sfPrint" aria-label="シフト表を印刷"><svg aria-hidden="true"><use href="#i-print"/></svg></button>
-    <div class="otyp" id="sfWt"></div></div>
-    <div class="sfw" id="sfW"><table class="sfg" id="sfT" role="grid" aria-label="シフト表"></table></div></div>
-  <div class="box sfr" id="sfR" hidden><h3>変更の記録</h3><ul id="sfL"></ul><button type="button" class="act more" id="sfM" hidden>もっと見る</button></div>
 </div></div>
 
 <div class="panel" id="p-make">
@@ -1581,7 +1512,6 @@ html.lite .tbs{flex:1 1 0} /* タブが入りきらない幅（縦の iPad な�
 
 <div class="print" id="print"></div>
 <div class="print" id="printOrder"></div>
-<div class="print" id="printSft"></div>
 
 <script>
 // =====================================================================
@@ -2224,7 +2154,7 @@ addEventListener("blur",lgOff);document.addEventListener("visibilitychange",()=>
 // 隠すのは店舗スタッフ・操作ログ（v1.58、陳さんの希望）と、同期の表示・データ更新のボタン・発注ルール
 document.documentElement.classList.toggle("lite",LITE);
 if(LITE){document.querySelector("nav.tabs .tmsw").hidden=true;document.getElementById("t-stf").hidden=document.getElementById("lcBtn").hidden=true;}
-const TABS=["sj","hk","ck","full","sft","make","sp",...(HIDE_LINEN?[]:["linen"]),"ws",...(LITE?[]:["stf","log"])]; // 並びは HTML のページ（.panel）と同じにする
+const TABS=["sj","hk","ck","full","make","sp",...(HIDE_LINEN?[]:["linen"]),"ws",...(LITE?[]:["stf","log"])]; // 並びは HTML のページ（.panel）と同じにする
 document.getElementById("t-log").hidden=!TABS.includes("log");
 const paneOf=k=>document.getElementById("p-"+k),tabOf=k=>document.getElementById("t-"+k);
 const bodyOf=k=>paneOf(k).firstElementChild; // 動かすのは中身だけ。ページ自体を動かすと、吸いつく位置（scroll-snap）までずれる
@@ -2267,7 +2197,7 @@ function markTab(k){ // 見出しの選択と、押せるページ
   for(const t of TABS)bodyOf(t).inert=t!==k;} // .panel に付けると、何度も切り替えたとき Chrome で中身が押せないまま残ることがある（v1.49）
 function layPanes(){ // X2.tab のページに合わせて並べる
   shown=X2.tab;
-  for(const t of ["make","linen","ws","full","sft","hk","sj","sp","ck","stf","log"]){const p=paneOf(t);p.hidden=!TABS.includes(t);p.classList.toggle("off",t!==shown);bodyOf(t).style.transform="";}
+  for(const t of ["make","linen","ws","full","hk","sj","sp","ck","stf","log"]){const p=paneOf(t);p.hidden=!TABS.includes(t);p.classList.toggle("off",t!==shown);bodyOf(t).style.transform="";}
   pager.style.setProperty("--pt",paneTop()+"px");
   const x=TABS.indexOf(shown)*pageW();if(Math.abs(pager.scrollLeft-x)>1)pager.scrollLeft=x;
   warmSoon();}
@@ -2275,7 +2205,7 @@ function toHead(y0){ // 下まで見ていたときは、次のタブの頭か�
   const t=paneTop();if(y0<=t)return;
   scrollTo(0,t);
   if(!calm())document.querySelector("nav.tabs").animate([{opacity:0},{opacity:1}],{duration:200});}
-function commitTab(){if(ED&&X2.tab!=="make")edEnd(true);saveX();tabKeep();if(typeof fov!=="undefined"){closeFov();if(X2.tab!=="full")calYM="";closeSheet($h("sfD"));if(X2.tab!=="sft")sfHome();}renderTabs();logTab(X2.tab==="log");}
+function commitTab(){if(ED&&X2.tab!=="make")edEnd(true);saveX();tabKeep();if(typeof fov!=="undefined"){closeFov();if(X2.tab!=="full")calYM="";}renderTabs();logTab(X2.tab==="log");}
 // タブを押したとき。先に中身を切り替えてから、見た目だけ動かす
 function showTab(k){
   if(k==="out")k="full"; // v1.32 まで別だった OUT数 のタブ（印が残っていたとき）
@@ -2337,7 +2267,6 @@ function drawTab(k){
   drawn[k]=true;
   if(k==="linen")buildLinen();
   if(k==="full")renderFull();
-  if(k==="sft")renderSft();
   if(k==="hk")renderHk();
   if(k==="ws")renderWs();
   if(k==="sj")renderSj();
@@ -2938,7 +2867,7 @@ document.getElementById("lnHist").addEventListener("click",e=>{if(!e.target.clos
 //   d/hk/<id>/…・d/hkn/<人>   引継と担当の名前（形は「④ 引継」）
 //   d/ckt/<id>・d/ckd/<日付>/<id>・d/ckc/t   Check List の項目・印・日付が変わる時刻（形は「Check List」）
 //   d/stf/<id>・d/dst/<日付>/<id>   店舗スタッフと、その日のメイク（形は「店舗スタッフ」）
-//   d/sft/<日付>/<鍵>・d/sfl/<id>・d/sfk/<id>   シフト表と、その変更の記録・シフトの種類（形は「シフトの中身」「シフト表」）
+//   d/sft/<日付>/<鍵>・d/sfl/<id>・d/sfk/<id>   日ごとの出勤（形は「出勤の中身」）と、v2.40〜v2.44 のシフト表の記録・種類
 //   d/ws/<id>/b・e   忘れ物（形は「忘れ物」）
 //   d/sp/<id>/b・r/部屋   特別清掃（形は「特別清掃」）
 //   d/sj/<id>/b・e   周知事項（形は「周知事項」）
@@ -3094,7 +3023,7 @@ function hkLone(p){if(!hkAlone(p))return false;
 const mapSame=(a,b)=>{if(a.size!==b.size)return false;for(const [k,v] of a)if(b.get(k)!==v)return false;return true;};
 // 入力している間は画面を入れかえない（最後に打ってから15秒まで）。部屋表を開いている間も待つ
 function fbHold(){const a=document.activeElement;
-  return (a&&a.matches("input:not([type=date]),textarea,select")&&document.hasFocus()&&Date.now()-typedAt<15000)||fov.open||$h("sfD").open||!!ckP;}
+  return (a&&a.matches("input:not([type=date]),textarea,select")&&document.hasFocus()&&Date.now()-typedAt<15000)||fov.open||!!ckP;}
 document.addEventListener("input",()=>{typedAt=Date.now();},true);
 function fbKick(ms){if(!FB)return;logSoon();clearTimeout(fbT);fbT=setTimeout(fbStep,ms==null?400:ms);}
 function fbStep(force){
@@ -3379,7 +3308,7 @@ function arPull(k,low){if(!arMiss(k)||arP.has(k)||arNgNow(k))return;arT0.set(k,D
   arLoad(k,low).then(ok=>{if(ok)arNg.delete(k);else{arNg.set(k,Date.now());setTimeout(arDraw,15100);}arDraw();});} // 読めなければ15秒おきにもう一度
 function arWant(k){if(!arMiss(k))return "";arPull(k);
   return arNgNow(k)?arNone(k)?"この月の記録が見つかりません":"つながらないので、この月の記録を読めません":Date.now()-(arT0.get(k)||0)<300?"\u00a0":"読んでいます";}
-function arDraw(){if(X2.tab==="full")renderFull();else if(X2.tab==="sft")renderSft();}
+function arDraw(){if(X2.tab==="full")renderFull();}
 // 読めてから進む：書きこめる画面と、1日だけ・1枚だけを見る画面。読めなければ false（知らせも出す）
 async function arWait(ks){const l=[...new Set(ks)].filter(arMiss);if(!l.length)return true;
   let up=false,ok=true;const t=setTimeout(()=>{if(!busyDlg.open){up=true;busyShow(true,"","前の記録を読んでいます");}},600);
@@ -3479,7 +3408,7 @@ const arHurt=o=>Object.keys(X2.arc).some(k=>k[0]==="h"&&!((arIdx(k)||{}).n>=0))|
 // =====================================================================
 const LOGQ="makehyo-nijojo-log-v1",DEVK="makehyo-nijojo-device",LOG_DAYS=90;
 const LOG_SECS=/^(dr|fullc|lin|lcf)\//; // 戻せるもの
-const LOG_ALL=/^(dr|fullc|lin|lcf|hk|ckt|ckd|ckc|stf|dst|sft|sfk|ws|sp|sj|co)\//; // 記録するもの（v1.67）。戻せないほうは logWatch が言葉にして残す
+const LOG_ALL=/^(dr|fullc|lin|lcf|hk|ckt|ckd|ckc|stf|dst|sft|ws|sp|sj|co)\//; // 記録するもの（v1.67）。戻せないほうは logWatch が言葉にして残す
 let logBase=null,logT=0;
 const devDefault=()=>/iPhone/.test(navigator.userAgent)?"iPhone":IOS?"iPad":/Android/.test(navigator.userAgent)?"Android":"パソコン";
 const devName=()=>{try{return localStorage.getItem(DEVK)||devDefault();}catch(e){return devDefault();}};
@@ -3514,7 +3443,7 @@ const LG_GONE=new Set();
 const lgCut=x=>String(x||"").replace(/\s+/g," ").trim().slice(0,120);
 function logWatch(ch,old,L){
   const js=v=>{try{return JSON.parse(v);}catch(e){return null;}},put=(k,n,c,d)=>logPut({k,d:d||"",...(n?{n:lgCut(n)}:{}),...(c?{c}:{})});
-  const back=new Set(),on={},add=[],move=[],days=new Set(),sd={};let ckN=0,stN=0,skN=0;
+  const back=new Set(),on={},add=[],move=[],days=new Set(),sd={};let ckN=0,stN=0;
   const hkS=(m,w)=>{const p=phIds(m.ph).length;return (w&&hkBy(m.w)?hkBy(m.w)+"：":"")+hkTx(m)+(p?`（写真${p}枚）`:"");},rem=b=>b&&(b.d||hkWkOk(b))?hkWn(b):"なし";
   // 書いた人の名前は「書いた」「追記」だけに出す（完了を押した人に見えないように。だれが押したかは残さない決まり）
   const ckS=i=>`${CK_S[i.s]} ${i.x}`;
@@ -3548,11 +3477,10 @@ function logWatch(ch,old,L){
       if(back.has(id))put("stfback",`${TS_R[B.r]} ${B.n}`);else if(!A)put("stfadd",`${TS_R[B.r]} ${B.n}`);
       else if(A.n!==B.n||A.r!==B.r)put("stfedit",B.n,{...(A.n!==B.n?{"#/名前":[A.n,B.n]}:{}),...(A.r!==B.r?{"#/仕事":[TS_R[A.r],TS_R[B.r]]}:{})});}
     else if(s==="co"){if(id>=addD(today(),-1)&&!(a&&b)&&(b||!(`dr/${id}/r/${f}` in ch))){const k=(b?"coon":"cooff")+"|"+id;(on[k]=on[k]||[]).push(f);}} // 部屋の状態を変えて外れた分・片づけは、残さない
-    else if(s==="sfk"&&B){const o=A||(SK0.find(x=>x[0]===id)||[])[2],ti=x=>skTm(x)||"なし";skN++;
-      if(B.x)put("sftdel",B.n);else if(!o||o.x)put("sftadd",B.n,skTm(B)?{"#/時間":["なし",ti(B)]}:null);else put("sftfix",B.n,{...(o.n!==B.n?{"#/名前":[o.n,B.n]}:{}),...(ti(o)!==ti(B)?{"#/時間":[ti(o),ti(B)]}:{})});}
     else if(s==="dst"&&id>=bizToday())days.add(id);
-    else if(s==="sft"&&id>=bizToday()){const q=sfSplit(a),y=sfSplit(b),od=old.get(`dst/${id}/${f}`);(sd[id]=sd[id]||{})["#/"+((y&&y.n)||(q&&q.n)||od||"？")]=[sfTx(q?q.v:od?sfDef(f):""),sfTx(y?y.v:"")];}}
-  if(!stN&&!skN)for(const d in sd)put("sft","",sd[d],d);
+    else if(s==="sft"&&id>=bizToday()){const q=sfSplit(a),y=sfSplit(b),od=old.get(`dst/${id}/${f}`),t=v=>sfOn(f,v)?"出勤":"なし",o=t(q?q.v==="-"?"":q.v:od?sfDef(f):""),w=t(y&&y.v!=="-"?y.v:"");
+      if(o!==w)(sd[id]=sd[id]||{})["#/"+((y&&y.n)||(q&&q.n)||od||"？")+(f.startsWith("f-")?"（フロント）":"")]=[o,w];}}
+  if(!stN)for(const d in sd)put("dst","",sd[d],d);
   for(const k in on){const [t,d]=k.split("|");if(t.startsWith("sp")){put(t,`${spNm(X2.sp[d]).slice(0,30)}　${on[k].sort().join("・")}`);continue;}put(t,on[k].join(t.startsWith("co")?"・":"、"),null,d);}
   if(add.length)put("ckadd",add.join("、"));
   if(move.length&&!ckN)put("ckmove",move.length>3?"":move.join("、"));
@@ -3605,9 +3533,9 @@ const L_KIND={reset:"リセット",coon:"退室チェック",cooff:"退室チェ
   sp:"追加",spon:"チェックした部屋",spoff:"チェックを外した部屋",spdel:"削除",spback:"削除を取り消し",
   sj:"追加",sjfix:"変更",sjend:"削除",sjopen:"もう一度出した",sjdel:"完全に削除",sjback:"削除を取り消し",
   bak:"バックアップから戻した",leave:"端末の同期を切った",arc:"古い記録を月ごとにまとめた",dev:"端末の名前を変更",pin:"PINを決めた",pinng:"PINを5回まちがえた",open:"管理用の画面を開いた"};
-const L_CATS=["メイク表","連泊清掃","リネン発注","引継","周知事項","特別清掃","忘れ物","チェックリスト","シフト表","店舗スタッフ","復元","端末・TMS"];
+const L_CATS=["メイク表","連泊清掃","リネン発注","引継","周知事項","特別清掃","忘れ物","チェックリスト","店舗スタッフ","復元","端末・TMS"];
 const L_NG=new Set(["reset","clear","del","tms","hkdel","ckdel","stfdel","sftdel","wsdel","spdel","sjdel","leave","pinng"]); // 消す・上書きするものは赤
-const logCat=e=>e.k==="room"&&e.c&&Object.keys(e.c).some(p=>p.startsWith("fullc/"))?"連泊清掃":/^(lin|lcf|order)$/.test(e.k)?"リネン発注":/^(hk|kr)/.test(e.k)?"引継":/^ws/.test(e.k)?"忘れ物":/^sp/.test(e.k)?"特別清掃":/^sj/.test(e.k)?"周知事項":/^ck/.test(e.k)?"チェックリスト":/^sft/.test(e.k)?"シフト表":/^(stf|dst)/.test(e.k)?"店舗スタッフ":
+const logCat=e=>e.k==="room"&&e.c&&Object.keys(e.c).some(p=>p.startsWith("fullc/"))?"連泊清掃":/^(lin|lcf|order)$/.test(e.k)?"リネン発注":/^(hk|kr)/.test(e.k)?"引継":/^ws/.test(e.k)?"忘れ物":/^sp/.test(e.k)?"特別清掃":/^sj/.test(e.k)?"周知事項":/^ck/.test(e.k)?"チェックリスト":/^(stf|dst|sft)/.test(e.k)?"店舗スタッフ":
   /^(undo|back|bak)$/.test(e.k)?"復元":/^(join|leave|arc|dev|pin|pinng|open|read|rk)$/.test(e.k)?"端末・TMS":"メイク表";
 const LN_NAME=k=>([...Object.keys(X2.lcf).sort().reverse().flatMap(d=>X2.lcf[d].it),...LN_OLD].find(i=>i.k===k)||{nm:"消した品目"}).nm.replace(/　/g,"");
 const stName=v=>LABEL[v||""]||"連泊";
@@ -4902,27 +4830,26 @@ setInterval(ckTick,20000);document.addEventListener("visibilitychange",()=>{if(d
 const TS_R={f:"フロント",m:"メイク"};
 const stfOf=r=>Object.entries(X2.stf).filter(([,s])=>s.r===r).sort((a,b)=>a[1].t-b[1].t||(a[0]<b[0]?-1:1));
 const DS=[["m","メイク",""],["f","フロント（早）","f-"]],dsId=k=>k.replace(/^f-/,"");
-// ---- シフトの中身（画面は下の「シフト表」）
+// ---- 出勤の中身。v2.40〜v2.44 は「シフト表」のタブがあった（v2.45 で外した。陳さんの希望、2027-01-02）。そこで入れた記録は消さず、人数にも今までどおり数える
 //   X2.sft[日付][鍵] = "シフト|名前"。鍵は dst と同じ（メイク＝id、フロント＝"f-"+id）。シフト＝種類の名前（早・早18・20夜・〇中 など。有＝有休）、"-"＝ないことにした印（dst に前からある分を消すとき）
-//   dst は v2.38 まで。もう書かない。sft にない人だけ dst を使う（メイク＝〇、フロント＝早）。だから「連泊清掃記録」で選んだ人とシフト表は、いつも同じもの
-//   X2.sfk[id] = シフトの種類 {n:名前, s:"HH:MM"始まり, e:終わり, r:"f"|"m", t:足した時刻, p:[前の名前], x:1＝削除}（v2.41、陳さんの希望）。はじめからある分は SK0 で、直した・消したときだけ同じ id で書く
-//     消しても x を付けて残す：もう入っているマスの字と人数が変わらないように。名前を直すと今日からのマスも直し、過ぎた日は p で引く
+//   dst は v2.38 まで。もう書かない。sft にない人だけ dst を使う（メイク＝〇、フロント＝早）。
+//   書くのは「連泊清掃記録」のカレンダー（dsTap）と店舗スタッフの直し・削除だけ。人数に入らない行（中・夜・有休）は画面に出ない
+//   X2.sfl＝シフト表の変更の記録。もう読まない・書かない。クラウドから消えないように、読んで持っているだけ（fbFlat から外すと、差分で消えてしまう）
+//   X2.sfk[id] = シフトの種類 {n:名前, s:"HH:MM"始まり, e:終わり, r:"f"|"m", t:足した時刻, p:[前の名前], x:1＝削除}（v2.41）。もう書かない。始まりの時間で人数に入るかが決まるので、読むのは続ける
 //   人数に入る（sfOn）：メイクは有休のほか全部。フロントは12時より前に始まる人（清掃を手伝うため。陳さん、2027-01-01）。時間を入れていない種類は名前で決める：早と〇（〇はフロント（早）に数える。陳さん）
 const SF_RE=/^([^|\u0000-\u001f]{1,8})\|([^|]{0,10})$/,SK_RE=/^(?!-$)[^|\u0000-\u001f]{1,6}$/;
 const SK0=[["f1","早"],["f2","早18"],["f3","早20"],["f4","中"],["f5","夜"],["f6","20夜"],["f7","〇"],["f8","〇中"],["f9","有"],["m1","〇"],["m9","有"]].map(([id,n],i)=>[id,n,{n,r:id[0],t:i}]);
 let skC={o:null};
-function skAll(){if(skC.o===X2.sfk)return skC; // sfk は書くたびに新しい入れ物にする（skPut・fbRead）ので、同じ入れ物なら中身も同じ
+function skAll(){if(skC.o===X2.sfk)return skC; // sfk は読むたびに新しい入れ物になる（fbRead）ので、同じ入れ物なら中身も同じ
   const l=[...SK0.map(([id,,d])=>[id,X2.sfk[id]||d]),...Object.entries(X2.sfk).filter(([id])=>!SK0.some(x=>x[0]===id))].sort((a,b)=>(a[1].t||0)-(b[1].t||0)||(a[0]<b[0]?-1:1)),m=new Map();
   const put=(k,x)=>{if(!m.has(k))m.set(k,x);};
   for(const [,x] of l)if(!x.x)put(x.r+x.n,x);for(const [,x] of l)put(x.r+x.n,x);for(const [,x] of l)for(const n of Array.isArray(x.p)?x.p:[])put(x.r+n,x);
   return skC={o:X2.sfk,l,m};}
 const skOf=r=>skAll().l.filter(([,x])=>x.r===r&&!x.x),skGet=(k,v)=>skAll().m.get((k.startsWith("f-")?"f":"m")+v);
-const HM_RE=/^\d\d:\d\d$/,skS=x=>x&&HM_RE.test(x.s)?x.s:"",skTm=x=>{const f=v=>HM_RE.test(v)?String(+v.slice(0,2))+v.slice(2):"";return f(x.s)||f(x.e)?`${f(x.s)}〜${f(x.e)}`:"";};
+const HM_RE=/^\d\d:\d\d$/,skS=x=>x&&HM_RE.test(x.s)?x.s:"";
 const skAm=s=>s>="04:00"&&s<"12:00"; // 0〜3時台に始まるのは夜の仕事
-const sfSplit=x=>{const m=SF_RE.exec(x||"");return m&&{v:m[1],n:m[2]};},sfAlt=k=>k.startsWith("f-")?k.slice(2):"f-"+k,sfDef=k=>k.startsWith("f-")?"早":"〇",sfTx=v=>!v||v==="-"?"なし":v==="有"?"有休":v;
+const sfSplit=x=>{const m=SF_RE.exec(x||"");return m&&{v:m[1],n:m[2]};},sfAlt=k=>k.startsWith("f-")?k.slice(2):"f-"+k,sfDef=k=>k.startsWith("f-")?"早":"〇";
 function sfOn(k,v){if(!v||v==="有")return false;if(!k.startsWith("f-"))return true;const s=skS(skGet(k,v));return s?skAm(s):/^[早〇]/.test(v);}
-// 早・中・夜のどれに数えるか（〇中は早と中の両方）
-function sfBand(k,v){if(!v||v==="有")return "";const s=skS(skGet(k,v)),b=(sfOn(k,v)?"早":"")+(/中/.test(v)?"中":"")+(/夜/.test(v)?"夜":"");return b||(s?(s>="12:00"&&s<"17:00"?"中":"夜"):"");}
 function sfDay(d){const o={},s=X2.sft[d]||{},t=X2.dst[d]||{};
   for(const k in t)if(!(k in s)&&!(sfAlt(k) in s))o[k]={v:sfDef(k),n:t[k]};
   for(const k in s){const m=sfSplit(s[k]);if(m&&m.v!=="-")o[k]=m;}
@@ -4941,12 +4868,13 @@ function dsHtml(d){const ro=fRO(d),s=dsDay(d);
     const l=stfOf(r).map(([id,x])=>[p+id,x.n]);for(const x of on)if(!l.some(y=>y[0]===x[0]))l.push(x);
     if(!l.length)return LITE?"":`<div class="dsp">${c}<div class="dsb"><button type="button" data-stf>店舗スタッフに追加する</button></div></div>`;
     return `<div class="dsp" role="group" aria-label="${t}">${c}<div class="dsb">${l.map(([k,n])=>`<button type="button" data-ds="${esc(k)}" aria-pressed="${k in s}">${esc(n)}</button>`).join("")}</div></div>`;}).join("");}
+const dsWas=new Map(); // 押し直したら、前の中身（早18・夜 など）にもどす：日付+鍵 → [前,今]
 function dsTap(e,d){
   if(e.target.closest("[data-stf]")){showTab("stf");return;}
   const b=e.target.closest("[data-ds]");if(!b||fRO(d)||!lsOk())return;const id=b.dataset.ds;
-  const c=sfDay(d)[id],v=c?c.v:"",n=(X2.stf[dsId(id)]||{}).n||b.textContent,was=sfWas(d,id); // 外してすぐ戻したら、前のシフト（早18 など）に戻す
-  const has=x=>skOf(id.startsWith("f-")?"f":"m").some(([,y])=>y.n===x)&&sfOn(id,x)?x:"",first=()=>(skOf(id.startsWith("f-")?"f":"m").find(([,y])=>sfOn(id,y.n))||[0,{}])[1].n;
-  sfEdit(d,id,sfOn(id,v)?v==="〇中"?"中":"":v==="中"&&has("〇中")||(was&&sfOn(id,was)?was:has(sfDef(id))||first()||sfDef(id)),n);
+  const c=sfDay(d)[id],v=c?c.v:"",n=(X2.stf[dsId(id)]||{}).n||b.textContent,on=sfOn(id,v),w=dsWas.get(d+id);
+  const to=w&&w[1]===v&&sfOn(id,w[0])!==on?w[0]:on?(v==="〇中"?"中":""):[v==="中"?"〇中":"",sfDef(id),...skOf(id.startsWith("f-")?"f":"m").map(x=>x[1].n)].find(x=>sfOn(id,x))||sfDef(id);
+  dsWas.set(d+id,[v,to]);sfPut(d,id,to,n);
   saveX();drawTab(X2.tab);renderStaffs();}
 fov.addEventListener("click",e=>dsTap(e,selDay));
 
@@ -4954,190 +4882,43 @@ function renderStf(){for(const sec of $h("tsW").children){const l=stfOf(sec.data
   rollNums(sec.querySelector(".c"),l.length?`${l.length}人`:"");
   setHtml(sec.querySelector(".tsl"),l.map(([id,s])=>`<li data-k="${esc(id)}"><button type="button" aria-haspopup="dialog">${esc(s.n)}</button></li>`).join(""));}}
 function tsFlip(mutate){
-  if(calm()||(X2.tab!=="stf"&&X2.tab!=="sft")){mutate();return;}
-  const q=()=>[...$h(X2.tab==="sft"?"sfT":"tsW").querySelectorAll(X2.tab==="sft"?"tr[data-k]":"[data-k]")],old=new Map(q().map(e=>[e.dataset.k,e.getBoundingClientRect()]));
+  if(calm()||X2.tab!=="stf"){mutate();return;}
+  const q=()=>[...$h("tsW").querySelectorAll("[data-k]")],old=new Map(q().map(e=>[e.dataset.k,e.getBoundingClientRect()]));
   for(const e of q())for(const a of e.getAnimations())a.cancel();
   mutate();
   for(const [e,b] of q().map(e=>[e,e.getBoundingClientRect()])){const a=old.get(e.dataset.k),dy=a?a.top-b.top:0;
     if(!a||Math.abs(a.left-b.left)>1)e.animate([{opacity:0},{opacity:1}],{duration:T_OUT,easing:EUI});
     else if(Math.abs(dy)>=1)e.animate([{transform:`translateY(${dy}px)`},{transform:"none"}],{duration:T_IN,easing:EUI});}}
 // 書きこみは必ずここを通す（hkWrite と同じ）
-function tsWrite(fn){if(!lsOk())return false;tsFlip(()=>{fn();saveX();if(X2.tab==="sft")renderSft();else renderStf();});renderStaffs();return true;}
+function tsWrite(fn){if(!lsOk())return false;tsFlip(()=>{fn();saveX();renderStf();});renderStaffs();return true;}
 const tsNorm=v=>v.replace(/\s+/g," ").trim();
 const tsBad=(n,r,me)=>!n?"名前を入れてください":stfOf(r).some(([id,s])=>id!==me&&s.n===n)?`「${n}」はもう${TS_R[r]}にいます`:"";
 const tsErr=(p,i,t)=>{p.textContent=t;p.hidden=!t;if(t)i.setAttribute("aria-invalid","true");else i.removeAttribute("aria-invalid");};
 $h("tsW").addEventListener("submit",e=>{e.preventDefault();const f=e.target,i=f.querySelector("input"),r=f.parentElement.dataset.r,n=tsNorm(i.value),ng=tsBad(n,r,"");
   tsErr($h("tsE"+r),i,ng);i.focus();if(ng)return; // 続けて何人も入れられるように、欄に残る
-  if(tsAdd(n,r))i.value="";});
-function tsAdd(n,r){return tsWrite(()=>{const id="s"+logId();X2.stf[id]={n,r,t:Date.now()};sfLog({e:"add",k:id,n,r});});}
+  if(tsWrite(()=>{X2.stf["s"+logId()]={n,r,t:Date.now()};}))i.value="";});
 $h("tsW").addEventListener("input",e=>tsErr($h("tsE"+e.target.closest("[data-r]").dataset.r),e.target,""));
 let tsId="";
-$h("tsW").addEventListener("click",e=>{const b=e.target.closest(".tsl li");if(!b)return;tsOpen(b.dataset.k);});
-// id が空なら「追加」（シフト表の＋名前から）
-function tsOpen(id,r){const s=id?X2.stf[id]:{n:"",r:r||"f"};if(!s)return;tsId=id;
-  $h("tsH").textContent=id?"スタッフを直す":"スタッフを追加";$h("tsDel").hidden=!id;
-  $h("tsN").value=s.n;$h("tsF").elements.r.value=s.r;tsErr($h("tsE"),$h("tsN"),"");openSheet($h("tsDlg"));if(!id)$h("tsN").focus();}
+$h("tsW").addEventListener("click",e=>{const b=e.target.closest(".tsl li");if(!b)return;const s=X2.stf[tsId=b.dataset.k];if(!s)return;
+  $h("tsN").value=s.n;$h("tsF").elements.r.value=s.r;tsErr($h("tsE"),$h("tsN"),"");openSheet($h("tsDlg"));});
 $h("tsX").addEventListener("click",()=>closeSheet($h("tsDlg")));
 $h("tsN").addEventListener("input",()=>tsErr($h("tsE"),$h("tsN"),""));
-const tsDays=(id,from)=>[...new Set([...Object.keys(X2.dst),...Object.keys(X2.sft)])].filter(d=>d>=from).sort().flatMap(d=>{const s=sfDay(d);return [id,"f-"+id].filter(k=>k in s).map(k=>[d,k,s[k].v]);}); // [日付,鍵,シフト]
+const tsDays=(id,from)=>[...new Set([...Object.keys(X2.dst),...Object.keys(X2.sft)])].filter(d=>d>=from).sort().flatMap(d=>{const s=sfDay(d);return [id,"f-"+id].filter(k=>k in s).map(k=>[d,k,s[k].v]);}); // [日付,鍵,中身]
 $h("tsF").addEventListener("submit",e=>{e.preventDefault();const id=tsId,s=X2.stf[id],n=tsNorm($h("tsN").value).replace(/\|/g,""),r=$h("tsF").elements.r.value;
-  if(id&&!s){popSay("ほかの端末で削除されました");closeSheet($h("tsDlg"));return;}
+  if(!s){popSay("ほかの端末で削除されました");closeSheet($h("tsDlg"));return;}
   const ng=tsBad(n,r,id);tsErr($h("tsE"),$h("tsN"),ng);if(ng){$h("tsN").focus();return;}
-  if(!id){if(tsAdd(n,r))closeSheet($h("tsDlg"));return;}
   if(n===s.n&&r===s.r){closeSheet($h("tsDlg"));return;}
   if(!tsWrite(()=>{X2.stf[id]={...s,n,r};const bt=bizToday();
     if(r!==s.r)for(const [d,k] of tsDays(id,addD(bt,1)))sfPut(d,k,"");
-    for(const [d,k,v] of tsDays(id,bt))sfPut(d,k,v,n);
-    sfLog({e:"fix",k:id,n,r,o:s.n,p:s.r});}))return;
+    for(const [d,k,v] of tsDays(id,bt))sfPut(d,k,v,n);}))return;
   closeSheet($h("tsDlg"));});
-$h("tsDel").addEventListener("click",()=>{closeSheet($h("tsDlg"));tsRemove(tsId);});
-function tsRemove(id){const s=X2.stf[id];if(!s)return;
-  const ds=tsDays(id,addD(bizToday(),1));let lid="";
-  if(!tsWrite(()=>{delete X2.stf[id];for(const [d,k] of ds)sfPut(d,k,"");lid=sfLog({e:"del",k:id,n:s.n,r:s.r,t:s.t,x:ds.slice(0,62)});}))return;
+$h("tsDel").addEventListener("click",()=>{closeSheet($h("tsDlg"));const id=tsId,s=X2.stf[id];if(!s)return;
+  const ds=tsDays(id,addD(bizToday(),1));
+  if(!tsWrite(()=>{delete X2.stf[id];for(const [d,k] of ds)sfPut(d,k,"");}))return;
   LG_GONE.add(id);logEvt("stfdel","",`${TS_R[s.r]} ${s.n}`);
-  hkToast(`${s.n}を削除しました`,()=>{tsBack(id,s,ds);delete X2.sfl[lid];renderStaffs();if(X2.tab==="stf")renderStf();if(X2.tab==="sft")renderSft();});}
-// 削除した人を戻す：その間にほかのシフトが入ったマスはそのまま
-function tsBack(id,s,ds){X2.stf[id]={n:s.n,r:s.r,t:s.t||Date.now()};for(const [d,k,v] of ds)if(!sfDay(d)[k])sfPut(d,k,v,s.n);}
-
-// =====================================================================
-// シフト表（v2.40、タブ sft。陳さんの希望 2027-01-01、3つの案から「1か月の表」を選んだ）。だれでも直せる。中身の形は上の「シフトの中身」
-//   X2.sfl[id] = 変更の記録（だれが、は残さない。端末の名前だけ）
-//     マス：{a:時刻, w:端末, d:日付, k:鍵, n:名前, o:前, v:後}　　人：{a, w, e:"add"|"del"|"fix", k:id, n, r, …}（del は戻すための t・x＝外した予定）
-//   ・同じ端末が1分以内に同じマスをもう一度直したら、1つの記録にまとめる。もとに戻ったら記録も消す
-//   ・60日・400件まで。操作ログ（Log）にも別に残る
-// ・今日（夜勤の日）より前は見るだけ（fRO）。連泊清掃記録と同じ
-// =====================================================================
-let sfYM="",sfAt="",sfMore=0,sfSel=null; // sfAt＝横の位置を合わせ終わった月　sfSel＝小窓で開いているマス {d,k}
-const SF_KEEP=60,SF_MAX=400;
-function sfLog(x){const id="f"+logId();X2.sfl[id]={a:Date.now(),w:devName().slice(0,20),...x};
-  const l=Object.entries(X2.sfl).sort((a,b)=>b[1].a-a[1].a),lim=Date.now()-SF_KEEP*864e5;l.forEach(([i,r],n)=>{if(n>=SF_MAX||r.a<lim)delete X2.sfl[i];});return id;}
-const sfLast=(d,k)=>{let b=null;for(const i in X2.sfl){const r=X2.sfl[i];if(!r.e&&r.d===d&&r.k===k&&(!b||r.a>b[1].a))b=[i,r];}return b;};
-// 同じマスを、この端末がさっき空にしたときの、前のシフト
-function sfWas(d,k){const b=sfLast(d,k);return b&&!b[1].v&&b[1].w===devName().slice(0,20)&&Date.now()-b[1].a<6e4?b[1].o:"";}
-// マスを直す。記録もここで残す（saveX は呼ぶほう）
-function sfEdit(d,k,v,n){const c=sfDay(d)[k],o=c?c.v:"";if(o===v)return false;
-  const b=sfLast(d,k);sfPut(d,k,v,n);
-  if(b&&b[1].w===devName().slice(0,20)&&Date.now()-b[1].a<6e4&&b[1].v===o){if(b[1].o===v)delete X2.sfl[b[0]];else X2.sfl[b[0]]={...b[1],a:Date.now(),v,n};}
-  else sfLog({d,k,n,o,v});
-  return true;}
-const sfCls=(v,k)=>{if(v==="有")return "sfu";if(v==="〇")return "sfo";if(/夜/.test(v))return "sfy";if(/^早/.test(v))return "sfh";if(/中/.test(v))return "sfn2";const b=k.startsWith("f-")?sfBand(k,v):"";return b==="早"?"sfh":b==="中"?"sfn2":b==="夜"?"sfy":"sfo";};
-const sfDig=v=>v.split(/(\d+)/).map((x,i)=>i%2?`<small>${x}</small>`:esc(x)).join(""),sfLen=v=>[...v].reduce((n,c)=>n+(/[\x20-\x7e]/.test(c)?.55:1),0); // sfLen＝全角いくつ分か
-const sfHtml=(v,k)=>v?`<span class="${sfCls(v,k)}${sfLen(v)>2.2?" sfz":""}">${v==="〇中"?'<span class="sfo">〇</span>中':sfDig(v)}</span>`:"";
-// その月に出す人：いまの名簿と、削除したあともその月に残っている人
-function sfRows(r,M){const l=stfOf(r).map(([id,s])=>[(r==="f"?"f-":"")+id,s.n]),has=new Set(l.map(x=>x[0]));
-  for(const d in M)for(const k in M[d])if(k.startsWith("f-")===(r==="f")&&!has.has(k)){has.add(k);l.push([k,M[d][k].n]);}
-  return l;}
-function sfMonth(ym){const [y,m]=ym.split("-").map(Number),n=new Date(y,m,0).getDate(),M={};for(let i=1;i<=n;i++)M[`${ym}-${String(i).padStart(2,"0")}`]=sfDay(`${ym}-${String(i).padStart(2,"0")}`);return M;}
-const sfNum=(M,d,r,w)=>Object.entries(M[d]).filter(([k,x])=>k.startsWith("f-")===(r==="f")&&(w?sfBand(k,x.v).includes(w):sfOn(k,x.v))).length;
-const SF_SUM={f:[["早","早"],["中","中"],["夜","夜"]],m:[["人数",""]]};
-function renderSft(){
-  const td=today();if(!sfYM)sfYM=td.slice(0,7);
-  const wt=arWant("r"+arMon(sfYM)),[y,m]=sfYM.split("-").map(Number),M=sfMonth(sfYM),ds=Object.keys(M);
-  $h("sfTitle").textContent=`${y}年${m}月`;$h("sfWt").textContent=wt||"";
-  const c=d=>d===td?" td":"",hd=t=>`<tr class="hd"><th class="nm" scope="col">${t}</th>${ds.map(d=>{const w=wdOf(d);return `<th scope="col" class="${w===0?"su":w===6?"sa":""}${c(d)}"><b>${+d.slice(8)}</b><br>${WD[w]}</th>`;}).join("")}</tr>`;
-  const f=sfFoc&&sfFoc.d.slice(0,7)===sfYM?sfFoc:null;let first=true;
-  const row=([k,n])=>{const on=dsId(k) in X2.stf;return `<tr data-k="${esc(k)}"><th class="nm" scope="row">${esc(n)}</th>${ds.map(d=>{const x=M[d][k],v=x?x.v:"",ro=fRO(d)||!on||!!wt,t=f?f.d===d&&f.k===k:first&&d===(td.slice(0,7)===sfYM?td:ds[0]);if(t)first=false;
-      return `<td class="${c(d).trim()}${ro?" ps":""}"><button type="button" data-d="${d}" tabindex="${t?0:-1}"${ro?' aria-disabled="true"':' aria-haspopup="dialog"'} aria-label="${esc(n)} ${+d.slice(8)}日 ${esc(sfTx(v))}">${sfHtml(v,k)}</button></td>`;}).join("")}</tr>`;};
-  const sum=(t,fn,z,cl)=>`<tr class="sm${cl||""}"><th class="nm" scope="row">${t}</th>${ds.map(d=>{const n=fn(d);return `<td class="${(c(d)+(z&&!n&&d>=td?" z":"")).trim()}"><span data-rk="${t+d}">${n}</span></td>`;}).join("")}</tr>`;
-  let h="";
-  for(const r of ["f","m"])h+=`<tbody>${hd(TS_R[r])}${sfRows(r,M).map(row).join("")}${SF_SUM[r].map(([t,re])=>sum(t,d=>sfNum(M,d,r,re),r==="f"&&sfAny(M))).join("")}${r==="m"?sum("メイク数",d=>Object.keys(M[d]).filter(k=>sfOn(k,M[d][k].v)).length,0," al"):""}</tbody>`;
-  setHtml($h("sfT"),h);
-  if(sfAt!==sfYM&&$h("sfW").clientWidth){sfAt=sfYM;const e=sfYM===td.slice(0,7)&&$h("sfT").querySelector(".hd .td");$h("sfW").scrollLeft=e?e.offsetLeft-$h("sfT").querySelector(".nm").offsetWidth:0;} // 今日を名前のすぐ右に
-  renderSfl();}
-const sfAny=M=>Object.values(M).some(x=>Object.keys(x).length); // 何も入っていない月は、0 を赤くしない
-let sfFoc=null;
-// ---- 変更の記録：見ている月のマスの分と、人の足し引き
-const sfNow=r=>{const x=(sfDay(r.d)[r.k]||{}).v||"";return x===r.v&&!fRO(r.d)&&dsId(r.k) in X2.stf;};
-function sfCan(id,r){if(r.e&&LITE)return false; // 名簿を直せるのは、隠している画面だけ（陳さん、2027-01-01）
-  if(r.e==="add")return r.k in X2.stf;if(r.e==="del")return !(r.k in X2.stf)&&!stfOf(r.r).some(([,s])=>s.n===r.n);if(r.e)return false;
-  const b=sfLast(r.d,r.k);return !!b&&b[0]===id&&sfNow(r);} // いちばん新しい記録だけ戻せる
-function renderSfl(){
-  const l=Object.entries(X2.sfl).filter(([,r])=>r.e?ymd(new Date(r.a)).slice(0,7)<=sfYM:r.d.slice(0,7)===sfYM).sort((a,b)=>b[1].a-a[1].a||(a[0]<b[0]?1:-1)),n=5+sfMore;
-  $h("sfR").hidden=!l.length;
-  setHtml($h("sfL"),l.slice(0,n).map(([id,r])=>{const t=new Date(r.a),ok=sfCan(id,r),rn=TS_R[r.r]||"";
-    const x=r.e==="add"?`<b>名前を追加</b>　${rn} ${esc(r.n)}`:r.e==="del"?`<b class="no">名前を削除</b>　${rn} ${esc(r.n)}`:r.e?`<b>名前を変更</b>　<s>${esc(r.o)}${r.p!==r.r?` ${TS_R[r.p]||""}`:""}</s> <i aria-label="から">→</i> <b>${esc(r.n)}${r.p!==r.r?` ${rn}`:""}</b>`:
-      `${+r.d.slice(8)}日 ${esc(r.n)}　<s>${esc(sfTx(r.o))}</s> <i aria-label="から">→</i> ${r.v?`<b>${esc(sfTx(r.v))}</b>`:'<b class="no">削除</b>'}`;
-    return `<li><span class="tm">${t.getMonth()+1}/${t.getDate()} ${hmS(r.a)}</span><span class="tx">${x}</span><span class="dv">${esc(r.w)}</span><button type="button" class="un${ok?"":" nil"}" data-id="${esc(id)}"${ok?"":" disabled"} aria-label="元に戻す"><svg aria-hidden="true"><use href="#i-undo"/></svg></button></li>`;}).join(""));
-  $h("sfM").hidden=l.length<=n;}
-$h("sfM").addEventListener("click",()=>{sfMore+=20;renderSfl();});
-$h("sfL").addEventListener("click",e=>{const b=e.target.closest(".un");if(!b||!lsOk())return;const id=b.dataset.id,r=X2.sfl[id];if(!r||!sfCan(id,r)){renderSfl();return;}
-  if(r.e==="add"){tsRemove(r.k);return;}
-  if(r.e==="del"){if(tsWrite(()=>{tsBack(r.k,r,(Array.isArray(r.x)?r.x:[]).filter(x=>x&&isYmd(x[0])&&dsId(String(x[1]))===r.k&&SF_RE.test(x[2]+"|")&&!fRO(x[0])));sfLog({e:"add",k:r.k,n:r.n,r:r.r});}))hkToast(`${r.n}を戻しました`);return;}
-  sfSet(r.d,r.k,r.o);hkToast(`${+r.d.slice(8)}日 ${r.n}を「${sfTx(r.o)}」に戻しました`);});
-// ---- 直す
-function sfSet(d,k,v){if(!lsOk()||fRO(d))return;const s=X2.stf[dsId(k)];if(!s)return;
-  if(!sfEdit(d,k,v,s.n))return;
-  saveX();renderSft();renderStaffs();
-  if(!calm()){const b=sfCell(d,k),x=b&&b.firstElementChild;if(x)x.animate([{opacity:0,transform:"translateY(5px)"},{opacity:1,transform:"none"}],{duration:T_OUT,easing:EUI});}}
-const sfCell=(d,k)=>$h("sfT").querySelector(`tr[data-k="${CSS.escape(k)}"] [data-d="${d}"]`);
-let skEd=false; // 鉛筆を押して、種類を直すところ
-function renderSfd(){const {d,k}=sfSel,s=X2.stf[dsId(k)];if(!s){closeSheet($h("sfD"));return;}
-  const r=k.startsWith("f-")?"f":"m",v=(sfDay(d)[k]||{}).v||"",l=skOf(r).map(([id,x])=>[id,x.n,skTm(x)]),ed=skEd&&!LITE;
-  if(v&&!ed&&!l.some(x=>x[1]===v))l.push(["",v,""]); // 消した種類・前の名前が入っているマス
-  setHtml($h("sfB"),`<div class="fhd"><h3 id="sfH">${ed?"シフトの種類を直す":esc(s.n)}</h3>${IB_X}</div><div class="sfd">`+
-    (ed?"":`<div class="sfn">${ib("back","前の日",`data-go="-1"${fRO(addD(d,-1))?" disabled":""}`)}<b aria-live="polite">${mdw(d)}</b>${ib("next","次の日",'data-go="1"')}</div>`)+
-    `<div class="sfk" role="group" aria-label="シフト">${l.map(([id,n,tm])=>{const c=`<span class="${n==="有"?"":sfCls(n,k)}">${n==="〇中"?'<span class="sfo">〇</span>中':esc(sfTx(n))}</span>${tm?`<small>${tm}</small>`:""}`;
-      return ed?`<button type="button" data-k="${esc(id)}" aria-haspopup="dialog"${n==="有"?" disabled":""}>${c}</button>`:`<button type="button" data-v="${esc(n)}" aria-pressed="${n===v}">${c}</button>`;}).join("")}`+
-    (ed?"":`<button type="button" data-v="" class="no" aria-pressed="${!v}">なし</button>`)+
-    (LITE?"":`${ed?"":ib("plus","シフトの種類を追加",'data-k="" aria-haspopup="dialog"')}${ib(ed?"ok":"pen",ed?"直すのを終わる":"シフトの種類を直す","data-ed")}`)+`</div></div>`);}
-$h("sfB").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!sfSel)return;const {d,k}=sfSel,v=(sfDay(d)[k]||{}).v||"";
-  if(b.classList.contains("x")){closeSheet($h("sfD"));return;}
-  if("ed" in b.dataset){skEd=!skEd;renderSfd();$h("sfB").querySelector("[data-ed]").focus();return;}
-  if(b.dataset.k!==undefined){skOpen(b.dataset.k);return;}
-  if(b.dataset.go){const n=+b.dataset.go,x=addD(d,n);if(fRO(x))return;sfSel={d:x,k};sfFoc=sfSel;if(x.slice(0,7)!==sfYM){sfYM=x.slice(0,7);sfMore=0;const w=arWant("r"+arMon(sfYM));if(w)arPull("r"+arMon(sfYM));}renderSft();renderSfd();
-    if(!calm())$h("sfB").querySelector(".sfn b").animate([{opacity:0,transform:`translateX(${n*16}px)`},{opacity:1,transform:"none"}],{duration:T_OUT,easing:EUI});return;}
-  if(b.dataset.v!==undefined&&v!==b.dataset.v)sfSet(d,k,b.dataset.v);
-  renderSfd();});
-// ---- シフトの種類を足す・直す（隠している画面だけ）
-let skId="",skR="f";
-const skPut=(id,x)=>{X2.sfk={...X2.sfk,[id]:x};},skDraw=()=>{saveX();renderSft();renderStaffs();if(sfSel)renderSfd();};
-function skHint(){for(const i of [$h("skS"),$h("skE")])i.parentElement.classList.toggle("none",!i.value);
-  const n=tsNorm($h("skN").value),s=$h("skS").value;$h("skP").textContent=skR!=="f"||(!n&&!s)?"":(s?skAm(s):/^[早〇]/.test(n))?"フロント（早）に数えます":"フロント（早）に数えません";}
-function skOpen(id){const x=id?(skAll().l.find(y=>y[0]===id)||[])[1]:{n:"",s:"",e:""};if(!x)return;skId=id;skR=sfSel.k.startsWith("f-")?"f":"m";
-  $h("skH").textContent=id?"シフトの種類を直す":"シフトの種類を追加";$h("skDel").hidden=!id;
-  $h("skN").value=x.n;$h("skS").value=x.s||"";$h("skE").value=x.e||"";tsErr($h("skErr"),$h("skN"),"");skHint();openSheet($h("skDlg"));if(!id)$h("skN").focus();}
-$h("skX").addEventListener("click",()=>closeSheet($h("skDlg")));
-$h("skF").addEventListener("input",e=>{if(e.target===$h("skN"))tsErr($h("skErr"),$h("skN"),"");skHint();});
-$h("skF").addEventListener("click",e=>{const b=e.target.closest(".tx");if(!b){if(e.target.type==="time"&&matchMedia("(pointer:fine)").matches)try{e.target.showPicker();}catch(x){}return;}const i=b.parentElement.querySelector("input");i.value="";skHint();i.focus();});
-$h("skF").addEventListener("submit",e=>{e.preventDefault();if(!lsOk())return;const id=skId,n=tsNorm($h("skN").value).replace(/[|\u0000-\u001f]/g,""),s=$h("skS").value,en=$h("skE").value;
-  const ng=!n?"名前を入れてください":!SK_RE.test(n)?"この名前は使えません":["なし","有","有休"].includes(n)||skOf(skR).some(([i,x])=>i!==id&&x.n===n)?`「${n}」はもうあります`:"";
-  tsErr($h("skErr"),$h("skN"),ng);if(ng){$h("skN").focus();return;}
-  const o=id?(skAll().l.find(y=>y[0]===id)||[])[1]:null,x={n,r:skR,t:o?o.t||0:Date.now(),...(s?{s}:{}),...(en?{e:en}:{})};
-  if(o&&o.n===n&&(o.s||"")===s&&(o.e||"")===en&&!o.x){closeSheet($h("skDlg"));return;}
-  const p=o?[...new Set([...(o.p||[]),o.n])].filter(y=>y!==n).slice(-8):[];if(p.length)x.p=p;
-  skPut(id||"k"+logId(),x);
-  if(o&&o.n!==n)for(const d in X2.sft)if(d>=bizToday())for(const k in X2.sft[d]){const c=sfSplit(X2.sft[d][k]);if(c&&c.v===o.n&&k.startsWith("f-")===(skR==="f"))sfPut(d,k,n,c.n);}
-  skDraw();closeSheet($h("skDlg"));});
-$h("skDel").addEventListener("click",()=>{if(!lsOk())return;const id=skId,o=(skAll().l.find(y=>y[0]===id)||[])[1];if(!o)return;
-  skPut(id,{...o,x:1});skDraw();closeSheet($h("skDlg"));
-  hkToast(`「${o.n}」を削除しました`,()=>{const y={...o};delete y.x;skPut(id,y);skDraw();});});
-$h("sfD").addEventListener("close",()=>{skEd=false;if(sfSel){const b=sfCell(sfSel.d,sfSel.k);sfSel=null;if(b)b.focus({preventScroll:true});}fbKick(60);});
-$h("sfT").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;const d=b.dataset.d,k=b.closest("tr").dataset.k;
-  if(b.getAttribute("aria-disabled")){hkToast(fRO(d)?"過ぎた日は見るだけです":"削除した人のシフトは見るだけです");return;}
-  sfSel=sfFoc={d,k};for(const x of $h("sfT").querySelectorAll('[data-d][tabindex="0"]'))x.tabIndex=-1;b.tabIndex=0;renderSfd();openSheet($h("sfD"));});
-// 矢印キーでマスを動く（Tab で止まるのは1マスだけ）
-$h("sfT").addEventListener("keydown",e=>{const b=e.target.closest("[data-d]");if(!b)return;const g=[...$h("sfT").querySelectorAll("tr[data-k]")].map(r=>[...r.querySelectorAll("[data-d]")]),y=g.findIndex(r=>r.includes(b)),x=g[y].indexOf(b);
-  const q={ArrowRight:[y,x+1],ArrowLeft:[y,x-1],ArrowDown:[y+1,x],ArrowUp:[y-1,x],Home:[y,0],End:[y,g[y].length-1]}[e.key];if(!q||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;const n=(g[q[0]]||[])[q[1]];if(!n)return;e.preventDefault();
-  b.tabIndex=-1;n.tabIndex=0;n.focus({preventScroll:true});n.scrollIntoView({block:"nearest",inline:"nearest"});sfFoc={d:n.dataset.d,k:n.closest("tr").dataset.k};
-  const w=$h("sfW"),l=n.getBoundingClientRect().left-w.getBoundingClientRect().left-$h("sfT").querySelector(".nm").offsetWidth;if(l<0)w.scrollLeft+=l;});
-let sfAn=null;
-function sfGo(n){const [y,m]=sfYM.split("-").map(Number);sfYM=ymd(new Date(y,m-1+n,1)).slice(0,7);sfMore=0;sfFoc=null;renderSft();
-  if(sfAn)sfAn.cancel();sfAn=calm()?null:$h("sfT").animate([{opacity:0,transform:`translateX(${n*24}px)`},{opacity:1,transform:"none"}],{duration:T_OUT,easing:EUI});}
-$h("sfPrev").addEventListener("click",()=>sfGo(-1));$h("sfNext").addEventListener("click",()=>sfGo(1));
-// 開いたときは今月の今日から：ほかのタブへ移ったとき・日が変わったとき・10分より長く離れて戻ったとき（calHome と同じ）
-function sfHome(){sfYM=sfAt="";sfMore=0;sfFoc=null;}
-let sfTd=today(),sfBg=0;
-const sfTick=f=>{if((today()===sfTd&&!f)||$h("sfD").open)return;sfTd=today();sfHome();if(X2.tab==="sft")renderSft();};
-setInterval(()=>sfTick(false),60000);
-document.addEventListener("visibilitychange",()=>{if(document.hidden){sfBg=Date.now();return;}sfTick(!!sfBg&&Date.now()-sfBg>6e5);});
-// ---- 印刷：A4 横1枚（見ている月）
-function renderSfp(){const M=sfMonth(sfYM),ds=Object.keys(M),[y,m]=sfYM.split("-").map(Number),F=sfRows("f",M),K=sfRows("m",M);
-  const hd=t=>`<tr class="dh"><th class="nm">${t}</th>${ds.map(d=>`<th class="${[0,6].includes(wdOf(d))?"g":""}">${+d.slice(8)}<br>${WD[wdOf(d)]}</th>`).join("")}</tr>`;
-  const row=([k,n])=>`<tr><th class="nm">${esc(n)}</th>${ds.map(d=>{const v=(M[d][k]||{}).v||"";return `<td class="${v==="有"?"g":""}">${sfLen(v)>2.2?`<span class="z">${sfDig(v)}</span>`:sfDig(v)}</td>`;}).join("")}</tr>`;
-  const sum=r=>SF_SUM[r].map(([t,re])=>`<tr class="sm"><th class="nm">${t}</th>${ds.map(d=>`<td>${sfNum(M,d,r,re)}</td>`).join("")}</tr>`).join("");
-  const n=F.length+K.length+4,h=Math.max(12,Math.min(27,Math.floor((792-30-29-64-10-20)/n)));
-  $h("printSft").innerHTML=`<div class="psf" style="--h:${h}px"><h1>二条城前 シフト表　${y}年${m}月</h1><table>${hd(TS_R.f)}${F.map(row).join("")}${sum("f")}<tr class="sp"><td colspan="${ds.length+1}"></td></tr>${hd(TS_R.m)}${K.map(row).join("")}${sum("m")}</table></div>`;}
-$h("sfPrint").addEventListener("click",async()=>{if(!await arWait(["r"+arMon(sfYM)]))return;renderSfp();doPrint("sft");});
+  hkToast(`${s.n}を削除しました`,()=>{X2.stf[id]={n:s.n,r:s.r,t:s.t||Date.now()};
+    for(const [d,k,v] of ds)if(!sfDay(d)[k])sfPut(d,k,v,s.n); // その間にほかの端末で入った日はそのまま
+    saveX();renderStaffs();if(X2.tab==="stf")renderStf();});});
 
 const hadX=loadX();
 ckPrune();
@@ -5602,7 +5383,7 @@ const bkOn=()=>!!bk.app,bkNg=()=>bkOn()&&!!bkSt;
 const bkDb=f=>new Promise((ok,ng)=>{if(staleR&&!FB){ng(0);return;}const q=indexedDB.open("makehyo-nijojo-bak",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onerror=()=>ng(q.error);
   q.onsuccess=()=>{const t=q.result.transaction("k","readwrite"),r=f(t.objectStore("k"));t.oncomplete=()=>{q.result.close();ok(r.result);};t.onerror=t.onabort=()=>{q.result.close();ng(t.error);};};});
 const bkKeep=()=>bkDb(o=>bkOn()?o.put(bk,"bk"):o.delete("bk")).catch(()=>{});
-const BK_SEC=[["hk","引継"],["kr","隠れ連泊"],["ws","忘れ物"],["sp","特別清掃"],["sj","周知事項"],["ckt","チェックリスト"],["ckd","チェックの記録"],["stf","スタッフ"],["sft","シフト"],["sfl","シフトの変更の記録"],["sfk","シフトの種類"],["fullc","連泊清掃"],["dr","メイク表"],["mk","メイク表"],["dst","出勤"],["lin","リネン発注"],["lcf","発注ルール"],["hist","OUT数"],["arc","前の月の記録"]];
+const BK_SEC=[["hk","引継"],["kr","隠れ連泊"],["ws","忘れ物"],["sp","特別清掃"],["sj","周知事項"],["ckt","チェックリスト"],["ckd","チェックの記録"],["stf","スタッフ"],["sft","出勤"],["sfl","出勤"],["sfk","出勤"],["fullc","連泊清掃"],["dr","メイク表"],["mk","メイク表"],["dst","出勤"],["lin","リネン発注"],["lcf","発注ルール"],["hist","OUT数"],["arc","前の月の記録"]];
 const bkUnits=m=>new Set([...m.keys()].map(fbUnit)),bkCount=us=>{const n={};for(const u of us){const s=u.split("/")[0];n[s]=(n[s]||0)+1;}return n;};
 const bkFlat=()=>new Map([...fbFlat()].filter(([p])=>!/^(tms|hkx)\//.test(p)).sort((a,b)=>a[0]<b[0]?-1:1));
 const bkSum=m=>{let a=5381,b=52711;for(const [p,v] of m){const x=p+"="+v+";";for(let i=0;i<x.length;i++){const c=x.charCodeAt(i);a=a*33^c;b=b*31+c|0;}}return (a>>>0).toString(36)+(b>>>0).toString(36)+m.size;};
@@ -5790,7 +5571,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.44";
+const APP_VER="2.45";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}　© 2026 Chin`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
@@ -5980,7 +5761,7 @@ function doPrint(pm){
   document.body.dataset.pm=pm;
   if(pm==="main"){const n=staffCards().length;logEvt("print",dateVal,`メイク表${4-Math.ceil(n/2)}枚${n?`・スタッフ用${n}枚`:""}`);}
   if(!pdfMode()){window.print();return;}
-  const id={order:"printOrder",sft:"printSft"}[pm]||"print";
+  const id=pm==="order"?"printOrder":"print";
   pdfPrint(pm,document.getElementById(id).outerHTML); // 今の印刷用の中身をここで写す（このあと画面が変わってもよい）。前もって作った PDF があれば、押した操作の中でそのまま共有メニューが出る
 }
 // このページのCSSを、印刷のときと同じ形にする（@media print の中身をふつうのルールとして最後に足す。@page は使わない）
@@ -6052,7 +5833,7 @@ async function pdfMake(pm,html,stale,onPage){
       if(stale&&stale())throw new Error("stale");
       imgs.push({w:cv.width,h:cv.height,jpg:b64bytes(cv.toDataURL("image/jpeg",0.92).split(",")[1])});
       cv.width=cv.height=0;}
-    const nm={main:"メイク表",order:"リネン発注書",sft:"シフト表"}[pm]||"印刷";
+    const nm={main:"メイク表",order:"リネン発注書"}[pm]||"印刷";
     return new File([pdfBytes(imgs)],`${nm}.pdf`,{type:"application/pdf"});
   }finally{fr.remove();}
 }
