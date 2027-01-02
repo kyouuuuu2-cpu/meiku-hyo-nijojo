@@ -69,7 +69,7 @@ const {chromium}=require('playwright'),fs=require('fs'),OFF=(+process.env.OFFH||
   const K=async(x,o)=>{const t=now-o.ago*H,ph=[];for(const k of o.ph||[])ph.push(await put(t+ph.length,P[k]));
    const h={b:{x,d:o.d||"",...(o.h?{h:o.h}:{}),...(o.wk?{wk:o.wk,ws:t,...(o.wt!=null?{wt:now-o.wt*H}:{})}:{}),w:"="+o.w,t,...(ph.length?{ph}:{})},s:{},c:{}};
    for(const [w,ago,y,pp] of o.c||[]){const ct=now-ago*H,l=[];for(const k of pp||[])l.push(await put(ct+l.length,P[k]));h.c[tid("h",ct)]={w:"="+w,t:ct,x:y,...(l.length?{ph:l}:{})};}
-   if(o.e!=null){const et=now-o.e*H;h.e={t:et};h.c[tid("h",et)]={k:"e",t:et};}X2.hk[tid("h",t)]=h;};
+   if(o.e!=null){const et=now-o.e*H;h.e={t:et,d:1};}X2.hk[tid("h",t)]=h;};
   await K("302 エアコンから水が落ちる。部品が届いたら業者に電話",{ago:9*24,w:"田中",d:addD(td,-1),ph:["ac","label"],c:[["田中",8*24,"部品の取り寄せに1週間"],["佐藤",30,"まだ届いていない。明日もう一度確認お願いします"],["鈴木",3,"業者に電話した。明日の午後に来る",["box"]]]});
   await K("合鍵をメーカーに返送する",{ago:6*24,w:"鈴木",d:td});
   await K(`#${nU} 傘のお客様から電話。明日の夕方に取りに来る`,{ago:5,w:"林",c:[["佐藤",2,"フロントの棚に出しておきました"]]});
