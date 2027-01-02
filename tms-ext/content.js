@@ -27,7 +27,7 @@ chrome.storage.onChanged.addListener((c, area) => { if (area === "local" && c.st
 // 端末の同期のつなぎ先をページに渡す（設定画面でつないだ・切ったら、開いているページにもすぐ伝える）
 async function sendSync() {
   const { fb } = await chrome.storage.local.get("fb");
-  window.postMessage({ type: "MAKEHYO_SYNC", fb: fb ? { db: fb.db, code: fb.code } : null }, location.origin);
+  window.postMessage({ type: "MAKEHYO_SYNC", fb: fb ? { db: fb.db, code: fb.code, was: fb.was || [] } : null }, location.origin);
 }
 // 連携のリンクが新しくなった（v4.1）：ページが受け取った新しいコードに替える。moved＝古いルールはもう貼らない（options-sync.js）。sent は残し、まだ送っていない一覧だけ送る
 window.addEventListener("message", async (e) => {
@@ -37,6 +37,16 @@ window.addEventListener("message", async (e) => {
     if (!fb || fb.db !== e.data.db || fb.code !== e.data.from || (fb.moved && e.data.from === e.data.to)) return;
     await chrome.storage.local.set({ fb: { ...fb, code: e.data.to, err: "", moved: 1 } });
     chrome.runtime.sendMessage({ type: "SYNC_NOW" }).catch(() => {});
+  } catch (x) {}
+});
+// この端末の番号と鍵（v4.8）：ページを開いていない間にリンクが新しくなっても、拡張が自分で新しいコードを受け取れるように（sync.js の follow）
+window.addEventListener("message", async (e) => {
+  const m = e.data;
+  if (e.source !== window || !m || m.type !== "MAKEHYO_KEY" || typeof m.id !== "string" || !m.j || m.j.kty !== "EC") return;
+  try {
+    const { fb, dk } = await chrome.storage.local.get(["fb", "dk"]);
+    if (!fb || fb.db !== m.db || fb.code !== m.code || (dk && dk.db === m.db && dk.id === m.id && dk.j.d === m.j.d)) return;
+    await chrome.storage.local.set({ dk: { db: m.db, id: m.id, j: m.j } });
   } catch (x) {}
 });
 window.addEventListener("message", (e) => { if (e.source === window && e.data && e.data.type === "MAKEHYO_SYNC_ASK") sendSync().catch(() => {}); });

@@ -18,7 +18,7 @@ async function syShow() {
   if (fb) {
     draft = null; drawQr(Sync.link(fb)); syPane("syOn");
     $("syShow").hidden = !!fb.moved; // リンクを新しくしたあとのルールは、メイク表の「つながっている端末」が作る
-    if (fb.err === "bad") sySay("連携コードが違います。ルールを確かめてください", "ng");
+    if (fb.err === "bad") sySay("連携が切れています。このパソコンでアプリを開いてください", "ng");
     else if (fb.err) sySay("つながりません", "ng");
     else sySay(fb.okAt ? when(fb.okAt) + " つながりました" : "つながりました", "ok");
     return;
@@ -58,7 +58,7 @@ $("syCopy").onclick = async () => copy($("syCopy"), Sync.link((await chrome.stor
 $("syShow").onclick = async () => { $("ruDone").textContent = "確かめる"; showRules((await chrome.storage.local.get("fb")).fb); };
 $("syOff").onclick = async () => { // 2回押すと切れる。サーバーのデータは消えない
   if (!$("syOff").classList.contains("sure")) { $("syOff").classList.add("sure"); $("syOff").textContent = "本当に切る"; return; }
-  await chrome.storage.local.remove("fb"); await syShow();
+  await chrome.storage.local.remove(["fb", "dk"]); await syShow();
 };
 chrome.storage.onChanged.addListener((c, area) => { if (area === "local" && c.fb && !$("syOn").hidden) syShow(); });
 syShow();

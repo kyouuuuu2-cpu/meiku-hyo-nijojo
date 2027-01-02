@@ -3188,6 +3188,7 @@ setInterval(()=>{if(FB&&fbEs&&!document.hidden&&Date.now()-fbSeen>75000)fbOpen()
 function fbJoin(c,src){
   if(cutHas(c.code)&&!(FB&&FB.code===c.code)){if(src!=="ext")popSay("このリンクはもう使えません\n新しいリンクでつないでください。");else if(FB)extTell(c.code,FB.code);return;} // 新しくする前のコード
   if(FB&&FB.db===c.db&&FB.code===c.code){if(src==="ext"&&FB.src!=="ext"){FB.src="ext";fbSave();}return;}
+  if(FB&&src==="ext"&&FB.db===c.db&&Array.isArray(c.was)&&c.was.includes(FB.code)){mvMove(c.code);return;} // 閉じている間に、拡張機能が先に新しいコードへ移った（拡張 v4.8）。base を残す
   FB={db:c.db,code:c.code,src,base:null};logBase=null;logQ(()=>[]);fbErr="";fbLast=0;fbTry=0;fbSrv.clear();fbSave();fbOpen();}
 function fbLeave(){logEvt("leave");logBye();fbClose();logBase=null;clearTimeout(fbT);FB=null;fbErr="";fbSrv.clear();fbSave();fbShow();}
 let fbGreet=false;
@@ -3212,7 +3213,7 @@ async function fbHash(){const m=location.hash.match(/^#join=(.+)$/);if(!m)return
 addEventListener("hashchange",fbHash);
 addEventListener("message",e=>{if(e.source!==window||!e.data||e.data.type!=="MAKEHYO_SYNC")return; // 拡張機能の設定に合わせる
   const c=e.data.fb&&fbParse(e.data.fb.db+"/"+e.data.fb.code);
-  if(c)fbJoin(c,"ext");else if(FB&&FB.src==="ext")fbLeave();});
+  if(c){c.was=e.data.fb.was;fbJoin(c,"ext");}else if(FB&&FB.src==="ext")fbLeave();});
 // ---- 表示
 const fbHm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");};
 function fbText(){
@@ -5432,11 +5433,13 @@ async function devKey(){if(DV)return DV;
   const p=await crypto.subtle.generateKey(EC,true,["deriveKey"]),j=await crypto.subtle.exportKey("jwk",p.privateKey),k=b64(await crypto.subtle.exportKey("raw",p.publicKey));
   DV=lsJ(DVK);if(!DV&&lsOk()){const x={id:tabMe.id,j,k};if(lsJPut(DVK,x))DV=x;} // 並べて開いた窓が先に作っていれば、そちら
   return DV;}
-let devT=0,extRk=false;
+let devT=0,extRk=false,extKey="";
 async function devPush(){ // 1日1回と、名前を変えたとき
   if(!FB||Date.now()-devT<5000)return;devT=Date.now();const me=FB;
   if(!extRk&&hasExt()&&fbSrv.has("meta/rk")){extRk=true;window.postMessage({type:"MAKEHYO_MOVED",db:me.db,from:me.code,to:me.code},location.origin);} // 拡張機能の古いルールを貼られないように
-  try{const v=await devKey();if(!v||FB!==me)return;const o=devRead(fbSrv.get("dev/"+v.id));
+  try{const v=await devKey();if(!v||FB!==me)return;
+    if(hasExt()&&extKey!==me.code+v.id){extKey=me.code+v.id;window.postMessage({type:"MAKEHYO_KEY",db:me.db,code:me.code,id:v.id,j:v.j},location.origin);} // 拡張機能だけでも新しいコードを受け取れるように（拡張 v4.8）
+    const o=devRead(fbSrv.get("dev/"+v.id));
     if(o&&o.n===devName()&&o.k===v.k&&o.v===APP_VER&&Date.now()-o.a<72e6)return;
     const s=JSON.stringify({n:devName(),a:Date.now(),k:v.k,v:APP_VER});
     const r=await fetch(fbUrl("d/dev/"+v.id)+"?print=silent",{method:"PUT",body:JSON.stringify(s)});if(r.ok&&FB===me)fbSrv.set("dev/"+v.id,s);}catch(e){}}
@@ -5786,7 +5789,7 @@ Rules
     requestAnimationFrame(()=>{st.textContent=say;});
     b._t=setTimeout(()=>{st.textContent="";b.classList.remove("done");b.innerHTML=ic("copy");},2500);});
 })();
-const APP_VER="2.42";
+const APP_VER="2.43";
 (function(){const ev=document.documentElement.dataset.tmsExtVer||(document.documentElement.dataset.tmsExt?"2.2以前":"");
   document.getElementById("ver").textContent=`SPI二条城前 v${APP_VER}${ev?`　・　TMS拡張 v${ev}`:""}　© 2026 Chin`;})();
 if(jumpAtStart)gotoDate(makeDay()); // 部屋のボタンを作ったあとで
